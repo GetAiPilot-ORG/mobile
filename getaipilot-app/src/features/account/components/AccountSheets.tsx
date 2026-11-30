@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { getAccountPalette, InputField, PrimaryButton, SecondaryButton } from './AccountUIComponents';
+import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
 
 // ─── 1. Avatar Action Sheet ───────────────────────────────────────────────────
 interface AvatarActionSheetProps {
@@ -29,11 +29,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
   const palette = getAccountPalette(isDark);
 
   const handlePress = (option: 'camera' | 'gallery' | 'remove') => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
+    safeHaptic.impact();
     onSelectOption(option);
     onClose();
   };
