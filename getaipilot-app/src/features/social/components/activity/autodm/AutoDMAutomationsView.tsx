@@ -69,21 +69,21 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
             styles.inboxSearchInputBox,
             {
               backgroundColor: isDark ? '#252230' : '#F5F3FB',
-              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
             },
           ]}
         >
-          <Ionicons name="search" size={15} color={isDark ? '#777383' : '#64748b'} />
+          <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
           <TextInput
             style={[styles.inboxSearchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
             placeholder="Search automations by keyword, title..."
-            placeholderTextColor={isDark ? '#64748b' : '#777383'}
+            placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
             value={autodmSearch}
             onChangeText={setAutodmSearch}
           />
           {Boolean(autodmSearch) && (
             <Pressable onPress={() => setAutodmSearch('')}>
-              <Ionicons name="close-circle" size={16} color={isDark ? '#777383' : '#64748b'} />
+              <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           )}
         </View>
@@ -103,11 +103,11 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   styles.statusChip,
                   {
                     backgroundColor: isSelected
-                      ? 'rgba(59, 130, 246, 0.14)'
+                      ? 'rgba(108, 85, 197, 0.14)'
                       : isDark
                         ? '#252230'
                         : '#F0EEF8',
-                    borderColor: isSelected ? '#3b82f6' : 'transparent',
+                    borderColor: isSelected ? '#6C55C5' : 'transparent',
                   },
                 ]}
               >
@@ -115,7 +115,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   style={[
                     styles.statusChipText,
                     {
-                      color: isSelected ? '#3b82f6' : isDark ? '#777383' : '#64748b',
+                      color: isSelected ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575',
                       fontWeight: isSelected ? '700' : '500',
                     },
                   ]}
@@ -131,8 +131,8 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
       {/* Dynamic Automations List */}
       {isLoading && dynamicAutomations.length === 0 ? (
         <View style={{ paddingVertical: 36, alignItems: 'center', gap: 8 }}>
-          <ActivityIndicator size="small" color="#3b82f6" />
-          <Text style={{ fontSize: 13, color: isDark ? '#777383' : '#64748b', fontWeight: '500' }}>
+          <ActivityIndicator size="small" color="#6C55C5" />
+          <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575', fontWeight: '500' }}>
             Loading active Instagram automations...
           </Text>
         </View>
@@ -178,8 +178,8 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                     backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                     borderColor: item.is_active
                       ? isDark
-                        ? 'rgba(59, 130, 246, 0.4)'
-                        : 'rgba(59, 130, 246, 0.3)'
+                        ? 'rgba(108, 85, 197, 0.4)'
+                        : 'rgba(108, 85, 197, 0.3)'
                       : isDark
                         ? '#252230'
                         : '#E9E6F2',
@@ -194,7 +194,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                         styles.autodmItemIconCircle,
                         {
                           backgroundColor: item.is_active
-                            ? 'rgba(225, 48, 108, 0.12)'
+                            ? 'rgba(108, 85, 197, 0.12)'
                             : isDark
                               ? '#252230'
                               : '#F0EEF8',
@@ -204,7 +204,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                       <Ionicons
                         name="logo-instagram"
                         size={20}
-                        color={item.is_active ? '#e1306c' : isDark ? '#64748b' : '#777383'}
+                        color={item.is_active ? '#6C55C5' : isDark ? '#696575' : '#ACA6BB'}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -233,13 +233,13 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                           <View
                             style={[
                               styles.autodmStatusDot,
-                              { backgroundColor: item.is_active ? '#22c55e' : '#777383' },
+                              { backgroundColor: item.is_active ? '#22c55e' : '#ACA6BB' },
                             ]}
                           />
                           <Text
                             style={[
                               styles.autodmStatusTagText,
-                              { color: item.is_active ? '#16a34a' : '#64748b' },
+                              { color: item.is_active ? '#16a34a' : '#696575' },
                             ]}
                           >
                             {item.is_active ? 'Active' : 'Paused'}
@@ -249,7 +249,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
 
                       <Text style={styles.autodmItemSubDate}>
                         Created {formattedCreatedDate}
-                        {formattedEndDate ? ` â€¢ Active until ${formattedEndDate}` : ''}
+                        {formattedEndDate ? ` • Active until ${formattedEndDate}` : ''}
                       </Text>
                     </View>
                   </View>
@@ -257,7 +257,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   <Switch
                     value={item.is_active}
                     onValueChange={() => onToggleRule(item.id, item.is_active)}
-                    trackColor={{ false: isDark ? '#334155' : '#cbd5e1', true: '#3b82f6' }}
+                    trackColor={{ false: isDark ? '#2E2B3F' : '#E9E6F2', true: '#6C55C5' }}
                     thumbColor="#ffffff"
                   />
                 </View>
@@ -265,7 +265,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                 {/* Trigger & Condition Badges Strip */}
                 <View style={styles.autodmBadgesRow}>
                   <View style={styles.autodmTriggerPill}>
-                    <Ionicons name="chatbubble-ellipses" size={12} color="#e1306c" />
+                    <Ionicons name="chatbubble-ellipses" size={12} color="#6C55C5" />
                     <Text style={styles.autodmTriggerPillText}>Comment on Post</Text>
                   </View>
 
@@ -277,14 +277,14 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   ))}
 
                   <View style={[styles.autodmMetaPill, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}>
-                    <Text style={[styles.autodmMetaPillText, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Text style={[styles.autodmMetaPillText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {item.is_case_sensitive ? 'Aa Case Sensitive' : 'Case Insensitive'}
                     </Text>
                   </View>
 
                   <View style={[styles.autodmMetaPill, { backgroundColor: isDark ? '#252230' : '#F0EEF8', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-                    <Ionicons name="person-outline" size={11} color={isDark ? '#777383' : '#64748b'} />
-                    <Text style={[styles.autodmMetaPillText, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Ionicons name="person-outline" size={11} color={isDark ? '#ACA6BB' : '#696575'} />
+                    <Text style={[styles.autodmMetaPillText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {item.require_follow ? 'Must Follow' : 'No Follow Req'}
                     </Text>
                   </View>
@@ -295,7 +295,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   style={[
                     styles.autodmFunnelContainer,
                     {
-                      backgroundColor: isDark ? '#0b0f19' : '#F5F3FB',
+                      backgroundColor: isDark ? '#14131B' : '#F5F3FB',
                       borderColor: isDark ? '#252230' : '#E9E6F2',
                     },
                   ]}
@@ -306,7 +306,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                       <View style={styles.autodmStepNumberBadge}>
                         <Text style={styles.autodmStepNumberText}>1</Text>
                       </View>
-                      <Text style={[styles.autodmStepTitle, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                      <Text style={[styles.autodmStepTitle, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                         PUBLIC COMMENT AUTO-REPLY
                       </Text>
                     </View>
@@ -317,13 +317,13 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                           styles.autodmCommentBubble,
                           {
                             backgroundColor: isDark ? '#252230' : '#ffffff',
-                            borderColor: isDark ? '#334155' : '#E9E6F2',
+                            borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                           },
                         ]}
                       >
                         <View style={styles.autodmBubbleAuthorRow}>
                           <Ionicons name="logo-instagram" size={12} color="#e1306c" />
-                          <Text style={[styles.autodmBubbleAuthor, { color: '#e1306c' }]}>
+                          <Text style={[styles.autodmBubbleAuthor, { color: '#6C55C5' }]}>
                             @{activeAutoDMAccount?.username || 'account'}
                           </Text>
                           <View style={styles.autodmBotTagPill}>
@@ -335,7 +335,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                         </Text>
                       </View>
                     ) : (
-                      <Text style={[styles.autodmEmptyStepText, { color: isDark ? '#64748b' : '#777383' }]}>
+                      <Text style={[styles.autodmEmptyStepText, { color: isDark ? '#696575' : '#ACA6BB' }]}>
                         No public reply configured (Instant DM only)
                       </Text>
                     )}
@@ -343,29 +343,29 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
 
                   {/* Connector Arrow */}
                   <View style={styles.autodmFunnelConnector}>
-                    <View style={[styles.autodmFunnelLine, { backgroundColor: isDark ? '#252230' : '#cbd5e1' }]} />
+                    <View style={[styles.autodmFunnelLine, { backgroundColor: isDark ? '#252230' : '#E9E6F2' }]} />
                     <View
                       style={[
                         styles.autodmFunnelBadge,
                         {
                           backgroundColor: isDark ? '#252230' : '#ffffff',
-                          borderColor: isDark ? '#334155' : '#cbd5e1',
+                          borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                         },
                       ]}
                     >
-                      <Ionicons name="arrow-down" size={11} color="#3b82f6" />
+                      <Ionicons name="arrow-down" size={11} color="#6C55C5" />
                       <Text style={styles.autodmFunnelBadgeText}>Instant DM Triggered</Text>
                     </View>
-                    <View style={[styles.autodmFunnelLine, { backgroundColor: isDark ? '#252230' : '#cbd5e1' }]} />
+                    <View style={[styles.autodmFunnelLine, { backgroundColor: isDark ? '#252230' : '#E9E6F2' }]} />
                   </View>
 
                   {/* Step 2: Private DM Flow */}
                   <View style={styles.autodmStepBlock}>
                     <View style={styles.autodmStepHeader}>
-                      <View style={[styles.autodmStepNumberBadge, { backgroundColor: '#3b82f6' }]}>
+                      <View style={[styles.autodmStepNumberBadge, { backgroundColor: '#6C55C5' }]}>
                         <Text style={styles.autodmStepNumberText}>2</Text>
                       </View>
-                      <Text style={[styles.autodmStepTitle, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                      <Text style={[styles.autodmStepTitle, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                         INSTAGRAM DM FUNNEL
                       </Text>
                     </View>
@@ -376,13 +376,13 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                           styles.autodmDMBubble,
                           {
                             backgroundColor: isDark ? '#252230' : '#ffffff',
-                            borderColor: isDark ? '#334155' : '#E9E6F2',
+                            borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                           },
                         ]}
                       >
                         <View style={styles.autodmBubbleAuthorRow}>
-                          <Ionicons name="paper-plane" size={12} color="#3b82f6" />
-                          <Text style={[styles.autodmBubbleAuthor, { color: '#3b82f6' }]}>
+                          <Ionicons name="paper-plane" size={12} color="#6C55C5" />
+                          <Text style={[styles.autodmBubbleAuthor, { color: '#6C55C5' }]}>
                             Direct Message Sequence
                           </Text>
                         </View>
@@ -401,7 +401,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                         {/* Node URL Button Preview */}
                         {buttonNodes.map((btn, bIdx) => (
                           <View key={bIdx} style={styles.autodmLinkBtnPreviewPill}>
-                            <Ionicons name="link" size={12} color="#3b82f6" />
+                            <Ionicons name="link" size={12} color="#6C55C5" />
                             <Text style={styles.autodmLinkBtnPreviewText}>
                               {btn.title || 'Open link'} ({btn.url})
                             </Text>
@@ -409,7 +409,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                         ))}
                       </View>
                     ) : (
-                      <Text style={[styles.autodmEmptyStepText, { color: isDark ? '#64748b' : '#777383' }]}>
+                      <Text style={[styles.autodmEmptyStepText, { color: isDark ? '#696575' : '#ACA6BB' }]}>
                         No DM sequence configured
                       </Text>
                     )}
@@ -421,13 +421,13 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                   style={[
                     styles.autodmCardTelemetryGrid,
                     {
-                      backgroundColor: isDark ? '#0b0f19' : '#F5F3FB',
+                      backgroundColor: isDark ? '#14131B' : '#F5F3FB',
                       borderColor: isDark ? '#252230' : '#E9E6F2',
                     },
                   ]}
                 >
                   <View style={styles.autodmCardTelemetryCol}>
-                    <Text style={[styles.autodmCardTelemetryNum, { color: '#3b82f6' }]}>
+                    <Text style={[styles.autodmCardTelemetryNum, { color: '#6C55C5' }]}>
                       {item.comments ?? 0}
                     </Text>
                     <Text style={styles.autodmCardTelemetryLabel}>Comments Replied</Text>
@@ -445,7 +445,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                     <Text style={styles.autodmCardTelemetryLabel}>Setup Followers</Text>
                   </View>
                   <View style={styles.autodmCardTelemetryCol}>
-                    <Text style={[styles.autodmCardTelemetryNum, { color: '#e1306c' }]}>
+                    <Text style={[styles.autodmCardTelemetryNum, { color: '#6C55C5' }]}>
                       {item.schedule_type ? '7 Days' : 'Active'}
                     </Text>
                     <Text style={styles.autodmCardTelemetryLabel}>Active Window</Text>
@@ -456,7 +456,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                 <View style={styles.autodmItemFooter}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Ionicons name="shield-checkmark" size={13} color="#16a34a" />
-                    <Text style={{ fontSize: 11, color: isDark ? '#777383' : '#64748b' }}>
+                    <Text style={{ fontSize: 11, color: isDark ? '#ACA6BB' : '#696575' }}>
                       Verified Graph API Automation
                     </Text>
                   </View>
@@ -469,7 +469,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                       paddingHorizontal: 8,
                       paddingVertical: 3,
                       borderRadius: 6,
-                      backgroundColor: item.is_active ? 'rgba(34, 197, 94, 0.12)' : isDark ? '#334155' : '#E9E6F2',
+                      backgroundColor: item.is_active ? 'rgba(34, 197, 94, 0.12)' : isDark ? '#2E2B3F' : '#E9E6F2',
                     }}
                   >
                     <View
@@ -477,14 +477,14 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                         width: 6,
                         height: 6,
                         borderRadius: 3,
-                        backgroundColor: item.is_active ? '#22c55e' : '#777383',
+                        backgroundColor: item.is_active ? '#22c55e' : '#ACA6BB',
                       }}
                     />
                     <Text
                       style={{
                         fontSize: 10,
                         fontWeight: '700',
-                        color: item.is_active ? '#22c55e' : isDark ? '#777383' : '#64748b',
+                        color: item.is_active ? '#22c55e' : isDark ? '#ACA6BB' : '#696575',
                       }}
                     >
                       {item.is_active ? 'Active' : 'Paused'}
@@ -508,11 +508,11 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
             },
           ]}
         >
-          <Ionicons name="flash-outline" size={38} color={isDark ? '#475569' : '#cbd5e1'} />
+          <Ionicons name="flash-outline" size={38} color={isDark ? '#696575' : '#E9E6F2'} />
           <Text style={[styles.emptyTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             No Automations Found
           </Text>
-          <Text style={[styles.emptyDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.emptyDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Create keyword triggers to automatically comment back and send instant Instagram DMs.
           </Text>
           <Pressable
@@ -520,7 +520,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               openSocialHandoff('new-automation');
             }}
-            style={[styles.primaryActionBtn, { backgroundColor: '#3b82f6', marginTop: 6 }]}
+            style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5', marginTop: 6 }]}
           >
             <Ionicons name="add" size={14} color="#ffffff" />
             <Text style={styles.primaryActionBtnText}>Create Automation</Text>
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   },
   autodmItemSubDate: {
     fontSize: 13,
-    color: '#716B7C',
+    color: '#696575',
     marginTop: 2,
   },
   autodmBadgesRow: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
@@ -634,13 +634,13 @@ const styles = StyleSheet.create({
   autodmTriggerPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#e1306c',
+    color: '#6C55C5',
   },
   autodmKeywordBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
@@ -648,12 +648,12 @@ const styles = StyleSheet.create({
   autodmKeywordBadgeHash: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#3b82f6',
+    color: '#6C55C5',
   },
   autodmKeywordBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#3b82f6',
+    color: '#6C55C5',
     textTransform: 'uppercase',
   },
   autodmMetaPill: {
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   autodmBotTagPill: {
-    backgroundColor: 'rgba(225, 48, 108, 0.12)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   autodmBotTag: {
     fontSize: 8,
     fontWeight: '900',
-    color: '#e1306c',
+    color: '#6C55C5',
   },
   autodmBubbleText: {
     fontSize: 12,
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
   autodmFunnelBadgeText: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#3b82f6',
+    color: '#6C55C5',
   },
   autodmDMBubble: {
     borderRadius: 10,
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#6C55C5',
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
@@ -783,14 +783,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+    backgroundColor: 'rgba(108, 85, 197, 0.08)',
     paddingVertical: 5,
     paddingHorizontal: 8,
     borderRadius: 6,
   },
   autodmLinkBtnPreviewText: {
     fontSize: 11,
-    color: '#3b82f6',
+    color: '#6C55C5',
     fontWeight: '600',
   },
   autodmCardTelemetryGrid: {
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     fontWeight: '800', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
   autodmCardTelemetryLabel: {
     fontSize: 9,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
   autodmItemFooter: {
     flexDirection: 'row',
@@ -845,7 +845,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

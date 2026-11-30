@@ -78,8 +78,8 @@ export async function openUrlInAppBrowser(url: string): Promise<boolean> {
   try {
     const result = await WebBrowser.openBrowserAsync(url, {
       presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
-      toolbarColor: '#121214',
-      controlsColor: '#EC4899',
+      toolbarColor: '#14131B',
+      controlsColor: '#6C55C5',
       showTitle: true,
       enableBarCollapsing: true,
     });
@@ -227,8 +227,8 @@ export async function openDirectSocialConnect(platform: string): Promise<{ compl
         console.warn('[SocialConnect] openAuthSessionAsync fallback to openBrowserAsync:', browserErr);
         await WebBrowser.openBrowserAsync(res.connectUrl, {
           presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
-          toolbarColor: '#121214',
-          controlsColor: '#EC4899',
+          toolbarColor: '#14131B',
+          controlsColor: '#6C55C5',
         });
         return { completed: true };
       }

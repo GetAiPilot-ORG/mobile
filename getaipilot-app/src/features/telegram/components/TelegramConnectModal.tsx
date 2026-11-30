@@ -202,7 +202,7 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                       {
                         backgroundColor: isDark ? '#252230' : '#F5F3FB',
                         color: isDark ? '#F5F3FB' : '#1C1A25',
-                        borderColor: isDark ? '#334155' : '#E9E6F2',
+                        borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                       },
                     ]}
                   />
@@ -237,7 +237,7 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                       {
                         backgroundColor: isDark ? '#252230' : '#F5F3FB',
                         color: isDark ? '#F5F3FB' : '#1C1A25',
-                        borderColor: isDark ? '#334155' : '#E9E6F2',
+                        borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                       },
                     ]}
                   />
@@ -272,7 +272,7 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                       {
                         backgroundColor: isDark ? '#252230' : '#F5F3FB',
                         color: isDark ? '#F5F3FB' : '#1C1A25',
-                        borderColor: isDark ? '#334155' : '#E9E6F2',
+                        borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                       },
                     ]}
                   />

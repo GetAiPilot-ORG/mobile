@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import {
   Alert,
   FlatList,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -38,7 +39,7 @@ interface SubManagerScreenProps {
     transactions: any[];
     pages: any[];
   };
-  onOpenModal: (key: TelegramToolKey) => void;
+  onOpenModal: (key: TelegramToolKey | 'sub_manager_create', payload?: any) => void;
   onRefresh: () => void;
 }
 
@@ -79,6 +80,15 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
   const filteredPages = (stats.pages || []).filter((pg) =>
     (pg.title || '').toLowerCase().includes(pageSearch.toLowerCase()) || (pg.slug || '').toLowerCase().includes(pageSearch.toLowerCase())
   );
+
+  const normalizePageUrl = (url?: string, slug?: string) => {
+    const raw = (url || '').trim();
+    if (raw) {
+      const fixedHost = raw.replace(/^https?:\/\/tg\.getaipilot\.in/i, 'https://getaipilot.in').replace(/^tg\.getaipilot\.in/i, 'https://getaipilot.in');
+      return /^https?:\/\//i.test(fixedHost) ? fixedHost : `https://${fixedHost}`;
+    }
+    return `https://getaipilot.in/p/${slug || ''}`;
+  };
 
   const handleCopyLink = async (url: string, id: string) => {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -276,7 +286,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
                         {page.title}
                       </Text>
                       <Text style={{ fontSize: 12, color: colors.primary, marginTop: 2 }} numberOfLines={1}>
-                        {page.displayUrl || page.url}
+                        {normalizePageUrl(page.url, page.slug).replace(/^https?:\/\//i, '')}
                       </Text>
                     </View>
                   </View>
@@ -306,14 +316,34 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: 6,
+                      gap: 5,
+                      backgroundColor: colors.primary,
+                      paddingVertical: 9,
+                      borderRadius: 10,
+                    }}
+                    onPress={() => {
+                      const targetUrl = normalizePageUrl(page.url, page.slug);
+                      Linking.openURL(targetUrl).catch(() => {});
+                    }}
+                  >
+                    <Ionicons name="open-outline" size={14} color="#FFFFFF" />
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFFFFF' }}>Open</Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
                       backgroundColor: colors.backgroundSecondary,
                       paddingVertical: 9,
                       borderRadius: 10,
                       borderWidth: 1,
                       borderColor: colors.cardBorder,
                     }}
-                    onPress={() => handleCopyLink(page.url, page.id)}
+                    onPress={() => handleCopyLink(normalizePageUrl(page.url, page.slug), page.id)}
                   >
                     <Ionicons name={copiedId === page.id ? 'checkmark' : 'copy-outline'} size={14} color={colors.text} />
                     <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>
@@ -327,14 +357,14 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: 6,
+                      gap: 5,
                       backgroundColor: colors.backgroundSecondary,
                       paddingVertical: 9,
                       borderRadius: 10,
                       borderWidth: 1,
                       borderColor: colors.cardBorder,
                     }}
-                    onPress={() => onOpenModal('sub_manager')}
+                    onPress={() => onOpenModal('sub_manager_create', page)}
                   >
                     <Ionicons name="create-outline" size={14} color={colors.text} />
                     <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Edit</Text>
@@ -370,7 +400,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
               <Text style={[styles.sectionTitle, txt]}>Financial Hub</Text>
             </View>
             {[
-              { label: 'Gross Sales', val: `₹${stats.grossSales}`, color: '#0284C7' },
+              { label: 'Gross Sales', val: `₹${stats.grossSales}`, color: '#6C55C5' },
               { label: 'Net Creator Share (90%)', val: `₹${stats.netCreatorShare}`, color: '#10B981' },
               { label: 'Available to Withdraw', val: `₹${stats.availableToWithdraw}`, color: '#10B981' },
               { label: '7-Day Rolling Hold', val: `₹${stats.rollingHold}`, color: '#F59E0B' },
@@ -412,8 +442,8 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
           {/* Transactions */}
           <View style={[styles.sectionCard, card]}>
             <View style={[styles.sectionHeader, { marginBottom: 10 }]}>
-              <View style={[styles.sectionIconCircle, { backgroundColor: 'rgba(2,132,199,0.12)' }]}>
-                <Ionicons name="receipt-outline" size={15} color="#0284C7" />
+              <View style={[styles.sectionIconCircle, { backgroundColor: 'rgba(108, 85, 197,0.12)' }]}>
+                <Ionicons name="receipt-outline" size={15} color="#6C55C5" />
               </View>
               <Text style={[styles.sectionTitle, txt]}>Transaction History</Text>
             </View>
@@ -543,7 +573,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
                     return (
                       <View style={[styles.chanCard, { backgroundColor: colors.backgroundSecondary }]}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                          <View style={[styles.chanAvatar, { backgroundColor: '#F0EEF8' }]}><Text style={[styles.chanAvatarText, { color: '#0284C7' }]}>{discTitle.charAt(0).toUpperCase()}</Text></View>
+                          <View style={[styles.chanAvatar, { backgroundColor: '#F0EEF8' }]}><Text style={[styles.chanAvatarText, { color: '#6C55C5' }]}>{discTitle.charAt(0).toUpperCase()}</Text></View>
                           <View style={{ flex: 1 }}>
                             <Text style={[styles.chanTitle, txt]}>{discTitle}</Text>
                             <Text style={styles.chanId}>ID: {disc.chat_id || disc.channel_id || 'N/A'} • {disc.members || 0} Members</Text>
@@ -584,7 +614,7 @@ const styles = StyleSheet.create({
   activeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16,185,129,0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 20 },
   dotGreen: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
   activeBadgeText: { fontSize: 10, fontWeight: '700', color: '#10B981' },
-  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#17171C', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   newBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   iconBtn: { width: 32, height: 32, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   metricsContainer: { width: '100%', alignSelf: 'stretch', gap: 10, marginBottom: 12 },
@@ -607,7 +637,7 @@ const styles = StyleSheet.create({
   launchItemText: { fontSize: 13, fontWeight: '600' },
   segBar: { flexDirection: 'row', borderRadius: 14, padding: 4, marginBottom: 14, borderWidth: 1 },
   segTab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 9, borderRadius: 10 },
-  segTabActive: { backgroundColor: '#0284C7' },
+  segTabActive: { backgroundColor: '#6C55C5' },
   segTabText: { fontSize: 11, fontWeight: '600' },
   segTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 9, borderWidth: 0, flex: 1 , minHeight: 48 },
@@ -624,11 +654,11 @@ const styles = StyleSheet.create({
   pageStatusInactive: { backgroundColor: 'rgba(148,163,184,0.12)' },
   pageStatusText: { fontSize: 9.5, fontWeight: '700' },
   pageTitle: { fontSize: 13, fontWeight: '700', marginTop: 4 },
-  pageUrl: { fontSize: 10, color: '#0284C7', marginTop: 2 },
+  pageUrl: { fontSize: 10, color: '#6C55C5', marginTop: 2 },
   pageActionRow: { flexDirection: 'row', gap: 6, marginTop: 10 },
-  pageActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(2,132,199,0.1)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8 },
-  pageActionBtnText: { color: '#0284C7', fontSize: 11, fontWeight: '700' },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#17171C', borderRadius: 28, paddingVertical: 13 , minHeight: 44 , shadowOpacity: 0 },
+  pageActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8 },
+  pageActionBtnText: { color: '#6C55C5', fontSize: 11, fontWeight: '700' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 28, paddingVertical: 13 , minHeight: 44 , shadowOpacity: 0 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   sectionCard: { padding: 14, borderRadius: 24, borderWidth: 0, shadowOpacity: 0 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
@@ -644,7 +674,7 @@ const styles = StyleSheet.create({
   filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
   filterPillLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   filterPillDark: { backgroundColor: '#121212', borderColor: '#27272A' },
-  filterPillActive: { backgroundColor: '#0284C7', borderColor: '#0284C7' },
+  filterPillActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   filterPillText: { fontSize: 12, fontWeight: '600' },
   filterPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
   txnRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 10, marginBottom: 6 },
@@ -658,11 +688,11 @@ const styles = StyleSheet.create({
   txnStatusPending: { backgroundColor: 'rgba(245,158,11,0.12)' },
   txnStatusText: { fontSize: 9, fontWeight: '800', color: '#10B981' },
   chanTab: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
-  chanTabActive: { backgroundColor: '#0284C7' },
+  chanTabActive: { backgroundColor: '#6C55C5' },
   chanTabText: { fontSize: 12, fontWeight: '600' },
   chanTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
   chanCard: { padding: 12, borderRadius: 24, borderWidth: 0, shadowOpacity: 0 },
-  chanAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#0284C7', alignItems: 'center', justifyContent: 'center' },
+  chanAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#6C55C5', alignItems: 'center', justifyContent: 'center' },
   chanAvatarText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
   chanTitle: { fontSize: 13, fontWeight: '700' },
   chanId: { fontSize: 10, color: '#64748B', marginTop: 1 },
@@ -670,6 +700,6 @@ const styles = StyleSheet.create({
   botActiveBadgeText: { fontSize: 10, fontWeight: '700', color: '#10B981' },
   chanActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, borderWidth: 1 },
   chanActionBtnText: { fontSize: 11, fontWeight: '600' },
-  createPageBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0284C7', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, marginLeft: 'auto' },
+  createPageBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, marginLeft: 'auto' },
   createPageBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 });

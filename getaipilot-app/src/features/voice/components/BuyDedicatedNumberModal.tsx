@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { useTheme, getColors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -78,7 +79,7 @@ export const BuyDedicatedNumberModal: React.FC<
               Get Dedicated Number
             </Text>
             <Text style={styles.headerSubtitle}>
-              Enterprise Voice Caller ID • ₹1,499/month
+              Enterprise Voice Caller ID � ?1,499/month
             </Text>
           </View>
           <Pressable
@@ -91,7 +92,7 @@ export const BuyDedicatedNumberModal: React.FC<
             <Ionicons
               name="close"
               size={20}
-              color={isDark ? "#FFFFFF" : "#000000"}
+              color={isDark ? "#F0EEF8" : "#202027"}
             />
           </Pressable>
         </View>
@@ -121,7 +122,7 @@ export const BuyDedicatedNumberModal: React.FC<
                 <Text style={styles.proPillText}>EXCLUSIVE CALLER ID</Text>
               </View>
               <Text style={styles.priceTag}>
-                ₹1,499<Text style={styles.periodText}>/mo</Text>
+                ?1,499<Text style={styles.periodText}>/mo</Text>
               </Text>
             </View>
             <Text style={[styles.pricingTitle, isDark && styles.textDark]}>
@@ -247,7 +248,7 @@ export const BuyDedicatedNumberModal: React.FC<
               <>
                 <Ionicons name="card" size={18} color="#FFFFFF" />
                 <Text style={styles.claimBtnText}>
-                  Claim Number (₹1,499/mo)
+                  Claim Number (?1,499/mo)
                 </Text>
               </>
             )}
@@ -260,22 +261,22 @@ export const BuyDedicatedNumberModal: React.FC<
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  containerLight: { backgroundColor: "#F7F7F8" },
-  containerDark: { backgroundColor: "#000000" },
+  containerLight: { backgroundColor: "#F5F3FB" },
+  containerDark: { backgroundColor: "#14131B" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: Platform.OS === 'android' ? 38 : 16,
     paddingBottom: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E5E5EA" },
-  headerDark: { backgroundColor: "#252230", borderBottomColor: "#3A3549" },
-  headerTitle: { fontSize: 28, fontWeight: '500', color: "#000000" , lineHeight: 36 , letterSpacing: -0.5 },
+  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E9E6F2" },
+  headerDark: { backgroundColor: "#252230", borderBottomColor: "#2E2B3F" },
+  headerTitle: { fontSize: 20, fontWeight: '700', lineHeight: 26, letterSpacing: -0.3 },
   headerSubtitle: { fontSize: 13, color: "#65656B", marginTop: 2 },
-  textDark: { color: "#F7F7F8" },
+  textDark: { color: "#F0EEF8" },
   closeBtn: {
     width: 32,
     height: 32,
@@ -283,8 +284,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  closeBtnLight: { backgroundColor: "#E5E5EA" },
-  closeBtnDark: { backgroundColor: "#3A3549" },
+  closeBtnLight: { backgroundColor: "#E9E6F2" },
+  closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
   errorBanner: {
@@ -300,8 +301,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     borderWidth: 0, shadowOpacity: 0 },
-  pricingCardLight: { backgroundColor: "#FFFFFF", borderColor: "#E5E5EA" },
-  pricingCardDark: { backgroundColor: "#252230", borderColor: "#3A3549" },
+  pricingCardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
+  pricingCardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   badgeRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -350,8 +351,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1.5,
   },
-  numberOptionLight: { backgroundColor: "#FFFFFF", borderColor: "#E5E5EA" },
-  numberOptionDark: { backgroundColor: "#252230", borderColor: "#3A3549" },
+  numberOptionLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
+  numberOptionDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   numberOptionSelected: {
     borderColor: "#6D3CF5",
     backgroundColor: "rgba(109, 60, 245, 0.08)",

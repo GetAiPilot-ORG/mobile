@@ -12,8 +12,8 @@ interface DealCardProps {
 }
 
 const STAGE_CONFIG: Record<DealStage, { label: string; color: string; bg: string }> = {
-  lead: { label: 'Lead', color: '#6B7280', bg: 'rgba(156, 163, 175, 0.15)' },
-  qualified: { label: 'Qualified', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)' },
+  lead: { label: 'Lead', color: '#696575', bg: 'rgba(156, 163, 175, 0.15)' },
+  qualified: { label: 'Qualified', color: '#6C55C5', bg: 'rgba(59, 130, 246, 0.15)' },
   proposal: { label: 'Proposal', color: '#D97706', bg: 'rgba(245, 158, 11, 0.15)' },
   negotiation: { label: 'Negotiation', color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.15)' },
   closed_won: { label: 'Closed Won', color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)' },

@@ -11,7 +11,7 @@ interface ActivityTimelineItemProps {
 
 const TYPE_CONFIG: Partial<Record<ActivityType, { icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }>> = {
   call: { icon: 'call', color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)' },
-  email: { icon: 'mail', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)' },
+  email: { icon: 'mail', color: '#6C55C5', bg: 'rgba(59, 130, 246, 0.15)' },
   meeting: { icon: 'calendar', color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.15)' },
   note: { icon: 'document-text', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.15)' },
   task: { icon: 'checkbox', color: '#6366F1', bg: 'rgba(99, 102, 241, 0.15)' },

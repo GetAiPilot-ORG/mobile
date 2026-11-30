@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   Alert,
+  Platform,
 } from "react-native";
 import { useTheme, getColors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -84,7 +85,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
               {contact.name}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {contact.company || "Direct Contact"} â€¢ Added{" "}
+              {contact.company || "Direct Contact"} • Added{" "}
               {contact.created_at
                 ? new Date(contact.created_at).toLocaleDateString()
                 : "Recently"}
@@ -100,7 +101,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
             <Ionicons
               name="close"
               size={20}
-              color={isDark ? "#FFFFFF" : "#000000"}
+              color={isDark ? "#F0EEF8" : "#202027"}
             />
           </Pressable>
         </View>
@@ -191,7 +192,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                 <Ionicons
                   name="create-outline"
                   size={16}
-                  color={isDark ? "#FFFFFF" : "#000000"}
+                  color={isDark ? "#F0EEF8" : "#202027"}
                 />
                 <Text style={[styles.actionBtnText, isDark && styles.textDark]}>
                   Edit
@@ -215,7 +216,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
             style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}
           >
             <View style={styles.sectionHeaderRow}>
-              <Ionicons name="rocket-outline" size={16} color="#0A84FF" />
+              <Ionicons name="rocket-outline" size={16} color="#8B5CF6" />
               <Text style={styles.sectionTitle}>CAMPAIGN PARTICIPATION</Text>
             </View>
 
@@ -230,7 +231,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                         {camp.name}
                       </Text>
                       <Text style={styles.historyMeta}>
-                        {camp.date} â€¢ Duration: {camp.duration}
+                        {camp.date} • Duration: {camp.duration}
                       </Text>
                     </View>
                     <View style={styles.badgeSuccess}>
@@ -284,7 +285,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                         {cl.assistant}
                       </Text>
                       <Text style={styles.historyMeta}>
-                        {cl.time} â€¢ {cl.duration}
+                        {cl.time} • {cl.duration}
                       </Text>
                     </View>
                     <Ionicons
@@ -324,22 +325,22 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  containerLight: { backgroundColor: "#F7F7F8" },
-  containerDark: { backgroundColor: "#000000" },
+  containerLight: { backgroundColor: "#F5F3FB" },
+  containerDark: { backgroundColor: "#14131B" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: Platform.OS === 'android' ? 38 : 16,
     paddingBottom: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E5E5EA" },
-  headerDark: { backgroundColor: "#252230", borderBottomColor: "#3A3549" },
-  headerTitle: { fontSize: 28, fontWeight: '500', color: "#000000" , lineHeight: 36 , letterSpacing: -0.5 },
+  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E9E6F2" },
+  headerDark: { backgroundColor: "#252230", borderBottomColor: "#2E2B3F" },
+  headerTitle: { fontSize: 20, fontWeight: '700', lineHeight: 26, letterSpacing: -0.3 },
   headerSubtitle: { fontSize: 13, color: "#65656B", marginTop: 2 },
-  textDark: { color: "#F7F7F8" },
+  textDark: { color: "#F0EEF8" },
   closeBtn: {
     width: 32,
     height: 32,
@@ -347,13 +348,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  closeBtnLight: { backgroundColor: "#E5E5EA" },
-  closeBtnDark: { backgroundColor: "#3A3549" },
+  closeBtnLight: { backgroundColor: "#E9E6F2" },
+  closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
   card: { borderRadius: 24, padding: 16, borderWidth: 0, shadowOpacity: 0 },
-  cardLight: { backgroundColor: "#FFFFFF", borderColor: "#E5E5EA" },
-  cardDark: { backgroundColor: "#252230", borderColor: "#3A3549" },
+  cardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
+  cardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   contactHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarBox: {
     width: 46,
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   notesBoxLight: { backgroundColor: "#F0EEF8" },
-  notesBoxDark: { backgroundColor: "#3A3549" },
+  notesBoxDark: { backgroundColor: "#2E2B3F" },
   notesText: {
     fontSize: 12,
     color: "#65656B",
@@ -382,8 +383,8 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   divider: { height: 1, marginVertical: 12 },
-  dividerLight: { backgroundColor: "#E5E5EA" },
-  dividerDark: { backgroundColor: "#3A3549" },
+  dividerLight: { backgroundColor: "#E9E6F2" },
+  dividerDark: { backgroundColor: "#2E2B3F" },
   actionsBar: { flexDirection: "row", gap: 8 },
   primaryActionBtn: {
     flex: 1,
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   actionIconBtn: {
     flexDirection: "row",
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
     borderColor: "#CBD5E1",
   },
   btnDark: {
-    backgroundColor: "#3A3549",
+    backgroundColor: "#2E2B3F",
     borderWidth: 1,
     borderColor: "#3A3A3C",
   },

@@ -65,7 +65,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const queryClient = useQueryClient();
-  const messagesScrollRef = useRef<ScrollView>(null);
+  const messagesScrollRef = useRef<any>(null);
 
   // Filter & Search states
   const [selectedPlatform, setSelectedPlatform] = useState<'all' | 'instagram' | 'facebook'>(defaultPlatform);
@@ -274,7 +274,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 Social Inbox
               </Text>
             </View>
-            <Text style={[styles.tabSubheading, { color: isDark ? '#777383' : '#64748b' }]}>
+            <Text style={[styles.tabSubheading, { color: isDark ? '#ACA6BB' : '#696575' }]}>
               Instagram Direct Messages, Comments & Customer Inquiries
             </Text>
           </View>
@@ -293,7 +293,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               <Ionicons
                 name={convsRefetching ? 'sync' : 'refresh'}
                 size={16}
-                color={isDark ? '#cbd5e1' : '#475569'}
+                color={isDark ? '#E9E6F2' : '#696575'}
               />
             </Pressable>
 
@@ -305,7 +305,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           <View
             style={[
               styles.statPill,
-              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#334155' : '#E9E6F2' },
+              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
             ]}
           >
             <Text style={[styles.statNum, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>{totalCount}</Text>
@@ -317,7 +317,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               styles.statPill,
               {
                 backgroundColor: unreadCount > 0 ? 'rgba(244, 63, 94, 0.12)' : isDark ? '#252230' : '#F5F3FB',
-                borderColor: unreadCount > 0 ? '#f43f5e' : isDark ? '#334155' : '#E9E6F2',
+                borderColor: unreadCount > 0 ? '#f43f5e' : isDark ? '#2E2B3F' : '#E9E6F2',
               },
             ]}
           >
@@ -330,7 +330,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           <View
             style={[
               styles.statPill,
-              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#334155' : '#E9E6F2' },
+              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
             ]}
           >
             <Text style={[styles.statNum, { color: '#22c55e' }]}>{repliedCount}</Text>
@@ -350,14 +350,14 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'all'
-                ? [styles.channelChipActive, { backgroundColor: '#e1306c' }]
+                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="chatbubbles"
               size={14}
-              color={selectedPlatform === 'all' ? '#ffffff' : isDark ? '#777383' : '#64748b'}
+              color={selectedPlatform === 'all' ? '#ffffff' : isDark ? '#ACA6BB' : '#696575'}
             />
             <Text
               style={[
@@ -377,7 +377,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'instagram'
-                ? [styles.channelChipActive, { backgroundColor: '#e1306c' }]
+                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
@@ -440,21 +440,21 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             styles.searchInputBox,
             {
               backgroundColor: isDark ? '#252230' : '#F5F3FB',
-              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
             },
           ]}
         >
-          <Ionicons name="search" size={15} color={isDark ? '#777383' : '#64748b'} />
+          <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
           <TextInput
             style={[styles.searchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
             placeholder="Search by username, handle or message..."
-            placeholderTextColor={isDark ? '#64748b' : '#777383'}
+            placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {Boolean(searchQuery) && (
             <Pressable onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color={isDark ? '#777383' : '#64748b'} />
+              <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           )}
         </View>
@@ -473,11 +473,11 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                   styles.statusChip,
                   {
                     backgroundColor: isSelected
-                      ? 'rgba(225, 48, 108, 0.14)'
+                      ? 'rgba(108, 85, 197, 0.14)'
                       : isDark
                         ? '#252230'
                         : '#F0EEF8',
-                    borderColor: isSelected ? '#e1306c' : 'transparent',
+                    borderColor: isSelected ? '#6C55C5' : 'transparent',
                   },
                 ]}
               >
@@ -485,7 +485,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                   style={[
                     styles.statusChipText,
                     {
-                      color: isSelected ? '#e1306c' : isDark ? '#777383' : '#64748b',
+                      color: isSelected ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575',
                       fontWeight: isSelected ? '700' : '500',
                     },
                   ]}
@@ -501,8 +501,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       {/* 4. Conversations List */}
       {convsLoading && conversations.length === 0 ? (
         <View style={styles.loadingCenter}>
-          <ActivityIndicator size="large" color="#e1306c" />
-          <Text style={[styles.loadingText, { color: isDark ? '#777383' : '#64748b' }]}>
+          <ActivityIndicator size="large" color="#6C55C5" />
+          <Text style={[styles.loadingText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Loading inbox conversations from social channels...
           </Text>
         </View>
@@ -516,11 +516,11 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             },
           ]}
         >
-          <Ionicons name="chatbubble-ellipses-outline" size={44} color={isDark ? '#475569' : '#cbd5e1'} />
+          <Ionicons name="chatbubble-ellipses-outline" size={44} color={isDark ? '#696575' : '#E9E6F2'} />
           <Text style={[styles.emptyTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             No Conversations Found
           </Text>
-          <Text style={[styles.emptyDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.emptyDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             {searchQuery
               ? `No messages matched "${searchQuery}".`
               : 'Direct messages and comments across connected accounts will appear here.'}
@@ -552,7 +552,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                   {
                     backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                     borderColor: conv.unread
-                      ? '#e1306c'
+                      ? '#6C55C5'
                       : isDark
                         ? '#252230'
                         : '#E9E6F2',
@@ -562,28 +562,30 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               >
                 {/* Avatar with Platform Pill */}
                 <View style={styles.avatarContainer}>
-                  {conv.authorAvatar ? (
-                    <Image source={{ uri: conv.authorAvatar }} style={styles.avatarImg} />
-                  ) : (
-                    <View
+                  <View
+                    style={[
+                      styles.avatarFallback,
+                      {
+                        backgroundColor: isInstagram
+                          ? 'rgba(108, 85, 197, 0.16)'
+                          : 'rgba(24, 119, 242, 0.16)',
+                      },
+                    ]}
+                  >
+                    <Text
                       style={[
-                        styles.avatarFallback,
-                        {
-                          backgroundColor: isInstagram
-                            ? 'rgba(225, 48, 108, 0.16)'
-                            : 'rgba(24, 119, 242, 0.16)',
-                        },
+                        styles.avatarInitial,
+                        { color: isInstagram ? '#e1306c' : '#1877f2' },
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.avatarInitial,
-                          { color: isInstagram ? '#e1306c' : '#1877f2' },
-                        ]}
-                      >
-                        {author.charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
+                      {author.charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
+                  {typeof conv.authorAvatar === 'string' && conv.authorAvatar.length > 0 && (
+                    <Image
+                      source={{ uri: conv.authorAvatar }}
+                      style={[styles.avatarImg, { position: 'absolute', top: 0, left: 0 }]}
+                    />
                   )}
 
                   <View
@@ -622,7 +624,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     </Text>
                     {conv.accountName && (
                       <Text style={styles.convAccountTag} numberOfLines={1}>
-                        â€¢ via {conv.accountName}
+                        • via {conv.accountName}
                       </Text>
                     )}
                   </View>
@@ -630,7 +632,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                   <Text
                     style={[
                       styles.previewText,
-                      { color: isDark ? '#cbd5e1' : '#475569' },
+                      { color: isDark ? '#E9E6F2' : '#696575' },
                       conv.unread ? { color: isDark ? '#ffffff' : '#1C1A25', fontWeight: '600' } : null,
                     ]}
                     numberOfLines={2}
@@ -667,7 +669,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 <Ionicons
                   name="chevron-forward"
                   size={18}
-                  color={isDark ? '#475569' : '#cbd5e1'}
+                  color={isDark ? '#696575' : '#E9E6F2'}
                   style={{ alignSelf: 'center' }}
                 />
               </Pressable>
@@ -684,7 +686,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={[styles.modalContainer, { backgroundColor: isDark ? '#0f172a' : '#f8fafc' }]}
+          style={[styles.modalContainer, { backgroundColor: isDark ? '#14131B' : '#F5F3FB' }]}
         >
           {/* Modal Header */}
           <View
@@ -712,7 +714,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                       borderRadius: 19,
                       backgroundColor:
                         (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                          ? 'rgba(225, 48, 108, 0.16)'
+                          ? 'rgba(108, 85, 197, 0.16)'
                           : 'rgba(24, 119, 242, 0.16)',
                     },
                   ]}
@@ -724,7 +726,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                         fontSize: 14,
                         color:
                           (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                            ? '#e1306c'
+                            ? '#6C55C5'
                             : '#1877f2',
                       },
                     ]}
@@ -742,12 +744,12 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                   {selectedConversation?.authorName || 'Social Contact'}
                 </Text>
                 <Text
-                  style={[styles.modalSub, { color: isDark ? '#777383' : '#64748b' }]}
+                  style={[styles.modalSub, { color: isDark ? '#ACA6BB' : '#696575' }]}
                   numberOfLines={1}
                 >
                   {selectedConversation?.authorHandle ||
                     (selectedConversation?.platform === 'instagram' ? '@instagram' : '@facebook')}
-                  {selectedConversation?.accountName ? ` â€¢ via ${selectedConversation.accountName}` : ''}
+                  {selectedConversation?.accountName ? ` • via ${selectedConversation.accountName}` : ''}
                 </Text>
               </View>
             </View>
@@ -787,20 +789,20 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 size={13}
                 color={
                   (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                    ? '#e1306c'
+                    ? '#6C55C5'
                     : '#1877f2'
                 }
               />
               <Text style={styles.threadMetaText}>
-                Encrypted social thread â€¢{' '}
+                Encrypted social thread •{' '}
                 {selectedConversation?.platform === 'instagram' ? 'Instagram Direct' : 'Facebook Messenger'}
               </Text>
             </View>
 
             {messagesLoading && messages.length === 0 ? (
               <View style={{ paddingVertical: 40, alignItems: 'center', gap: 10 }}>
-                <ActivityIndicator size="small" color="#e1306c" />
-                <Text style={{ fontSize: 13, color: isDark ? '#777383' : '#64748b' }}>
+                <ActivityIndicator size="small" color="#6C55C5" />
+                <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
                   Loading message history...
                 </Text>
               </View>
@@ -819,14 +821,14 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     <Text style={[styles.bubbleText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       {selectedConversation.text}
                     </Text>
-                    <Text style={[styles.bubbleTime, { color: isDark ? '#777383' : '#94a3b8' }]}>
+                    <Text style={[styles.bubbleTime, { color: isDark ? '#ACA6BB' : '#ACA6BB' }]}>
                       {formatMessageTime(selectedConversation?.createdAt)}
                     </Text>
                   </View>
                 </View>
               ) : (
                 <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 13, color: isDark ? '#777383' : '#64748b' }}>
+                  <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
                     No messages in this conversation yet
                   </Text>
                 </View>
@@ -868,7 +870,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                         <Text
                           style={[
                             styles.bubbleTime,
-                            { color: isOutbound ? 'rgba(255, 255, 255, 0.75)' : isDark ? '#777383' : '#94a3b8' },
+                            { color: isOutbound ? 'rgba(255, 255, 255, 0.75)' : isDark ? '#ACA6BB' : '#ACA6BB' },
                           ]}
                         >
                           {formatMessageTime(msg.createdAt)}
@@ -902,7 +904,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     },
                   ]}
                 >
-                  <Text style={[styles.quickReplyText, { color: isDark ? '#F5F3FB' : '#475569' }]}>
+                  <Text style={[styles.quickReplyText, { color: isDark ? '#F5F3FB' : '#696575' }]}>
                     {reply}
                   </Text>
                 </Pressable>
@@ -926,11 +928,11 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 {
                   backgroundColor: isDark ? '#252230' : '#F5F3FB',
                   color: isDark ? '#F5F3FB' : '#1C1A25',
-                  borderColor: isDark ? '#334155' : '#E9E6F2',
+                  borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                 },
               ]}
               placeholder={`Reply to ${selectedConversation?.authorHandle || 'contact'}...`}
-              placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
+              placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
               value={replyText}
               onChangeText={setReplyText}
               multiline
@@ -944,7 +946,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 styles.sendBtn,
                 {
                   opacity: !replyText.trim() || sendReplyMutation.isPending ? 0.5 : 1,
-                  backgroundColor: '#e1306c',
+                  backgroundColor: '#6C55C5',
                 },
               ]}
             >
@@ -966,10 +968,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headerCard: {
-    padding: 0,
-    borderRadius: 24,
-    borderWidth: 0,
-    gap: 14, shadowOpacity: 0, backgroundColor: 'transparent' , marginBottom: 24 },
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 14,
+  },
   headerTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1015,12 +1018,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 8,
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   channelsBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#e1306c',
+    color: '#6C55C5',
   },
   statsRow: {
     flexDirection: 'row',
@@ -1040,7 +1043,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
     fontWeight: '600',
   },
@@ -1125,25 +1128,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   clearSearchBtnText: {
     fontSize: 12,
-    color: '#e1306c',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   conversationsList: {
     gap: 10,
+    paddingBottom: 110,
   },
   convCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     padding: 14,
-    borderRadius: 24,
-    borderWidth: 0,
-    gap: 12, shadowOpacity: 0 },
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 12,
+  },
   avatarContainer: {
     position: 'relative',
+    width: 44,
+    height: 44,
+    flexShrink: 0,
   },
   avatarImg: {
     width: 44,
@@ -1189,7 +1197,7 @@ const styles = StyleSheet.create({
   },
   convTimeText: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginLeft: 6,
   },
   convHandleRow: {
@@ -1200,12 +1208,12 @@ const styles = StyleSheet.create({
   },
   convHandleText: {
     fontSize: 11,
-    color: '#e1306c',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   convAccountTag: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginLeft: 4,
   },
   previewText: {
@@ -1261,7 +1269,7 @@ const styles = StyleSheet.create({
   openPillText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#64748b',
+    color: '#696575',
   },
   starredPill: {
     paddingHorizontal: 5,
@@ -1341,7 +1349,7 @@ const styles = StyleSheet.create({
   },
   threadMetaText: {
     fontSize: 13,
-    color: '#716B7C',
+    color: '#696575',
     fontWeight: '600',
   },
   sampleChatBubbleWrap: {
@@ -1366,7 +1374,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   outboundBubble: {
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     borderTopRightRadius: 4,
   },
   bubbleText: {

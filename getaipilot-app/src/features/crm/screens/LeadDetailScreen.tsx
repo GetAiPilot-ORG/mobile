@@ -36,13 +36,13 @@ interface LeadDetailScreenProps {
 }
 
 const STATUS_CONFIG: Partial<Record<ContactStatus, { label: string; bg: string; text: string; dot: string }>> = {
-  lead: { label: 'New Lead', bg: 'rgba(59, 130, 246, 0.15)', text: '#3B82F6', dot: '#3B82F6' },
+  lead: { label: 'New Lead', bg: 'rgba(59, 130, 246, 0.15)', text: '#6C55C5', dot: '#6C55C5' },
   prospect: { label: 'Prospect', bg: 'rgba(245, 158, 11, 0.15)', text: '#D97706', dot: '#F59E0B' },
   customer: { label: 'Customer', bg: 'rgba(16, 185, 129, 0.15)', text: '#059669', dot: '#10B981' },
   churned: { label: 'Churned', bg: 'rgba(239, 68, 68, 0.15)', text: '#DC2626', dot: '#EF4444' },
-  open: { label: 'Open', bg: 'rgba(59, 130, 246, 0.15)', text: '#3B82F6', dot: '#3B82F6' },
+  open: { label: 'Open', bg: 'rgba(59, 130, 246, 0.15)', text: '#6C55C5', dot: '#6C55C5' },
   active: { label: 'Active', bg: 'rgba(16, 185, 129, 0.15)', text: '#059669', dot: '#10B981' },
-  archived: { label: 'Archived', bg: 'rgba(156, 163, 175, 0.15)', text: '#6B7280', dot: '#6B7280' },
+  archived: { label: 'Archived', bg: 'rgba(156, 163, 175, 0.15)', text: '#696575', dot: '#696575' },
 };
 
 const PIPELINE_STEPS: Array<{ key: DealStage; label: string }> = [
@@ -203,7 +203,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
       {/* Top Header */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <Pressable
-          style={[styles.iconBtn, { backgroundColor: colors.background }]}
+          style={[styles.iconBtn, { backgroundColor: colors.surface }]}
           onPress={onBack}
           hitSlop={8}
         >
@@ -213,7 +213,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
           {lead.name || `${lead.first_name} ${lead.last_name}`}
         </Text>
         <Pressable
-          style={[styles.iconBtn, { backgroundColor: colors.background }]}
+          style={[styles.iconBtn, { backgroundColor: colors.surface }]}
           onPress={handleDelete}
           hitSlop={8}
         >
@@ -225,7 +225,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
         {/* Profile Card */}
         <View style={[styles.profileCard, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.profileRow}>
-            <View style={[styles.avatar, { backgroundColor: colors.background }]}>
+            <View style={[styles.avatar, { backgroundColor: colors.surfaceSecondary }]}>
               <Text style={styles.avatarText}>
                 {(lead.first_name?.[0] || 'L').toUpperCase()}
                 {(lead.last_name?.[0] || '').toUpperCase()}
@@ -238,7 +238,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
                   {lead.name || `${lead.first_name} ${lead.last_name}`}
                 </Text>
                 {totalContactDealValue > 0 && (
-                  <View style={[styles.dealValBadge, { backgroundColor: colors.background }]}>
+                  <View style={[styles.dealValBadge, { backgroundColor: colors.surfaceSecondary }]}>
                     <Text style={styles.dealValBadgeText}>
                       ₹{(totalContactDealValue / 100000).toFixed(1)}L
                     </Text>
@@ -259,8 +259,8 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
                   const cfg = STATUS_CONFIG[s] || {
                     label: s,
                     bg: 'rgba(59, 130, 246, 0.15)',
-                    text: '#3B82F6',
-                    dot: '#3B82F6',
+                    text: '#6C55C5',
+                    dot: '#6C55C5',
                   };
                   return (
                     <Pressable
@@ -339,7 +339,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
             disabled={!lead.email}
           >
             <View style={[styles.touchpointIconCircle, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-              <Ionicons name="mail" size={20} color="#3B82F6" />
+              <Ionicons name="mail" size={20} color="#6C55C5" />
             </View>
             <Text style={[styles.touchpointLabel, { color: colors.text }]}>Email</Text>
             <Text style={[styles.touchpointSub, { color: colors.textMuted }]}>
@@ -411,7 +411,7 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
                     <Text
                       style={[
                         styles.stepLabel,
-                        isCurrent && { color: '#3B82F6', fontWeight: '700' },
+                        isCurrent && { color: '#6C55C5', fontWeight: '700' },
                         isPast && { color: colors.text },
                         !isPast && !isCurrent && { color: colors.textMuted },
                       ]}
@@ -743,8 +743,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardDark: {
-    backgroundColor: '#181A20',
-    borderColor: '#262A34',
+    backgroundColor: '#1C1A25',
+    borderColor: '#2E2B3F',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
     marginRight: 14,
   },
   avatarText: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontSize: 18,
     fontWeight: '700',
   },
@@ -878,7 +878,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   stepperStageCurrent: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -904,15 +904,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   stepCircleCurrent: {
-    backgroundColor: '#3B82F6',
-    shadowColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
+    shadowColor: '#6C55C5',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 4,
     elevation: 3,
   },
   stepCircleFutureDark: {
-    backgroundColor: '#262A34',
+    backgroundColor: '#252230',
   },
   stepCircleFutureLight: {
     backgroundColor: '#E9E6F2',
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   stepLineFutureDark: {
-    backgroundColor: '#262A34',
+    backgroundColor: '#252230',
   },
   stepLineFutureLight: {
     backgroundColor: '#E9E6F2',
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   navTabItemSelected: {
-    borderBottomColor: '#3B82F6',
+    borderBottomColor: '#6C55C5',
   },
   navTabText: {
     fontSize: 14,
@@ -1086,7 +1086,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   subHeaderBtnText: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1117,7 +1117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   quickNoteSendBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
     width: 32,
     height: 32,
     borderRadius: 8,

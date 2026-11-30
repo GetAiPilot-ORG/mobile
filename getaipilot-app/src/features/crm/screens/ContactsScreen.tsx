@@ -39,7 +39,7 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({ onSelectContact,
   const contacts = data?.contacts || [];
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
@@ -110,9 +110,11 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({ onSelectContact,
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              onRefresh={() => {
+                void refetch();
+              }}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
         />
@@ -157,9 +159,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   backBtn: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#1E2028',
+    padding: 8,
+    borderRadius: 12,
   },
   title: {
     fontSize: 28,
@@ -173,8 +174,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
-    paddingHorizontal: 12,
+    backgroundColor: '#6C55C5',
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   addBtnText: {

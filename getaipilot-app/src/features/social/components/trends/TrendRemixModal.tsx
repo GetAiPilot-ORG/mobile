@@ -167,7 +167,7 @@ function buildFallbackTrendRemix(post: TrendItem): TrendRemixData {
     reel_script: {
       title: shortTitle,
       estimated_duration: '30-45s',
-      hook: `0-3s (On-screen bold text + fast cut): "${shortTitle}" â€” here is why this is blowing up right now.`,
+      hook: `0-3s (On-screen bold text + fast cut): "${shortTitle}" — here is why this is blowing up right now.`,
       body_points: [
         `The Signal: What triggered this spike in ${topicLabel} (${post.creator ? `spotted via ${post.creator}` : `trending on ${platformLabel}`}).`,
         `The Breakdown: Explain the 1 core reason your audience should pay attention and what mistake to avoid.`,
@@ -188,13 +188,13 @@ function buildFallbackTrendRemix(post: TrendItem): TrendRemixData {
       topic: `${topicLabel}: ${shortTitle}`,
       slides: [
         { slide: 1, heading: 'Hook Slide', text: shortTitle },
-        { slide: 2, heading: 'The Context', text: `Trending on ${platformLabel} â€” why creators in ${topicLabel} are watching this closely.` },
+        { slide: 2, heading: 'The Context', text: `Trending on ${platformLabel} — why creators in ${topicLabel} are watching this closely.` },
         { slide: 3, heading: 'Key Insight', text: 'Break down the core lesson in plain language so viewers can grasp it in 3 seconds.' },
         { slide: 4, heading: 'How to Apply', text: `Use this angle in a Reel, Carousel, or Story tailored to your ${topicLabel} audience.` },
         { slide: 5, heading: 'Save & Share', text: 'Bookmark this blueprint for your weekly content batch.' },
       ],
     },
-    ready_to_post_caption: `${cleanTitle}\n\nWhy this is catching attention in ${topicLabel}:\nâ€¢ Clear hook in the first 2 seconds\nâ€¢ Practical takeaway your audience can apply today\nâ€¢ Built for high saves and shares${sourceRef}\n\n${hashtags}`,
+    ready_to_post_caption: `${cleanTitle}\n\nWhy this is catching attention in ${topicLabel}:\n• Clear hook in the first 2 seconds\n• Practical takeaway your audience can apply today\n• Built for high saves and shares${sourceRef}\n\n${hashtags}`,
   };
 }
 
@@ -265,7 +265,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
           }
         }
       } catch {
-        // Web CORS / network unavailable â€” use structured trend blueprint below
+        // Web CORS / network unavailable — use structured trend blueprint below
       }
 
       setRemixData(buildFallbackTrendRemix(post));
@@ -305,8 +305,8 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
           style={[
             styles.sheet,
             {
-              backgroundColor: isDark ? '#161B22' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
             },
           ]}
         >
@@ -314,14 +314,14 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
           <View
             style={[
               styles.header,
-              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' },
+              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2' },
             ]}
           >
             <View style={styles.headerLeft}>
               <View
                 style={[
                   styles.iconBox,
-                  { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
+                  { backgroundColor: isDark ? '#FFFFFF' : '#202027' },
                 ]}
               >
                 <HugeiconsIcon
@@ -332,10 +332,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 />
               </View>
               <View>
-                <Text style={[styles.title, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                <Text style={[styles.title, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                   AI Trend Remix Studio
                 </Text>
-                <Text style={[styles.subtitle, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                <Text style={[styles.subtitle, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   Hooks, reel scripts, carousel blueprints & captions
                 </Text>
               </View>
@@ -346,13 +346,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
               onPress={onClose}
               style={[
                 styles.closeBtn,
-                { backgroundColor: isDark ? '#252230' : '#F3F4F6' },
+                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
               ]}
             >
               <HugeiconsIcon
                 icon={Cancel01Icon}
                 size={16}
-                color={isDark ? '#E5E7EB' : '#374151'}
+                color={isDark ? '#E9E6F2' : '#696575'}
                 strokeWidth={2}
               />
             </Pressable>
@@ -363,8 +363,8 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
             style={[
               styles.contextBar,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
               },
             ]}
           >
@@ -386,7 +386,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 numberOfLines={1}
                 style={[
                   styles.contextTitle,
-                  { color: isDark ? '#F3F4F6' : '#111827' },
+                  { color: isDark ? '#F0EEF8' : '#202027' },
                 ]}
               >
                 {trend.title || trend.caption || 'Trend Idea'}
@@ -399,13 +399,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
               style={[
                 styles.regenBtn,
                 {
-                  backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+                  backgroundColor: isDark ? '#252230' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
                   opacity: loading ? 0.5 : 1,
                 },
               ]}
             >
-              <Text style={[styles.regenText, { color: isDark ? '#E5E7EB' : '#374151' }]}>
+              <Text style={[styles.regenText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                 Regenerate
               </Text>
             </Pressable>
@@ -417,7 +417,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
             showsHorizontalScrollIndicator={false}
             style={[
               styles.tabsBar,
-              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' },
+              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2' },
             ]}
             contentContainerStyle={styles.tabsContent}
           >
@@ -431,7 +431,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                   style={[
                     styles.tabBtn,
                     active && {
-                      borderBottomColor: isDark ? '#FFFFFF' : '#111827',
+                      borderBottomColor: isDark ? '#FFFFFF' : '#202027',
                     },
                   ]}
                 >
@@ -442,10 +442,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                         color: active
                           ? isDark
                             ? '#FFFFFF'
-                            : '#111827'
+                            : '#202027'
                           : isDark
-                          ? '#9CA3AF'
-                          : '#6B7280',
+                          ? '#ACA6BB'
+                          : '#696575',
                         fontWeight: active ? '700' : '600',
                       },
                     ]}
@@ -466,10 +466,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
             {loading ? (
               <View style={styles.centerBox}>
                 <ActivityIndicator size="large" color="#F97316" />
-                <Text style={[styles.centerTitle, { color: isDark ? '#F3F4F6' : '#111827' }]}>
+                <Text style={[styles.centerTitle, { color: isDark ? '#F0EEF8' : '#202027' }]}>
                   Synthesizing viral remix angles...
                 </Text>
-                <Text style={[styles.centerSub, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                <Text style={[styles.centerSub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   Extracting hooks, scripts, and pacing models.
                 </Text>
               </View>
@@ -478,7 +478,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 <Text style={[styles.centerTitle, { color: '#EF4444' }]}>
                   Remix Unavailable
                 </Text>
-                <Text style={[styles.centerSub, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                <Text style={[styles.centerSub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   {errorMsg}
                 </Text>
                 <Pressable
@@ -497,14 +497,14 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                       styles.fallbackNote,
                       {
                         backgroundColor: isDark ? 'rgba(112,85,232,0.14)' : '#F5F3FF',
-                        borderColor: isDark ? 'rgba(112,85,232,0.3)' : '#DDD6FE',
+                        borderColor: isDark ? 'rgba(112,85,232,0.3)' : '#E9E3FA',
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.fallbackNoteText,
-                        { color: isDark ? '#DDD6FE' : '#5B21B6' },
+                        { color: isDark ? '#E9E3FA' : '#55419F' },
                       ]}
                     >
                       Instant Remix Blueprint (live AI endpoint offline on localhost)
@@ -514,7 +514,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 {/* 1. HOOKS */}
                 {activeTab === 'hooks' && (
                   <View style={styles.sectionStack}>
-                    <Text style={[styles.sectionHint, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                    <Text style={[styles.sectionHint, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       Proven scroll-stopping hooks based on this trend:
                     </Text>
                     {(remixData.viral_hooks || []).map((hookItem, idx) => (
@@ -523,8 +523,8 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                         style={[
                           styles.itemBox,
                           {
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                           },
                         ]}
                       >
@@ -539,7 +539,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                               <HugeiconsIcon
                                 icon={copiedKey === `hook_${idx}` ? CheckmarkCircle01Icon : Copy01Icon}
                                 size={14}
-                                color={copiedKey === `hook_${idx}` ? '#10B981' : isDark ? '#D1D5DB' : '#4B5563'}
+                                color={copiedKey === `hook_${idx}` ? '#10B981' : isDark ? '#E9E6F2' : '#696575'}
                                 strokeWidth={2}
                               />
                             </Pressable>
@@ -555,13 +555,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                               }}
                               style={[
                                 styles.miniUseBtn,
-                                { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
+                                { backgroundColor: isDark ? '#FFFFFF' : '#202027' },
                               ]}
                             >
                               <Text
                                 style={[
                                   styles.miniUseText,
-                                  { color: isDark ? '#111827' : '#FFFFFF' },
+                                  { color: isDark ? '#202027' : '#FFFFFF' },
                                 ]}
                               >
                                 Use
@@ -569,7 +569,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                             </Pressable>
                           </View>
                         </View>
-                        <Text style={[styles.hookQuote, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                        <Text style={[styles.hookQuote, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                           "{hookItem.hook}"
                         </Text>
                       </View>
@@ -581,7 +581,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 {activeTab === 'script' && remixData.reel_script && (
                   <View style={styles.sectionStack}>
                     <View style={styles.itemBoxHeader}>
-                      <Text style={[styles.scriptTitle, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                      <Text style={[styles.scriptTitle, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                         {remixData.reel_script.title}
                       </Text>
                       {remixData.reel_script.estimated_duration ? (
@@ -595,13 +595,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                       style={[
                         styles.itemBox,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                         },
                       ]}
                     >
                       <Text style={styles.amberLabel}>Visual Hook (0-3s)</Text>
-                      <Text style={[styles.bodyText, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                      <Text style={[styles.bodyText, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                         {remixData.reel_script.hook}
                       </Text>
                     </View>
@@ -614,15 +614,15 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           style={[
                             styles.pointRow,
                             {
-                              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
-                              borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E5E7EB',
+                              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F3FB',
+                              borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E9E6F2',
                             },
                           ]}
                         >
-                          <Text style={[styles.pointNum, { color: isDark ? '#FFFFFF' : '#111827' }]}>
+                          <Text style={[styles.pointNum, { color: isDark ? '#FFFFFF' : '#202027' }]}>
                             {idx + 1}.
                           </Text>
-                          <Text style={[styles.pointText, { color: isDark ? '#D1D5DB' : '#374151' }]}>
+                          <Text style={[styles.pointText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                             {pt}
                           </Text>
                         </View>
@@ -634,13 +634,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                         style={[
                           styles.itemBox,
                           {
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                           },
                         ]}
                       >
                         <Text style={styles.mutedLabel}>Call to Action</Text>
-                        <Text style={[styles.bodyText, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                        <Text style={[styles.bodyText, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                           {remixData.reel_script.call_to_action}
                         </Text>
                       </View>
@@ -672,13 +672,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                       style={[
                         styles.itemBox,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                         },
                       ]}
                     >
                       <Text style={styles.mutedLabel}>Opening Post</Text>
-                      <Text style={[styles.bodyText, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                      <Text style={[styles.bodyText, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                         {remixData.thread_angle.opening_post}
                       </Text>
                     </View>
@@ -691,15 +691,15 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           style={[
                             styles.pointRow,
                             {
-                              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
-                              borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E5E7EB',
+                              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F3FB',
+                              borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E9E6F2',
                             },
                           ]}
                         >
-                          <Text style={[styles.pointNum, { color: isDark ? '#FFFFFF' : '#111827' }]}>
+                          <Text style={[styles.pointNum, { color: isDark ? '#FFFFFF' : '#202027' }]}>
                             #{idx + 1}
                           </Text>
-                          <Text style={[styles.pointText, { color: isDark ? '#D1D5DB' : '#374151' }]}>
+                          <Text style={[styles.pointText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                             {insight}
                           </Text>
                         </View>
@@ -729,7 +729,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 {activeTab === 'carousel' && remixData.carousel_concept && (
                   <View style={styles.sectionStack}>
                     <View style={styles.itemBoxHeader}>
-                      <Text style={[styles.scriptTitle, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                      <Text style={[styles.scriptTitle, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                         {remixData.carousel_concept.topic}
                       </Text>
                       <Text style={styles.durationTag}>
@@ -743,31 +743,31 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                         style={[
                           styles.pointRow,
                           {
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
-                            borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E5E7EB',
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F3FB',
+                            borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E9E6F2',
                           },
                         ]}
                       >
                         <View
                           style={[
                             styles.slideBadge,
-                            { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
+                            { backgroundColor: isDark ? '#FFFFFF' : '#202027' },
                           ]}
                         >
                           <Text
                             style={[
                               styles.slideNum,
-                              { color: isDark ? '#111827' : '#FFFFFF' },
+                              { color: isDark ? '#202027' : '#FFFFFF' },
                             ]}
                           >
                             {slide.slide}
                           </Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={[styles.slideHead, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                          <Text style={[styles.slideHead, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                             {slide.heading}
                           </Text>
-                          <Text style={[styles.slideText, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                          <Text style={[styles.slideText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                             {slide.text}
                           </Text>
                         </View>
@@ -808,13 +808,13 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                         <HugeiconsIcon
                           icon={copiedKey === 'full_caption' ? CheckmarkCircle01Icon : Copy01Icon}
                           size={13}
-                          color={copiedKey === 'full_caption' ? '#10B981' : isDark ? '#D1D5DB' : '#374151'}
+                          color={copiedKey === 'full_caption' ? '#10B981' : isDark ? '#E9E6F2' : '#696575'}
                           strokeWidth={2}
                         />
                         <Text
                           style={[
                             styles.copyInlineText,
-                            { color: isDark ? '#D1D5DB' : '#374151' },
+                            { color: isDark ? '#E9E6F2' : '#696575' },
                           ]}
                         >
                           {copiedKey === 'full_caption' ? 'Copied' : 'Copy'}
@@ -826,14 +826,14 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                       style={[
                         styles.itemBox,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                         },
                       ]}
                     >
                       <Text
                         selectable
-                        style={[styles.bodyText, { color: isDark ? '#E5E7EB' : '#1F2937' }]}
+                        style={[styles.bodyText, { color: isDark ? '#E9E6F2' : '#252230' }]}
                       >
                         {remixData.ready_to_post_caption}
                       </Text>
@@ -933,7 +933,7 @@ const styles = StyleSheet.create({
   contextPlatform: {
     fontSize: 9.5,
     fontWeight: '700',
-    color: '#9CA3AF',
+    color: '#ACA6BB',
     textTransform: 'uppercase',
   },
   contextTitle: {
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     textTransform: 'uppercase',
-    color: '#9CA3AF',
+    color: '#ACA6BB',
     letterSpacing: 0.5,
   },
   itemBoxActions: {
@@ -1046,7 +1046,7 @@ const styles = StyleSheet.create({
   durationTag: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B7280',
+    color: '#696575',
   },
   amberLabel: {
     fontSize: 10,
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     textTransform: 'uppercase',
-    color: '#9CA3AF',
+    color: '#ACA6BB',
     letterSpacing: 0.5,
   },
   bodyText: {
@@ -1118,7 +1118,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 20,
     borderRadius: 12,
-    backgroundColor: '#7055E8',
+    backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

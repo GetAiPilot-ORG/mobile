@@ -45,7 +45,7 @@ const getProviderMeta = (provider: string) => {
   if (p.includes('linkedin')) return { icon: 'logo-linkedin' as const, color: '#0A66C2', label: 'LinkedIn' };
   if (p.includes('pinterest')) return { icon: 'logo-pinterest' as const, color: '#E60023', label: 'Pinterest' };
   if (p.includes('reddit')) return { icon: 'logo-reddit' as const, color: '#FF4500', label: 'Reddit' };
-  return { icon: 'share-social-outline' as const, color: '#6366F1', label: provider || 'Channel' };
+  return { icon: 'share-social-outline' as const, color: '#6C55C5', label: provider || 'Channel' };
 };
 
 const ChannelAvatar: React.FC<{ account: any; isDark: boolean }> = ({ account, isDark }) => {
@@ -78,7 +78,7 @@ const ChannelAvatar: React.FC<{ account: any; isDark: boolean }> = ({ account, i
         <Ionicons
           name={meta.icon}
           size={21}
-          color={isDark && meta.icon === 'at-circle' ? '#F3F4F6' : meta.color}
+          color={isDark && meta.icon === 'at-circle' ? '#F0EEF8' : meta.color}
         />
       )}
     </View>
@@ -544,7 +544,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                         width: 52,
                         height: 52,
                         borderRadius: 14,
-                        backgroundColor: isDark ? '#201E2B' : '#F1EFF8',
+                        backgroundColor: isDark ? '#1C1A25' : '#F0EEF8',
                       }}
                       resizeMode="cover"
                     />
