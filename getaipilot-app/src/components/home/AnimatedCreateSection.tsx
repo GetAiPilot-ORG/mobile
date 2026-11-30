@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { openAuthenticatedTemplate } from '@/lib/template-deep-link';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { soundService } from '../../services/soundFeedbackService';
@@ -171,7 +172,7 @@ export function AnimatedCreateSection({
 }: AnimatedCreateSectionProps) {
   const { width: windowWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const isUserDragging = useRef(false);
   const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -267,6 +268,10 @@ export function AnimatedCreateSection({
               cssInterop={false}
               onPress={() => {
                 soundService.play('pop');
+                if (tool.id === 'bio') {
+                  void openAuthenticatedTemplate('bio-builder');
+                  return;
+                }
                 onOpen(tool.route);
               }}
               accessibilityRole="button"

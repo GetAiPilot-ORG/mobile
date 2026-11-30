@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -47,6 +47,7 @@ export default function SignupScreen() {
   const [authMethod, setAuthMethod] = useState<'email' | 'phone'>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordInputRef = useRef<any>(null);
   const [phoneRaw, setPhoneRaw] = useState('');
   const [normalizedPhone, setNormalizedPhone] = useState('');
   const [isPhoneValid, setIsPhoneValid] = useState(false);
@@ -465,8 +466,20 @@ export default function SignupScreen() {
 
               <Text style={[styles.termsText, isDark && styles.termsTextDark]}>
                 By signing up, you agree to GetAiPilot's{' '}
-                <Text style={styles.termsHighlight}>Terms of Service</Text> and{' '}
-                <Text style={styles.termsHighlight}>Privacy Policy</Text>.
+                <Text
+                  style={styles.termsHighlight}
+                  onPress={() => Linking.openURL('https://getaipilot.com/terms')}
+                >
+                  Terms of Service
+                </Text>{' '}
+                and{' '}
+                <Text
+                  style={styles.termsHighlight}
+                  onPress={() => Linking.openURL('https://getaipilot.com/privacy')}
+                >
+                  Privacy Policy
+                </Text>
+                .
               </Text>
 
               <Pressable
@@ -508,6 +521,7 @@ export default function SignupScreen() {
                 autoCorrect={false}
                 keyboardType="email-address"
                 returnKeyType="next"
+                onSubmitEditing={() => passwordInputRef.current?.focus()}
               />
               {email.length > 0 && (
                 <Pressable
@@ -525,6 +539,7 @@ export default function SignupScreen() {
             {/* Field 2: Password */}
             <View style={styles.inputRow}>
               <TextInput
+                ref={passwordInputRef}
                 style={[styles.nativeInput, { flex: 1 }, isDark && styles.nativeInputDark]}
                 placeholder="Choose password (min 6 chars)"
                 placeholderTextColor={isDark ? '#636366' : '#8E8E93'}
@@ -552,8 +567,20 @@ export default function SignupScreen() {
           {/* Terms Note */}
           <Text style={[styles.termsText, isDark && styles.termsTextDark]}>
             By signing up, you agree to GetAiPilot's{' '}
-            <Text style={styles.termsHighlight}>Terms of Service</Text> and{' '}
-            <Text style={styles.termsHighlight}>Privacy Policy</Text>.
+            <Text
+              style={styles.termsHighlight}
+              onPress={() => Linking.openURL('https://getaipilot.com/terms')}
+            >
+              Terms of Service
+            </Text>{' '}
+            and{' '}
+            <Text
+              style={styles.termsHighlight}
+              onPress={() => Linking.openURL('https://getaipilot.com/privacy')}
+            >
+              Privacy Policy
+            </Text>
+            .
           </Text>
 
           {/* Primary Action Button ("Create account") */}

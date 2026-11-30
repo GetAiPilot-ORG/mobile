@@ -73,8 +73,7 @@ export default function HomeScreen() {
     if (Platform.OS === 'web') return;
     (async () => {
       try {
-        const token =
-          expoPushToken || (requestPermissions ? await requestPermissions() : null);
+        const token = expoPushToken || null;
         console.log(
           '[HomeScreen] Push Token:',
           token
@@ -176,6 +175,7 @@ export default function HomeScreen() {
         };
       }
     },
+    staleTime: 60_000,
   });
 
   const {
@@ -236,12 +236,6 @@ export default function HomeScreen() {
     }
     prevOnlineRef.current = isOnline;
   }, [isOnline, refetchDeviceSessions, refetchTelemetry]);
-
-  useFocusEffect(
-    useCallback(() => {
-      refetchTelemetry();
-    }, [refetchTelemetry])
-  );
 
   const triggerHaptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     if (Platform.OS !== "web") Haptics.impactAsync(style).catch(() => {});

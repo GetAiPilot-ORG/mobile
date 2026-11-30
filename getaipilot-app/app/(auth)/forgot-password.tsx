@@ -59,7 +59,10 @@ export default function ForgotPasswordScreen() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: 'getaipilot://auth/reset-password',
+        redirectTo:
+          Platform.OS === 'web' && typeof window !== 'undefined'
+            ? `${window.location.origin}/auth/reset-password`
+            : 'getaipilot://auth/reset-password',
       });
 
       if (error) throw error;
@@ -186,7 +189,13 @@ export default function ForgotPasswordScreen() {
 
           {/* Secondary Action Button ("Back to Log in") */}
           <Pressable
-            style={[styles.secondaryButton, { backgroundColor: colors.backgroundLight, borderColor: colors.border }]}
+            style={[
+              styles.secondaryButton,
+              {
+                backgroundColor: isDark ? '#252230' : colors.backgroundLight,
+                borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border,
+              },
+            ]}
             onPress={() => {
               triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
               if (router.canGoBack()) {
@@ -196,7 +205,7 @@ export default function ForgotPasswordScreen() {
               }
             }}
           >
-            <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
+            <Text style={[styles.secondaryButtonText, { color: isDark ? '#FFFFFF' : colors.primary }]}>
               Back to Log in
             </Text>
           </Pressable>

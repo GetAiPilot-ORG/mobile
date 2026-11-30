@@ -12,6 +12,10 @@ import { useRouter, usePathname } from 'expo-router';
 
 import { useAuthStore } from '../core/store/authStore';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../core/api/client';
+import { supabase } from '../lib/supabase';
 import { useTheme, getColors } from '@/theme';
 
 import React, { useEffect } from 'react';
@@ -376,7 +380,74 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
   const avatarInitial = displayName.charAt(0).toUpperCase() || 'G';
 
-  const avatarUrl = user?.user_metadata?.avatar_url;
+  const [cachedAvatar, setCachedAvatar] = React.useState<string | null>(null);
+  const [authMetaAvatar, setAuthMetaAvatar] = React.useState<string | null>(null);
+  const [avatarError, setAvatarError] = React.useState(false);
+
+  const { data: profileData } = useQuery<any>({
+    queryKey: ['user-profile', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      try {
+        const p = await apiClient.get<any>('/mobile/v1/user/profile');
+        if (p && p.id) return p;
+      } catch {}
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+        return data;
+      } catch {
+        return null;
+      }
+    },
+    enabled: !!user?.id,
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const hasAvatarAlready = Boolean(
+      profileData?.avatar_url ||
+        user?.user_metadata?.avatar_url ||
+        (user?.user_metadata as any)?.picture
+    );
+    if (hasAvatarAlready) return;
+
+    let cancelled = false;
+    AsyncStorage.getItem(`@user_avatar_${user.id}`)
+      .then((uri) => {
+        if (!cancelled && uri) setCachedAvatar(uri);
+      })
+      .catch(() => {});
+
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        const metaUrl =
+          (data?.user?.user_metadata?.avatar_url as string | undefined) ||
+          (data?.user?.user_metadata?.picture as string | undefined);
+        if (!cancelled && metaUrl) setAuthMetaAvatar(metaUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, profileData?.avatar_url, user?.user_metadata]);
+
+  const avatarUrl =
+    profileData?.avatar_url ||
+    user?.user_metadata?.avatar_url ||
+    (user?.user_metadata as any)?.picture ||
+    authMetaAvatar ||
+    cachedAvatar;
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [avatarUrl]);
 
 
 
@@ -520,7 +591,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
             >
 
-              {avatarUrl ? (
+              {avatarUrl && !avatarError ? (
 
                 <Image
 
@@ -529,6 +600,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                   style={{ width: '100%', height: '100%', borderRadius: 18 }}
 
                   contentFit='cover'
+
+                  onError={() => setAvatarError(true)}
 
                 />
 

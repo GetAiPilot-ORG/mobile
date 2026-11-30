@@ -1,4 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,13 +10,14 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 
-import { openAuthenticatedTemplate } from "@/lib/template-deep-link";
+import { getWebAppBaseUrl, openAuthenticatedTemplate } from "@/lib/template-deep-link";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { supabase } from "../../src/lib/supabase";
@@ -51,6 +54,51 @@ export default function SimpleQuickFormsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const getFormShareUrl = useCallback((form: QuickForm) => {
+    const baseUrl = getWebAppBaseUrl();
+    const target = form.slug ? String(form.slug) : form.id;
+    return `${baseUrl}/f/${encodeURIComponent(target)}`;
+  }, []);
+
+  const handleCopyLink = useCallback(async (form: QuickForm) => {
+    const url = getFormShareUrl(form);
+    try {
+      await Clipboard.setStringAsync(url);
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      }
+      setCopiedId(form.id);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === form.id ? null : prev));
+      }, 2000);
+    } catch {
+      Alert.alert("Copy Failed", "Could not copy form link to clipboard.");
+    }
+  }, [getFormShareUrl]);
+
+  const handleShareForm = useCallback(async (form: QuickForm) => {
+    const url = getFormShareUrl(form);
+    const formTitle =
+      form.title ||
+      form.name ||
+      form.page_title ||
+      form.form_name ||
+      "QuickForm";
+    try {
+      if (Platform.OS !== "web") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      }
+      await Share.share({
+        title: String(formTitle),
+        message: `Fill out "${formTitle}": ${url}`,
+        url,
+      });
+    } catch {
+      // User cancelled or share failed
+    }
+  }, [getFormShareUrl]);
 
   const getResolvedUserId = useCallback(async (): Promise<string | null> => {
     // 1. Direct user from AuthContext or Zustand store
@@ -368,6 +416,44 @@ export default function SimpleQuickFormsScreen() {
 
         <View style={styles.actions}>
           <Pressable
+            cssInterop={false}
+            disabled={isDeleting}
+            onPress={() => void handleCopyLink(item)}
+            style={[
+              styles.shareLinkButton,
+              copiedId === item.id && styles.copiedButton,
+              isDeleting && styles.disabledButton,
+            ]}
+          >
+            <Ionicons
+              name={copiedId === item.id ? "checkmark-circle" : "copy-outline"}
+              size={16}
+              color={copiedId === item.id ? colors.success : colors.accent}
+            />
+            <Text
+              style={[
+                styles.shareLinkText,
+                copiedId === item.id && { color: colors.success },
+              ]}
+            >
+              {copiedId === item.id ? "Copied!" : "Copy Link"}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            cssInterop={false}
+            disabled={isDeleting}
+            onPress={() => void handleShareForm(item)}
+            style={[styles.shareLinkButton, isDeleting && styles.disabledButton]}
+          >
+            <Ionicons name="share-social-outline" size={16} color={colors.accent} />
+            <Text style={styles.shareLinkText}>Share</Text>
+          </Pressable>
+        </View>
+
+        <View style={[styles.actions, { marginTop: 8 }]}>
+          <Pressable
+            cssInterop={false}
             disabled={isDeleting}
             onPress={() => handleRedirect(item)}
             style={[
@@ -389,6 +475,7 @@ export default function SimpleQuickFormsScreen() {
           </Pressable>
 
           <Pressable
+            cssInterop={false}
             disabled={isDeleting}
             onPress={() => void handleDelete(item)}
             style={[styles.deleteButton, isDeleting && styles.disabledButton]}
@@ -713,8 +800,32 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
 
     actions: {
       flexDirection: "row",
-      marginTop: 16,
+      marginTop: 14,
       gap: 10,
+    },
+
+    shareLinkButton: {
+      flex: 1,
+      minHeight: 40,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.accentSoft,
+      backgroundColor: colors.accentSoft,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+    },
+
+    copiedButton: {
+      borderColor: colors.successSoft,
+      backgroundColor: colors.successSoft,
+    },
+
+    shareLinkText: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: colors.accent,
     },
 
     editButton: {

@@ -139,7 +139,7 @@ export const TelegramScreen: React.FC = () => {
   const color = getColors(isDark);
 
   const [activeTab, setActiveTab] = useState<TelegramTab>("hub");
-  const [activeModal, setActiveModal] = useState<TelegramToolKey | null>(null);
+  const [activeModal, setActiveModal] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const mainScrollRef = useRef<ScrollView>(null);
@@ -599,18 +599,26 @@ export const TelegramScreen: React.FC = () => {
           onRefreshChats={() => queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] })}
         />
       )}
-      {activeModal === "tracker" && (
+      {(activeModal === "tracker" || activeModal === "tracker_connect" || activeModal === "tracker_links") && (
         <TrackerModal
           visible={true}
+          initialTab={
+            activeModal === "tracker_connect"
+              ? "connect"
+              : activeModal === "tracker_links"
+              ? "links"
+              : "joins"
+          }
           onClose={() => {
             setActiveModal(null);
             queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
           }}
         />
       )}
-      {activeModal === "sub_manager" && (
+      {(activeModal === "sub_manager" || activeModal === "sub_manager_create") && (
         <SubManagerModal
           visible={true}
+          initialMode={activeModal === "sub_manager_create" ? "create" : "admin"}
           chats={chats || []}
           onClose={() => {
             setActiveModal(null);

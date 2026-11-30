@@ -188,7 +188,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               style={[styles.addMiniBtn, { backgroundColor: colors.primary }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onOpenModal('autoforward');
+                Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
               }}
             >
               <Ionicons name="add" size={13} color="#FFFFFF" />
@@ -277,7 +277,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               style={[styles.addMiniBtn, { backgroundColor: '#8B5CF6' }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onOpenModal('autoforward');
+                Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
               }}
             >
               <Ionicons name="add" size={13} color="#FFFFFF" />
@@ -325,7 +325,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               style={[styles.addMiniBtn, { backgroundColor: '#EF4444' }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onOpenModal('autoforward');
+                Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
               }}
             >
               <Ionicons name="add" size={13} color="#FFFFFF" />
@@ -428,7 +428,13 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
             })()}
           </View>
 
-          <Pressable style={styles.primaryBtn} onPress={() => onOpenModal('autoforward')}>
+          <Pressable
+            style={styles.primaryBtn}
+            onPress={() => {
+              if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
+            }}
+          >
             <Ionicons name="create-outline" size={15} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>Customize Header & Footer</Text>
           </Pressable>

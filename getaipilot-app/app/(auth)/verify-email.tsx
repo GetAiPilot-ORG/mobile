@@ -206,10 +206,10 @@ export default function VerifyEmailScreen() {
   };
 
 
-  // Verify OTP code directly if typed (supports 8-digit and 6-digit codes)
+  // Verify OTP code directly if typed (supports 6-digit and 8-digit codes)
   const handleVerifyOtp = async (codeToVerify?: string) => {
     const targetCode = (codeToVerify || otpCode).trim();
-    if (targetCode.length < 8 || isVerifyingOtp || !displayEmail) return;
+    if (targetCode.length < 6 || isVerifyingOtp || !displayEmail) return;
 
     Keyboard.dismiss();
     setIsVerifyingOtp(true);
@@ -452,12 +452,13 @@ export default function VerifyEmailScreen() {
                 style={[
                   styles.otpInputWrapper,
                   isDark && styles.otpInputWrapperDark,
-                  otpCode.length > 0 && styles.otpInputWrapperActive,
+                  otpCode.length > 0 &&
+                    (isDark ? styles.otpInputWrapperActiveDark : styles.otpInputWrapperActive),
                 ]}
               >
                 <TextInput
                   style={[styles.otpInput, isDark && styles.otpInputDark]}
-                  placeholder="• • • • • • • •"
+                  placeholder="• • • • • •"
                   placeholderTextColor={isDark ? '#475569' : '#CBD5E1'}
                   value={otpCode}
                   onChangeText={(val) => {
@@ -480,10 +481,10 @@ export default function VerifyEmailScreen() {
               style={({ pressed }) => [
                 styles.primaryButton,
                 pressed && styles.primaryButtonPressed,
-                otpCode.length < 8 && { opacity: 0.6 },
+                otpCode.length < 6 && { opacity: 0.6 },
               ]}
               onPress={() => handleVerifyOtp()}
-              disabled={otpCode.length < 8 || isVerifyingOtp}
+              disabled={otpCode.length < 6 || isVerifyingOtp}
             >
               {isVerifyingOtp ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
@@ -849,6 +850,10 @@ const styles = StyleSheet.create({
   otpInputWrapperActive: {
     borderColor: '#2563EB',
     backgroundColor: '#FFFFFF',
+  },
+  otpInputWrapperActiveDark: {
+    borderColor: '#3B82F6',
+    backgroundColor: '#1E293B',
   },
   otpInput: {
     flex: 1,

@@ -10,6 +10,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import {
   useEffect,
+  useRef,
   useState
 } from "react";
 import {
@@ -50,6 +51,7 @@ export default function LoginScreen() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const passwordInputRef = useRef<any>(null);
   const [phoneRaw, setPhoneRaw] = useState("");
   const [normalizedPhone, setNormalizedPhone] = useState("");
   const [isPhoneValid, setIsPhoneValid] = useState(false);
@@ -80,6 +82,31 @@ export default function LoginScreen() {
       } catch { }
     })();
   }, []);
+
+  // Override browser :-webkit-autofill highlight so dark mode inputs keep their rounded dark surface
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const styleId = "gap-login-autofill-fix";
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    const bg = isDark ? "#252230" : "#F0EEF8";
+    const fg = isDark ? "#FFFFFF" : "#000000";
+    styleEl.textContent = `
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus,
+      input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 1000px ${bg} inset !important;
+        -webkit-text-fill-color: ${fg} !important;
+        caret-color: ${fg} !important;
+        transition: background-color 5000s ease-in-out 0s;
+      }
+    `;
+  }, [isDark]);
 
 
 
@@ -201,7 +228,15 @@ export default function LoginScreen() {
 
       try {
         await login(cleanIdentifier, password);
-        router.replace("/(tabs)");
+        if (saveLoginInfo) {
+          await AsyncStorage.setItem(SAVE_LOGIN_KEY, cleanIdentifier).catch(() => {});
+        }
+        const isOnboarded = useAuthStore.getState().onboardingCompleted;
+        if (isOnboarded === false) {
+          router.replace("/onboarding" as any);
+        } else {
+          router.replace("/(tabs)");
+        }
       } catch (err: any) {
         triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
         setFeedback({
@@ -230,7 +265,10 @@ export default function LoginScreen() {
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanIdentifier,
           options: {
-            emailRedirectTo: "getaipilot://auth/callback",
+            emailRedirectTo:
+              Platform.OS === "web" && typeof window !== "undefined"
+                ? `${window.location.origin}/auth/callback`
+                : "getaipilot://auth/callback",
           },
         });
 
@@ -273,9 +311,8 @@ export default function LoginScreen() {
   return (
     <View style={[styles.container, isDark && styles.containerDark]}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
-        enabled={Platform.OS === "ios"}
       >
         <ScrollView
           contentContainerStyle={[
@@ -485,7 +522,16 @@ export default function LoginScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
-                returnKeyType="next"
+                returnKeyType={authMode === "password" ? "next" : "done"}
+                onSubmitEditing={() => {
+                  if (authMode === "password") {
+                    passwordInputRef.current?.focus();
+                  } else {
+                    handleLogin();
+                  }
+                }}
+                underlineColorAndroid="transparent"
+                importantForAutofill="auto"
               />
               {identifier.length > 0 && (
                 <Pressable
@@ -512,6 +558,7 @@ export default function LoginScreen() {
             {authMode === "password" && (
               <View style={styles.inputRow}>
                 <TextInput
+                  ref={passwordInputRef}
                   style={[
                     styles.nativeInput,
                     { flex: 1 },
@@ -525,6 +572,8 @@ export default function LoginScreen() {
                   autoCapitalize="none"
                   returnKeyType="done"
                   onSubmitEditing={handleLogin}
+                  underlineColorAndroid="transparent"
+                  importantForAutofill="auto"
                 />
                 {password.length > 0 && (
                   <Pressable
@@ -532,14 +581,11 @@ export default function LoginScreen() {
                     hitSlop={8}
                     style={styles.eyeBtn}
                   >
-                    <Text
-                      style={[
-                        styles.eyeBtnText,
-                        isDark && styles.eyeBtnTextDark,
-                      ]}
-                    >
-                      {showPassword ? "Hide" : "Show"}
-                    </Text>
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={isDark ? "#9CA3AF" : "#6B7280"}
+                    />
                   </Pressable>
                 )}
               </View>
@@ -615,7 +661,7 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
 
-          {/* Footer Action Links: Forgot Password & Magic Link toggle */}
+          {/* Footer Action Link: Forgot Password */}
           <View style={styles.footerSection}>
             <Pressable
               onPress={() => {
@@ -624,49 +670,13 @@ export default function LoginScreen() {
               }}
               hitSlop={8}
             >
-              <Text style={styles.forgotPasswordLink}>Forgot password?</Text>
-            </Pressable>
-
-            {/* Subtle OTP / Magic link mode toggle */}
-            <Pressable
-              style={styles.otpToggleBtn}
-              onPress={() => {
-                triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
-                setAuthMode(authMode === "password" ? "otp" : "password");
-                setFeedback(null);
-              }}
-              hitSlop={8}
-            >
               <Text
                 style={[
-                  styles.otpToggleText,
-                  isDark && styles.otpToggleTextDark,
+                  styles.forgotPasswordLink,
+                  isDark && styles.forgotPasswordLinkDark,
                 ]}
               >
-                {authMode === "password"
-                  ? "Sign in with Magic Link / OTP"
-                  : "Sign in with Password"}
-              </Text>
-            </Pressable>
-
-            {/* Explore App Tour link */}
-            <Pressable
-              style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 8 }}
-              onPress={() => {
-                triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
-                router.push("/welcome" as any);
-              }}
-              hitSlop={8}
-            >
-              <Ionicons name="compass-outline" size={14} color={colors.textSecondary} />
-              <Text
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: "600",
-                  color: colors.textSecondary,
-                }}
-              >
-                Explore App Tour
+                Forgot password?
               </Text>
             </Pressable>
           </View>
@@ -768,11 +778,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "400",
     color: "#000000",
+    backgroundColor: "transparent",
     paddingVertical: 14,
     ...(Platform.OS === "web" ? { outlineStyle: "none" as any } : {}),
   },
   nativeInputDark: {
     color: "#FFFFFF",
+    backgroundColor: "transparent",
   },
   hairlineDivider: {
     height: StyleSheet.hairlineWidth,
@@ -900,6 +912,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     letterSpacing: -0.2,
+  },
+  forgotPasswordLinkDark: {
+    color: "#E2E8F0",
   },
   otpToggleBtn: {
     paddingVertical: 6,

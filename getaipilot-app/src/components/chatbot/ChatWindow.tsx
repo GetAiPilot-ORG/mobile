@@ -6,11 +6,12 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Dimensions,
   Modal,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -41,7 +42,28 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
-  const screenHeight = Dimensions.get('window').height;
+  const { height: screenHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const onShow = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates?.height || 0);
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    });
+    const onHide = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      onShow.remove();
+      onHide.remove();
+    };
+  }, []);
 
   const {
     messages,
@@ -54,7 +76,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
   const [input, setInput] = useState('');
   const [showQuickActions, setShowQuickActions] = useState(true);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
 
   const [leadName, setLeadName] = useState('');
   const [leadEmail, setLeadEmail] = useState('');
@@ -138,7 +160,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     });
   };
 
-  const windowHeight = isExpanded ? screenHeight * 0.94 : screenHeight * 0.78;
+  const baseWindowHeight = isExpanded ? screenHeight * 0.92 : screenHeight * 0.76;
+  const maxAvailableHeight = Math.max(260, screenHeight - keyboardHeight - Math.max(insets.top, 24) - 12);
+  const windowHeight = keyboardHeight > 0 ? Math.min(baseWindowHeight, maxAvailableHeight) : baseWindowHeight;
 
   return (
     <Modal
@@ -148,9 +172,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.modalOverlay}>
+      <View
+        style={[
+          styles.modalOverlay,
+          keyboardHeight > 0 && Platform.OS === 'android' ? { paddingBottom: keyboardHeight } : null,
+        ]}
+      >
         {/* Backdrop tap to close */}
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Pressable cssInterop={false} style={styles.backdrop} onPress={onClose} />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -161,7 +190,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               styles.windowContainer,
               {
                 height: windowHeight,
-                paddingBottom: Math.max(insets.bottom, 12),
+                paddingBottom: keyboardHeight > 0 ? 8 : Math.max(insets.bottom, 12),
                 backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
                 borderColor: isDark ? '#334155' : '#E2E8F0',
               },
