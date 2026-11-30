@@ -296,7 +296,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconColor="#F59E0B"
           title="Plans & Subscriptions"
           subtitle="Manage active tier, AI quotas, and limits"
-          rightBadge={isActive ? (planLabel || 'Core') : 'Free'}
+          rightBadge={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
           onPress={() => router.push('/account/plans' as any)}
           isDark={isDark}
         />

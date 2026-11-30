@@ -219,6 +219,9 @@ export default function SignupScreen() {
 
         if (otpError) throw otpError;
 
+        await AsyncStorage.removeItem('@onboarding_completed_global').catch(() => {});
+        useAuthStore.getState().setOnboardingCompleted(false);
+
         triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
 
         // Navigate directly to verify-email screen with mobile OTP flow

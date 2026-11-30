@@ -118,18 +118,10 @@ export default function OnboardingScreen() {
   const [hapticsEnabled] = useState(true);
   const isSubmittingRef = useRef(false);
 
-  // Guard: if user has already completed onboarding or is already logged in, redirect directly to tabs
+  // Guard: if user has already completed onboarding, redirect to tabs
   useEffect(() => {
     let mounted = true;
     const verifyOnboarding = async () => {
-      // 1. Instant global check
-      const globalCached = await AsyncStorage.getItem('@onboarding_completed_global').catch(() => null);
-      if (globalCached === 'true' && mounted) {
-        useAuthStore.getState().setOnboardingCompleted(true);
-        router.replace('/(tabs)' as any);
-        return;
-      }
-
       let uid = user?.id || useAuthStore.getState().user?.id;
       if (!uid) {
         const { data: sbSession } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
@@ -137,27 +129,38 @@ export default function OnboardingScreen() {
       }
 
       if (uid) {
+        // 1. Check per-user cache
         const cached = await AsyncStorage.getItem(`onboarding_completed_${uid}`).catch(() => null);
         if (cached === 'true' && mounted) {
           useAuthStore.getState().setOnboardingCompleted(true);
           router.replace('/(tabs)' as any);
+          return;
+        } else if (cached === 'false') {
+          // Explicitly pending onboarding for this user: stay on onboarding
           return;
         }
 
         try {
           const { data } = await supabase
             .from('profiles')
-            .select('onboarding_completed, account_type, business_name, full_name, first_name')
+            .select('onboarding_completed, account_type, business_name')
             .eq('id', uid)
             .maybeSingle();
 
-          if (data?.onboarding_completed || data?.account_type || data?.business_name || data?.full_name || data?.first_name) {
+          const isAlreadyDone = Boolean(
+            data?.onboarding_completed === true ||
+            (!data?.onboarding_completed && data?.account_type && (data?.business_name || data?.account_type === 'personal'))
+          );
+
+          if (isAlreadyDone) {
             await AsyncStorage.setItem(`onboarding_completed_${uid}`, 'true').catch(() => {});
-            await AsyncStorage.setItem('@onboarding_completed_global', 'true').catch(() => {});
             if (mounted) {
               useAuthStore.getState().setOnboardingCompleted(true);
               router.replace('/(tabs)' as any);
             }
+          } else {
+            await AsyncStorage.setItem(`onboarding_completed_${uid}`, 'false').catch(() => {});
+            useAuthStore.getState().setOnboardingCompleted(false);
           }
         } catch (err) {
           console.warn('[Onboarding] Error checking existing profile status:', err);

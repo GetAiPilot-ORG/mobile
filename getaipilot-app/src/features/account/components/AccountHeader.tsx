@@ -576,7 +576,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           onPressPlan?.();
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Active plan ${isActive ? (planLabel || 'Core') : 'Free'}. ${quotaPercent}% of quota used. ${renewalDateText}. Tap to manage.`}
+        accessibilityLabel={`Active plan ${isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}. ${quotaPercent}% of quota used. ${renewalDateText}. Tap to manage.`}
         style={({ pressed }) => [
           styles.planChipWrapper,
           {
@@ -601,14 +601,14 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
                 ACTIVE PLAN
               </Text>
               <Text style={[styles.planTitleName, { color: isDark ? '#FFFFFF' : '#1A1726' }]}>
-                GAP {isActive ? (planLabel || 'Core') : 'Free'}
+                GAP {isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
               </Text>
             </View>
           </View>
 
           <View style={styles.planBadgeRight}>
             <Text style={[styles.planRenewalText, { color: isDark ? '#C4BEDB' : '#4A4658' }]}>
-              {renewalDateText}
+              {isActive && planLabel && planLabel.toLowerCase() !== 'free' ? renewalDateText : 'Upgrade to Pro'}
             </Text>
             <Ionicons name="chevron-forward" size={16} color={isDark ? '#C084FC' : '#7C3AED'} />
           </View>
