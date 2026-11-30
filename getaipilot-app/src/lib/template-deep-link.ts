@@ -167,35 +167,21 @@ export async function openExternalSSO({
     resolveSupabaseSession(),
   ]);
   const supabaseToken = supabaseSession?.access_token || null;
-  const userEmail =
-    supabaseSession?.user?.email || useAuthStore.getState().user?.email || undefined;
 
-  // 1. Preferred flow: exchange the current app session for a short-lived,
-  // one-time handoff code. The web app consumes the code and creates its own
-  // browser session without exposing access tokens in the URL.
-  if (supabaseToken) {
-    try {
-      const { data, error } = await supabase.functions.invoke<{
-        targetUrl?: string;
-      }>("web-handoff", {
-        headers: { Authorization: `Bearer ${supabaseToken}` },
-        body: {
-          action: "create",
-          targetTool: clientId,
-          clientId,
-          redirectPath,
-          templateId,
-          quickFormId,
-          webAppUrl,
-          userEmail,
-        },
-      });
+  // 1. If we have a valid Supabase session locally, authenticate directly via
+  // /auth/callback#access_token=...&refresh_token=... which sets the web
+  // browser session and redirects to `next` (landing builder, bio builder, quick-forms, etc.).
+  if (supabaseToken && supabaseSession?.refresh_token) {
+    const ssoUrl = `${webAppUrl}/auth/callback?next=${encodeURIComponent(
+      redirectPath,
+    )}#access_token=${encodeURIComponent(
+      supabaseToken,
+    )}&refresh_token=${encodeURIComponent(
+      supabaseSession.refresh_token,
+    )}&token_type=bearer`;
 
-      if (!error && data?.targetUrl && !isLoopbackUrl(data.targetUrl)) {
-        await openUrlSafely(data.targetUrl);
-        return;
-      }
-    } catch {}
+    await openUrlSafely(ssoUrl);
+    return;
   }
 
   // 2. Request an authenticated callback or magic link from the BFF.
@@ -215,29 +201,22 @@ export async function openExternalSSO({
       }
     } catch (bffErr) {
       console.warn(
-        "[openExternalSSO] BFF SSO generation failed, checking local supabase session:",
+        "[openExternalSSO] BFF SSO generation failed:",
         bffErr,
       );
     }
   }
 
-  // 3. Compatibility fallback for deployments that have not enabled the
-  // one-time handoff endpoint yet. Only Supabase tokens are valid here.
-  try {
-    if (supabaseToken) {
-      const ssoUrl = `${webAppUrl}/auth/callback?next=${encodeURIComponent(
-        redirectPath,
-      )}#access_token=${encodeURIComponent(
-        supabaseToken,
-      )}&refresh_token=${encodeURIComponent(
-        supabaseSession?.refresh_token || "",
-      )}&token_type=bearer`;
+  // 3. Fallback: try Supabase token without refresh_token on /auth/callback
+  if (supabaseToken) {
+    const ssoUrl = `${webAppUrl}/auth/callback?next=${encodeURIComponent(
+      redirectPath,
+    )}#access_token=${encodeURIComponent(
+      supabaseToken,
+    )}&refresh_token=&token_type=bearer`;
 
-      await openUrlSafely(ssoUrl);
-      return;
-    }
-  } catch (tokenErr) {
-    console.warn("[openExternalSSO] Local session check failed:", tokenErr);
+    await openUrlSafely(ssoUrl);
+    return;
   }
 
   // An authenticated app session should never silently drop into a logged-out

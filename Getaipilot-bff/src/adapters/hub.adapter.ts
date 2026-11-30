@@ -448,7 +448,7 @@ export class HubAdapter {
   }
 
   /**
-   * Fetches full profile record bypassing RLS
+   * Fetches full profile record bypassing RLS, enriching phone from auth.users if missing
    */
   public static async getUserProfileDetails(userId: string) {
     const client = this.adminClient;
@@ -461,6 +461,23 @@ export class HubAdapter {
     if (error) {
       console.warn(`[HubAdapter] Failed to fetch full profile for ${userId}:`, error.message);
     }
+
+    if (profile && !profile.phone && !profile.mobile_number) {
+      try {
+        const { data: authData } = await client.auth.admin.getUserById(userId);
+        const authPhone = authData?.user?.phone || (authData?.user?.user_metadata?.phone as string | undefined);
+        if (authPhone) {
+          return {
+            ...profile,
+            phone: authPhone,
+            mobile_number: authPhone,
+          };
+        }
+      } catch (authErr: any) {
+        console.warn(`[HubAdapter] Failed to enrich auth phone for ${userId}:`, authErr?.message);
+      }
+    }
+
     return profile;
   }
 
@@ -537,11 +554,16 @@ export class HubAdapter {
 
 
 
-    const isAdmin = Boolean(profile?.is_admin || profile?.role === 'admin' || profile?.role === 'Admin');
+    const roleLower = (profile?.role || '').toLowerCase();
+    const isAdmin = Boolean(profile?.is_admin || roleLower === 'admin');
+    const isTester = roleLower === 'tester';
 
     return {
       sub,
       isAdmin,
+      isTester,
+      role: profile?.role || null,
+      profileSubscription: profile?.subscription || null,
     };
   }
 

@@ -15,7 +15,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GlobalErrorBoundary } from "../src/components/GlobalErrorBoundary";
 import { OfflineNotice } from "../src/components/OfflineNotice";
-import { AppUpdateModal } from "../src/components/AppUpdateModal";
 import { AnimatedSplashScreen } from "../src/components/splash/AnimatedSplashScreen";
 import { AuthProvider } from "../src/contexts/AuthContext";
 import { NotificationProvider } from "../src/contexts/NotificationContext";
@@ -168,7 +167,7 @@ function AuthRouteGuard() {
         s === "callback",
     );
     const isPendingAuthScreen = segments.some(
-      (s) => s === "verify-email" || s === "callback",
+      (s) => s === "verify-email" || s === "callback" || s === "reset-password",
     );
     const inOnboarding = segments.some((s) => s === "onboarding");
     const inWelcome = segments.some((s) => s === "welcome");
@@ -189,9 +188,9 @@ function AuthRouteGuard() {
         }
         router.replace("/(auth)/login" as any);
       } else if (authStatus === "authenticated") {
-        if (inAuthGroup || inOnboarding) {
-          if (onboardingCompleted === false && isPendingAuthScreen) {
-            // Strictly brand-new unverified signups transitioning to onboarding
+        if ((inAuthGroup || inOnboarding) && !isPendingAuthScreen) {
+          if (onboardingCompleted === false) {
+            // New users who haven't completed onboarding must complete it first
             if (!inOnboarding) {
               router.replace("/onboarding" as any);
             }
@@ -368,7 +367,6 @@ export default function RootLayout() {
                           <ThemedNavigationStack />
                           <Chatbot />
                           <OfflineNotice />
-                          <AppUpdateModal />
                           <SplashOverlay />
                           <HeadlessAudioBridge />
                         </ThemedDialogProvider>

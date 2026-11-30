@@ -61,7 +61,7 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
               onPress={onBack}
               hitSlop={8}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.primary} />
+              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
             </Pressable>
           ) : null}
           <View>
@@ -176,7 +176,9 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => {
+                void refetch();
+              }}
               tintColor="#3B82F6"
               colors={['#3B82F6']}
             />
@@ -342,7 +344,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   loaderBox: {
     flex: 1,

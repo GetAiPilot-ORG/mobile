@@ -95,6 +95,12 @@ export default function AccountScreen() {
   };
 
   useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     if (tab === 'security') setActiveTab('security');
     if (tab === 'billing') setActiveTab('billing');
     if (tab === 'edit') {
@@ -162,23 +168,44 @@ export default function AccountScreen() {
     loadBiometrics();
   }, [activeTab]);
 
-  // Fetch Profile (RLS-safe via BFF with Supabase fallback)
+  // Fetch Profile (RLS-safe via BFF with Supabase fallback + auth.users phone fallback)
   const { data: profile, isLoading: isLoadingProfile, refetch: refetchProfile } = useQuery<Profile | null>({
     queryKey: ['user-profile', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
+      let resolvedProfile: Profile | null = null;
       try {
         const p = await apiClient.get<Profile>('/mobile/v1/user/profile');
-        if (p && p.id) return p;
+        if (p && p.id) resolvedProfile = p;
       } catch (e) {
         console.warn('[AccountScreen] Profile BFF error:', e);
       }
-      const { data } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle();
-      return data as Profile;
+
+      if (!resolvedProfile) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+        resolvedProfile = data as Profile;
+      }
+
+      // Web app stores verified phone on auth.users.phone; if public.profiles lacks it, fall back to Supabase Auth user
+      if (resolvedProfile && !resolvedProfile.phone && !resolvedProfile.mobile_number) {
+        try {
+          const { data: authData } = await supabase.auth.getUser();
+          const authPhone = authData?.user?.phone || (authData?.user?.user_metadata?.phone as string | undefined);
+          if (authPhone) {
+            resolvedProfile = {
+              ...resolvedProfile,
+              phone: authPhone,
+              mobile_number: authPhone,
+            };
+          }
+        } catch {}
+      }
+
+      return resolvedProfile;
     },
     enabled: !!user?.id,
   });
@@ -851,41 +878,47 @@ export default function AccountScreen() {
           }
         >
           {/* Account Profile Card (Header) */}
-          <AccountHeader
-            displayName={displayName}
-            email={user?.email || phone || 'User'}
-            phone={phone}
-            backupEmail={businessEmail}
-            initials={initials}
-            avatarUrl={avatarUrl || profile?.avatar_url}
-            isUploadingAvatar={isUploadingAvatar}
-            isAdmin={Boolean(isAdmin || profile?.is_admin)}
-            isActive={Boolean(isActive || subData?.subscription_status === 'active')}
-            planLabel={isActive ? (planLabel || 'Core') : 'Free'}
-            quotaPercent={68}
-            renewalDateText={`Renews in ${daysRemaining} days`}
-            memberSince="Oct 2024"
-            connectedAppsCount={5}
-            deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
-            isDark={isDark}
-            onEditAvatar={() => setIsAvatarSheetOpen(true)}
-            onEditProfile={() => setIsEditSheetOpen(true)}
-            onPressPlan={() => router.push('/account/plans' as any)}
-            onPressDevices={() => setActiveTab('security')}
-            onPressApps={() => router.push('/(tabs)/products' as any)}
-          />
+          {(() => {
+            const rawProfileEmail = profile?.email && !((profile.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(profile.email)) || profile.email.endsWith('@truecaller.getaipilot.in')) ? profile.email : '';
+            const rawUserEmail = user?.email && !((user.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(user.email)) || user.email.endsWith('@truecaller.getaipilot.in')) ? user.email : '';
+            const resolvedAccountEmail = rawProfileEmail || rawUserEmail;
+            return (
+              <>
+                <AccountHeader
+                  displayName={displayName}
+                  email={resolvedAccountEmail || phone || 'User'}
+                  phone={phone}
+                  backupEmail={businessEmail}
+                  initials={initials}
+                  avatarUrl={avatarUrl || profile?.avatar_url}
+                  isUploadingAvatar={isUploadingAvatar}
+                  isAdmin={Boolean(isAdmin || profile?.is_admin)}
+                  isActive={Boolean(isActive || subData?.subscription_status === 'active')}
+                  planLabel={isActive ? (planLabel || 'Core') : 'Free'}
+                  quotaPercent={68}
+                  renewalDateText={`Renews in ${daysRemaining} days`}
+                  memberSince="Oct 2024"
+                  connectedAppsCount={5}
+                  deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
+                  isDark={isDark}
+                  onEditAvatar={() => setIsAvatarSheetOpen(true)}
+                  onEditProfile={() => setIsEditSheetOpen(true)}
+                  onPressPlan={() => router.push('/account/plans' as any)}
+                  onPressDevices={() => setActiveTab('security')}
+                  onPressApps={() => router.push('/(tabs)/products' as any)}
+                />
 
-          {/* Fixed Segmented Tab Bar (Non-scrollable) */}
-          <AccountTabsNav
-            activeTab={activeTab}
-            onChangeTab={setActiveTab}
-            isDark={isDark}
-          />
+                {/* Fixed Segmented Tab Bar (Non-scrollable) */}
+                <AccountTabsNav
+                  activeTab={activeTab}
+                  onChangeTab={setActiveTab}
+                  isDark={isDark}
+                />
 
-          {/* TAB 1: PROFILE / OVERVIEW */}
-          {activeTab === 'overview' && (
-            <OverviewTab
-              email={user?.email || '—'}
+                {/* TAB 1: PROFILE / OVERVIEW */}
+                {activeTab === 'overview' && (
+                  <OverviewTab
+                    email={resolvedAccountEmail || '—'}
               phone={phone}
               isActive={Boolean(isActive || subData?.subscription_status === 'active')}
               isAdmin={Boolean(isAdmin || profile?.is_admin)}
@@ -903,6 +936,9 @@ export default function AccountScreen() {
               isDark={isDark}
             />
           )}
+              </>
+            );
+          })()}
 
           {/* TAB 2: SECURITY */}
           {activeTab === 'security' && (
