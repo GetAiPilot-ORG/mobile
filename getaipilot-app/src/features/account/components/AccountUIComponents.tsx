@@ -10,6 +10,26 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+
+// ─── Safe Haptic Helper (Prevents UnavailabilityError crashes on Android / Web) ─
+export const safeHaptic = {
+  impact: (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
+    try {
+      Haptics.impactAsync(style).catch(() => {});
+    } catch {}
+  },
+  selection: () => {
+    try {
+      Haptics.selectionAsync().catch(() => {});
+    } catch {}
+  },
+  notification: (type: Haptics.NotificationFeedbackType = Haptics.NotificationFeedbackType.Success) => {
+    try {
+      Haptics.notificationAsync(type).catch(() => {});
+    } catch {}
+  },
+};
 
 // ─── Theme Colors ─────────────────────────────────────────────────────────────
 export interface AccountPalette {

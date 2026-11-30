@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 
 import {
@@ -16,7 +18,9 @@ import {
   DangerButton,
   SectionHeading,
   getAccountPalette,
+  safeHaptic,
 } from './AccountUIComponents';
+import { ContactSupportModal } from './ContactSupportModal';
 
 export interface OverviewTabProps {
   email: string;
@@ -65,11 +69,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   }, []);
 
   const togglePhoneReveal = () => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
+    safeHaptic.impact();
 
     if (isPhoneRevealed) {
       setIsPhoneRevealed(false);
@@ -87,9 +87,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     if (!text || text === 'Not provided') return;
     try {
       await Clipboard.setStringAsync(text);
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
+      safeHaptic.notification();
       onShowToast(`${label} copied to clipboard`);
     } catch {}
   };
@@ -102,6 +100,36 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     const end = trimmed.slice(-Math.min(4, Math.floor(trimmed.length * 0.3)));
     return `${start}•••• ${end}`;
   }, [phone]);
+
+  const [isContactSupportOpen, setIsContactSupportOpen] = useState(false);
+
+  const handleOpenPrivacy = async () => {
+    safeHaptic.impact();
+    const privacyUrl = 'https://www.getaipilot.in/privacy-policy';
+    try {
+      await WebBrowser.openBrowserAsync(privacyUrl);
+    } catch {
+      try {
+        await Linking.openURL(privacyUrl);
+      } catch {
+        onShowToast('Could not open privacy policy');
+      }
+    }
+  };
+
+  const handleOpenTerms = async () => {
+    safeHaptic.impact();
+    const termsUrl = 'https://www.getaipilot.in/terms-of-service';
+    try {
+      await WebBrowser.openBrowserAsync(termsUrl);
+    } catch {
+      try {
+        await Linking.openURL(termsUrl);
+      } catch {
+        onShowToast('Could not open terms of service');
+      }
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -354,11 +382,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 key={mode}
                 cssInterop={false}
                 onPress={() => {
-                  if (Platform.OS !== 'web') {
-                    try {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    } catch {}
-                  }
+                  safeHaptic.impact();
                   onSelectTheme(mode);
                 }}
                 accessibilityRole="button"
@@ -433,8 +457,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconBg={isDark ? 'rgba(6, 182, 212, 0.16)' : '#E0F2FE'}
           iconColor="#06B6D4"
           title="Contact Support"
-          subtitle="Get 24/7 priority help from human concierge"
-          onPress={() => onShowToast('Connecting you with support team...')}
+          subtitle="Direct phone, WhatsApp & email concierge"
+          onPress={() => setIsContactSupportOpen(true)}
           isDark={isDark}
         />
         <SettingsRowItem
@@ -442,8 +466,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconBg={isDark ? 'rgba(100, 116, 139, 0.16)' : '#F1F5F9'}
           iconColor="#64748B"
           title="Privacy & Data"
-          subtitle="Manage cloud telemetry, GDPR & terms"
-          onPress={() => onShowToast('Opening privacy controls...')}
+          subtitle="Manage cloud telemetry, GDPR & privacy policy"
+          onPress={handleOpenPrivacy}
           isDark={isDark}
           isLast
         />
@@ -466,7 +490,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <View style={styles.legalLinksRow}>
           <Pressable
             cssInterop={false}
-            onPress={() => onShowToast('Opening Terms of Service...')}
+            onPress={handleOpenTerms}
             accessibilityRole="link"
             accessibilityLabel="Terms of Service"
           >
@@ -477,7 +501,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <Text style={{ color: palette.border }}>•</Text>
           <Pressable
             cssInterop={false}
-            onPress={() => onShowToast('Opening Privacy Policy...')}
+            onPress={handleOpenPrivacy}
             accessibilityRole="link"
             accessibilityLabel="Privacy Policy"
           >
@@ -487,6 +511,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </Pressable>
         </View>
       </View>
+
+      {/* ─── 8. CONTACT SUPPORT MODAL WITH ACCORDIONS ──────────────────────── */}
+      <ContactSupportModal
+        visible={isContactSupportOpen}
+        onClose={() => setIsContactSupportOpen(false)}
+        isDark={isDark}
+        onShowToast={onShowToast}
+      />
     </View>
   );
 };
@@ -521,11 +553,7 @@ const SettingsRowItem: React.FC<{
     <Pressable
       cssInterop={false}
       onPress={() => {
-        if (Platform.OS !== 'web') {
-          try {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          } catch {}
-        }
+        safeHaptic.impact();
         onPress();
       }}
       accessibilityRole="button"

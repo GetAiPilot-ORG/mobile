@@ -1,16 +1,23 @@
 import {
-  Ionicons } from '@expo/vector-icons';
-import { useMutation,
+  Ionicons
+} from '@expo/vector-icons';
+import {
+  useMutation,
   useQuery,
-  useQueryClient } from '@tanstack/react-query';
+  useQueryClient
+} from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { useMemo,
+import {
+  useMemo,
   useRef,
-  useState } from 'react';
+  useState,
+  useEffect,
+} from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -21,6 +28,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiClient } from '../../../core/api/client';
 import {
   SocialInboxConversationItem,
@@ -65,7 +73,31 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const queryClient = useQueryClient();
-  const messagesScrollRef = useRef<ScrollView>(null);
+  const insets = useSafeAreaInsets();
+  const messagesScrollRef = useRef<any>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+        setTimeout(() => {
+          messagesScrollRef.current?.scrollToEnd({ animated: true });
+        }, 80);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Filter & Search states
   const [selectedPlatform, setSelectedPlatform] = useState<'all' | 'instagram' | 'facebook'>(defaultPlatform);
@@ -537,7 +569,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             const isInstagram = (conv.platform || '').toLowerCase().includes('instagram');
             const isGenericAuthor = !conv.authorName || conv.authorName.toLowerCase().startsWith('instagram user') || conv.authorName.toLowerCase().startsWith('facebook user');
             const hasValidHandle = conv.authorHandle && !conv.authorHandle.toLowerCase().startsWith('@instagram user') && !conv.authorHandle.toLowerCase().startsWith('@facebook user');
-            
+
             // If authorName is generic "Instagram user 12345", but handle is available, use handle as author
             let author = !isGenericAuthor ? conv.authorName! : (hasValidHandle ? conv.authorHandle!.replace(/^@/, '') : (isInstagram ? 'Instagram Contact' : 'Facebook Contact'));
             let handle = hasValidHandle ? conv.authorHandle! : `@${author.replace(/\s+/g, '_').toLowerCase()}`;
@@ -683,7 +715,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
         onRequestClose={() => setSelectedConversation(null)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={[styles.modalContainer, { backgroundColor: isDark ? '#0f172a' : '#f8fafc' }]}
         >
           {/* Modal Header */}
@@ -776,6 +808,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             ref={messagesScrollRef}
             contentContainerStyle={styles.messagesContainer}
             showsVerticalScrollIndicator={false}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
           >
             <View style={styles.threadMetaPill}>
               <Ionicons
@@ -848,12 +882,12 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                         isOutbound
                           ? styles.outboundBubble
                           : [
-                              styles.inboundBubble,
-                              {
-                                backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                                borderColor: isDark ? '#252230' : '#E9E6F2',
-                              },
-                            ],
+                            styles.inboundBubble,
+                            {
+                              backgroundColor: isDark ? '#1C1A25' : '#ffffff',
+                              borderColor: isDark ? '#252230' : '#E9E6F2',
+                            },
+                          ],
                       ]}
                     >
                       <Text
@@ -917,6 +951,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               {
                 backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                 borderTopColor: isDark ? '#252230' : '#E9E6F2',
+                paddingBottom: isKeyboardVisible ? 10 : Math.max(insets.bottom, 12),
               },
             ]}
           >
@@ -934,6 +969,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               value={replyText}
               onChangeText={setReplyText}
               multiline
+              blurOnSubmit={false}
+              textAlignVertical="center"
               maxLength={1000}
             />
 
@@ -966,10 +1003,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headerCard: {
-    padding: 0,
+    padding: 10,
     borderRadius: 24,
     borderWidth: 0,
-    gap: 14, shadowOpacity: 0, backgroundColor: 'transparent' , marginBottom: 24 },
+    gap: 14, shadowOpacity: 0, backgroundColor: 'transparent', marginBottom: 24
+  },
   headerTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1110,7 +1148,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 24,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10, shadowOpacity: 0
+  },
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',
@@ -1141,7 +1180,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 24,
     borderWidth: 0,
-    gap: 12, shadowOpacity: 0 },
+    gap: 12, shadowOpacity: 0
+  },
   avatarContainer: {
     position: 'relative',
   },
