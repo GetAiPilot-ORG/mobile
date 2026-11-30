@@ -453,7 +453,7 @@ export default function VerifyEmailScreen() {
                   styles.otpInputWrapper,
                   isDark && styles.otpInputWrapperDark,
                   otpCode.length > 0 &&
-                    (isDark ? styles.otpInputWrapperActiveDark : styles.otpInputWrapperActive),
+                  (isDark ? styles.otpInputWrapperActiveDark : styles.otpInputWrapperActive),
                 ]}
               >
                 <TextInput
@@ -478,9 +478,8 @@ export default function VerifyEmailScreen() {
 
             {/* Primary Action Button ("Verify Code") */}
             <Pressable
-              style={({ pressed }) => [
+              style={[
                 styles.primaryButton,
-                pressed && styles.primaryButtonPressed,
                 otpCode.length < 6 && { opacity: 0.6 },
               ]}
               onPress={() => handleVerifyOtp()}
