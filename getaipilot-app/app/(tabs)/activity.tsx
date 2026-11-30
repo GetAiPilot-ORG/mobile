@@ -755,12 +755,14 @@ export default function ConnectedPlatformsPage() {
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: 14,
-            paddingBottom: 130,
+            paddingBottom: 140,
           }}
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => {
+                void refetch();
+              }}
               tintColor={isDark ? "#FFFFFF" : "#0A84FF"}
             />
           }
@@ -849,16 +851,26 @@ export default function ConnectedPlatformsPage() {
                   borderRadius: 14,
                   justifyContent: "center",
                   alignItems: "center",
-                  backgroundColor: `${currentPlatformMeta.color}15`,
+                  backgroundColor: isDark
+                    ? "rgba(139, 92, 246, 0.22)"
+                    : `${currentPlatformMeta.color}15`,
                   marginRight: 12,
                   overflow: "hidden",
                 }}
               >
-                <Image
-                  source={currentPlatformMeta.logoImage}
-                  style={{ width: 32, height: 32, borderRadius: 8 }}
-                  resizeMode="contain"
-                />
+                {activePlatform === "all" ? (
+                  <Ionicons
+                    name="pulse-outline"
+                    size={22}
+                    color={isDark ? "#C4B5FD" : "#7C3AED"}
+                  />
+                ) : (
+                  <Image
+                    source={currentPlatformMeta.logoImage}
+                    style={{ width: 32, height: 32, borderRadius: 8 }}
+                    resizeMode="contain"
+                  />
+                )}
               </View>
               <View className="flex-1 min-w-0">
                 <Text
@@ -1466,20 +1478,27 @@ export default function ConnectedPlatformsPage() {
                       </View>
 
                       {/* Relative Time & Arrow */}
-                      <View className="items-end pl-1">
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 4,
+                          paddingLeft: 8,
+                          flexShrink: 0,
+                        }}
+                      >
                         <Text
                           style={{
-                            fontSize: 11,
-                            fontWeight: "400",
+                            fontSize: 11.5,
+                            fontWeight: "500",
                             color: color.textSecondary,
-                            marginBottom: 2,
                           }}
                         >
                           {item.timeAgo}
                         </Text>
                         <Ionicons
                           name="chevron-forward"
-                          size={12}
+                          size={13}
                           color={color.iconSecondary || color.textSecondary}
                         />
                       </View>

@@ -76,6 +76,9 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
   // Bottom floating offset based on safe area
   const bottomOffset = Math.max(insets.bottom, 12);
   const activeColor = accentColor || colors.primary;
+  const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(activeColor);
+  const activePillBg = isHex6 ? `${activeColor}${isDark ? '26' : '18'}` : colors.accentSoft;
+  const activePillBorder = isHex6 ? `${activeColor}${isDark ? '55' : '38'}` : activeColor;
 
   const hasOverflow = items.length > 5;
 
@@ -132,32 +135,35 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
 
   return (
     <View style={styles.dockRoot} pointerEvents="box-none">
-      {/* Floating Pill Tab Bar with transparent / frosted glassmorphic background */}
+      {/* Floating Pill Control Bar */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
         <View
           style={[
             styles.tabBarContainer,
             {
               backgroundColor: isDark
-                ? 'rgba(28, 26, 37, 0.82)'
-                : 'rgba(255, 255, 255, 0.85)',
-              borderWidth: StyleSheet.hairlineWidth,
+                ? 'rgba(20, 19, 28, 0.94)'
+                : 'rgba(255, 255, 255, 0.96)',
+              borderWidth: 1,
               borderColor: isDark
                 ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(0, 0, 0, 0.08)',
+                : 'rgba(15, 23, 42, 0.08)',
               shadowColor: '#000000',
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: isDark ? 0.2 : 0.06,
-              shadowRadius: 18,
-              elevation: 3,
+              shadowOffset: { width: 0, height: 10 },
+              shadowOpacity: isDark ? 0.42 : 0.12,
+              shadowRadius: 22,
+              elevation: 10,
             },
           ]}
         >
-
           {visibleItems.map((item) => {
             const isMoreTab = item.key === '__more__';
             const isFocused = isMoreTab ? isOverflowActive : activeKey === item.key;
             const iconName = isFocused ? item.activeIcon : item.inactiveIcon;
+            const displayLabel =
+              isMoreTab && isOverflowActive
+                ? overflowItems.find((o) => o.key === activeKey)?.label || item.label
+                : item.label;
 
             const onPress = () => {
               if (Platform.OS !== 'web') {
@@ -173,69 +179,69 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
             };
 
             return (
-              <TabMotion key={item.key} active={isFocused}>
-                {isFocused ? (
+              <View key={item.key} style={styles.tabSlot}>
+                <TabMotion active={isFocused}>
                   <Pressable
+                    cssInterop={false}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: true }}
+                    accessibilityState={{ selected: isFocused }}
                     accessibilityLabel={item.label}
                     onPress={onPress}
-                    style={[
-                      styles.activePill,
-                      { backgroundColor: colors.accentSoft },
-                    ]}
-                  >
-                    <Ionicons
-                      name={iconName}
-                      size={19}
-                      color={colors.accent}
-                    />
-                    <Text
-                      style={[styles.activeLabel, { color: colors.accent }]}
-                      numberOfLines={1}
-                    >
-                      {isMoreTab && isOverflowActive
-                        ? overflowItems.find((o) => o.key === activeKey)?.label || item.label
-                        : item.label}
-                    </Text>
-                    {'badge' in item && item.badge ? (
-                      <View style={styles.badgePillActive}>
-                        <Text style={[styles.badgeTextActive, { color: activeColor }]}>
-                          {item.badge}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: false }}
-                    accessibilityLabel={item.label}
-                    onPress={onPress}
-                    style={[
-                      styles.inactiveButton,
-                      {
-                        backgroundColor: 'transparent',
-                      },
+                    style={({ pressed }) => [
+                      styles.tabButton,
+                      isFocused
+                        ? [
+                            styles.tabButtonActive,
+                            {
+                              backgroundColor: activePillBg,
+                              borderColor: activePillBorder,
+                            },
+                          ]
+                        : styles.tabButtonInactive,
+                      pressed && { opacity: 0.78, transform: [{ scale: 0.96 }] },
                     ]}
                   >
                     <View style={styles.iconWrap}>
                       <Ionicons
                         name={iconName}
-                        size={20}
-                        color={colors.textMuted}
+                        size={19}
+                        color={isFocused ? activeColor : colors.textMuted}
                       />
                       {'badge' in item && item.badge ? (
-                        <View style={[styles.badgeInactive, { backgroundColor: colors.accentSoft }]}>
-                          <Text style={[styles.badgeTextInactive, { color: colors.accent }]}>{item.badge}</Text>
+                        <View
+                          style={[
+                            styles.badgeDot,
+                            { backgroundColor: activeColor },
+                          ]}
+                        >
+                          <Text style={styles.badgeDotText}>
+                            {item.badge}
+                          </Text>
                         </View>
                       ) : isMoreTab && isOverflowActive ? (
-                        <View style={[styles.moreActiveDot, { backgroundColor: colors.accentSoft }]} />
+                        <View
+                          style={[
+                            styles.moreActiveDot,
+                            { backgroundColor: activeColor },
+                          ]}
+                        />
                       ) : null}
                     </View>
+                    <Text
+                      style={[
+                        styles.tabLabel,
+                        {
+                          color: isFocused ? activeColor : colors.textMuted,
+                          fontWeight: isFocused ? '700' : '500',
+                        },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {displayLabel}
+                    </Text>
                   </Pressable>
-                )}
-              </TabMotion>
+                </TabMotion>
+              </View>
             );
           })}
         </View>
@@ -420,81 +426,65 @@ const styles = StyleSheet.create({
   },
   floatingWrapper: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: 12,
+    right: 12,
     alignItems: 'center',
     zIndex: 10000,
   },
   tabBarContainer: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 440,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignSelf: 'center',
-    height: 52,
-    borderRadius: 26,
+    height: 62,
+    borderRadius: 31,
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderWidth: 0,
+    paddingVertical: 5,
     overflow: 'hidden',
     gap: 4,
   },
-  activePill: {
-    flexDirection: 'row',
+  tabSlot: {
+    flex: 1,
+    minWidth: 0,
+  },
+  tabButton: {
+    width: '100%',
+    height: 50,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 44,
-    paddingHorizontal: 15,
-    borderRadius: 22,
-    gap: 6,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0,
-    shadowRadius: 6,
-    elevation: 0,
+    paddingHorizontal: 6,
+    gap: 3,
   },
-  activeLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-    color: '#FFFFFF',
+  tabButtonActive: {
+    borderWidth: 1,
   },
-  inactiveButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 44,
-    width: 44,
-    borderRadius: 22,
+  tabButtonInactive: {
+    backgroundColor: 'transparent',
+  },
+  tabLabel: {
+    fontSize: 10.5,
+    letterSpacing: -0.1,
   },
   iconWrap: {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgePillActive: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    marginLeft: 2,
-  },
-  badgeTextActive: {
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  badgeInactive: {
+  badgeDot: {
     position: 'absolute',
-    top: -5,
-    right: -8,
+    top: -4,
+    right: -9,
     borderRadius: 8,
-    minWidth: 14,
-    height: 14,
+    minWidth: 15,
+    height: 15,
     paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeTextInactive: {
+  badgeDotText: {
     color: '#FFFFFF',
     fontSize: 9,
     fontWeight: '800',

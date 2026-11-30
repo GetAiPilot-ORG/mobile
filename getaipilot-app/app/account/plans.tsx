@@ -76,9 +76,9 @@ const MODULAR_ENGINES: EngineMeta[] = [
 function getPlanTheme(plan: PricingPlan) {
   if (isGapProPlan(plan)) {
     return {
-      color: '#6C55C5',
+      color: '#8B5CF6',
       lightBg: '#E7DEFA',
-      darkBg: '#231548',
+      darkBg: '#1E1930',
       badge: 'ALL-IN-ONE VIP',
       icon: 'diamond' as keyof typeof Ionicons.glyphMap,
     };
@@ -830,7 +830,7 @@ export default function OverallPricingScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8 }}
+              contentContainerStyle={{ gap: 8, paddingRight: 16 }}
             >
               {GAP_PRO_INTERVALS.map((inv) => {
                 const isSelected = gapProInterval === inv.key;
@@ -842,10 +842,22 @@ export default function OverallPricingScreen() {
                       setGapProInterval(inv.key);
                     }}
                     style={{
-                      paddingHorizontal: 16,
-                      paddingVertical: 9,
+                      paddingHorizontal: 13,
+                      paddingVertical: 8,
                       borderRadius: 20,
-                      backgroundColor: isSelected ? colors.lavender : colors.card,
+                      backgroundColor: isSelected
+                        ? isDark
+                          ? 'rgba(139, 92, 246, 0.22)'
+                          : colors.lavender
+                        : colors.card,
+                      borderWidth: 1,
+                      borderColor: isSelected
+                        ? isDark
+                          ? 'rgba(167, 139, 250, 0.5)'
+                          : colors.accent
+                        : isDark
+                          ? 'rgba(255,255,255,0.08)'
+                          : 'transparent',
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: 6,
@@ -1051,11 +1063,15 @@ export default function OverallPricingScreen() {
                         ) : isPro ? (
                           <View
                             className="px-2.5 py-0.5 rounded-full"
-                            style={{ backgroundColor: `${theme.color}25` }}
+                            style={{
+                              backgroundColor: isDark
+                                ? 'rgba(167, 139, 250, 0.2)'
+                                : `${theme.color}25`,
+                            }}
                           >
                             <Text
-                              className="text-[9px] font-medium"
-                              style={{ color: theme.color }}
+                              className="text-[9px] font-bold"
+                              style={{ color: isDark ? '#C4B5FD' : theme.color }}
                             >
                               BEST VALUE
                             </Text>
@@ -1090,9 +1106,17 @@ export default function OverallPricingScreen() {
                           <View key={fIdx} className="flex-row items-center gap-2">
                             <View
                               className="w-4 h-4 rounded-full items-center justify-center"
-                              style={{ backgroundColor: `${theme.color}25` }}
+                              style={{
+                                backgroundColor: isDark
+                                  ? 'rgba(167, 139, 250, 0.22)'
+                                  : `${theme.color}25`,
+                              }}
                             >
-                              <Ionicons name="checkmark" size={10} color={theme.color} />
+                              <Ionicons
+                                name="checkmark"
+                                size={10}
+                                color={isDark ? '#C4B5FD' : theme.color}
+                              />
                             </View>
                             <Text
                               className="text-xs font-semibold"
@@ -1130,8 +1154,8 @@ export default function OverallPricingScreen() {
                           </Text>
                         )}
                         <Text
-                          className="text-[10px] font-bold mt-0.5"
-                          style={{ color: theme.color }}
+                          className="text-[11px] font-bold mt-0.5"
+                          style={{ color: isDark ? '#C4B5FD' : theme.color }}
                         >
                           {isAddon ? '/30 days' : formattedDuration}
                         </Text>
@@ -1200,8 +1224,8 @@ export default function OverallPricingScreen() {
                   }}
                   className="rounded-2xl p-4 border flex-row items-center justify-between shadow-sm active:opacity-85"
                   style={{
-                    backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
+                    backgroundColor: isDark ? '#1D1A27' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
                   }}
                 >
                   {/* Left: Dynamic Colored Ring Indicator + Title & Subtitle */}
@@ -1276,8 +1300,8 @@ export default function OverallPricingScreen() {
       <View
         className="px-5 py-3 border-t"
         style={{
-          backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-          borderTopColor: isDark ? '#1E293B' : '#E2E8F0',
+          backgroundColor: isDark ? '#14131B' : '#FFFFFF',
+          borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
         }}
       >
         {selectedPlan && isThisPlanActive(selectedPlan) ? (

@@ -5674,14 +5674,6 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       fontWeight: "700",
       color: colors.textSecondary,
     },
-    identityCard: {
-      padding: 12,
-      borderRadius: 12,
-      backgroundColor: isDark ? "rgba(16, 185, 129, 0.12)" : "#ECFDF5",
-      borderWidth: 1,
-      borderColor: isDark ? "rgba(16, 185, 129, 0.25)" : "#A7F3D0",
-      gap: 2,
-    },
     heroFeaturePill: {
       flexDirection: "row",
       alignItems: "center",

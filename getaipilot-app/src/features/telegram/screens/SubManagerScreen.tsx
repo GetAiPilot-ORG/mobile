@@ -99,7 +99,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
   return (
     <>
       {/* HERO: Command Center */}
-      <ProductHeading title="Your subscriptions" action="New page" onAction={() => onOpenModal('sub_manager')} />
+      <ProductHeading title="Your subscriptions" action="New page" onAction={() => onOpenModal('sub_manager_create')} />
 
       {/* KPI Metrics */}
       <ProductMetrics
@@ -350,7 +350,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
           />
           <Pressable
             style={[styles.primaryBtn, { backgroundColor: colors.primary, borderRadius: 14 }]}
-            onPress={() => onOpenModal('sub_manager')}
+            onPress={() => onOpenModal('sub_manager_create')}
           >
             <Ionicons name="add" size={15} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>Create New Subscription Page</Text>
@@ -518,7 +518,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({ stats, onOpe
                             <Ionicons name="settings-outline" size={12} color="#64748B" />
                             <Text style={[styles.chanActionBtnText, txt]}>Guide</Text>
                           </Pressable>
-                          <Pressable style={styles.createPageBtn} onPress={() => onOpenModal('sub_manager')}>
+                          <Pressable style={styles.createPageBtn} onPress={() => onOpenModal('sub_manager_create')}>
                             <Text style={styles.createPageBtnText}>Create Page →</Text>
                           </Pressable>
                         </View>

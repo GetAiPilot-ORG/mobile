@@ -28,15 +28,22 @@ import { useTheme, getColors } from '@/theme';
 interface TrackerModalProps {
   visible: boolean;
   onClose: () => void;
+  initialTab?: TrackerTab;
 }
 
 type TrackerTab = 'connect' | 'links' | 'joins';
 
-export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) => {
+export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose, initialTab = 'joins' }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
-  const [activeTab, setActiveTab] = useState<TrackerTab>('joins');
+  const [activeTab, setActiveTab] = useState<TrackerTab>(initialTab);
+
+  useEffect(() => {
+    if (visible) {
+      setActiveTab(initialTab);
+    }
+  }, [visible, initialTab]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -269,7 +276,7 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) 
             <View style={styles.headerIconBadge}>
               <Ionicons name="git-network-outline" size={20} color="#0284C7" />
             </View>
-            <View>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <View style={styles.titleRow}>
                 <Text style={[styles.title, isDark ? styles.textDark : styles.textLight]}>GAP Tracker</Text>
                 <View style={styles.activePill}>
@@ -277,7 +284,7 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) 
                   <Text style={styles.activePillText}>{bots.length} Bots Connected</Text>
                 </View>
               </View>
-              <Text style={styles.subtitle}>Connect bots, map channels & generate deep link trackers</Text>
+              <Text style={styles.subtitle} numberOfLines={2}>Connect bots, map channels & generate deep link trackers</Text>
             </View>
           </View>
           <Pressable style={[styles.closeBtn, isDark ? styles.closeBtnDark : styles.closeBtnLight]} onPress={onClose}>
@@ -299,14 +306,15 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) 
           >
             <Ionicons
               name="link-outline"
-              size={16}
-              color={activeTab === 'connect' ? '#0284C7' : isDark ? '#777383' : '#64748B'}
+              size={15}
+              color={activeTab === 'connect' ? (isDark ? '#FFFFFF' : '#0284C7') : isDark ? '#94A3B8' : '#64748B'}
             />
             <Text
+              numberOfLines={1}
               style={[
                 styles.tabText,
-                activeTab === 'connect' && styles.tabTextActive,
                 isDark ? styles.textDark : styles.textLight,
+                activeTab === 'connect' && (isDark ? { color: '#FFFFFF', fontWeight: '700' } : styles.tabTextActive),
               ]}
             >
               Connect
@@ -330,17 +338,18 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) 
           >
             <Ionicons
               name="globe-outline"
-              size={16}
-              color={activeTab === 'links' ? '#0284C7' : isDark ? '#777383' : '#64748B'}
+              size={15}
+              color={activeTab === 'links' ? (isDark ? '#FFFFFF' : '#0284C7') : isDark ? '#94A3B8' : '#64748B'}
             />
             <Text
+              numberOfLines={1}
               style={[
                 styles.tabText,
-                activeTab === 'links' && styles.tabTextActive,
                 isDark ? styles.textDark : styles.textLight,
+                activeTab === 'links' && (isDark ? { color: '#FFFFFF', fontWeight: '700' } : styles.tabTextActive),
               ]}
             >
-              Create Join Link
+              Join Links
             </Text>
             <View style={[styles.tabBadge, activeTab === 'links' && styles.tabBadgeActive]}>
               <Text style={[styles.tabBadgeText, activeTab === 'links' && styles.tabBadgeTextActive]}>
@@ -361,17 +370,18 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({ visible, onClose }) 
           >
             <Ionicons
               name="analytics-outline"
-              size={16}
-              color={activeTab === 'joins' ? '#0284C7' : isDark ? '#777383' : '#64748B'}
+              size={15}
+              color={activeTab === 'joins' ? (isDark ? '#FFFFFF' : '#0284C7') : isDark ? '#94A3B8' : '#64748B'}
             />
             <Text
+              numberOfLines={1}
               style={[
                 styles.tabText,
-                activeTab === 'joins' && styles.tabTextActive,
                 isDark ? styles.textDark : styles.textLight,
+                activeTab === 'joins' && (isDark ? { color: '#FFFFFF', fontWeight: '700' } : styles.tabTextActive),
               ]}
             >
-              Channel Join
+              Joins
             </Text>
           </Pressable>
         </View>
@@ -1026,6 +1036,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   headerIconBadge: {
     width: 40,
@@ -1034,15 +1046,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#E0F2FE',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   titleRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '500', lineHeight: 36 , letterSpacing: -0.5 },
+    fontSize: 21,
+    fontWeight: '700',
+    lineHeight: 26,
+    letterSpacing: -0.4,
+  },
   subtitle: {
     fontSize: 13,
     color: '#716B7C',
@@ -1115,8 +1132,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
+    paddingHorizontal: 6,
     borderRadius: 8,
-    gap: 6,
+    gap: 5,
   },
   tabItemActiveLight: {
     backgroundColor: '#E0F2FE',
@@ -1125,7 +1143,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0369A1',
   },
   tabText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '600',
   },
   tabTextActive: {
