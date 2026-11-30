@@ -405,7 +405,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, trackerD
               style={styles.addMiniBtn}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onOpenModal('tracker');
+                onOpenModal('tracker_connect');
               }}
             >
               <Ionicons name="add" size={13} color="#FFFFFF" />
@@ -423,7 +423,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, trackerD
                 </Text>
                 <Pressable
                   style={[styles.primaryBtn, { marginTop: 12 }]}
-                  onPress={() => onOpenModal('tracker')}
+                  onPress={() => onOpenModal('tracker_connect')}
                 >
                   <Ionicons name="add" size={16} color="#FFFFFF" />
                   <Text style={styles.primaryBtnText}>Connect First Bot</Text>
@@ -494,7 +494,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, trackerD
               style={styles.addMiniBtn}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                onOpenModal('tracker');
+                onOpenModal('tracker_links');
               }}
             >
               <Ionicons name="add" size={13} color="#FFFFFF" />
@@ -512,7 +512,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, trackerD
                 </Text>
                 <Pressable
                   style={[styles.primaryBtn, { marginTop: 12 }]}
-                  onPress={() => onOpenModal('tracker')}
+                  onPress={() => onOpenModal('tracker_links')}
                 >
                   <Ionicons name="add" size={16} color="#FFFFFF" />
                   <Text style={styles.primaryBtnText}>Create First Link</Text>
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   chanName: { fontSize: 13, fontWeight: '700', flex: 1 },
   periodPill: { backgroundColor: 'rgba(2,132,199,0.1)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8 },
   periodPillText: { fontSize: 10, fontWeight: '700', color: '#0284C7' },
-  chanStats: { flexDirection: 'row', gap: 12, marginBottom: 8 },
+  chanStats: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
   chanStatItem: { alignItems: 'center' },
   chanStatLbl: { fontSize: 9, fontWeight: '800', color: '#777383', letterSpacing: 0.3 },
   chanStatVal: { fontSize: 16, fontWeight: '800', marginTop: 2 },

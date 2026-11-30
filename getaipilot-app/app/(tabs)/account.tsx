@@ -95,6 +95,12 @@ export default function AccountScreen() {
   };
 
   useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     if (tab === 'security') setActiveTab('security');
     if (tab === 'billing') setActiveTab('billing');
     if (tab === 'edit') {

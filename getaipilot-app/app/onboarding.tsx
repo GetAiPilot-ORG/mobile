@@ -973,8 +973,8 @@ export default function OnboardingScreen() {
                             <Text
                               style={[
                                 styles.categoryChipText,
-                                isSelected && styles.categoryChipTextActive,
                                 isDark && styles.categoryChipTextDark,
+                                isSelected && styles.categoryChipTextActive,
                               ]}
                             >
                               {cat}
@@ -1008,8 +1008,8 @@ export default function OnboardingScreen() {
                             <Text
                               style={[
                                 styles.segmentPillText,
-                                isSelected && styles.segmentPillTextActive,
                                 isDark && styles.segmentPillTextDark,
+                                isSelected && styles.segmentPillTextActive,
                               ]}
                             >
                               {size}

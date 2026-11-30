@@ -38,6 +38,7 @@ function normalizePath(path: string): string {
   // 1. Auth Deep-Link Routes (Magic Link, OAuth, Password Reset)
     if (
       url.pathname === "/auth/callback" ||
+      url.pathname === "/(auth)/callback" ||
       url.pathname === "/auth/reset-password" ||
       url.pathname === "/reset-password"
     ) {

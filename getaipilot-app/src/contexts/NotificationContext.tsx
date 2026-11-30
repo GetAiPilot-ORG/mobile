@@ -251,7 +251,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (type === 'message' || type === 'chat' || type === 'handover' || data.conversationId) {
       return data.conversationId ? `/inbox/${data.conversationId}` : '/inbox';
     }
-    if (type === 'team' || type === 'team_member') return '/crm';
+    if (type === 'team' || type === 'team_member') return '/products/crm';
     if (type === 'social' || type === 'social_connected') return '/tools';
     if (type === 'whatsapp' || type === 'whatsapp_connected') return '/(tabs)';
     if (type === 'template' || type === 'template_verified') return '/(tabs)';
@@ -418,11 +418,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const refreshNotifications = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([fetchSupabaseNotifications(), syncPageClickNotifications()]);
+      await fetchSupabaseNotifications();
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchSupabaseNotifications, syncPageClickNotifications]);
+  }, [fetchSupabaseNotifications]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -439,8 +439,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     });
 
     fetchSupabaseNotifications(user.id);
-    syncPageClickNotifications(user.id);
-  }, [user?.id, fetchSupabaseNotifications, syncPageClickNotifications, getStorageKey]);
+  }, [user?.id, fetchSupabaseNotifications, getStorageKey]);
 
   // ------------------------------------------------------------------
   // Realtime: INSERT → update list only (NO scheduleLocalNotification).
@@ -495,8 +494,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           if (updatedRow.user_id && updatedRow.user_id !== uid) return;
 
           setNotificationsList((prev) => {
+            const targetId = String(updatedRow.id);
             const next = prev.map((n) =>
-              n.id === updatedRow.id
+              n.id === targetId
                 ? {
                   ...n,
                   isRead: Boolean(updatedRow.is_read),
@@ -516,8 +516,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         (payload) => {
           const oldRow = payload.old as any;
           if (!oldRow?.id) return;
+          const targetId = String(oldRow.id);
           setNotificationsList((prev) => {
-            const next = prev.filter((n) => n.id !== oldRow.id);
+            const next = prev.filter((n) => n.id !== targetId);
             AsyncStorage.setItem(getStorageKey(uid), JSON.stringify(next)).catch(() => { });
             return next;
           });

@@ -1,54 +1,33 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Pressable,
+  Animated,
+  PanResponder,
   StyleSheet,
   Platform,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  useWindowDimensions,
 } from 'react-native';
 import { useSegments } from 'expo-router';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 
 import { ChatBotLogo } from './ChatBotLogo';
 import { ChatWindow } from './ChatWindow';
 import { useTheme } from '@/theme';
 
-type ScrollVisibilityListener = (visible: boolean) => void;
-const scrollListeners = new Set<ScrollVisibilityListener>();
+const BUTTON_SIZE = 48;
+const EDGE_MARGIN = 14;
 
-/** Global setter to show or hide the floating chatbot button */
-export const setChatbotVisible = (visible: boolean) => {
-  scrollListeners.forEach((fn) => fn(visible));
-};
+/** Global setter (kept as no-op for compatibility; chatbot now stays visible and still). */
+export const setChatbotVisible = (_visible: boolean) => {};
 
 /**
- * Hook to attach to any ScrollView / FlatList onScroll event.
- * Auto-hides the chatbot when scrolling down, reappears when scrolling up.
+ * Kept for backwards compatibility with screens that pass scroll props.
+ * Chatbot now remains completely still when scrolling.
  */
 export const useChatbotScroll = () => {
-  const lastOffsetY = useRef(0);
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const currentOffsetY = event.nativeEvent.contentOffset.y;
-    const diff = currentOffsetY - lastOffsetY.current;
-
-    if (Math.abs(diff) > 12) {
-      if (diff > 0 && currentOffsetY > 50) {
-        // Scrolling down -> auto-hide so it never covers row content or timestamps
-        setChatbotVisible(false);
-      } else {
-        // Scrolling up -> smoothly reappear
-        setChatbotVisible(true);
-      }
-      lastOffsetY.current = currentOffsetY;
-    }
-  }, []);
-
+  const onScroll = useCallback((_event: NativeSyntheticEvent<NativeScrollEvent>) => {}, []);
   return { onScroll, scrollEventThrottle: 16 };
 };
 
@@ -56,36 +35,79 @@ export const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const { isDark } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
-  // Vertical hide/show animation on scroll
-  const translateY = useSharedValue(0);
-  const opacity = useSharedValue(1);
-  const pressScale = useSharedValue(1);
+  const minX = EDGE_MARGIN;
+  const maxX = Math.max(EDGE_MARGIN, width - BUTTON_SIZE - EDGE_MARGIN);
+  const minY = Math.max(insets.top + 16, 48);
+  const maxY = Math.max(minY, height - Math.max(insets.bottom, 16) - 96 - BUTTON_SIZE);
+
+  // Start at bottom-right above the floating nav bar
+  const pan = useRef(new Animated.ValueXY({ x: maxX, y: maxY })).current;
+  const posRef = useRef({ x: maxX, y: maxY });
+  const dragStartRef = useRef({ x: maxX, y: maxY });
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
-    const handleVisibility: ScrollVisibilityListener = (visible) => {
-      if (visible) {
-        translateY.value = withSpring(0, { damping: 18, stiffness: 220 });
-        opacity.value = withTiming(1, { duration: 180 });
-      } else {
-        translateY.value = withSpring(70, { damping: 18, stiffness: 220 });
-        opacity.value = withTiming(0, { duration: 150 });
-      }
-    };
+    if (!hasInitializedRef.current && width > 0 && height > 0) {
+      hasInitializedRef.current = true;
+      posRef.current = { x: maxX, y: maxY };
+      pan.setValue({ x: maxX, y: maxY });
+    } else if (width > 0 && height > 0) {
+      const clampedX = Math.min(Math.max(posRef.current.x, minX), maxX);
+      const clampedY = Math.min(Math.max(posRef.current.y, minY), maxY);
+      posRef.current = { x: clampedX, y: clampedY };
+      pan.setValue({ x: clampedX, y: clampedY });
+    }
+  }, [width, height, minX, maxX, minY, maxY, pan]);
 
-    scrollListeners.add(handleVisibility);
-    return () => {
-      scrollListeners.delete(handleVisibility);
-    };
-  }, [opacity, translateY]);
+  const handlePress = useCallback(() => {
+    if (Platform.OS !== 'web') {
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } catch {}
+    }
+    setIsOpen(true);
+  }, []);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: translateY.value },
-      { scale: pressScale.value },
-    ],
-    opacity: opacity.value,
-  }));
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          dragStartRef.current = { ...posRef.current };
+        },
+        onPanResponderMove: (_evt, gestureState) => {
+          const nextX = Math.min(Math.max(dragStartRef.current.x + gestureState.dx, minX), maxX);
+          const nextY = Math.min(Math.max(dragStartRef.current.y + gestureState.dy, minY), maxY);
+          posRef.current = { x: nextX, y: nextY };
+          pan.setValue({ x: nextX, y: nextY });
+        },
+        onPanResponderRelease: (_evt, gestureState) => {
+          const movedDistance = Math.hypot(gestureState.dx, gestureState.dy);
+          if (movedDistance < 6) {
+            handlePress();
+            return;
+          }
+
+          // Snap to nearest horizontal edge (left or right) while keeping user's chosen vertical Y
+          const centerX = posRef.current.x + BUTTON_SIZE / 2;
+          const snapX = centerX < width / 2 ? minX : maxX;
+          const clampedY = Math.min(Math.max(posRef.current.y, minY), maxY);
+          posRef.current = { x: snapX, y: clampedY };
+
+          Animated.spring(pan, {
+            toValue: { x: snapX, y: clampedY },
+            useNativeDriver: false,
+            friction: 7,
+            tension: 80,
+          }).start();
+        },
+      }),
+    [handlePress, maxX, maxY, minX, minY, pan, width],
+  );
 
   // Hide on auth, onboarding & welcome routes
   const segments = useSegments();
@@ -96,54 +118,29 @@ export const Chatbot: React.FC = () => {
     return null;
   }
 
-  const handlePress = () => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
-    setIsOpen(true);
-  };
-
-  const handlePressIn = () => {
-    pressScale.value = withSpring(0.92, { damping: 15 });
-  };
-
-  const handlePressOut = () => {
-    pressScale.value = withSpring(1, { damping: 15 });
-  };
-
   return (
     <>
-      {/* Floating Chat Button: Bottom-Right, positioned cleanly above the bottom nav */}
+      {/* Draggable Floating Chat Button (stays completely still during page scroll) */}
       <Animated.View
+        {...panResponder.panHandlers}
+        accessibilityRole="button"
+        accessibilityLabel="Open Chatbot AI Assistant"
         style={[
           styles.floatingButtonContainer,
-          animatedStyle,
           {
+            transform: pan.getTranslateTransform(),
             backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
             borderColor: isDark ? 'rgba(185, 168, 255, 0.28)' : 'rgba(112, 85, 232, 0.20)',
             shadowColor: isDark ? '#000000' : 'rgba(112, 85, 232, 0.32)',
           },
         ]}
       >
-        <Pressable
-          cssInterop={false}
-          onPress={handlePress}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          accessibilityRole="button"
-          accessibilityLabel="Open Chatbot AI Assistant"
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          style={styles.touchArea}
-        >
-          <ChatBotLogo
-            size={28}
-            variant="black"
-            isAnimated={true}
-            interactive={true}
-          />
-        </Pressable>
+        <ChatBotLogo
+          size={28}
+          variant="black"
+          isAnimated={true}
+          interactive={true}
+        />
       </Animated.View>
 
       {/* Chat Window Dialog / Sheet */}
@@ -161,12 +158,12 @@ export const Chatbot: React.FC = () => {
 const styles = StyleSheet.create({
   floatingButtonContainer: {
     position: 'absolute',
-    right: 18,
-    bottom: 96, // Clears above the floating bottom nav (which sits at bottom: 24, height: 60)
+    top: 0,
+    left: 0,
     zIndex: 9998,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -174,14 +171,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 10,
     elevation: 8,
-  },
-  touchArea: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 24,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

@@ -52,7 +52,7 @@ interface ToolItem {
   highlighted?: boolean;
   route: string;
   builder?: {
-    targetTool: "landing-templates" | "bio-builder" | "web-app" | "telegram-conversions";
+    targetTool: "landing-templates" | "bio-builder" | "bio-dashboard" | "web-app" | "telegram-conversions";
     templateId?: string;
   };
 }
@@ -85,6 +85,9 @@ const ALL_10_FREE_TOOLS: ToolItem[] = [
     iconBgDark: "rgba(167, 139, 250, 0.16)",
     iconColorLight: "#7C3AED",
     iconColorDark: "#A78BFA",
+    builder: {
+      targetTool: "bio-builder",
+    },
   },
   {
     id: "landing-templates",
@@ -237,6 +240,8 @@ export default function FreeToolsScreen() {
         );
       } else if (
         tool.builder.targetTool === "landing-templates" ||
+        tool.builder.targetTool === "bio-builder" ||
+        tool.builder.targetTool === "bio-dashboard" ||
         tool.builder.targetTool === "telegram-conversions"
       ) {
         await openAuthenticatedTemplate(tool.builder.targetTool, "");

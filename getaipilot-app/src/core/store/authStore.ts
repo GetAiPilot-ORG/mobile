@@ -110,6 +110,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   // Wire 401 callback from ApiClient to reset auth store cleanly
   apiClient.setOnUnauthorized(() => {
     AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
+    AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
     set({
       user: null,
       tenantMapping: null,
@@ -270,10 +271,14 @@ export const useAuthStore = create<AuthState>((set, get) => {
           isAuthenticated: true,
           isLoading: false,
           authStatus: "authenticated",
-          onboardingCompleted: true,
+          onboardingCompleted: isOnboarded,
         });
-        AsyncStorage.setItem(`onboarding_completed_${userObj.id}`, "true").catch(() => {});
-        AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+        AsyncStorage.setItem(`onboarding_completed_${userObj.id}`, String(isOnboarded)).catch(() => {});
+        if (isOnboarded) {
+          AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+        } else {
+          AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
+        }
 
         // Auto-link any pending referral code captured on phone
         getPendingReferralCode().then((code) => {
@@ -494,6 +499,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
             // Truly invalid/expired token: clear storage
             await authStorage.clear();
             await AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
+            await AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
             set({
               user: null,
               tenantMapping: null,
@@ -513,15 +519,17 @@ export const useAuthStore = create<AuthState>((set, get) => {
             try {
               const cachedUser = JSON.parse(cachedUserStr);
               const isOnboarded = await get().checkOnboardingStatus(cachedUser.id);
-              AsyncStorage.setItem(`onboarding_completed_${cachedUser.id}`, "true").catch(() => {});
-              AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+              AsyncStorage.setItem(`onboarding_completed_${cachedUser.id}`, String(isOnboarded)).catch(() => {});
+              if (isOnboarded) {
+                AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+              }
               set({
                 user: cachedUser,
                 tenantMapping: null,
                 isAuthenticated: true,
                 isLoading: false,
                 authStatus: "authenticated",
-                onboardingCompleted: true,
+                onboardingCompleted: isOnboarded,
               });
               return;
             } catch {}
@@ -544,15 +552,17 @@ export const useAuthStore = create<AuthState>((set, get) => {
               user_metadata: u.user_metadata,
             };
             const isOnboarded = await get().checkOnboardingStatus(restoredUser.id);
-            AsyncStorage.setItem(`onboarding_completed_${restoredUser.id}`, "true").catch(() => {});
-            AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+            AsyncStorage.setItem(`onboarding_completed_${restoredUser.id}`, String(isOnboarded)).catch(() => {});
+            if (isOnboarded) {
+              AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+            }
             set({
               user: restoredUser,
               tenantMapping: null,
               isAuthenticated: true,
               isLoading: false,
               authStatus: "authenticated",
-              onboardingCompleted: true,
+              onboardingCompleted: isOnboarded,
             });
             return;
           }

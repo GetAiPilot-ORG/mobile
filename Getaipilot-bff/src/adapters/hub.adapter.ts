@@ -554,11 +554,16 @@ export class HubAdapter {
 
 
 
-    const isAdmin = Boolean(profile?.is_admin || profile?.role === 'admin' || profile?.role === 'Admin');
+    const roleLower = (profile?.role || '').toLowerCase();
+    const isAdmin = Boolean(profile?.is_admin || roleLower === 'admin');
+    const isTester = roleLower === 'tester';
 
     return {
       sub,
       isAdmin,
+      isTester,
+      role: profile?.role || null,
+      profileSubscription: profile?.subscription || null,
     };
   }
 

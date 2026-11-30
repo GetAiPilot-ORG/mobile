@@ -6,11 +6,12 @@ import {
   ProductTabItem,
 } from '../../../src/components/ProductFloatingBottomBar';
 import { CRMDashboardScreen } from "../../../src/features/crm/screens/CRMDashboardScreen";
+import { LeadListScreen } from "../../../src/features/crm/screens/LeadListScreen";
 import { PlannerScreen } from "../../../src/features/team/screens/PlannerScreen";
 import { TeamScreen } from "../../../src/features/team/screens/TeamScreen";
 import { useCrmTheme } from '@/features/crm/hooks/useCrmTheme';
 
-type CRMTab = "overview" | "team" | "planner" | "calendar" | "communication";
+type CRMTab = "overview" | "leads" | "team" | "planner" | "calendar" | "communication";
 
 const CRM_TABS: ProductTabItem[] = [
   {
@@ -19,6 +20,13 @@ const CRM_TABS: ProductTabItem[] = [
     activeIcon: "grid",
     inactiveIcon: "grid-outline",
     description: "CRM dashboard, stats & quick access",
+  },
+  {
+    key: "leads",
+    label: "Leads",
+    activeIcon: "funnel",
+    inactiveIcon: "funnel-outline",
+    description: "Leads, prospects & customer directory",
   },
   {
     key: "team",
@@ -77,6 +85,12 @@ export default function CRMIndexRoute() {
               else if (section === "planner") setActiveTab("planner");
               else if (section === "communication") setActiveTab("communication");
             }}
+          />
+        )}
+        {activeTab === "leads" && (
+          <LeadListScreen
+            onSelectLead={(leadId) => router.push(`/products/crm/leads/${leadId}` as any)}
+            onBack={() => setActiveTab("overview")}
           />
         )}
         {activeTab === "team" && <TeamScreen />}

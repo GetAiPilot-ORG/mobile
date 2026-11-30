@@ -172,7 +172,16 @@ export default function AuthCallbackScreen() {
       isCancelled = true;
       authListener?.subscription?.unsubscribe();
     };
-  }, [params]);
+  }, [
+    params.access_token,
+    params.refresh_token,
+    params.code,
+    params.token_hash,
+    params.token,
+    params.type,
+    params.error_description,
+    params.error,
+  ]);
 
   return (
     <View style={[styles.container, isDark && styles.containerDark]}>
