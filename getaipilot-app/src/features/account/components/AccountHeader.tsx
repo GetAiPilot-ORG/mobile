@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { getAccountPalette } from './AccountUIComponents';
+import { getAccountPalette, safeHaptic } from './AccountUIComponents';
 
 export interface AccountHeaderProps {
   displayName: string;
@@ -94,9 +94,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
   }, [cleanDisplayName, phone, backupEmail]);
 
   const triggerHaptic = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeHaptic.impact();
   };
 
   return (

@@ -13,6 +13,7 @@ import {
   AccountCard,
   SectionHeading,
   getAccountPalette,
+  safeHaptic,
 } from './AccountUIComponents';
 
 interface SettingsTabProps {
@@ -140,9 +141,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 key={item.id}
                 cssInterop={false}
                 onPress={() => {
-                  if (Platform.OS !== 'web') {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  }
+                  safeHaptic.impact();
                   onSelectTheme(item.id as any);
                 }}
                 style={({ pressed }) => [

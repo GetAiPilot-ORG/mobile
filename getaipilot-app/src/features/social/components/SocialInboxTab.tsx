@@ -1,16 +1,23 @@
 import {
-  Ionicons } from '@expo/vector-icons';
-import { useMutation,
+  Ionicons
+} from '@expo/vector-icons';
+import {
+  useMutation,
   useQuery,
-  useQueryClient } from '@tanstack/react-query';
+  useQueryClient
+} from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { useMemo,
+import {
+  useMemo,
   useRef,
-  useState } from 'react';
+  useState,
+  useEffect,
+} from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -21,6 +28,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiClient } from '../../../core/api/client';
 import {
   SocialInboxConversationItem,
@@ -537,7 +545,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             const isInstagram = (conv.platform || '').toLowerCase().includes('instagram');
             const isGenericAuthor = !conv.authorName || conv.authorName.toLowerCase().startsWith('instagram user') || conv.authorName.toLowerCase().startsWith('facebook user');
             const hasValidHandle = conv.authorHandle && !conv.authorHandle.toLowerCase().startsWith('@instagram user') && !conv.authorHandle.toLowerCase().startsWith('@facebook user');
-            
+
             // If authorName is generic "Instagram user 12345", but handle is available, use handle as author
             let author = !isGenericAuthor ? conv.authorName! : (hasValidHandle ? conv.authorHandle!.replace(/^@/, '') : (isInstagram ? 'Instagram Contact' : 'Facebook Contact'));
             let handle = hasValidHandle ? conv.authorHandle! : `@${author.replace(/\s+/g, '_').toLowerCase()}`;
@@ -624,7 +632,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     </Text>
                     {conv.accountName && (
                       <Text style={styles.convAccountTag} numberOfLines={1}>
-                        • via {conv.accountName}
+                        ï¿½ via {conv.accountName}
                       </Text>
                     )}
                   </View>
@@ -749,7 +757,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 >
                   {selectedConversation?.authorHandle ||
                     (selectedConversation?.platform === 'instagram' ? '@instagram' : '@facebook')}
-                  {selectedConversation?.accountName ? ` • via ${selectedConversation.accountName}` : ''}
+                  {selectedConversation?.accountName ? ` ï¿½ via ${selectedConversation.accountName}` : ''}
                 </Text>
               </View>
             </View>
@@ -778,6 +786,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             ref={messagesScrollRef}
             contentContainerStyle={styles.messagesContainer}
             showsVerticalScrollIndicator={false}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
           >
             <View style={styles.threadMetaPill}>
               <Ionicons
@@ -794,7 +804,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 }
               />
               <Text style={styles.threadMetaText}>
-                Encrypted social thread •{' '}
+                Encrypted social thread ï¿½{' '}
                 {selectedConversation?.platform === 'instagram' ? 'Instagram Direct' : 'Facebook Messenger'}
               </Text>
             </View>
@@ -850,12 +860,12 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                         isOutbound
                           ? styles.outboundBubble
                           : [
-                              styles.inboundBubble,
-                              {
-                                backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                                borderColor: isDark ? '#252230' : '#E9E6F2',
-                              },
-                            ],
+                            styles.inboundBubble,
+                            {
+                              backgroundColor: isDark ? '#1C1A25' : '#ffffff',
+                              borderColor: isDark ? '#252230' : '#E9E6F2',
+                            },
+                          ],
                       ]}
                     >
                       <Text
@@ -919,6 +929,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               {
                 backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                 borderTopColor: isDark ? '#252230' : '#E9E6F2',
+                paddingBottom: isKeyboardVisible ? 10 : Math.max(insets.bottom, 12),
               },
             ]}
           >
@@ -936,6 +947,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               value={replyText}
               onChangeText={setReplyText}
               multiline
+              blurOnSubmit={false}
+              textAlignVertical="center"
               maxLength={1000}
             />
 
@@ -1113,7 +1126,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 24,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10, shadowOpacity: 0
+  },
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',

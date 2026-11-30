@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { getAccountPalette } from './AccountUIComponents';
+import { getAccountPalette, safeHaptic } from './AccountUIComponents';
 
 export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 
@@ -39,11 +39,7 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   const palette = getAccountPalette(isDark);
 
   const handleSelectTab = (tabId: AccountTab) => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
+    safeHaptic.impact();
     onChangeTab(tabId);
   };
 
