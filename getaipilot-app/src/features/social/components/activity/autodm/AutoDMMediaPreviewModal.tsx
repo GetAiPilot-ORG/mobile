@@ -40,20 +40,20 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={[styles.modalContainer, { backgroundColor: isDark ? '#0b0f19' : '#F5F3FB' }]}>
+      <View style={[styles.modalContainer, { backgroundColor: isDark ? '#14131B' : '#F5F3FB' }]}>
         <View style={[styles.modalHeader, { borderBottomColor: isDark ? '#252230' : '#E9E6F2' }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons
               name={media.media_type === 'VIDEO' ? 'videocam' : 'image'}
               size={20}
-              color="#e1306c"
+              color="#6C55C5"
             />
             <Text style={[styles.modalTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
               {media.media_type === 'VIDEO' ? 'Instagram Reel' : 'Instagram Post'}
             </Text>
           </View>
           <Pressable onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={20} color={isDark ? '#777383' : '#64748b'} />
+            <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
           </Pressable>
         </View>
 
@@ -67,7 +67,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                 height: 280,
                 backgroundColor: isDark ? '#252230' : '#F0EEF8',
                 borderWidth: 1,
-                borderColor: isDark ? '#334155' : '#E9E6F2',
+                borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
               }}
             >
               <Image
@@ -92,21 +92,21 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
             ]}
           >
             <View style={{ alignItems: 'center', gap: 2 }}>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: '#e1306c' }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#6C55C5' }}>
                 {media.like_count ?? 0}
               </Text>
-              <Text style={{ fontSize: 11, color: isDark ? '#777383' : '#64748b' }}>Likes</Text>
+              <Text style={{ fontSize: 11, color: isDark ? '#ACA6BB' : '#696575' }}>Likes</Text>
             </View>
             <View style={{ width: 1, height: 24, backgroundColor: isDark ? '#252230' : '#F0EEF8' }} />
             <View style={{ alignItems: 'center', gap: 2 }}>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: '#3b82f6' }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#6C55C5' }}>
                 {media.comments_count ?? 0}
               </Text>
-              <Text style={{ fontSize: 11, color: isDark ? '#777383' : '#64748b' }}>Comments</Text>
+              <Text style={{ fontSize: 11, color: isDark ? '#ACA6BB' : '#696575' }}>Comments</Text>
             </View>
             <View style={{ width: 1, height: 24, backgroundColor: isDark ? '#252230' : '#F0EEF8' }} />
             <View style={{ alignItems: 'center', gap: 2 }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? '#cbd5e1' : '#334155' }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? '#E9E6F2' : '#2E2B3F' }}>
                 {media.timestamp
                   ? new Date(media.timestamp).toLocaleDateString([], {
                       month: 'short',
@@ -115,7 +115,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                     })
                   : 'Published'}
               </Text>
-              <Text style={{ fontSize: 11, color: isDark ? '#777383' : '#64748b' }}>Date</Text>
+              <Text style={{ fontSize: 11, color: isDark ? '#ACA6BB' : '#696575' }}>Date</Text>
             </View>
           </View>
 
@@ -134,7 +134,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
             <Text style={[styles.cardSectionTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
               Caption
             </Text>
-            <Text style={{ fontSize: 13, lineHeight: 20, color: isDark ? '#cbd5e1' : '#334155' }}>
+            <Text style={{ fontSize: 13, lineHeight: 20, color: isDark ? '#E9E6F2' : '#2E2B3F' }}>
               {media.caption || 'No caption provided.'}
             </Text>
           </View>
@@ -145,7 +145,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
               onPress={() => onTriggerAutoDM(media)}
               style={[
                 styles.primaryActionBtn,
-                { backgroundColor: '#3b82f6', justifyContent: 'center', paddingVertical: 14 },
+                { backgroundColor: '#6C55C5', justifyContent: 'center', paddingVertical: 14 },
               ]}
             >
               <Ionicons name="flash" size={16} color="#ffffff" />
@@ -169,7 +169,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                     justifyContent: 'center',
                     paddingVertical: 12,
                     borderWidth: 1,
-                    borderColor: isDark ? '#334155' : '#cbd5e1',
+                    borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                   },
                 ]}
               >
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

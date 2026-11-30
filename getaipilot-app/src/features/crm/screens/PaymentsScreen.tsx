@@ -86,7 +86,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
           </Pressable>
           <View>
             <Text style={[s.title, { color: text }]}>Payments</Text>
-            <Text style={[s.subtitle, { color: sub }]}>₹{totalCollected.toLocaleString('en-IN')} collected</Text>
+            <Text style={[s.subtitle, { color: sub }]}>?{totalCollected.toLocaleString('en-IN')} collected</Text>
           </View>
         </View>
         <Pressable
@@ -104,7 +104,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
       </View>
 
       {isLoading ? (
-        <View style={s.center}><ActivityIndicator color="#EC4899" /></View>
+        <View style={s.center}><ActivityIndicator color="#6C55C5" /></View>
       ) : payments.length === 0 ? (
         <View style={s.center}>
           <Ionicons name="cash-outline" size={48} color={sub} />
@@ -114,15 +114,15 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
         <FlatList
           data={payments}
           keyExtractor={(p) => p.id}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#EC4899" />}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor="#6C55C5" />}
           contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 100 }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => {
             const methodIcon = (METHOD_ICON[item.payment_method || ''] || 'cash-outline') as any;
             return (
               <Pressable style={[s.row, { backgroundColor: card, borderColor: border }]} onPress={() => open(item)}>
-                <View style={[s.methodIcon, { backgroundColor: '#FDF2F8' }]}>
-                  <Ionicons name={methodIcon} size={20} color="#EC4899" />
+                <View style={[s.methodIcon, { backgroundColor: '#EDE9FE' }]}>
+                  <Ionicons name={methodIcon} size={20} color="#6C55C5" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.paymentMethod, { color: text }]}>
@@ -135,7 +135,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
                   <Text style={[s.date, { color: sub }]}>{new Date(item.payment_date).toLocaleDateString('en-IN')}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Text style={[s.amount, { color: '#10B981' }]}>+₹{item.amount.toLocaleString('en-IN')}</Text>
+                  <Text style={[s.amount, { color: '#10B981' }]}>+?{item.amount.toLocaleString('en-IN')}</Text>
                   {item.invoice_id && <Ionicons name="open-outline" size={14} color={sub} />}
                 </View>
               </Pressable>
@@ -154,7 +154,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
             if (Platform.OS !== 'web') {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             }
-            Alert.alert('Payment Recorded', `₹${payment.amount} payment was logged successfully.`);
+            Alert.alert('Payment Recorded', `?${payment.amount} payment was logged successfully.`);
           } catch (err: any) {
             Alert.alert('Error', err?.message || 'Failed to record payment');
             throw err;
@@ -170,7 +170,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 28, fontWeight: '500', letterSpacing: -0.5, lineHeight: 36 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#17171C', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 0, padding: 18 },
   methodIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

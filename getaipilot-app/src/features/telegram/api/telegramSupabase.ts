@@ -243,17 +243,25 @@ export const telegramSupabase = {
     // 5. Aggregate User Joins (lightweight and efficient)
     const channelMapById = new Map<string, string>();
     loadedMappings.forEach((m: any) => {
-      if (m.id && m.channel_name) channelMapById.set(m.id, m.channel_name);
-      if (m.channel_id && m.channel_name) channelMapById.set(m.channel_id, m.channel_name);
+      if (m.id && m.channel_name) channelMapById.set(String(m.id), m.channel_name);
+      if (m.channel_id && m.channel_name) channelMapById.set(String(m.channel_id), m.channel_name);
     });
     loadedLinks.forEach((l: any) => {
-      const name = l.channel_mapping?.channel_name || l.name || l.channel_name;
-      if (l.id && name) channelMapById.set(l.id, name);
+      const name =
+        l.channel_mapping?.channel_name ||
+        (l.channel_mapping_id ? channelMapById.get(String(l.channel_mapping_id)) : undefined) ||
+        l.channel_name;
+      if (l.id && name) channelMapById.set(String(l.id), name);
     });
 
     const loadedJoins = (directJoinsData.data || []).map((j: any) => ({
       ...j,
-      channel_name: j.channel_name || channelMapById.get(j.link_id) || channelMapById.get(j.channel_id) || 'Tracked Channel',
+      channel_name:
+        j.channel_name ||
+        (j.channel_mapping_id ? channelMapById.get(String(j.channel_mapping_id)) : undefined) ||
+        (j.channel_id ? channelMapById.get(String(j.channel_id)) : undefined) ||
+        (j.link_id ? channelMapById.get(String(j.link_id)) : undefined) ||
+        'Tracked Channel',
       joined_at: j.joined_at || j.created_at,
     }));
 

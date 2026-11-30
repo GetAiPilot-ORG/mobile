@@ -170,7 +170,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
           <Text style={[styles.subTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             YouTube Studio
           </Text>
-          <Text style={[styles.subDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.subDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Video publishing, Shorts manager & channel telemetry
           </Text>
         </View>
@@ -227,7 +227,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
               </Text>
             </View>
           </View>
-          <Text style={styles.ytSystemHealthSub}>Graph API v3 ‚Ä¢ Live</Text>
+          <Text style={styles.ytSystemHealthSub}>Graph API v3 ï Live</Text>
         </View>
       </View>
 
@@ -316,7 +316,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
           <Text style={[styles.cardSectionTitle, { color: isDark ? '#F5F3FB' : '#1C1A25', marginBottom: 0 }]}>
             Video Broadcasts & Telemetry
           </Text>
-          <Text style={[styles.ytVideosTotalText, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.ytVideosTotalText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             {filteredYtVideos.length} {filteredYtVideos.length === 1 ? 'item' : 'items'}
           </Text>
         </View>
@@ -327,22 +327,22 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
             styles.inboxSearchInputBox,
             {
               backgroundColor: isDark ? '#252230' : '#F5F3FB',
-              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
               marginVertical: 10,
             },
           ]}
         >
-          <Ionicons name="search" size={15} color={isDark ? '#777383' : '#64748b'} />
+          <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
           <TextInput
             style={[styles.inboxSearchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
             placeholder="Search videos, shorts, or tags..."
-            placeholderTextColor={isDark ? '#64748b' : '#777383'}
+            placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
             value={youtubeSearch}
             onChangeText={setYoutubeSearch}
           />
           {Boolean(youtubeSearch) && (
             <Pressable onPress={() => setYoutubeSearch('')}>
-              <Ionicons name="close-circle" size={16} color={isDark ? '#777383' : '#64748b'} />
+              <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           )}
         </View>
@@ -369,7 +369,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                 <Text
                   style={[
                     styles.ytCategoryChipText,
-                    { color: isSelected ? '#ffffff' : isDark ? '#cbd5e1' : '#64748b' },
+                    { color: isSelected ? '#ffffff' : isDark ? '#E9E6F2' : '#696575' },
                   ]}
                 >
                   {cat}
@@ -389,7 +389,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                   <Text
                     style={[
                       styles.ytCategoryCountText,
-                      { color: isSelected ? '#ffffff' : isDark ? '#777383' : '#64748b' },
+                      { color: isSelected ? '#ffffff' : isDark ? '#ACA6BB' : '#696575' },
                     ]}
                   >
                     {count}
@@ -404,11 +404,11 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
       {/* 5. List with Category & Details */}
       {filteredYtVideos.length === 0 ? (
         <View style={styles.inboxEmptyBox}>
-          <Ionicons name="videocam-outline" size={32} color={isDark ? '#475569' : '#cbd5e1'} />
+          <Ionicons name="videocam-outline" size={32} color={isDark ? '#696575' : '#E9E6F2'} />
           <Text style={[styles.inboxEmptyTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             No videos found
           </Text>
-          <Text style={[styles.inboxEmptyDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.inboxEmptyDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             No items match the &quot;{youtubeCategory}&quot; category filter.
           </Text>
         </View>
@@ -448,13 +448,13 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                       <View
                         style={[
                           styles.ytThumbPlaceholder,
-                          { backgroundColor: isShort ? 'rgba(255, 0, 0, 0.15)' : 'rgba(59, 130, 246, 0.15)' },
+                          { backgroundColor: isShort ? 'rgba(255, 0, 0, 0.15)' : 'rgba(108, 85, 197, 0.15)' },
                         ]}
                       >
                         <Ionicons
                           name={isShort ? 'flash' : 'play'}
                           size={20}
-                          color={isShort ? '#ff0000' : '#3b82f6'}
+                          color={isShort ? '#ff0000' : '#6C55C5'}
                         />
                       </View>
                     )}
@@ -474,7 +474,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                               ? 'rgba(255, 0, 0, 0.12)'
                               : video.category === 'Playlists'
                                 ? 'rgba(168, 85, 247, 0.12)'
-                                : 'rgba(59, 130, 246, 0.12)',
+                                : 'rgba(108, 85, 197, 0.12)',
                           },
                         ]}
                       >
@@ -486,7 +486,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                                 ? '#ff0000'
                                 : video.category === 'Playlists'
                                   ? '#a855f7'
-                                  : '#3b82f6',
+                                  : '#6C55C5',
                             },
                           ]}
                         >
@@ -502,7 +502,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                               video.status === 'public'
                                 ? 'rgba(34, 197, 94, 0.14)'
                                 : isScheduled
-                                  ? 'rgba(59, 130, 246, 0.14)'
+                                  ? 'rgba(108, 85, 197, 0.14)'
                                   : 'rgba(245, 158, 11, 0.14)',
                           },
                         ]}
@@ -515,7 +515,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                                 video.status === 'public'
                                   ? '#22c55e'
                                   : isScheduled
-                                    ? '#3b82f6'
+                                    ? '#6C55C5'
                                     : '#f59e0b',
                             },
                           ]}
@@ -536,8 +536,8 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                     <View style={styles.ytVideoMetaRow}>
                       <Text style={styles.ytVideoMeta}>
                         {isScheduled && video.scheduledFor
-                          ? `‚è∞ Fires on ${new Date(video.scheduledFor).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
-                          : `${formattedViews} views ‚Ä¢ ${video.likes ? `${video.likes} likes` : ''}`}
+                          ? `? Fires on ${new Date(video.scheduledFor).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
+                          : `${formattedViews} views ï ${video.likes ? `${video.likes} likes` : ''}`}
                       </Text>
                       {video.publishedAt && !isScheduled && (
                         <Text style={styles.ytVideoDateText}>
@@ -571,10 +571,10 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       openSocialHandoff('upload-short');
                     }}
-                    style={[styles.ytWatchActionBtn, { borderColor: 'rgba(59, 130, 246, 0.3)' }]}
+                    style={[styles.ytWatchActionBtn, { borderColor: 'rgba(108, 85, 197, 0.3)' }]}
                   >
-                    <Ionicons name="create-outline" size={13} color="#3b82f6" />
-                    <Text style={[styles.ytWatchActionBtnText, { color: '#3b82f6' }]}>
+                    <Ionicons name="create-outline" size={13} color="#6C55C5" />
+                    <Text style={[styles.ytWatchActionBtnText, { color: '#6C55C5' }]}>
                       Composer
                     </Text>
                   </Pressable>
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
-    alignSelf: 'center', backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
   },
   ytSystemHealthSub: {
     fontSize: 13,
-    color: '#716B7C',
+    color: '#696575',
     fontWeight: '500',
   },
   card: {
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   },
   profileStatus: {
     fontSize: 12,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
   },
   ytChannelSubtitleRow: {
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   },
   igMetricLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
     textAlign: 'center',
   },
@@ -918,12 +918,12 @@ const styles = StyleSheet.create({
   },
   ytVideoMeta: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '500',
   },
   ytVideoDateText: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   ytVideoActionsRow: {
     flexDirection: 'row',

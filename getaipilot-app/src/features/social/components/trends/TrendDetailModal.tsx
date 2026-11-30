@@ -127,7 +127,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
             styles.sheetContainer,
             {
               backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E9EAF1',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E9E6F2',
             },
           ]}
         >
@@ -136,7 +136,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
             <View
               style={[
                 styles.handle,
-                { backgroundColor: isDark ? '#39304A' : '#E2E8F0' },
+                { backgroundColor: isDark ? '#2E2B3F' : '#E9E6F2' },
               ]}
             />
             <View style={styles.topControlRow}>
@@ -160,7 +160,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   </Text>
                   {Boolean(quality) && (
                     <Text style={[styles.qualityText, { color: platform.color }]}>
-                      â€¢ {quality?.toUpperCase()}
+                      • {quality?.toUpperCase()}
                     </Text>
                   )}
                 </View>
@@ -170,14 +170,14 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                     style={[
                       styles.matchedPill,
                       {
-                        backgroundColor: isDark ? 'rgba(112,85,232,0.2)' : '#F0ECFF',
+                        backgroundColor: isDark ? 'rgba(112,85,232,0.2)' : '#F0EEF8',
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.matchedPillText,
-                        { color: isDark ? '#C4B5FD' : '#6D28D9' },
+                        { color: isDark ? '#B9A8FF' : '#6C55C5' },
                       ]}
                       numberOfLines={1}
                     >
@@ -211,7 +211,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <HugeiconsIcon
                     icon={isSaved ? CheckmarkCircle01Icon : Folder01Icon}
                     size={17}
-                    color={isSaved ? '#E83E91' : isDark ? '#F5F3FB' : '#20212B'}
+                    color={isSaved ? '#6C55C5' : isDark ? '#F5F3FB' : '#1C1A25'}
                   />
                 </Pressable>
 
@@ -231,7 +231,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <HugeiconsIcon
                     icon={Cancel01Icon}
                     size={18}
-                    color={isDark ? '#F5F3FB' : '#20212B'}
+                    color={isDark ? '#F5F3FB' : '#1C1A25'}
                   />
                 </Pressable>
               </View>
@@ -248,7 +248,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
               <View
                 style={[
                   styles.mediaWrapper,
-                  { backgroundColor: isDark ? '#252230' : '#F0ECFF' },
+                  { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
                 ]}
               >
                 <Image
@@ -270,7 +270,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
             <Text
               style={[
                 styles.detailTitle,
-                { color: isDark ? '#F5F3FB' : '#20212B' },
+                { color: isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               {trend.title || trend.caption || 'Trending Content'}
@@ -282,7 +282,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                 <Text
                   style={[
                     styles.detailCaption,
-                    { color: isDark ? '#CBD5E1' : '#475569' },
+                    { color: isDark ? '#E9E6F2' : '#696575' },
                   ]}
                 >
                   {trend.caption}
@@ -295,7 +295,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                 <View
                   style={[
                     styles.creatorAvatar,
-                    { backgroundColor: isDark ? '#39304A' : '#E7DEFA' },
+                    { backgroundColor: isDark ? '#2E2B3F' : '#F0EEF8' },
                   ]}
                 >
                   <Text style={styles.creatorInitial}>
@@ -306,7 +306,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.creatorName,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                     numberOfLines={1}
                   >
@@ -315,10 +315,10 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.creatorSubtitle,
-                      { color: isDark ? '#9CA3AF' : '#73798B' },
+                      { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                     ]}
                   >
-                    {platform.label} â€¢ {formatTimeAgo(trend.published_at)}
+                    {platform.label} • {formatTimeAgo(trend.published_at)}
                   </Text>
                 </View>
                 {Boolean(trend.source_url) && (
@@ -336,7 +336,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                     <Text
                       style={[
                         styles.sourceLinkPillText,
-                        { color: isDark ? '#B9A8FF' : '#7055E8' },
+                        { color: isDark ? '#B9A8FF' : '#6C55C5' },
                       ]}
                     >
                       Original
@@ -344,7 +344,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                     <HugeiconsIcon
                       icon={ArrowUpRight01Icon}
                       size={12}
-                      color={isDark ? '#B9A8FF' : '#7055E8'}
+                      color={isDark ? '#B9A8FF' : '#6C55C5'}
                     />
                   </Pressable>
                 )}
@@ -356,18 +356,18 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
               style={[
                 styles.metricsGrid,
                 {
-                  backgroundColor: isDark ? '#252230' : '#F8F9FD',
-                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E9EAF1',
+                  backgroundColor: isDark ? '#252230' : '#F5F3FB',
+                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E9E6F2',
                 },
               ]}
             >
               {views != null && (
                 <View style={styles.metricCard}>
-                  <HugeiconsIcon icon={TelescopeIcon} size={16} color="#EC4899" />
+                  <HugeiconsIcon icon={TelescopeIcon} size={16} color="#6C55C5" />
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(views))}
@@ -381,7 +381,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(likes))}
@@ -391,11 +391,11 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
               )}
               {comments != null && (
                 <View style={styles.metricCard}>
-                  <HugeiconsIcon icon={BubbleChatIcon} size={16} color="#3B82F6" />
+                  <HugeiconsIcon icon={BubbleChatIcon} size={16} color="#6C55C5" />
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(comments))}
@@ -409,7 +409,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(saves))}
@@ -423,7 +423,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(reposts))}
@@ -437,7 +437,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {formatCompact(Number(searchVolume)) || String(searchVolume)}
@@ -451,7 +451,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <Text
                     style={[
                       styles.metricValue,
-                      { color: isDark ? '#F5F3FB' : '#20212B' },
+                      { color: isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     #{rank}
@@ -467,7 +467,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                 <Text
                   style={[
                     styles.sectionHeading,
-                    { color: isDark ? '#9CA3AF' : '#73798B' },
+                    { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                   ]}
                 >
                   RISING KEYWORDS
@@ -481,7 +481,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                       style={({ pressed }) => [
                         styles.tagChip,
                         {
-                          backgroundColor: isDark ? '#1E293B' : '#EEF2FF',
+                          backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
                           opacity: pressed ? 0.75 : 1,
                         },
                       ]}
@@ -489,7 +489,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                       <Text
                         style={[
                           styles.tagChipText,
-                          { color: isDark ? '#93C5FD' : '#4338CA' },
+                          { color: isDark ? '#B9A8FF' : '#55419F' },
                         ]}
                       >
                         {String(q)}
@@ -506,7 +506,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                 <Text
                   style={[
                     styles.sectionHeading,
-                    { color: isDark ? '#9CA3AF' : '#73798B' },
+                    { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                   ]}
                 >
                   DISCOVERABLE TAGS (TAP TO COPY)
@@ -528,7 +528,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                       <Text
                         style={[
                           styles.tagChipText,
-                          { color: isDark ? '#B9A8FF' : '#7055E8' },
+                          { color: isDark ? '#B9A8FF' : '#6C55C5' },
                         ]}
                       >
                         #{tag}
@@ -544,17 +544,17 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
               style={[
                 styles.aiBox,
                 {
-                  backgroundColor: isDark ? '#252230' : '#F0ECFF',
-                  borderColor: isDark ? 'rgba(112,85,232,0.3)' : '#E0D7FA',
+                  backgroundColor: isDark ? '#252230' : '#F0EEF8',
+                  borderColor: isDark ? 'rgba(112,85,232,0.3)' : '#F0EEF8',
                 },
               ]}
             >
               <View style={styles.aiBoxHeader}>
-                <HugeiconsIcon icon={Rocket01Icon} size={17} color="#7055E8" />
+                <HugeiconsIcon icon={Rocket01Icon} size={17} color="#6C55C5" />
                 <Text
                   style={[
                     styles.aiBoxTitle,
-                    { color: isDark ? '#F5F3FB' : '#20212B' },
+                    { color: isDark ? '#F5F3FB' : '#1C1A25' },
                   ]}
                 >
                   AI Content Engine
@@ -563,10 +563,10 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
               <Text
                 style={[
                   styles.aiBoxDesc,
-                  { color: isDark ? '#9CA3AF' : '#73798B' },
+                  { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                 ]}
               >
-                Generate 3 viral hooks, a full Reel script, Twitter thread, carousel, and caption â€” or open directly in Composer.
+                Generate 3 viral hooks, a full Reel script, Twitter thread, carousel, and caption — or open directly in Composer.
               </Text>
 
               {onRemix && (
@@ -601,13 +601,13 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                     {
                       flex: 1,
                       backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                      borderColor: isDark ? 'rgba(112,85,232,0.35)' : '#DDD6FE',
+                      borderColor: isDark ? 'rgba(112,85,232,0.35)' : '#E9E3FA',
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
                 >
-                  <HugeiconsIcon icon={Edit02Icon} size={14} color="#7055E8" />
-                  <Text style={[styles.secondaryAiBtnText, { color: '#7055E8' }]}>
+                  <HugeiconsIcon icon={Edit02Icon} size={14} color="#6C55C5" />
+                  <Text style={[styles.secondaryAiBtnText, { color: '#6C55C5' }]}>
                     Use in Post
                   </Text>
                 </Pressable>
@@ -619,7 +619,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                     styles.secondaryAiBtn,
                     {
                       backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                      borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9EAF1',
+                      borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
@@ -627,12 +627,12 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   <HugeiconsIcon
                     icon={copied ? CheckmarkCircle01Icon : Copy01Icon}
                     size={14}
-                    color={copied ? '#16A34A' : isDark ? '#F5F3FB' : '#20212B'}
+                    color={copied ? '#16A34A' : isDark ? '#F5F3FB' : '#1C1A25'}
                   />
                   <Text
                     style={[
                       styles.secondaryAiBtnText,
-                      { color: copied ? '#16A34A' : isDark ? '#F5F3FB' : '#20212B' },
+                      { color: copied ? '#16A34A' : isDark ? '#F5F3FB' : '#1C1A25' },
                     ]}
                   >
                     {copied ? 'Copied' : 'Copy Title'}
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
   creatorInitial: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#7055E8',
+    color: '#6C55C5',
   },
   creatorName: {
     fontSize: 14,
@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 10.5,
-    color: '#73798B',
+    color: '#ACA6BB',
     fontWeight: '500',
   },
   tagsContainer: {
@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#7055E8',
+    backgroundColor: '#6C55C5',
     height: 42,
     borderRadius: 12,
   },

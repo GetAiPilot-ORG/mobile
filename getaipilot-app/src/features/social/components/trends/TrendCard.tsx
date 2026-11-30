@@ -102,7 +102,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
             style={styles.searchSurgeHeaderClick}
           >
             <View style={styles.searchSurgeBadge}>
-              <HugeiconsIcon icon={Activity01Icon} size={11} color="#A5B4FC" />
+              <HugeiconsIcon icon={Activity01Icon} size={11} color="#B9A8FF" />
               <Text style={styles.searchSurgeBadgeText}>Search Surge</Text>
             </View>
           </Pressable>
@@ -114,7 +114,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
             accessibilityLabel={isSaved ? 'Remove from saved' : 'Save idea'}
             style={[
               styles.surgeSaveBtn,
-              isSaved && { backgroundColor: '#E83E91' },
+              isSaved && { backgroundColor: '#6C55C5' },
             ]}
           >
             <HugeiconsIcon
@@ -204,7 +204,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
               { opacity: pressed ? 0.8 : 1 },
             ]}
           >
-            <HugeiconsIcon icon={Edit02Icon} size={11} color="#C7D2FE" />
+            <HugeiconsIcon icon={Edit02Icon} size={11} color="#E9E3FA" />
             <Text style={styles.surgeUseBtnText}>Use</Text>
           </Pressable>
         </View>
@@ -240,7 +240,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
         styles.cardOuter,
         {
           backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E9EAF1',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E9E6F2',
         },
       ]}
     >
@@ -248,7 +248,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
       <View
         style={[
           styles.thumbnailWrapper,
-          { backgroundColor: isDark ? '#252230' : '#F0ECFF' },
+          { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
         ]}
       >
         <Pressable
@@ -303,7 +303,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
           <Text
             style={[
               styles.titleText,
-              { color: isDark ? '#F5F3FB' : '#20212B' },
+              { color: isDark ? '#F5F3FB' : '#1C1A25' },
             ]}
             numberOfLines={2}
           >
@@ -318,12 +318,12 @@ export const TrendCard: React.FC<TrendCardProps> = ({
                   <HugeiconsIcon
                     icon={primaryMetric.icon}
                     size={11}
-                    color={isDark ? '#9CA3AF' : '#73798B'}
+                    color={isDark ? '#ACA6BB' : '#ACA6BB'}
                   />
                   <Text
                     style={[
                       styles.metricText,
-                      { color: isDark ? '#9CA3AF' : '#73798B' },
+                      { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                     ]}
                   >
                     {primaryMetric.val}
@@ -335,12 +335,12 @@ export const TrendCard: React.FC<TrendCardProps> = ({
                   <HugeiconsIcon
                     icon={secondaryMetric.icon}
                     size={11}
-                    color={isDark ? '#9CA3AF' : '#73798B'}
+                    color={isDark ? '#ACA6BB' : '#ACA6BB'}
                   />
                   <Text
                     style={[
                       styles.metricText,
-                      { color: isDark ? '#9CA3AF' : '#73798B' },
+                      { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                     ]}
                   >
                     {secondaryMetric.val}
@@ -354,7 +354,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
                 style={[
                   styles.tagPill,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F0ECFF',
+                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F0EEF8',
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 3,
@@ -369,7 +369,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
                 <Text
                   style={[
                     styles.tagPillText,
-                    { color: isDark ? '#B9A8FF' : '#7055E8' },
+                    { color: isDark ? '#B9A8FF' : '#6C55C5' },
                   ]}
                   numberOfLines={1}
                 >
@@ -450,7 +450,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
               {
                 backgroundColor: isDark
                   ? 'rgba(112, 85, 232, 0.16)'
-                  : '#F0ECFF',
+                  : '#F0EEF8',
                 borderColor: isDark
                   ? 'rgba(112, 85, 232, 0.35)'
                   : 'rgba(112, 85, 232, 0.22)',
@@ -459,9 +459,9 @@ export const TrendCard: React.FC<TrendCardProps> = ({
               },
             ]}
           >
-            <HugeiconsIcon icon={Edit02Icon} size={11} color="#7055E8" />
+            <HugeiconsIcon icon={Edit02Icon} size={11} color="#6C55C5" />
             <Text style={styles.useIdeaBtnText}>Use</Text>
-            <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} color="#7055E8" />
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} color="#6C55C5" />
           </Pressable>
         </View>
       </View>
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
     gap: 3.5,
     height: 27,
     borderRadius: 8,
-    backgroundColor: '#7055E8',
+    backgroundColor: '#6C55C5',
   },
   remixBtnText: {
     fontSize: 10.5,
@@ -686,16 +686,16 @@ const styles = StyleSheet.create({
   useIdeaBtnText: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: '#7055E8',
+    color: '#6C55C5',
     letterSpacing: -0.1,
   },
   // Google Trends Search Surge dark card
   searchSurgeCard: {
     width: '100%',
     borderRadius: 18,
-    backgroundColor: '#111827',
+    backgroundColor: '#202027',
     borderWidth: 1,
-    borderColor: '#312E81',
+    borderColor: '#4B369D',
     padding: 13,
     gap: 9,
   },
@@ -717,7 +717,7 @@ const styles = StyleSheet.create({
   searchSurgeBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#A5B4FC',
+    color: '#B9A8FF',
   },
   searchSurgeRight: {
     flexDirection: 'row',
@@ -753,13 +753,13 @@ const styles = StyleSheet.create({
   matchedTopicTextDark: {
     fontSize: 9.5,
     fontWeight: '700',
-    color: '#DDD6FE',
+    color: '#E9E3FA',
   },
   searchSurgeTitle: {
     fontSize: 14.5,
     lineHeight: 20,
     fontWeight: '700',
-    color: '#F8FAFC',
+    color: '#F5F3FB',
   },
   searchVolumeRow: {
     flexDirection: 'row',
@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
   surgeTagText: {
     fontSize: 9.5,
     fontWeight: '600',
-    color: '#CBD5E1',
+    color: '#E9E6F2',
   },
   surgeRemixBtn: {
     flex: 1,
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
     gap: 3.5,
     height: 27,
     borderRadius: 8,
-    backgroundColor: '#6366F1',
+    backgroundColor: '#6C55C5',
   },
   surgeRemixBtnText: {
     fontSize: 10.5,
@@ -817,6 +817,6 @@ const styles = StyleSheet.create({
   surgeUseBtnText: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: '#E0E7FF',
+    color: '#F0EEF8',
   },
 });

@@ -147,9 +147,9 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ onBack }) => {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              onRefresh={() => { void refetch(); }}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
         />
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   backBtn: {
     padding: 6,
     borderRadius: 8,
-    backgroundColor: '#1E2028',
+    backgroundColor: '#1C1A25',
   },
   title: {
     fontSize: 28,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
@@ -225,24 +225,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   tabChipSelectedDark: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderColor: '#3B82F6',
+    backgroundColor: 'rgba(108, 85, 197, 0.15)',
+    borderColor: '#6C55C5',
   },
   tabChipSelectedLight: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
+    backgroundColor: '#EDE9FE',
+    borderColor: '#6C55C5',
   },
   tabText: {
     fontSize: 11,
     fontWeight: '500',
   },
   tabTextSelected: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   loaderBox: {
     flex: 1,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   emptyBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,

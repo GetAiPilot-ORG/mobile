@@ -46,15 +46,15 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
         return '#22c55e';
       case 'scheduled':
       case 'queued':
-        return '#3b82f6';
+        return '#6C55C5';
       case 'processing':
         return '#eab308';
       case 'failed':
         return '#ef4444';
       case 'cancelled':
-        return '#777383';
+        return '#ACA6BB';
       default:
-        return '#64748b';
+        return '#696575';
     }
   };
 
@@ -149,12 +149,12 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
                     : 'Draft'}
                 </Text>
               </View>
-              <Text style={[styles.headerDate, { color: isDark ? '#777383' : '#64748b' }]}>
+              <Text style={[styles.headerDate, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                 {displayDate}
               </Text>
             </View>
             <Pressable onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color={isDark ? '#777383' : '#64748b'} />
+              <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           </View>
 
@@ -169,7 +169,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
                     style={[styles.channelBadge, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}
                   >
                     <Ionicons name={info.icon as any} size={13} color={info.color} />
-                    <Text style={[styles.channelText, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.channelText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       {info.name}
                     </Text>
                   </View>
@@ -190,7 +190,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
             {/* Caption Header with Copy Action */}
             <View style={styles.captionHeaderRow}>
-              <Text style={[styles.captionTitle, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+              <Text style={[styles.captionTitle, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
                 Caption
               </Text>
               {Boolean(post.caption) && (
@@ -209,12 +209,12 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
                   <Ionicons
                     name={copiedCaption ? 'checkmark' : 'copy-outline'}
                     size={13}
-                    color={copiedCaption ? '#22c55e' : isDark ? '#777383' : '#64748b'}
+                    color={copiedCaption ? '#22c55e' : isDark ? '#ACA6BB' : '#696575'}
                   />
                   <Text
                     style={[
                       styles.copyBtnText,
-                      { color: copiedCaption ? '#22c55e' : isDark ? '#777383' : '#64748b' },
+                      { color: copiedCaption ? '#22c55e' : isDark ? '#ACA6BB' : '#696575' },
                     ]}
                   >
                     {copiedCaption ? 'Copied' : 'Copy'}
@@ -243,7 +243,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
               post.x_error ||
               post.pinterest_error) && (
               <View style={styles.deliverySection}>
-                <Text style={[styles.captionTitle, { color: isDark ? '#cbd5e1' : '#334155', marginBottom: 8 }]}>
+                <Text style={[styles.captionTitle, { color: isDark ? '#E9E6F2' : '#2E2B3F', marginBottom: 8 }]}>
                   Platform Delivery Outcomes
                 </Text>
 
@@ -351,7 +351,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
                         onPress={() => Linking.openURL(post.instagram_url)}
                         style={styles.openPlatformBtn}
                       >
-                        <Ionicons name="open-outline" size={15} color="#e1306c" />
+                        <Ionicons name="open-outline" size={15} color="#6C55C5" />
                         <Text style={[styles.openPlatformText, { color: '#e1306c' }]}>View on Instagram</Text>
                       </Pressable>
                     )}
@@ -437,19 +437,19 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
             {/* Live Metrics if available */}
             {(post.youtube_views != null || post.metrics?.views != null || post.metrics?.likes != null) && (
               <View style={styles.metricsContainer}>
-                <Text style={[styles.metricsTitle, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+                <Text style={[styles.metricsTitle, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
                   Live Engagement Telemetry
                 </Text>
                 <View style={styles.metricsGrid}>
                   <View style={[styles.metricCard, { backgroundColor: isDark ? '#252230' : '#F5F3FB' }]}>
-                    <Ionicons name="eye" size={16} color="#3b82f6" />
+                    <Ionicons name="eye" size={16} color="#6C55C5" />
                     <Text style={[styles.metricValue, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       {(post.youtube_views || post.metrics?.views || 0).toLocaleString()}
                     </Text>
                     <Text style={styles.metricLabel}>Views</Text>
                   </View>
                   <View style={[styles.metricCard, { backgroundColor: isDark ? '#252230' : '#F5F3FB' }]}>
-                    <Ionicons name="heart" size={16} color="#ec4899" />
+                    <Ionicons name="heart" size={16} color="#6C55C5" />
                     <Text style={[styles.metricValue, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       {(post.youtube_likes || post.metrics?.likes || 0).toLocaleString()}
                     </Text>
@@ -547,7 +547,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
                 styles.closeSecondaryBtn,
                 {
                   backgroundColor: isDark ? '#252230' : '#F0EEF8',
-                  borderColor: isDark ? '#334155' : '#E9E6F2',
+                  borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                 },
               ]}
             >
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 11,
-    color: '#64748b',
+    color: '#696575',
     fontWeight: '500',
     letterSpacing: -0.1,
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   retryBtn: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#6C55C5',
   },
   cancelPostBtn: {
     backgroundColor: '#eab308',

@@ -91,7 +91,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
       <View style={[styles.chartCard, { backgroundColor: colors.background, borderColor: colors.border }]}>
         <View style={styles.chartHeaderRow}>
           <View style={styles.chartTitleGroup}>
-            <Ionicons name="card-outline" size={16} color="#0284C7" />
+            <Ionicons name="card-outline" size={16} color="#6C55C5" />
             <Text style={[styles.chartTitle, { color: colors.text }]}>
               TeleSub Revenue Analytics
             </Text>
@@ -106,8 +106,8 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
           <Svg width="100%" height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
             <Defs>
               <LinearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#0284C7" stopOpacity="0.2" />
-                <Stop offset="100%" stopColor="#0284C7" stopOpacity="0.0" />
+                <Stop offset="0%" stopColor="#6C55C5" stopOpacity="0.2" />
+                <Stop offset="100%" stopColor="#6C55C5" stopOpacity="0.0" />
               </LinearGradient>
             </Defs>
 
@@ -126,7 +126,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
               d="M 30 65 L 305 65 L 305 65 L 30 65 Z"
               fill="url(#revenueGradient)"
             />
-            <Line x1="30" y1="65" x2="305" y2="65" stroke="#0284C7" strokeWidth="2.5" />
+            <Line x1="30" y1="65" x2="305" y2="65" stroke="#6C55C5" strokeWidth="2.5" />
           </Svg>
         </View>
 
@@ -202,13 +202,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   badgeBlue: {
-    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   badgeBlueText: {
-    color: '#0284C7',
+    color: '#6C55C5',
     fontSize: 11,
     fontWeight: '700',
   },

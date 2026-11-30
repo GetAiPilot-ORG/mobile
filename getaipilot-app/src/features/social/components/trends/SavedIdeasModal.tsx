@@ -53,15 +53,15 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
           style={[
             styles.sheet,
             {
-              backgroundColor: isDark ? '#161B22' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
             },
           ]}
         >
           <View
             style={[
               styles.header,
-              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' },
+              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2' },
             ]}
           >
             <View style={styles.headerLeft}>
@@ -72,10 +72,10 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                 strokeWidth={2.2}
               />
               <View>
-                <Text style={[styles.title, { color: isDark ? '#F9FAFB' : '#111827' }]}>
+                <Text style={[styles.title, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                   Inspiration Board
                 </Text>
-                <Text style={[styles.subtitle, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                <Text style={[styles.subtitle, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   {savedPosts.length} saved trend spark{savedPosts.length === 1 ? '' : 's'}
                 </Text>
               </View>
@@ -92,13 +92,13 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                 onPress={onClose}
                 style={[
                   styles.closeBtn,
-                  { backgroundColor: isDark ? '#252230' : '#F3F4F6' },
+                  { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
                 ]}
               >
                 <HugeiconsIcon
                   icon={Cancel01Icon}
                   size={16}
-                  color={isDark ? '#E5E7EB' : '#374151'}
+                  color={isDark ? '#E9E6F2' : '#696575'}
                   strokeWidth={2}
                 />
               </Pressable>
@@ -112,10 +112,10 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
           >
             {savedPosts.length === 0 ? (
               <View style={styles.emptyBox}>
-                <Text style={[styles.emptyTitle, { color: isDark ? '#F3F4F6' : '#111827' }]}>
+                <Text style={[styles.emptyTitle, { color: isDark ? '#F0EEF8' : '#202027' }]}>
                   Your board is empty
                 </Text>
-                <Text style={[styles.emptySub, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                <Text style={[styles.emptySub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   Tap the bookmark icon on any trend card to save it for your next posting run.
                 </Text>
               </View>
@@ -129,8 +129,8 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                     style={[
                       styles.cardRow,
                       {
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
-                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F3FB',
+                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                       },
                     ]}
                   >
@@ -152,7 +152,7 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                         numberOfLines={2}
                         style={[
                           styles.cardTitle,
-                          { color: isDark ? '#F9FAFB' : '#111827' },
+                          { color: isDark ? '#F5F3FB' : '#202027' },
                         ]}
                       >
                         {post.title || post.caption || 'Saved trend'}
@@ -166,7 +166,7 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                           }}
                           style={[
                             styles.remixBtn,
-                            { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
+                            { backgroundColor: isDark ? '#FFFFFF' : '#202027' },
                           ]}
                         >
                           <HugeiconsIcon
@@ -178,7 +178,7 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                           <Text
                             style={[
                               styles.remixText,
-                              { color: isDark ? '#111827' : '#FFFFFF' },
+                              { color: isDark ? '#202027' : '#FFFFFF' },
                             ]}
                           >
                             Remix
@@ -192,19 +192,19 @@ export const SavedIdeasModal: React.FC<SavedIdeasModalProps> = ({
                           }}
                           style={[
                             styles.composeBtn,
-                            { borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#D1D5DB' },
+                            { borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E9E6F2' },
                           ]}
                         >
                           <HugeiconsIcon
                             icon={Forward01Icon}
                             size={11}
-                            color={isDark ? '#E5E7EB' : '#374151'}
+                            color={isDark ? '#E9E6F2' : '#696575'}
                             strokeWidth={2}
                           />
                           <Text
                             style={[
                               styles.composeText,
-                              { color: isDark ? '#E5E7EB' : '#374151' },
+                              { color: isDark ? '#E9E6F2' : '#696575' },
                             ]}
                           >
                             Compose

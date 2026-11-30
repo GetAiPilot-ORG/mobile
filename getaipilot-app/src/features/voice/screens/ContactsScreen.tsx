@@ -66,6 +66,7 @@ export const ContactsScreen: React.FC = () => {
   );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCreateAgentOpen, setIsCreateAgentOpen] = useState(false);
+  const [editingAgent, setEditingAgent] = useState<any | null>(null);
   const [callTarget, setCallTarget] = useState<{
     phone?: string;
     name?: string;
@@ -171,6 +172,16 @@ export const ContactsScreen: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
       queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
       setIsCreateAgentOpen(false);
+    },
+  });
+
+  const updateAgentMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: any }) =>
+      voiceApi.updateAssistant(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
+      queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
+      setEditingAgent(null);
     },
   });
 
@@ -996,9 +1007,33 @@ export const ContactsScreen: React.FC = () => {
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          gap: 10,
+                          gap: 8,
                         }}
                       >
+                        <Pressable
+                          hitSlop={8}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Edit ${ast.name}`}
+                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 17,
+                            backgroundColor: colors.surfaceSecondary,
+                            borderWidth: 1,
+                            borderColor: colors.border,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            if (Platform.OS !== "web") {
+                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            }
+                            setEditingAgent(ast);
+                          }}
+                        >
+                          <Ionicons name="create-outline" size={16} color={colors.text} />
+                        </Pressable>
                         <Pressable
                           hitSlop={8}
                           accessibilityRole="button"
@@ -1059,12 +1094,20 @@ export const ContactsScreen: React.FC = () => {
       />
 
       <CreateAgentModal
-        visible={isCreateAgentOpen}
-        onClose={() => setIsCreateAgentOpen(false)}
-        onSubmit={async (payload) => {
-          await createAgentMutation.mutateAsync(payload);
+        visible={isCreateAgentOpen || Boolean(editingAgent)}
+        initialAgent={editingAgent}
+        onClose={() => {
+          setIsCreateAgentOpen(false);
+          setEditingAgent(null);
         }}
-        isLoading={createAgentMutation.isPending}
+        onSubmit={async (payload) => {
+          if (editingAgent?.id) {
+            await updateAgentMutation.mutateAsync({ id: editingAgent.id, payload });
+          } else {
+            await createAgentMutation.mutateAsync(payload);
+          }
+        }}
+        isLoading={createAgentMutation.isPending || updateAgentMutation.isPending}
       />
 
       <EditContactModal

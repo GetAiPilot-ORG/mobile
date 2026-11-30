@@ -1,4 +1,11 @@
 import { FeaturePlanModal } from '../../../components/FeaturePlanModal';
+import { AppTopBar } from '@/components/AppTopBar';
+import {
+  ProductHeading,
+  ProductMetrics,
+  ProductRow,
+  ProductSection,
+} from '@/components/ProductUI';
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
 import { getColors, useTheme } from '../../../theme';
 import { Ionicons } from "@expo/vector-icons";
@@ -28,7 +35,7 @@ const ENTITY_TILES = [
     label: "Contacts",
     subtitle: "Directory & profiles",
     icon: "people",
-    color: "#3B82F6",
+    color: "#6C55C5",
     route: "/crm/contacts",
   },
   {
@@ -117,7 +124,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
   const card = colors.surface;
   const text = colors.text;
   const sub = colors.textMuted || colors.textSecondary || colors.text;
-  const border = isDark ? "#2E2B3F" : "#E2E8F0";
+  const border = isDark ? "#2E2B3F" : "#E9E6F2";
 
   const { hasCRM } = usePlatformSubscription();
   const [planModalVisible, setPlanModalVisible] = useState(false);
@@ -152,7 +159,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
       label: "Contacts",
       value: stats?.totalContacts ?? 0,
       icon: "people-outline" as const,
-      color: "#3B82F6",
+      color: "#6C55C5",
       route: "/crm/contacts",
     },
     {
@@ -179,208 +186,191 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
     },
   ];
 
+  const tones = ["lavender", "mint", "peach", "pink"] as const;
+
   return (
-    <SafeAreaView style={[s.safe, { backgroundColor: bg }]} edges={["top"]}>
+    <SafeAreaView style={[s.safe, { backgroundColor: bg }]} edges={["bottom"]}>
+      <AppTopBar
+        title="Smart CRM"
+        onBackPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.replace("/(tabs)/products");
+          }
+        }}
+        rightElement={
+          <Pressable
+            cssInterop={false}
+            onPress={openBilling}
+            style={[
+              s.planPill,
+              {
+                backgroundColor: isPro
+                  ? isDark
+                    ? "rgba(16, 185, 129, 0.16)"
+                    : "#ECFDF5"
+                  : isDark
+                    ? "rgba(245, 158, 11, 0.16)"
+                    : "#FEF3C7",
+                borderColor: isPro
+                  ? isDark
+                    ? "rgba(16, 185, 129, 0.35)"
+                    : "#A7F3D0"
+                  : isDark
+                    ? "rgba(245, 158, 11, 0.35)"
+                    : "#FDE68A",
+              },
+            ]}
+          >
+            <Ionicons
+              name={isPro ? "sparkles" : "lock-closed"}
+              size={12}
+              color={isPro ? "#10B981" : "#D97706"}
+            />
+            <Text
+              style={[
+                s.planPillText,
+                { color: isPro ? "#10B981" : "#D97706" },
+              ]}
+            >
+              {isPro ? "PRO" : "UPGRADE"}
+            </Text>
+          </Pressable>
+        }
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.scroll}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 120 }}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={onRefresh}
+            onRefresh={() => {
+              void onRefresh();
+            }}
             tintColor={colors.primary}
           />
         }
       >
-        {/* Top Bar */}
-        <View style={s.header}>
-          <View style={s.headerLeft}>
-            <Pressable
-              cssInterop={false}
-              onPress={() => {
-                if (router.canGoBack()) {
-                  router.back();
-                } else {
-                  router.replace("/(tabs)/products");
-                }
-              }}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Back to products"
-              style={[s.backBtn, { backgroundColor: card, borderColor: border }]}
-            >
-              <Ionicons name="chevron-back" size={20} color={text} />
-            </Pressable>
-            <View>
-              <Text style={[s.headerEyebrow, { color: colors.primary }]}>WORKSPACE</Text>
-              <Text style={[s.headerTitle, { color: text }]} numberOfLines={1}>GAP CRM</Text>
-            </View>
-          </View>
+        <ProductHeading
+          title={"Your pipeline,\nunder control."}
+          action="Activity log"
+          onAction={() => navigateTo("/(tabs)/activity")}
+        />
 
-          <View style={s.headerActions}>
-            <Pressable
-              cssInterop={false}
-              onPress={openBilling}
-              style={[
-                s.planPill,
-                {
-                  backgroundColor: isPro
-                    ? isDark ? "rgba(16, 185, 129, 0.16)" : "#ECFDF5"
-                    : isDark ? "rgba(245, 158, 11, 0.16)" : "#FEF3C7",
-                  borderColor: isPro
-                    ? isDark ? "rgba(16, 185, 129, 0.35)" : "#A7F3D0"
-                    : isDark ? "rgba(245, 158, 11, 0.35)" : "#FDE68A",
-                },
-              ]}
-            >
-              <Ionicons
-                name={isPro ? "sparkles" : "lock-closed"}
-                size={12}
-                color={isPro ? "#10B981" : "#D97706"}
-              />
-              <Text
-                style={[
-                  s.planPillText,
-                  { color: isPro ? "#10B981" : "#D97706" },
-                ]}
-              >
-                {isPro ? "PRO" : "UPGRADE"}
-              </Text>
-            </Pressable>
-            <Pressable
-              cssInterop={false}
-              onPress={openBilling}
-              accessibilityLabel="Billing Settings"
-              style={[s.iconBtn, { backgroundColor: card, borderColor: border }]}
-            >
-              <Ionicons name="settings-outline" size={18} color={text} />
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Hero Summary Banner */}
-        <View
-          style={[
-            s.heroCard,
+        <ProductMetrics
+          items={[
             {
-              backgroundColor: isDark ? "#1B1730" : "#0F172A",
-              borderColor: isDark ? "rgba(139, 92, 246, 0.32)" : "rgba(15, 23, 42, 0.12)",
+              label: "Contacts",
+              value: stats?.totalContacts ?? 0,
+              onPress: () => navigateTo("/crm/contacts"),
+            },
+            {
+              label: "Leads",
+              value: stats?.totalLeads ?? 0,
+              onPress: () => navigateTo("/products/crm/leads"),
+            },
+            {
+              label: "Open deals",
+              value: stats?.openDeals ?? 0,
+              onPress: () =>
+                isPro ? navigateTo("/crm/deals") : openLockModal("Open Deals"),
             },
           ]}
+        />
+
+        {/* Soft Pastel Pulse Card matching Telegram / Voice / Social Overview */}
+        <View
+          style={{
+            backgroundColor: colors.accentSoft,
+            borderRadius: 26,
+            padding: 22,
+            marginBottom: 26,
+            gap: 18,
+          }}
         >
-          <View style={s.heroTopRow}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Text style={s.heroLabel}>Revenue & Team Pulse</Text>
-              <Text style={s.heroTitle} numberOfLines={1}>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: colors.accent, letterSpacing: 0.6, textTransform: "uppercase" }}>
+                Revenue & Team Pulse
+              </Text>
+              <Text style={{ fontSize: 20, fontWeight: "600", color: text, marginTop: 2 }} numberOfLines={1}>
                 {org?.name && !isUuid(org.name) ? org.name : "Sales & Operations"}
               </Text>
             </View>
             <Pressable
               cssInterop={false}
-              onPress={() => (isPro ? navigateTo("/products/crm/pipeline") : openLockModal("Sales Pipeline"))}
-              style={s.heroCtaBtn}
+              onPress={() =>
+                isPro ? navigateTo("/products/crm/pipeline") : openLockModal("Sales Pipeline")
+              }
+              style={{
+                backgroundColor: colors.buttonPrimary,
+                borderRadius: 24,
+                paddingVertical: 10,
+                paddingHorizontal: 16,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+              }}
             >
-              <Text style={s.heroCtaText}>Pipeline</Text>
-              <Ionicons name="arrow-forward" size={13} color="#FFFFFF" />
+              <Text style={{ color: colors.buttonPrimaryForeground, fontSize: 13, fontWeight: "600" }}>
+                Pipeline
+              </Text>
+              <Ionicons name="arrow-forward" size={13} color={colors.buttonPrimaryForeground} />
             </Pressable>
           </View>
 
-          <View style={s.heroMetricsRow}>
+          <View style={{ flexDirection: "row", gap: 16 }}>
             <Pressable
               cssInterop={false}
-              style={s.heroMetricBox}
-              onPress={() => (isPro ? navigateTo("/crm/invoices") : openLockModal("Automated Invoices"))}
+              style={{ flex: 1, gap: 4 }}
+              onPress={() =>
+                isPro ? navigateTo("/crm/invoices") : openLockModal("Automated Invoices")
+              }
             >
-              <Text style={s.heroMetricVal}>
+              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
                 {isPro ? (stats?.wonDealsThisMonth ?? 0) : "—"}
               </Text>
-              <Text style={s.heroMetricLabel}>
+              <Text style={{ fontSize: 12, color: sub }}>
                 {isPro ? "Won / Invoices" : "Invoices (Pro)"}
               </Text>
             </Pressable>
 
-            <View style={s.heroDivider} />
-
             <Pressable
               cssInterop={false}
-              style={s.heroMetricBox}
+              style={{ flex: 1, gap: 4 }}
               onPress={() => navigateTo("section:team")}
             >
-              <Text style={s.heroMetricVal}>
+              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
                 {teamActivity?.presentToday ?? stats?.teamCount ?? 0}
               </Text>
-              <Text style={s.heroMetricLabel}>
+              <Text style={{ fontSize: 12, color: sub }}>
                 {teamActivity
                   ? `Active (${(teamActivity as any)?.wfhToday ?? 0} WFH)`
                   : `Team of ${stats?.teamCount ?? 0}`}
               </Text>
             </Pressable>
 
-            <View style={s.heroDivider} />
-
             <Pressable
               cssInterop={false}
-              style={s.heroMetricBox}
+              style={{ flex: 1, gap: 4 }}
               onPress={() => navigateTo("/crm/tasks")}
             >
-              <Text style={s.heroMetricVal}>{stats?.tasksDueToday ?? 0}</Text>
-              <Text style={s.heroMetricLabel}>Due Today</Text>
+              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
+                {stats?.tasksDueToday ?? 0}
+              </Text>
+              <Text style={{ fontSize: 12, color: sub }}>Due Today</Text>
             </Pressable>
           </View>
         </View>
 
-        {/* 2x2 Key Metrics Bento Grid */}
-        <View style={s.sectionHeader}>
-          <Text style={[s.sectionTitle, { color: text }]}>Pipeline Overview</Text>
-          <Pressable cssInterop={false} onPress={() => navigateTo("/(tabs)/activity")}>
-            <Text style={[s.sectionAction, { color: colors.primary }]}>Activity log</Text>
-          </Pressable>
-        </View>
-
-        <View style={s.bentoGrid}>
-          {overviewMetrics.map((item) => (
-            <Pressable
-              cssInterop={false}
-              key={item.label}
-              onPress={() => (item.locked ? openLockModal(item.label) : navigateTo(item.route))}
-              style={({ pressed }) => [
-                s.bentoCard,
-                {
-                  width: bentoCardWidth,
-                  backgroundColor: card,
-                  borderColor: border,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
-            >
-              <View style={s.bentoTop}>
-                <View style={[s.bentoIcon, { backgroundColor: `${item.color}1A` }]}>
-                  <Ionicons name={item.icon} size={18} color={item.color} />
-                </View>
-                {item.locked ? (
-                  <View style={s.lockChip}>
-                    <Ionicons name="lock-closed" size={10} color="#D97706" />
-                  </View>
-                ) : (
-                  <Ionicons name="chevron-forward" size={15} color={sub} />
-                )}
-              </View>
-              <Text style={[s.bentoValue, { color: text }]}>{item.value}</Text>
-              <Text style={[s.bentoLabel, { color: sub }]}>{item.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {/* Workspace Modules (2-Column Grid) */}
-        <View style={s.sectionHeader}>
-          <Text style={[s.sectionTitle, { color: text }]}>CRM Modules</Text>
-          <Pressable cssInterop={false} onPress={() => navigateTo("section:planner")}>
-            <Text style={[s.sectionAction, { color: colors.primary }]}>Planner</Text>
-          </Pressable>
-        </View>
-
-        <View style={s.modulesGrid}>
-          {ENTITY_TILES.map((tile) => {
+        <ProductSection
+          title="CRM modules"
+          action="Planner"
+          onAction={() => navigateTo("section:planner")}
+        >
+          {ENTITY_TILES.map((tile, index) => {
             const isFeatureLocked =
               !isPro &&
               (tile.key === "deals" ||
@@ -388,9 +378,13 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
                 tile.key === "billing-profiles" ||
                 tile.key === "invoices");
             return (
-              <Pressable
-                cssInterop={false}
+              <ProductRow
                 key={tile.key}
+                title={tile.label}
+                detail={tile.subtitle}
+                icon={tile.icon as any}
+                tone={tones[index % 4]}
+                isLocked={isFeatureLocked}
                 onPress={() => {
                   if (isFeatureLocked) {
                     openLockModal(tile.label);
@@ -398,66 +392,18 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
                   }
                   navigateTo(tile.route);
                 }}
-                style={({ pressed }) => [
-                  s.moduleCard,
-                  {
-                    width: bentoCardWidth,
-                    backgroundColor: card,
-                    borderColor: border,
-                    opacity: pressed ? 0.85 : 1,
-                  },
-                ]}
-              >
-                <View style={s.moduleTopRow}>
-                  <View style={[s.moduleIcon, { backgroundColor: `${tile.color}1F` }]}>
-                    <Ionicons name={tile.icon as any} size={20} color={tile.color} />
-                  </View>
-                  {isFeatureLocked ? (
-                    <View style={s.proTag}>
-                      <Ionicons name="lock-closed" size={10} color="#D97706" />
-                      <Text style={s.proTagText}>PRO</Text>
-                    </View>
-                  ) : (
-                    <Ionicons name="arrow-up-outline" size={14} color={sub} style={{ transform: [{ rotate: "45deg" }] }} />
-                  )}
-                </View>
-                <Text style={[s.moduleTitle, { color: text }]} numberOfLines={1}>
-                  {tile.label}
-                </Text>
-                <Text style={[s.moduleSub, { color: sub }]} numberOfLines={1}>
-                  {tile.subtitle}
-                </Text>
-              </Pressable>
+              />
             );
           })}
-        </View>
 
-        {/* Billing & Plan Quick Link */}
-        <Pressable
-          cssInterop={false}
-          style={({ pressed }) => [
-            s.billingStrip,
-            {
-              backgroundColor: card,
-              borderColor: border,
-              opacity: pressed ? 0.85 : 1,
-            },
-          ]}
-          onPress={openBilling}
-        >
-          <View style={[s.moduleIcon, { backgroundColor: `${colors.primary}1A` }]}>
-            <Ionicons name="card-outline" size={20} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.billingTitle, { color: text }]}>Billing & Plan Settings</Text>
-            <Text style={[s.billingSub, { color: sub }]}>
-              Manage CRM subscription, invoices & tax details
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={sub} />
-        </Pressable>
-
-        <View style={{ height: 110 }} />
+          <ProductRow
+            title="Billing & Plan Settings"
+            detail="Manage CRM subscription, invoices & tax details"
+            icon="card-outline"
+            tone="lavender"
+            onPress={openBilling}
+          />
+        </ProductSection>
       </ScrollView>
 
       <FeaturePlanModal
@@ -565,7 +511,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "#7C3AED",
+    backgroundColor: "#6C55C5",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
