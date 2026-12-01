@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { supabase } from "./supabase";
 import { authStorage } from "../core/storage/authStorage";
 
@@ -59,6 +60,30 @@ export interface MetaAccount {
   status: string;
   last_synced_at: string | null;
   last_error_code: string | null;
+}
+
+export interface MetaOAuthStartResult {
+  url: string;
+  state: string;
+}
+
+export interface MetaOAuthAccountOption {
+  id: string;
+  name: string;
+  account_id?: string;
+  currency?: string;
+  timezone?: string;
+}
+
+export interface MetaOAuthFinishResult {
+  accounts: MetaOAuthAccountOption[];
+  selection: unknown;
+}
+
+export interface MetaCampaignOption {
+  id: string;
+  name: string;
+  status?: string;
 }
 
 export interface MetaReport {
@@ -239,6 +264,12 @@ export async function trackingRequest<T>(
         Authorization: `Bearer ${token}`,
         apikey: supabaseAnonKey,
         "content-type": "application/json",
+        ...(Platform.OS !== "web"
+          ? {
+              Origin: "https://getaipilot.in",
+              Referer: "https://getaipilot.in/free-tools/telegram-conversions",
+            }
+          : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     },
