@@ -84,7 +84,7 @@ const LEAVE_STATUS_COLOR: Record<
   },
   cancelled: {
     bg: '#F0EEF8',
-    text: '#64748B',
+    text: '#696575',
   },
 };
 
@@ -105,8 +105,8 @@ const ATTENDANCE_STATUS_COLOR: Record<
     text: '#F59E0B',
   },
   half_day: {
-    bg: '#EFF6FF',
-    text: '#3B82F6',
+    bg: '#F3EFFE',
+    text: '#6C55C5',
   },
   wfh: {
     bg: '#F5F3FF',
@@ -186,11 +186,11 @@ export function TeamScreen() {
   // ─────────────────────────────────────────────
 
   const bg = colors.background;
-  const card = colors.card;
+  const card = colors.surface;
   const text = colors.text;
   const sub = colors.textSecondary;
-  const border = colors.border;
-  const inputBg = colors.surface;
+  const border = isDark ? '#2E2B3F' : '#E9E6F2';
+  const inputBg = colors.surfaceSecondary;
 
   // ─────────────────────────────────────────────
   // Members
@@ -444,7 +444,7 @@ export function TeamScreen() {
           style={[
             styles.memberAvatar,
             {
-              backgroundColor: isDark ? '#1E293B' : '#EFF6FF',
+              backgroundColor: isDark ? '#252230' : '#F3EFFE',
             },
           ]}
         >
@@ -452,7 +452,7 @@ export function TeamScreen() {
             style={[
               styles.memberAvatarText,
               {
-                color: '#3B82F6',
+                color: '#6C55C5',
               },
             ]}
           >
@@ -540,8 +540,8 @@ export function TeamScreen() {
                 backgroundColor: isCopied
                   ? '#ECFDF5'
                   : isDark
-                    ? '#1E1B4B'
-                    : '#EEF2FF',
+                    ? '#252230'
+                    : '#F3EFFE',
               },
             ]}
             onPress={() => handleCopyMagicLink(item)}
@@ -843,8 +843,8 @@ export function TeamScreen() {
         {/* Tracker Sync */}
         <View style={styles.presenceStatItem}>
           <View style={styles.presenceIndicatorRow}>
-            <Ionicons name="sync-outline" size={13} color="#3B82F6" />
-            <Text style={[styles.presenceStatNum, { color: '#3B82F6' }]}>
+            <Ionicons name="sync-outline" size={13} color="#6C55C5" />
+            <Text style={[styles.presenceStatNum, { color: '#6C55C5' }]}>
               {trackerSync}
             </Text>
           </View>
@@ -897,14 +897,14 @@ export function TeamScreen() {
           style={[
             styles.memberAvatar,
             {
-              backgroundColor: hasStarted ? '#ECFDF5' : (isDark ? '#1E293B' : '#F0EEF8'),
+              backgroundColor: hasStarted ? '#ECFDF5' : (isDark ? '#252230' : '#F0EEF8'),
             },
           ]}
         >
           <Ionicons
             name={hasStarted ? 'radio-button-on' : 'radio-button-off'}
             size={20}
-            color={hasStarted ? '#10B981' : '#777383'}
+            color={hasStarted ? '#10B981' : '#ACA6BB'}
           />
         </View>
 
@@ -961,7 +961,7 @@ export function TeamScreen() {
             style={[
               styles.roleText,
               {
-                color: hasStarted ? '#10B981' : '#64748B',
+                color: hasStarted ? '#10B981' : '#696575',
                 fontWeight: '700',
               },
             ]}
@@ -1032,7 +1032,7 @@ export function TeamScreen() {
             style={[
               styles.createBtn,
               {
-                backgroundColor: '#3B82F6',
+                backgroundColor: '#6C55C5',
               },
             ]}
             onPress={() => setShowAddMemberModal(true)}
@@ -1053,7 +1053,7 @@ export function TeamScreen() {
             style={[
               styles.createBtn,
               {
-                backgroundColor: '#8B5CF6',
+                backgroundColor: '#6C55C5',
               },
             ]}
             onPress={onRefresh}
@@ -1089,10 +1089,10 @@ export function TeamScreen() {
                   styles.tab,
                   {
                     backgroundColor: isActive
-                      ? '#3B82F6'
+                      ? '#6C55C5'
                       : card,
                     borderColor: isActive
-                      ? '#3B82F6'
+                      ? '#6C55C5'
                       : border,
                   },
                 ]}
@@ -1132,7 +1132,7 @@ export function TeamScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator
               size="large"
-              color="#3B82F6"
+              color="#6C55C5"
             />
 
             <Text
@@ -1156,7 +1156,7 @@ export function TeamScreen() {
             }
             renderItem={renderItem as any}
             ListHeaderComponent={
-              activeTab === 'presence' ? renderPresenceStats : null
+              activeTab === 'presence' ? renderPresenceStats : undefined
             }
             contentContainerStyle={[
               styles.listContent,
@@ -1170,8 +1170,8 @@ export function TeamScreen() {
               <RefreshControl
                 refreshing={isRefetching}
                 onRefresh={onRefresh}
-                tintColor="#3B82F6"
-                colors={['#3B82F6']}
+                tintColor="#6C55C5"
+                colors={['#6C55C5']}
                 progressBackgroundColor={card}
               />
             }
@@ -1188,7 +1188,7 @@ export function TeamScreen() {
                   <Ionicons
                     name={activeTab === 'presence' ? 'desktop-outline' : 'file-tray-outline'}
                     size={30}
-                    color={activeTab === 'presence' ? '#8B5CF6' : '#3B82F6'}
+                    color={activeTab === 'presence' ? '#8B5CF6' : '#6C55C5'}
                   />
                 </View>
 

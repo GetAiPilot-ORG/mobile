@@ -144,8 +144,8 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
-              <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(2,132,199,0.2)' : 'rgba(2,132,199,0.1)' }]}>
-                <Ionicons name="paper-plane-outline" size={22} color="#0284C7" />
+              <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(108, 85, 197,0.2)' : 'rgba(108, 85, 197,0.1)' }]}>
+                <Ionicons name="paper-plane-outline" size={22} color="#6C55C5" />
               </View>
               <View>
                 <Text style={[styles.title, isDark ? styles.textDark : styles.textLight]}>
@@ -247,7 +247,7 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </Pressable>
 
                 <Pressable style={styles.backBtn} onPress={() => setStep('phone')}>
-                  <Text style={[styles.backBtnText, { color: '#0284C7' }]}>Change Phone Number</Text>
+                  <Text style={[styles.backBtnText, { color: '#6C55C5' }]}>Change Phone Number</Text>
                 </Pressable>
               </View>
             )}
@@ -400,14 +400,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F3FB',
   },
   inputDark: {
-    borderColor: '#334155',
+    borderColor: '#2E2B3F',
     backgroundColor: '#1C1A25',
   },
   input: {
     flex: 1,
     fontSize: 15, borderRadius: 22 , borderWidth: 0 , minHeight: 48 },
   actionBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     borderRadius: 12,
     height: 50,
     flexDirection: 'row',

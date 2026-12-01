@@ -155,7 +155,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
           <Text style={[styles.subTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             Gap Instapilot Hub
           </Text>
-          <Text style={[styles.subDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.subDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Instagram growth engine, automated Reels, & AI hooks
           </Text>
         </View>
@@ -165,7 +165,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             openSocialHandoff('builder');
           }}
-          style={[styles.primaryActionBtn, { backgroundColor: '#e1306c' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
         >
           <Ionicons name="sparkles" size={14} color="#ffffff" />
           <Text style={styles.primaryActionBtnText}>Builder</Text>
@@ -185,7 +185,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
         {/* Profile Switcher Chips (when multiple Instagram accounts linked) */}
         {igAccounts.length > 1 && (
           <View style={{ marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontSize: 11, fontWeight: '700', color: isDark ? '#777383' : '#64748b' }}>
+            <Text style={{ fontSize: 11, fontWeight: '700', color: isDark ? '#ACA6BB' : '#696575' }}>
               Profile:
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -207,8 +207,8 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
                       paddingHorizontal: 10,
                       borderRadius: 16,
                       borderWidth: 1,
-                      backgroundColor: isSelected ? '#e1306c' : (isDark ? '#252230' : '#F0EEF8'),
-                      borderColor: isSelected ? '#e1306c' : (isDark ? '#334155' : '#cbd5e1'),
+                      backgroundColor: isSelected ? '#6C55C5' : (isDark ? '#252230' : '#F0EEF8'),
+                      borderColor: isSelected ? '#6C55C5' : (isDark ? '#2E2B3F' : '#E9E6F2'),
                     }}
                   >
                     {avatar ? (
@@ -239,10 +239,10 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
           {(igAccount?.avatar || igAccount?.profilePicture || igAccount?.profile_picture_url) ? (
             <Image
               source={{ uri: igAccount.avatar || igAccount.profilePicture || igAccount.profile_picture_url }}
-              style={[styles.profileAvatar, { borderWidth: 1.5, borderColor: '#e1306c' }]}
+              style={[styles.profileAvatar, { borderWidth: 1.5, borderColor: '#6C55C5' }]}
             />
           ) : (
-            <View style={[styles.profileAvatar, { backgroundColor: 'rgba(225, 48, 108, 0.15)' }]}>
+            <View style={[styles.profileAvatar, { backgroundColor: 'rgba(108, 85, 197, 0.15)' }]}>
               <Ionicons name="logo-instagram" size={26} color="#e1306c" />
             </View>
           )}
@@ -254,11 +254,11 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
               <Ionicons
                 name={igAccount?.connected ? 'checkmark-circle' : 'alert-circle-outline'}
                 size={13}
-                color={igAccount?.connected ? '#10B981' : '#6B7280'}
+                color={igAccount?.connected ? '#10B981' : '#696575'}
               />
               <Text style={styles.profileStatus}>
                 {igAccount?.connected ? 'Synced via Meta Graph API' : 'Not Connected'}
-                {igAccount?.followers != null ? ` â€¢ ${igAccount.followers} followers` : ''}
+                {igAccount?.followers != null ? ` • ${igAccount.followers} followers` : ''}
               </Text>
             </View>
           </View>
@@ -280,7 +280,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
       >
         <View style={styles.cardHeader}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons name="sparkles" size={16} color="#e1306c" />
+            <Ionicons name="sparkles" size={16} color="#6C55C5" />
             <Text style={[styles.cardSectionTitle, { color: isDark ? '#F5F3FB' : '#1C1A25', marginBottom: 0 }]}>
               AI Viral Caption & Hashtags
             </Text>
@@ -293,11 +293,11 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
             {
               backgroundColor: isDark ? '#252230' : '#F5F3FB',
               color: isDark ? '#F5F3FB' : '#1C1A25',
-              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
             },
           ]}
           placeholder="Enter Reel/Post topic (e.g., Summer Fashion, AI Productivity)..."
-          placeholderTextColor={isDark ? '#64748b' : '#777383'}
+          placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
           value={aiTopicInput}
           onChangeText={setAiTopicInput}
         />
@@ -335,7 +335,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
               }}
               style={styles.useInPostBtn}
             >
-              <Ionicons name="copy-outline" size={14} color="#e1306c" />
+              <Ionicons name="copy-outline" size={14} color="#6C55C5" />
               <Text style={styles.useInPostBtnText}>Copy & Open Post Composer</Text>
             </Pressable>
           </View>
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   },
   profileStatus: {
     fontSize: 12,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
   },
   linkAccBtn: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   linkAccBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#ec4899',
+    color: '#6C55C5',
   },
   igMetricsGrid: {
     flexDirection: 'row',
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   },
   igMetricLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
     textAlign: 'center',
   },
@@ -504,11 +504,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(225, 48, 108, 0.3)',
-    backgroundColor: 'rgba(225, 48, 108, 0.08)',
+    borderColor: 'rgba(108, 85, 197, 0.3)',
+    backgroundColor: 'rgba(108, 85, 197, 0.08)',
   },
   syncNowBtnText: {
-    color: '#e1306c',
+    color: '#6C55C5',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   inboxFilterPillActive: {
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
   },
   inboxFilterPillText: {
     fontSize: 11,
@@ -591,13 +591,13 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#cbd5e1',
+    backgroundColor: '#E9E6F2',
   },
   convAvatarFallback: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   convTimeText: {
     marginLeft: 'auto',
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '500',
   },
   convHandleRow: {
@@ -655,19 +655,19 @@ const styles = StyleSheet.create({
   },
   convHandleText: {
     fontSize: 11,
-    color: '#e1306c',
+    color: '#6C55C5',
     fontWeight: '600',
   },
   convDotSeparator: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   convFollowerText: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   convFollowsBadge: {
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 4,
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
   convFollowsBadgeText: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#e1306c',
+    color: '#6C55C5',
   },
   convLastMsgRow: {
     flexDirection: 'row',
@@ -703,12 +703,12 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
-    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+    borderColor: 'rgba(108, 85, 197, 0.3)',
+    backgroundColor: 'rgba(108, 85, 197, 0.08)',
   },
   convContactChipText: {
     fontSize: 10,
-    color: '#3b82f6',
+    color: '#6C55C5',
     fontWeight: '600',
   },
   convFooterRow: {
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
   },
   convMsgCountText: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     paddingVertical: 10,
     borderRadius: 10,
   },
@@ -776,11 +776,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   useInPostBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#e1306c',
+    color: '#6C55C5',
   },
 });

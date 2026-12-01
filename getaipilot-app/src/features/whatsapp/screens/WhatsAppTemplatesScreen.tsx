@@ -237,59 +237,10 @@ export const WhatsAppTemplatesScreen: React.FC<
           </View>
         </View>
 
-        {/* Status Pills & Sync Meta Row */}
-        <View className="flex-row items-center justify-between px-4 py-2 mb-1">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              flexDirection: "row",
-              gap: 6,
-              alignItems: "center",
-            }}
-          >
-            {categoryOptions.map((cat) => {
-              const isSelected = activeCategory === cat.val;
-              return (
-                <Pressable
-                  key={cat.val}
-                  className={`px-3 py-1.5 rounded-full border active:opacity-80 ${
-                    isSelected
-                      ? isDark
-                        ? "bg-white border-white"
-                        : "bg-black border-black"
-                      : isDark
-                      ? "bg-white/[0.05] border-white/[0.08]"
-                      : "bg-[#F0EEF8] border-[#E9E6F2]"
-                  }`}
-                  onPress={() => {
-                    if (Platform.OS !== "web") {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    }
-                    setActiveCategory(cat.val);
-                  }}
-                >
-                  <Text
-                    className={`text-xs ${
-                      isSelected
-                        ? isDark
-                          ? "text-black font-bold"
-                          : "text-white font-bold"
-                        : isDark
-                        ? "text-[#777383] font-medium"
-                        : "text-[#64748B] font-medium"
-                    }`}
-                  >
-                    {cat.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {/* Status Stats Row with Clickable Badges */}
+        {/* Status Stats Row */}
+        <View className="px-4 py-2 mb-1">
           <View
-            className={`flex-row items-center justify-between mt-2.5 pt-2.5  ${
+            className={`flex-row items-center justify-between ${
               isDark ? "border-white/[0.08]" : "border-black/[0.06]"
             }`}
           >
@@ -437,7 +388,9 @@ export const WhatsAppTemplatesScreen: React.FC<
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={refetch}
+                onRefresh={() => {
+                  void refetch();
+                }}
                 tintColor="#25D366"
               />
             }
@@ -446,7 +399,7 @@ export const WhatsAppTemplatesScreen: React.FC<
                 <Ionicons
                   name="document-text-outline"
                   size={48}
-                  color={isDark ? "#334155" : "#CBD5E1"}
+                  color={isDark ? "#4A465C" : "#C5C0D6"}
                 />
                 <Text
                   className={`text-base font-bold mt-3 mb-1 text-center ${
@@ -457,7 +410,7 @@ export const WhatsAppTemplatesScreen: React.FC<
                 </Text>
                 <Text
                   className={`text-xs text-center leading-4 max-w-[280px] ${
-                    isDark ? "text-[#64748B]" : "#777383"
+                    isDark ? "text-[#64748B]" : "text-[#777383]"
                   }`}
                 >
                   {searchQuery ||

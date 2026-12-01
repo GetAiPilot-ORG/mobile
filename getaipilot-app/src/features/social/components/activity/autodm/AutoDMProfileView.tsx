@@ -73,7 +73,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
       {/* Profile Switcher Chips (when multiple profiles connected) */}
       {allAccounts.length > 1 && (
         <View style={styles.profileSwitcherRow}>
-          <Text style={[styles.profileSwitcherLabel, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.profileSwitcherLabel, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Profiles:
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -93,11 +93,11 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                     styles.profileSwitcherChip,
                     {
                       backgroundColor: isSelected
-                        ? '#e1306c'
+                        ? '#6C55C5'
                         : isDark
                           ? '#252230'
                           : '#F0EEF8',
-                      borderColor: isSelected ? '#e1306c' : isDark ? '#334155' : '#cbd5e1',
+                      borderColor: isSelected ? '#6C55C5' : isDark ? '#2E2B3F' : '#E9E6F2',
                     },
                   ]}
                 >
@@ -168,16 +168,16 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}
               >
-                <Text style={{ fontSize: 13, color: '#e1306c', fontWeight: '700' }}>
+                <Text style={{ fontSize: 13, color: '#6C55C5', fontWeight: '700' }}>
                   @{profileAccount.username}
                 </Text>
-                <Ionicons name="open-outline" size={12} color="#e1306c" />
+                <Ionicons name="open-outline" size={12} color="#6C55C5" />
               </Pressable>
             ) : null}
 
             <View style={styles.profileBadgeRow}>
               <View style={[styles.profileAccountTypeChip, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}>
-                <Text style={[styles.profileAccountTypeText, { color: isDark ? '#777383' : '#64748b' }]}>
+                <Text style={[styles.profileAccountTypeText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   {profileAccount?.account_type || 'BUSINESS'}
                 </Text>
               </View>
@@ -210,7 +210,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
           <View style={[styles.profileStatDivider, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]} />
 
           <View style={styles.profileStatItem}>
-            <Text style={[styles.profileStatVal, { color: '#3b82f6' }]}>
+            <Text style={[styles.profileStatVal, { color: '#6C55C5' }]}>
               {automationsCount}
             </Text>
             <Text style={styles.profileStatLbl}>Automations</Text>
@@ -239,7 +239,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             style={({ pressed }) => [
               styles.profileHeroActionBtn,
               {
-                backgroundColor: '#e1306c',
+                backgroundColor: '#6C55C5',
                 opacity: pressed || !profileAccount?.username ? 0.7 : 1,
               },
             ]}
@@ -257,7 +257,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               styles.profileHeroSecondaryBtn,
               {
                 backgroundColor: isDark ? '#252230' : '#F5F3FB',
-                borderColor: isDark ? '#334155' : '#cbd5e1',
+                borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -298,7 +298,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               Realtime Comments Ingestion
             </Text>
             <Text style={styles.autodmPermissionDesc}>
-              instagram_manage_comments â€¢ Realtime webhook listener active
+              instagram_manage_comments • Realtime webhook listener active
             </Text>
           </View>
           <View style={styles.autodmActivePill}>
@@ -315,7 +315,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               Direct Message Dispatch Service
             </Text>
             <Text style={styles.autodmPermissionDesc}>
-              instagram_manage_messages â€¢ Meta 24-hr messaging standard
+              instagram_manage_messages • Meta 24-hr messaging standard
             </Text>
           </View>
           <View style={styles.autodmActivePill}>
@@ -330,20 +330,20 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
           style={[
             styles.profileMetaBox,
             {
-              backgroundColor: isDark ? '#131e32' : '#F5F3FB',
+              backgroundColor: isDark ? '#252230' : '#F5F3FB',
               borderColor: isDark ? '#252230' : '#E9E6F2',
             },
           ]}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={styles.profileMetaLabel}>Business Account ID</Text>
-            <Text style={[styles.profileMetaVal, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+            <Text style={[styles.profileMetaVal, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
               {profileAccount?.instagram_business_account_id || '--'}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
             <Text style={styles.profileMetaLabel}>Webhook User ID</Text>
-            <Text style={[styles.profileMetaVal, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+            <Text style={[styles.profileMetaVal, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
               {profileAccount?.webhook_instagram_user_id || '--'}
             </Text>
           </View>
@@ -357,12 +357,12 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             <Text style={[styles.cardSectionTitle, { color: isDark ? '#F5F3FB' : '#1C1A25', marginBottom: 2 }]}>
               Published Media & Triggers
             </Text>
-            <Text style={{ fontSize: 12, color: isDark ? '#777383' : '#64748b' }}>
+            <Text style={{ fontSize: 12, color: isDark ? '#ACA6BB' : '#696575' }}>
               Attach automated reply flows to your live posts & reels
             </Text>
           </View>
-          <View style={[styles.contactCountBadge, { backgroundColor: isDark ? '#252230' : '#eff6ff', borderColor: isDark ? '#334155' : '#bfdbfe' }]}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#3b82f6' }}>
+          <View style={[styles.contactCountBadge, { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E3FA' }]}>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: '#6C55C5' }}>
               {filteredMediaList.length} items
             </Text>
           </View>
@@ -378,7 +378,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             style={[
               styles.statusChip,
               mediaFilter === 'all'
-                ? { backgroundColor: 'rgba(59, 130, 246, 0.14)', borderColor: '#3b82f6' }
+                ? { backgroundColor: 'rgba(108, 85, 197, 0.14)', borderColor: '#6C55C5' }
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
@@ -386,7 +386,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               style={[
                 styles.statusChipText,
                 {
-                  color: mediaFilter === 'all' ? '#3b82f6' : isDark ? '#777383' : '#64748b',
+                  color: mediaFilter === 'all' ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: mediaFilter === 'all' ? '700' : '500',
                 },
               ]}
@@ -408,12 +408,12 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
-            <Ionicons name="film-outline" size={13} color={mediaFilter === 'video' ? '#ef4444' : isDark ? '#777383' : '#64748b'} />
+            <Ionicons name="film-outline" size={13} color={mediaFilter === 'video' ? '#ef4444' : isDark ? '#ACA6BB' : '#696575'} />
             <Text
               style={[
                 styles.statusChipText,
                 {
-                  color: mediaFilter === 'video' ? '#ef4444' : isDark ? '#777383' : '#64748b',
+                  color: mediaFilter === 'video' ? '#ef4444' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: mediaFilter === 'video' ? '700' : '500',
                 },
               ]}
@@ -435,12 +435,12 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
-            <Ionicons name="image-outline" size={13} color={mediaFilter === 'image' ? '#10b981' : isDark ? '#777383' : '#64748b'} />
+            <Ionicons name="image-outline" size={13} color={mediaFilter === 'image' ? '#10b981' : isDark ? '#ACA6BB' : '#696575'} />
             <Text
               style={[
                 styles.statusChipText,
                 {
-                  color: mediaFilter === 'image' ? '#10b981' : isDark ? '#777383' : '#64748b',
+                  color: mediaFilter === 'image' ? '#10b981' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: mediaFilter === 'image' ? '700' : '500',
                 },
               ]}
@@ -453,8 +453,8 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
         {/* Media Loading */}
         {isLoadingMedia && (
           <View style={{ paddingVertical: 40, alignItems: 'center', gap: 10 }}>
-            <ActivityIndicator size="large" color="#e1306c" />
-            <Text style={{ fontSize: 13, color: isDark ? '#777383' : '#64748b' }}>
+            <ActivityIndicator size="large" color="#6C55C5" />
+            <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
               Fetching Instagram posts & reels...
             </Text>
           </View>
@@ -490,7 +490,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                       <Image source={{ uri: imgUri }} style={styles.mediaGridImage} resizeMode="cover" />
                     ) : (
                       <View style={[styles.mediaGridPlaceholder, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}>
-                        <Ionicons name={isVideo ? 'videocam' : 'image'} size={24} color="#e1306c" />
+                        <Ionicons name={isVideo ? 'videocam' : 'image'} size={24} color="#6C55C5" />
                       </View>
                     )}
 
@@ -533,13 +533,13 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
                       style={({ pressed }) => [
                         styles.mediaGridTriggerBtn,
                         {
-                          backgroundColor: 'rgba(59, 130, 246, 0.12)',
-                          borderColor: 'rgba(59, 130, 246, 0.3)',
+                          backgroundColor: 'rgba(108, 85, 197, 0.12)',
+                          borderColor: 'rgba(108, 85, 197, 0.3)',
                           opacity: pressed ? 0.8 : 1,
                         },
                       ]}
                     >
-                      <Ionicons name="flash" size={12} color="#3b82f6" />
+                      <Ionicons name="flash" size={12} color="#6C55C5" />
                       <Text style={styles.mediaGridTriggerBtnText}>Set AutoDM</Text>
                     </Pressable>
                   </View>
@@ -563,11 +563,11 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               },
             ]}
           >
-            <Ionicons name="images-outline" size={32} color={isDark ? '#64748b' : '#777383'} />
+            <Ionicons name="images-outline" size={32} color={isDark ? '#696575' : '#ACA6BB'} />
             <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? '#F5F3FB' : '#1C1A25' }}>
               No Media Found
             </Text>
-            <Text style={{ fontSize: 12, color: isDark ? '#777383' : '#64748b' }}>
+            <Text style={{ fontSize: 12, color: isDark ? '#ACA6BB' : '#696575' }}>
               Ensure your Instagram account has published posts or reels.
             </Text>
           </View>
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     height: 58,
     borderRadius: 29,
     borderWidth: 2,
-    borderColor: '#e1306c',
+    borderColor: '#6C55C5',
   },
   profileAvatarFallback: {
     width: 58,
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#e1306c',
+    borderColor: '#6C55C5',
   },
   profileOnlineDot: {
     position: 'absolute',
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   },
   profileStatLbl: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '500',
   },
   profileStatDivider: {
@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
   },
   autodmPermissionDesc: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
   },
   autodmActivePill: {
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
   },
   profileMetaLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '600',
   },
   profileMetaVal: {
@@ -861,7 +861,7 @@ const styles = StyleSheet.create({
   mediaGridTriggerBtnText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#3b82f6',
+    color: '#6C55C5',
   },
   profileSwitcherRow: {
     flexDirection: 'row',

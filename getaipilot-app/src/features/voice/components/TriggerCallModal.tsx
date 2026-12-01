@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+﻿import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: Platform.OS === 'android' ? 38 : 14,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },

@@ -125,7 +125,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               </Text>
             </View>
             <Pressable
-              style={[styles.closeBtn, { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' }]}
+              style={[styles.closeBtn, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}
               onPress={handleClose}
               hitSlop={8}
             >
@@ -155,7 +155,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   styles.input,
                   styles.amountInput,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -184,7 +184,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -209,7 +209,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                       style={[
                         styles.methodChip,
                         {
-                          backgroundColor: isSelected ? '#EC4899' : isDark ? '#1F2937' : '#F3F4F6',
+                          backgroundColor: isSelected ? '#EC4899' : isDark ? '#252230' : '#F0EEF8',
                           borderColor: isSelected ? '#DB2777' : colors.border,
                         },
                       ]}
@@ -243,7 +243,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: billingProfileId === '' ? '#EC4899' : isDark ? '#1F2937' : '#F3F4F6',
+                        backgroundColor: billingProfileId === '' ? '#EC4899' : isDark ? '#252230' : '#F0EEF8',
                         borderColor: billingProfileId === '' ? '#DB2777' : colors.border,
                       },
                     ]}
@@ -264,7 +264,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: billingProfileId === p.id ? '#EC4899' : isDark ? '#1F2937' : '#F3F4F6',
+                          backgroundColor: billingProfileId === p.id ? '#EC4899' : isDark ? '#252230' : '#F0EEF8',
                           borderColor: billingProfileId === p.id ? '#DB2777' : colors.border,
                         },
                       ]}
@@ -292,7 +292,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   styles.input,
                   styles.textArea,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -310,7 +310,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           {/* Footer Actions */}
           <View style={[styles.footer, { borderTopColor: colors.border }]}>
             <Pressable
-              style={[styles.cancelBtn, { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' }]}
+              style={[styles.cancelBtn, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}
               onPress={handleClose}
               disabled={isLoading}
             >

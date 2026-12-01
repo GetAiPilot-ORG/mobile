@@ -378,7 +378,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
                 <Ionicons
                   name="close"
                   size={18}
-                  color={isDark ? "#FFFFFF" : "#000000"}
+                  color={isDark ? "#F0EEF8" : "#202027"}
                 />
               </Pressable>
             </View>

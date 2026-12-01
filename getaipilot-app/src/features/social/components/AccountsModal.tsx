@@ -55,7 +55,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
     if (p.includes('instagram')) return { icon: 'logo-instagram' as const, color: '#EC4899' };
     if (p.includes('threads')) return { icon: 'at-circle' as const, color: '#1C1A25' };
     if (p.includes('youtube')) return { icon: 'logo-youtube' as const, color: '#EF4444' };
-    if (p.includes('facebook')) return { icon: 'logo-facebook' as const, color: '#3B82F6' };
+    if (p.includes('facebook')) return { icon: 'logo-facebook' as const, color: '#6C55C5' };
     if (p.includes('twitter') || p.includes('x')) return { icon: 'logo-twitter' as const, color: '#38BDF8' };
     if (p.includes('linkedin')) return { icon: 'logo-linkedin' as const, color: '#0A66C2' };
     if (p.includes('bluesky')) return { icon: 'cloudy' as const, color: '#0285FF' };
@@ -108,8 +108,8 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF' }]}>
-                <Ionicons name="link-outline" size={18} color="#3B82F6" />
+              <View style={[styles.iconWrap, { backgroundColor: isDark ? 'rgba(108, 85, 197, 0.15)' : '#F5F3FB' }]}>
+                <Ionicons name="link-outline" size={18} color="#6C55C5" />
               </View>
               <Text style={[styles.title, isDark ? styles.textLight : styles.textDark]}>
                 Connected Channels
@@ -125,18 +125,18 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
               style={styles.closeBtn}
               hitSlop={8}
             >
-              <Ionicons name="close" size={20} color={isDark ? '#777383' : '#64748B'} />
+              <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           </View>
 
           <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
             {accountList.length === 0 ? (
               <View style={styles.emptyWrap}>
-                <Ionicons name="cloud-offline-outline" size={40} color={isDark ? '#475569' : '#CBD5E1'} />
+                <Ionicons name="cloud-offline-outline" size={40} color={isDark ? '#696575' : '#E9E6F2'} />
                 <Text style={[styles.emptyText, isDark ? styles.textLight : styles.textDark]}>
                   No active channels connected
                 </Text>
-                <Text style={[styles.emptySub, { color: isDark ? '#8E8E93' : '#64748B' }]}>
+                <Text style={[styles.emptySub, { color: isDark ? '#8E8E93' : '#696575' }]}>
                   Connect your Instagram, Threads, YouTube, Facebook, LinkedIn or X channels to start broadcasting.
                 </Text>
                 {onOpenConnectModal && (
@@ -198,9 +198,9 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                               ]}
                             />
                           </View>
-                          <Text style={[styles.providerSubText, { color: isDark ? '#8E8E93' : '#64748B' }]}>
+                          <Text style={[styles.providerSubText, { color: isDark ? '#8E8E93' : '#696575' }]}>
                             {provider.charAt(0).toUpperCase() + provider.slice(1).toLowerCase()}
-                            {followers != null ? ` â€¢ ${Number(followers).toLocaleString()} audience` : ''}
+                            {followers != null ? ` • ${Number(followers).toLocaleString()} audience` : ''}
                           </Text>
                         </View>
                       </View>
@@ -244,7 +244,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                       { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' },
                     ]}
                   >
-                    <Ionicons name="add" size={18} color="#EC4899" />
+                    <Ionicons name="add" size={18} color="#6C55C5" />
                     <Text style={styles.addNewChannelText}>Connect another channel</Text>
                   </Pressable>
                 )}
@@ -292,8 +292,8 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
   modalCardDark: {
-    backgroundColor: '#1E1B28',
-    borderColor: '#3A3549',
+    backgroundColor: '#1C1A25',
+    borderColor: '#2E2B3F',
   },
   modalCardLight: {
     backgroundColor: '#FFFFFF',
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EC4899',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 20,
@@ -372,10 +372,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   accountCardDark: {
-    backgroundColor: '#272335',
+    backgroundColor: '#252230',
   },
   accountCardLight: {
-    backgroundColor: '#F7F5FC',
+    backgroundColor: '#F5F3FB',
   },
   cardLeft: {
     flexDirection: 'row',
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   addNewChannelText: {
-    color: '#EC4899',
+    color: '#6C55C5',
     fontSize: 13.5,
     fontWeight: '600',
   },

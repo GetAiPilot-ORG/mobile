@@ -285,7 +285,7 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
                   onPress={connectingPlatform ? undefined : () => handleSelectPlatform(p)}
                   trailing={
                     isConnectingThis ? (
-                      <ActivityIndicator size="small" color={colors.accent || '#EC4899'} />
+                      <ActivityIndicator size="small" color={colors.accent || '#6C55C5'} />
                     ) : p.comingSoon ? (
                       <View
                         style={[

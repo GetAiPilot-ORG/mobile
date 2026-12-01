@@ -31,12 +31,6 @@ import { supabase } from "../../../lib/supabase";
 import { telegramApi } from "../api/telegramApi";
 import { telegramSupabase } from "../api/telegramSupabase";
 import {
-  AutoApproveModal,
-  AutoforwardModal,
-  BroadcastModal,
-  ChatBotModal,
-  ReactionsModal,
-  ReportBotModal,
   SubManagerModal,
   TelegramLoginModal,
   TelegramConnectModal,
@@ -140,9 +134,10 @@ export const TelegramScreen: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TelegramTab>("hub");
   const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [modalPayload, setModalPayload] = useState<any>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
-  const mainScrollRef = useRef<ScrollView>(null);
+  const mainScrollRef = useRef<any>(null);
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -255,12 +250,13 @@ export const TelegramScreen: React.FC = () => {
       totalJoins > 0 ? Math.round((aJoins / totalJoins) * 100) : 0;
 
     const channelMap: Record<string, any> = {};
-    joins.forEach((j: any) => {
-      const cname = j.channel_name || "Tracked Channel";
-      if (!channelMap[cname]) {
-        channelMap[cname] = {
-          channel_id: cname,
-          channel_name: cname,
+    const channelAliasToKey: Record<string, string> = {};
+
+    const ensureChannel = (key: string, name: string, id?: string) => {
+      if (!channelMap[key]) {
+        channelMap[key] = {
+          channel_id: id || key,
+          channel_name: name || "Tracked Channel",
           joined: 0,
           period_joins: 0,
           left: 0,
@@ -268,21 +264,61 @@ export const TelegramScreen: React.FC = () => {
           links: [],
         };
       }
+      if (id) channelAliasToKey[String(id)] = key;
+      if (name) channelAliasToKey[name.toLowerCase()] = key;
+      return channelMap[key];
+    };
+
+    // Seed from all connected channel mappings first
+    (chats || []).forEach((m: any) => {
+      const cname = m.channel_name || `Channel ${m.channel_id || m.id}`;
+      const key = String(m.channel_id || m.id || cname);
+      const entry = ensureChannel(key, cname, String(m.channel_id || m.id));
+      if (m.id) channelAliasToKey[String(m.id)] = key;
+      if (m.channel_id) channelAliasToKey[String(m.channel_id)] = key;
+    });
+
+    // Attach tracking links to their channels
+    (trackerLinks || []).forEach((l: any) => {
+      const cname = l.channel_mapping?.channel_name || l.channel_name;
+      const mappedKey =
+        (l.channel_mapping_id && channelAliasToKey[String(l.channel_mapping_id)]) ||
+        (l.channel_id && channelAliasToKey[String(l.channel_id)]) ||
+        (cname && channelAliasToKey[cname.toLowerCase()]) ||
+        (cname ? String(l.channel_mapping_id || cname) : null);
+      if (mappedKey) {
+        const entry = ensureChannel(mappedKey, cname || "Tracked Channel", mappedKey);
+        entry.links.push({
+          id: l.id,
+          title: l.title || l.name || "Tracking Link",
+          joins: l.joined_count ?? (Array.isArray(l.users) ? l.users.filter((u: any) => u.joined_channel || u.status === "Active" || u.status === "joined").length : 0),
+        });
+      }
+    });
+
+    joins.forEach((j: any) => {
+      const cname = j.channel_name || "Tracked Channel";
+      const resolvedKey =
+        (j.channel_mapping_id && channelAliasToKey[String(j.channel_mapping_id)]) ||
+        (j.channel_id && channelAliasToKey[String(j.channel_id)]) ||
+        channelAliasToKey[cname.toLowerCase()] ||
+        cname;
+      const entry = ensureChannel(resolvedKey, cname, j.channel_id ? String(j.channel_id) : resolvedKey);
       if (j.left_channel || j.status === "Leave" || j.status === "leaved") {
-        channelMap[cname].left++;
+        entry.left++;
       } else if (
         j.joined_channel ||
         j.status === "Active" ||
         j.status === "joined"
       ) {
-        channelMap[cname].all_active++;
-        channelMap[cname].joined++;
+        entry.all_active++;
+        entry.joined++;
       }
       if (
         new Date(j.joined_at || j.created_at) >=
         new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
       ) {
-        channelMap[cname].period_joins++;
+        entry.period_joins++;
       }
     });
 
@@ -429,10 +465,14 @@ export const TelegramScreen: React.FC = () => {
     mainScrollRef.current?.scrollTo({ y: 0, animated: false });
   };
 
-  const openModal = (key: TelegramToolKey) => {
+  const openModal = (
+    key: TelegramToolKey | 'sub_manager_create' | 'tracker_connect' | 'tracker_links',
+    payload?: any
+  ) => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
+    setModalPayload(payload ?? null);
     setActiveModal(key);
   };
 
@@ -460,19 +500,19 @@ export const TelegramScreen: React.FC = () => {
               borderRadius: 20,
               backgroundColor: isActuallyConnected
                 ? (isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)")
-                : (isDark ? "rgba(2,132,199,0.15)" : "rgba(2,132,199,0.1)"),
+                : (isDark ? "rgba(108, 85, 197,0.15)" : "rgba(108, 85, 197,0.1)"),
             }}
           >
             <Ionicons
               name={isActuallyConnected ? "checkmark-circle" : "paper-plane-outline"}
               size={14}
-              color={isActuallyConnected ? "#10B981" : "#0284C7"}
+              color={isActuallyConnected ? "#10B981" : "#6C55C5"}
             />
             <Text
               style={{
                 fontSize: 12,
                 fontWeight: "600",
-                color: isActuallyConnected ? "#10B981" : "#0284C7",
+                color: isActuallyConnected ? "#10B981" : "#6C55C5",
               }}
             >
               {isActuallyConnected
@@ -491,14 +531,14 @@ export const TelegramScreen: React.FC = () => {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={handleRefreshAll}
-            tintColor="#0284C7"
+            tintColor="#6C55C5"
           />
         }
       >
         {isLoading && !allData ? (
           <ActivityIndicator
             size="large"
-            color="#0284C7"
+            color="#6C55C5"
             style={{ marginTop: 40 }}
           />
         ) : (
@@ -531,6 +571,7 @@ export const TelegramScreen: React.FC = () => {
             {activeTab === "bots" && (
               <TrackerScreen
                 botsList={botsList}
+                chats={chats || []}
                 trackerDash={trackerDash}
                 trackerLinks={trackerLinks || []}
                 onOpenModal={openModal}
@@ -581,24 +622,10 @@ export const TelegramScreen: React.FC = () => {
         items={TELEGRAM_TABS}
         activeKey={activeTab}
         onChangeTab={handleTabChange}
-        accentColor="#0284C7"
+        accentColor="#6C55C5"
       />
 
       {/* Modals */}
-      {activeModal === "autoforward" && (
-        <AutoforwardModal
-          visible={true}
-          chats={chats || []}
-          onClose={() => setActiveModal(null)}
-          onSubmit={async (data: any) => {
-            const res = await telegramApi.createForwardRule(data);
-            await queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-            return res;
-          }}
-          isLoading={false}
-          onRefreshChats={() => queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] })}
-        />
-      )}
       {(activeModal === "tracker" || activeModal === "tracker_connect" || activeModal === "tracker_links") && (
         <TrackerModal
           visible={true}
@@ -619,55 +646,11 @@ export const TelegramScreen: React.FC = () => {
         <SubManagerModal
           visible={true}
           initialMode={activeModal === "sub_manager_create" ? "create" : "admin"}
+          editingPage={modalPayload}
           chats={chats || []}
           onClose={() => {
             setActiveModal(null);
-            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-          }}
-        />
-      )}
-      {activeModal === "report_bot" && (
-        <ReportBotModal
-          visible={true}
-          onClose={() => {
-            setActiveModal(null);
-            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-          }}
-        />
-      )}
-      {activeModal === "broadcast" && (
-        <BroadcastModal
-          visible={true}
-          chats={chats || []}
-          onClose={() => {
-            setActiveModal(null);
-            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-          }}
-        />
-      )}
-      {activeModal === "auto_approve" && (
-        <AutoApproveModal
-          visible={true}
-          onClose={() => {
-            setActiveModal(null);
-            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-          }}
-        />
-      )}
-      {activeModal === "chatbot" && (
-        <ChatBotModal
-          visible={true}
-          onClose={() => {
-            setActiveModal(null);
-            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
-          }}
-        />
-      )}
-      {activeModal === "reactions" && (
-        <ReactionsModal
-          visible={true}
-          onClose={() => {
-            setActiveModal(null);
+            setModalPayload(null);
             queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
           }}
         />
