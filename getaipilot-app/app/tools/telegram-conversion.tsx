@@ -1,5 +1,5 @@
 import * as Clipboard from "expo-clipboard";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +18,8 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { WebView } from "react-native-webview";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
   Circle as SvgCircle,
   Defs,
@@ -68,6 +70,9 @@ import {
   fetchUserCreatedTemplates,
   fetchUserTelegramChannels,
   getDateRange,
+  MetaCampaignOption,
+  MetaOAuthFinishResult,
+  MetaOAuthStartResult,
   MetaReport,
   TelegramSetup,
   TrackingCampaign,
@@ -119,6 +124,7 @@ function confirmAction(
 
 export default function TelegramConversionScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
@@ -145,13 +151,29 @@ export default function TelegramConversionScreen() {
   const [errorMsg, setErrorMsg] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
 
-  // Meta Ads Reporting & Mapping Forms
+  // Meta Ads Reporting & Mapping Forms (Website-parity OAuth & Campaign Picker)
   const [metaSetupExpanded, setMetaSetupExpanded] = useState(false);
-  const [metaAdAccountId, setMetaAdAccountId] = useState("");
-  const [metaAccessToken, setMetaAccessToken] = useState("");
+  const [metaOAuthUrl, setMetaOAuthUrl] = useState<string | null>(null);
+  const [metaOAuthState, setMetaOAuthState] = useState("");
+  const [metaOAuthLoading, setMetaOAuthLoading] = useState(true);
+  const [metaOAuthSelection, setMetaOAuthSelection] =
+    useState<MetaOAuthFinishResult | null>(null);
+  const [selectedOAuthAccountId, setSelectedOAuthAccountId] = useState("");
   const [mapTrackingCampaignId, setMapTrackingCampaignId] = useState("");
   const [mapMetaAccountId, setMapMetaAccountId] = useState("");
   const [mapMetaCampaignId, setMapMetaCampaignId] = useState("");
+  const [metaCampaignOptions, setMetaCampaignOptions] = useState<
+    MetaCampaignOption[]
+  >([]);
+  const [metaCampaignError, setMetaCampaignError] = useState("");
+  const [loadingMetaCampaigns, setLoadingMetaCampaigns] = useState(false);
+  const [metaCampaignModalOpen, setMetaCampaignModalOpen] = useState(false);
+  const [metaCampaignSearch, setMetaCampaignSearch] = useState("");
+  const metaOAuthHandledRef = useRef(false);
+  const lastLoadedMetaAccountRef = useRef("");
+  const [showLocalMetaTokenForm, setShowLocalMetaTokenForm] = useState(false);
+  const [localMetaAccountId, setLocalMetaAccountId] = useState("");
+  const [localMetaAccessToken, setLocalMetaAccessToken] = useState("");
 
   // Created Designs Dropdown
   const [selectedDesignId, setSelectedDesignId] = useState("");
@@ -226,11 +248,17 @@ export default function TelegramConversionScreen() {
           if (inv.connections.length > 0) {
             setSelectedConnectionId((prev) => prev || inv.connections[0].id);
           }
-          if ((inv.meta_accounts || []).length > 0) {
-            setMapMetaAccountId((prev) => prev || inv.meta_accounts![0].id);
+          const firstConnectedMeta = (inv.meta_accounts || []).find(
+            (a) => a.status !== "disconnected",
+          );
+          if (firstConnectedMeta) {
+            setMapMetaAccountId((prev) => prev || firstConnectedMeta.id);
           }
           if (inv.campaigns.length > 0) {
-            setMapTrackingCampaignId((prev) => prev || inv.campaigns[0].id);
+            const firstUnmapped = inv.campaigns.find((c) => !c.meta_campaign_id);
+            setMapTrackingCampaignId(
+              (prev) => prev || (firstUnmapped || inv.campaigns[0]).id,
+            );
           }
         } else {
           setErrorMsg(
@@ -802,7 +830,21 @@ export default function TelegramConversionScreen() {
     );
   }, [report]);
 
-  const metaAccounts = inventory.meta_accounts || [];
+  const metaAccounts = useMemo(
+    () => inventory.meta_accounts || [],
+    [inventory.meta_accounts],
+  );
+  const connectedMetaAccounts = useMemo(
+    () => metaAccounts.filter((a) => a.status !== "disconnected"),
+    [metaAccounts],
+  );
+  const needsMetaReconnect = useMemo(
+    () =>
+      metaAccounts.some(
+        (a) => a.status === "disconnected" || a.last_error_code === "token_expired",
+      ),
+    [metaAccounts],
+  );
   const availableTimezones = useMemo(
     () =>
       Array.from(
@@ -822,7 +864,7 @@ export default function TelegramConversionScreen() {
     metaReport.every(
       (m) =>
         m.complete &&
-        m.status === "connected" &&
+        (m.status === "connected" || m.status === "disconnected") &&
         m.timezone === timezone &&
         m.currency === metaReport[0].currency,
     );
@@ -850,27 +892,272 @@ export default function TelegramConversionScreen() {
     [metaReport],
   );
 
-  const handleConnectMeta = async () => {
-    const cleanId = metaAdAccountId.trim().replace(/^act_/, "");
-    const cleanToken = metaAccessToken.trim();
+  const selectedMetaCampaign = useMemo(
+    () => metaCampaignOptions.find((c) => c.id === mapMetaCampaignId) || null,
+    [metaCampaignOptions, mapMetaCampaignId],
+  );
+
+  const filteredMetaCampaigns = useMemo(() => {
+    const q = metaCampaignSearch.trim().toLowerCase();
+    if (!q) return metaCampaignOptions;
+    return metaCampaignOptions.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q),
+    );
+  }, [metaCampaignOptions, metaCampaignSearch]);
+
+  const handleLoadMetaCampaigns = useCallback(async (accountId: string) => {
+    setMapMetaAccountId(accountId);
+    setMapMetaCampaignId("");
+    setMetaCampaignOptions([]);
+    setMetaCampaignError("");
+    if (!accountId) {
+      lastLoadedMetaAccountRef.current = "";
+      return;
+    }
+    lastLoadedMetaAccountRef.current = accountId;
+    setLoadingMetaCampaigns(true);
+    try {
+      const res = await trackingRequest<{ campaigns?: MetaCampaignOption[] }>(
+        "list_meta_campaigns",
+        { account_id: accountId },
+      );
+      const list = Array.isArray(res?.campaigns) ? res.campaigns : [];
+      setMetaCampaignOptions(list);
+      if (list.length === 0) {
+        setMetaCampaignError("This ad account has no campaigns.");
+      }
+    } catch (e: any) {
+      setMetaCampaignError(e?.message || "Could not load Meta campaigns.");
+    } finally {
+      setLoadingMetaCampaigns(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!mapMetaAccountId) return;
+    const exists = connectedMetaAccounts.some((a) => a.id === mapMetaAccountId);
+    if (!exists) return;
+    if (lastLoadedMetaAccountRef.current === mapMetaAccountId) return;
+    void handleLoadMetaCampaigns(mapMetaAccountId);
+  }, [mapMetaAccountId, connectedMetaAccounts, handleLoadMetaCampaigns]);
+
+  const handleFinishMetaOAuth = useCallback(async (code: string, state: string) => {
+    setBusyKey("finish-meta-oauth");
+    try {
+      const res = await trackingRequest<MetaOAuthFinishResult>("finish_meta_oauth", {
+        code,
+        state,
+      });
+      const accounts = Array.isArray(res?.accounts) ? res.accounts : [];
+      setMetaOAuthSelection({
+        accounts,
+        selection: res?.selection,
+      });
+      setSelectedOAuthAccountId(accounts.length === 1 ? accounts[0].id : "");
+      soundService.play("success");
+    } catch (e: any) {
+      soundService.play("click");
+      showNotice("Meta Connection Failed", e?.message || "Could not verify Meta Ads authorization.");
+    } finally {
+      setBusyKey("");
+    }
+  }, []);
+
+  // Support web OAuth redirect callback (?code=...&state=...) just like website
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    let savedState = "";
+    try {
+      savedState = window.sessionStorage.getItem("tci-meta-oauth") || "";
+    } catch {}
+    const params = new URLSearchParams(window.location.search);
+    if (!savedState || (!params.has("code") && !params.has("error"))) return;
+    const code = params.get("code");
+    const state = params.get("state");
+    const errDesc =
+      params.get("error_description") ||
+      params.get("error_reason") ||
+      params.get("error");
+
+    try {
+      window.sessionStorage.removeItem("tci-meta-oauth");
+    } catch {}
+    for (const key of [
+      "code",
+      "state",
+      "error",
+      "error_reason",
+      "error_description",
+      "error_code",
+    ]) {
+      params.delete(key);
+    }
+    const nextSearch = params.toString();
+    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", cleanUrl);
+    queueMicrotask(() => {
+      setActiveTab("setup");
+      if (errDesc || !code || state !== savedState) {
+        showNotice(
+          "Meta Ads Cancelled",
+          errDesc || "Meta Ads connection was cancelled or expired. Try again.",
+        );
+        return;
+      }
+      void handleFinishMetaOAuth(code, savedState);
+    });
+  }, [handleFinishMetaOAuth]);
+
+  const handleLocalMetaTokenConnect = async () => {
+    const cleanId = localMetaAccountId.trim().replace(/^act_/, "");
+    const cleanToken = localMetaAccessToken.trim();
     if (!/^\d+$/.test(cleanId)) {
-      showNotice("Invalid Account ID", "Enter a valid numeric Meta Ad Account ID (e.g. act_123456789).");
+      showNotice(
+        "Invalid Ad Account ID",
+        "Enter a valid numeric Meta Ad Account ID (e.g. act_123456789).",
+      );
       return;
     }
     if (!cleanToken) {
-      showNotice("Missing Token", "Paste your authorized Meta reporting access token.");
+      showNotice(
+        "Missing Access Token",
+        "Paste an authorized Meta Marketing API token with ads_read permission.",
+      );
       return;
     }
-    const saved = await runAction(
+    const saved = await runAction<{ id?: string }>(
       "connect-meta",
       "connect_meta",
       { account_id: cleanId, access_token: cleanToken },
-      "Meta Reporting Connected",
-      "Meta ad account connected. Now sync dates and map your campaigns.",
+      "Meta Ads Connected",
+      "Meta ad account connected. Select a campaign below to map ad spend.",
     );
     if (saved) {
-      setMetaAdAccountId("");
-      setMetaAccessToken("");
+      setLocalMetaAccountId("");
+      setLocalMetaAccessToken("");
+      setShowLocalMetaTokenForm(false);
+      if (saved.id) {
+        await handleLoadMetaCampaigns(saved.id);
+      }
+    }
+  };
+
+  const handleStartMetaOAuth = async () => {
+    setBusyKey("start-meta-oauth");
+    try {
+      if (
+        Platform.OS === "web" &&
+        typeof window !== "undefined" &&
+        !window.location.hostname.toLowerCase().endsWith("getaipilot.in")
+      ) {
+        setShowLocalMetaTokenForm(true);
+        showNotice(
+          "Local Web Preview Detected",
+          "Browser security blocks Facebook OAuth redirects back to localhost without redirecting to getaipilot.in. Connect directly below using your Meta Ad Account ID & ads_read token, or test in-app OAuth on Android/iOS.",
+        );
+        return;
+      }
+
+      const res = await trackingRequest<MetaOAuthStartResult>("start_meta_oauth", {});
+      if (!res?.url || !res?.state) {
+        throw new Error("Could not initiate Meta Ads OAuth.");
+      }
+
+      if (Platform.OS === "web" && typeof window !== "undefined") {
+        window.sessionStorage.setItem("tci-meta-oauth", res.state);
+        window.location.assign(res.url);
+        return;
+      }
+
+      metaOAuthHandledRef.current = false;
+      setMetaOAuthState(res.state);
+      setMetaOAuthLoading(true);
+      setMetaOAuthUrl(res.url);
+    } catch (e: any) {
+      const msg = e?.message || "Please try again.";
+      if (
+        Platform.OS === "web" &&
+        msg.toLowerCase().includes("configured meta sign-in url")
+      ) {
+        setShowLocalMetaTokenForm(true);
+      }
+      soundService.play("click");
+      showNotice("Could Not Connect Meta Ads", msg);
+    } finally {
+      setBusyKey("");
+    }
+  };
+
+  const handleMetaOAuthCallbackUrl = (rawUrl: string): boolean => {
+    if (!rawUrl) return false;
+    try {
+      const parsed = new URL(rawUrl);
+      const host = parsed.hostname.toLowerCase();
+      const isMetaDomain =
+        /(^|\.)(facebook|fb|meta|instagram|messenger)\.com$/i.test(host) ||
+        /(^|\.)(fbcdn|fbsbx)\.net$/i.test(host);
+      const hasOAuthParams =
+        parsed.searchParams.has("code") ||
+        parsed.searchParams.has("error") ||
+        parsed.searchParams.has("error_code");
+
+      if (isMetaDomain || !hasOAuthParams) {
+        return false;
+      }
+
+      if (metaOAuthHandledRef.current) {
+        return true;
+      }
+      metaOAuthHandledRef.current = true;
+
+      const code = parsed.searchParams.get("code");
+      const state = parsed.searchParams.get("state");
+      const errDesc =
+        parsed.searchParams.get("error_description") ||
+        parsed.searchParams.get("error_reason") ||
+        parsed.searchParams.get("error");
+
+      setMetaOAuthUrl(null);
+      const expectedState = metaOAuthState;
+      setMetaOAuthState("");
+
+      if (errDesc || !code || state !== expectedState) {
+        soundService.play("click");
+        showNotice(
+          "Meta Ads Cancelled",
+          errDesc || "Meta Ads connection was cancelled or expired. Try again.",
+        );
+        return true;
+      }
+
+      void handleFinishMetaOAuth(code, expectedState);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleSelectMetaOAuthAccount = async () => {
+    if (!metaOAuthSelection || !selectedOAuthAccountId) {
+      showNotice("Select Ad Account", "Choose a Meta ad account to connect.");
+      return;
+    }
+    const saved = await runAction<{ id?: string }>(
+      "select-meta-account",
+      "select_meta_account",
+      {
+        account_id: selectedOAuthAccountId,
+        selection: metaOAuthSelection.selection,
+      },
+      "Meta Ads Connected",
+      "Meta ad account connected. Select a campaign below to map ad spend.",
+    );
+    if (saved) {
+      setMetaOAuthSelection(null);
+      setSelectedOAuthAccountId("");
+      if (saved.id) {
+        await handleLoadMetaCampaigns(saved.id);
+      }
     }
   };
 
@@ -884,12 +1171,35 @@ export default function TelegramConversionScreen() {
     );
   };
 
+  const handleDisconnectMetaAccount = (accountId: string, accountName: string) => {
+    confirmAction(
+      `Disconnect ${accountName}?`,
+      "This stops new Meta Ads syncs for this account. Previously synced reports and campaign mappings are kept.",
+      () => {
+        void runAction(
+          `disc-meta-${accountId}`,
+          "disconnect_meta",
+          { id: accountId },
+          "Meta Ads Disconnected",
+          `${accountName} has been disconnected.`,
+        ).then((res) => {
+          if (res && mapMetaAccountId === accountId) {
+            void handleLoadMetaCampaigns("");
+          }
+        });
+      },
+    );
+  };
+
   const handleMapMetaCampaign = async () => {
     const cleanCampaign = mapTrackingCampaignId.trim();
     const cleanAccount = mapMetaAccountId.trim();
     const cleanMetaCampaignId = mapMetaCampaignId.trim();
-    if (!cleanCampaign || !cleanAccount || !/^\d+$/.test(cleanMetaCampaignId)) {
-      showNotice("Missing Details", "Select a tracking campaign, Meta ad account, and numeric Meta campaign ID.");
+    if (!cleanCampaign || !cleanAccount || !cleanMetaCampaignId) {
+      showNotice(
+        "Missing Details",
+        "Select a tracking campaign, Meta ad account, and Meta campaign.",
+      );
       return;
     }
     const res = await runAction(
@@ -1413,7 +1723,7 @@ export default function TelegramConversionScreen() {
                   : styles.pendingBadgeText
               }
             >
-              {financeReady ? "Synced" : metaAccounts.length > 0 ? "Map & Sync" : "Not Connected"}
+              {financeReady ? "Synced" : connectedMetaAccounts.length > 0 ? "Map & Sync" : "Not Connected"}
             </Text>
           </View>
         </View>
@@ -1469,35 +1779,43 @@ export default function TelegramConversionScreen() {
           <Text style={styles.metaHintText}>
             {financeReady
               ? "Meta-reported spend for the selected dates divided by verified acquisitions or currently active members in that cohort."
-              : "Connect Meta reporting, map each tracking campaign to its numeric Meta Campaign ID, and sync dates. Currency & timezone must match across selected campaigns."}
+              : "Connect Meta Ads, map each tracking campaign to its Meta campaign, and sync the date range. Currency & timezone must match across selected campaigns."}
           </Text>
         </View>
 
         <View style={styles.metaCardActionRow}>
           <Pressable
             style={styles.ghostBtn}
+            disabled={!!busyKey}
             onPress={() => {
               soundService.play("click");
+              if (connectedMetaAccounts.length === 0 && !metaOAuthSelection) {
+                setMetaSetupExpanded(true);
+                void handleStartMetaOAuth();
+                return;
+              }
               setMetaSetupExpanded((prev) => !prev);
             }}
           >
             <Text style={styles.ghostBtnText}>
               {metaSetupExpanded
                 ? "Hide Meta Setup"
-                : metaAccounts.length > 0
+                : connectedMetaAccounts.length > 0
                   ? "Manage & Map Meta"
-                  : "Connect Meta Reporting"}
+                  : busyKey === "start-meta-oauth"
+                    ? "Connecting Meta Ads..."
+                    : "Connect Meta Ads"}
             </Text>
           </Pressable>
 
-          {metaAccounts.length > 0 ? (
+          {connectedMetaAccounts.length > 0 ? (
             <Pressable
               style={[
                 styles.primaryBtnSmall,
                 busyKey.startsWith("sync-meta-") && { opacity: 0.7 },
               ]}
               disabled={!!busyKey}
-              onPress={() => void handleSyncMetaAccount(metaAccounts[0].id)}
+              onPress={() => void handleSyncMetaAccount(connectedMetaAccounts[0].id)}
             >
               <Text style={styles.primaryBtnSmallText}>
                 {busyKey.startsWith("sync-meta-")
@@ -1523,57 +1841,188 @@ export default function TelegramConversionScreen() {
           />
           <Text style={styles.sectionTitle}>Meta Ads Reporting</Text>
         </View>
-        <Text style={styles.countPill}>{metaAccounts.length} connected</Text>
+        <Text style={styles.countPill}>
+          {connectedMetaAccounts.length} connected
+        </Text>
       </View>
 
       <Text style={styles.sectionDesc}>
-        Connect an authorized read-only Marketing API reporting token for your ad account. The token is encrypted server-side.
+        Connect Meta Ads to see ad spend, impressions and clicks alongside tracked Telegram joins.
       </Text>
 
-      <View style={styles.formStack}>
-        <Text style={styles.inputLabel}>Meta Ad Account ID</Text>
-        <TextInput
-          value={metaAdAccountId}
-          onChangeText={setMetaAdAccountId}
-          placeholder="act_123456789"
-          placeholderTextColor={colors.inputPlaceholder}
-          autoCapitalize="none"
-          style={styles.input}
-        />
+      <Pressable
+        style={[
+          styles.primaryBtn,
+          (busyKey === "start-meta-oauth" ||
+            busyKey === "finish-meta-oauth" ||
+            !!busyKey ||
+            loading) && { opacity: 0.7 },
+        ]}
+        disabled={!!busyKey || loading}
+        onPress={() => void handleStartMetaOAuth()}
+      >
+        {busyKey === "start-meta-oauth" || busyKey === "finish-meta-oauth" ? (
+          <ActivityIndicator size="small" color={colors.primaryForeground} />
+        ) : (
+          <HugeiconsIcon
+            icon={Link01Icon}
+            size={15}
+            color={colors.primaryForeground}
+            strokeWidth={2.2}
+          />
+        )}
+        <Text style={styles.primaryBtnText}>
+          {busyKey === "start-meta-oauth"
+            ? "Opening Meta Ads..."
+            : busyKey === "finish-meta-oauth"
+              ? "Verifying Meta Ads..."
+              : needsMetaReconnect
+                ? "Reconnect Meta Ads"
+                : "Connect Meta Ads"}
+        </Text>
+      </Pressable>
 
-        <Text style={styles.inputLabel}>Authorized Reporting Access Token</Text>
-        <TextInput
-          value={metaAccessToken}
-          onChangeText={setMetaAccessToken}
-          placeholder="Paste Meta Marketing API token (ads_read)"
-          placeholderTextColor={colors.inputPlaceholder}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={styles.input}
-        />
-
-        <Pressable
-          style={[
-            styles.primaryBtn,
-            (busyKey === "connect-meta" || !!busyKey) && { opacity: 0.7 },
-          ]}
-          disabled={!!busyKey}
-          onPress={() => void handleConnectMeta()}
-        >
-          <Text style={styles.primaryBtnText}>
-            {busyKey === "connect-meta"
-              ? "Connecting Meta Account..."
-              : "Connect Meta Reporting"}
+      {showLocalMetaTokenForm && (
+        <View style={[styles.confirmCard, { gap: 8, marginTop: 4 }]}>
+          <Text style={styles.confirmTitle}>
+            Connect Meta Ad Account Directly
           </Text>
-        </Pressable>
-      </View>
+          <Text style={styles.metaHintText}>
+            Connect without leaving this page using your Meta Ad Account ID and an authorized Marketing API token (ads_read).
+          </Text>
+          <Text style={styles.inputLabel}>Meta Ad Account ID</Text>
+          <TextInput
+            value={localMetaAccountId}
+            onChangeText={setLocalMetaAccountId}
+            placeholder="act_123456789"
+            placeholderTextColor={colors.inputPlaceholder}
+            autoCapitalize="none"
+            style={styles.input}
+          />
+          <Text style={styles.inputLabel}>Reporting Access Token (ads_read)</Text>
+          <TextInput
+            value={localMetaAccessToken}
+            onChangeText={setLocalMetaAccessToken}
+            placeholder="Paste Meta Marketing API token"
+            placeholderTextColor={colors.inputPlaceholder}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.input}
+          />
+          <View style={styles.itemActions}>
+            <Pressable
+              style={styles.ghostBtn}
+              disabled={!!busyKey}
+              onPress={() => setShowLocalMetaTokenForm(false)}
+            >
+              <Text style={styles.ghostBtnText}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.primaryBtnSmall, !!busyKey && { opacity: 0.7 }]}
+              disabled={!!busyKey}
+              onPress={() => void handleLocalMetaTokenConnect()}
+            >
+              <Text style={styles.primaryBtnSmallText}>
+                {busyKey === "connect-meta" ? "Connecting..." : "Connect Account"}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {/* Step after OAuth: Choose ad account returned by finish_meta_oauth */}
+      {metaOAuthSelection && (
+        <View style={[styles.confirmCard, { gap: 8, marginTop: 4 }]}>
+          <Text style={styles.confirmTitle}>Choose Your Meta Ad Account</Text>
+          {metaOAuthSelection.accounts.length === 0 ? (
+            <Text style={styles.warnText}>
+              Meta returned no accessible ad accounts. Ensure your Facebook profile has ad account access and try again.
+            </Text>
+          ) : (
+            <>
+              <View style={styles.listStack}>
+                {metaOAuthSelection.accounts.map((opt) => {
+                  const selected = selectedOAuthAccountId === opt.id;
+                  return (
+                    <Pressable
+                      key={opt.id}
+                      onPress={() => {
+                        soundService.play("click");
+                        setSelectedOAuthAccountId(opt.id);
+                      }}
+                      style={[
+                        styles.modalOption,
+                        { marginBottom: 0 },
+                        selected && styles.modalOptionActive,
+                      ]}
+                    >
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.itemTitle} numberOfLines={1}>
+                          {opt.name}
+                        </Text>
+                        <Text style={styles.itemUrl} numberOfLines={1}>
+                          {opt.account_id || opt.id}
+                          {opt.currency ? ` · ${opt.currency}` : ""}
+                          {opt.timezone ? ` · ${opt.timezone}` : ""}
+                        </Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.verifiedBadge}>
+                          <HugeiconsIcon
+                            icon={CheckmarkCircle01Icon}
+                            size={12}
+                            color="#047857"
+                            strokeWidth={2.2}
+                          />
+                          <Text style={styles.verifiedBadgeText}>Selected</Text>
+                        </View>
+                      ) : (
+                        <View style={styles.unverifiedBadge}>
+                          <Text style={styles.unverifiedBadgeText}>Select</Text>
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={styles.itemActions}>
+                <Pressable
+                  style={styles.ghostBtn}
+                  disabled={!!busyKey}
+                  onPress={() => {
+                    setMetaOAuthSelection(null);
+                    setSelectedOAuthAccountId("");
+                  }}
+                >
+                  <Text style={styles.ghostBtnText}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.primaryBtnSmall,
+                    (!selectedOAuthAccountId || !!busyKey) && { opacity: 0.6 },
+                  ]}
+                  disabled={!selectedOAuthAccountId || !!busyKey}
+                  onPress={() => void handleSelectMetaOAuthAccount()}
+                >
+                  <Text style={styles.primaryBtnSmallText}>
+                    {busyKey === "select-meta-account"
+                      ? "Connecting..."
+                      : "Connect Account"}
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          )}
+        </View>
+      )}
 
       {metaAccounts.length > 0 && (
         <View style={[styles.listStack, { marginTop: 6 }]}>
           <Text style={styles.subHeading}>Connected Ad Accounts</Text>
           {metaAccounts.map((acc) => {
             const syncing = busyKey === `sync-meta-${acc.id}`;
+            const isDisconnected = acc.status === "disconnected";
             return (
               <View key={acc.id} style={styles.itemCard}>
                 <View style={styles.titleBadgeRow}>
@@ -1584,14 +2033,18 @@ export default function TelegramConversionScreen() {
                     style={
                       acc.status === "connected"
                         ? styles.verifiedBadge
-                        : styles.pendingBadge
+                        : isDisconnected
+                          ? styles.unverifiedBadge
+                          : styles.pendingBadge
                     }
                   >
                     <Text
                       style={
                         acc.status === "connected"
                           ? styles.verifiedBadgeText
-                          : styles.pendingBadgeText
+                          : isDisconnected
+                            ? styles.unverifiedBadgeText
+                            : styles.pendingBadgeText
                       }
                     >
                       {acc.status}
@@ -1612,27 +2065,48 @@ export default function TelegramConversionScreen() {
                 </Text>
                 {acc.last_error_code ? (
                   <Text style={styles.warnText}>
-                    Sync error: {acc.last_error_code}. Reconnect token or retry sync.
+                    {acc.last_error_code}. Reconnect Meta Ads or retry synchronization.
                   </Text>
                 ) : null}
-                <Pressable
-                  style={[styles.ghostBtn, syncing && { opacity: 0.7 }]}
-                  disabled={!!busyKey}
-                  onPress={() => void handleSyncMetaAccount(acc.id)}
-                >
-                  <Text style={styles.ghostBtnText}>
-                    {syncing
-                      ? "Syncing Dates..."
-                      : `Sync ${currentRange.from} to ${currentRange.to}`}
-                  </Text>
-                </Pressable>
+                {!isDisconnected && (
+                  <View style={styles.itemActions}>
+                    <Pressable
+                      style={[styles.ghostBtn, syncing && { opacity: 0.7 }]}
+                      disabled={!!busyKey}
+                      onPress={() => void handleSyncMetaAccount(acc.id)}
+                    >
+                      <Text style={styles.ghostBtnText}>
+                        {syncing
+                          ? "Syncing Dates..."
+                          : `Sync ${currentRange.from} to ${currentRange.to}`}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.dangerBtnSmall}
+                      disabled={!!busyKey}
+                      onPress={() =>
+                        handleDisconnectMetaAccount(acc.id, acc.name)
+                      }
+                    >
+                      <Text style={styles.dangerBtnSmallText}>Disconnect</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
             );
           })}
         </View>
       )}
 
-      {metaAccounts.length > 0 && inventory.campaigns.length > 0 && (
+      {connectedMetaAccounts.length > 0 && inventory.campaigns.length === 0 && (
+        <View style={[styles.metaHintBox, { marginTop: 6 }]}>
+          <Text style={styles.metaHintText}>
+            Meta ad account connected. Create a tracking campaign above to map a Meta campaign for spend &amp; cost-per-join attribution.
+          </Text>
+        </View>
+      )}
+
+      {connectedMetaAccounts.length > 0 && inventory.campaigns.length > 0 && (
         <View style={[styles.formStack, { marginTop: 8 }]}>
           <Text style={styles.subHeading}>Map an Advertising Campaign</Text>
           <Text style={styles.sectionDesc}>
@@ -1676,12 +2150,13 @@ export default function TelegramConversionScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chipRow}
           >
-            {metaAccounts.map((acc) => {
+            {connectedMetaAccounts.map((acc) => {
               const active = mapMetaAccountId === acc.id;
               return (
                 <Pressable
                   key={acc.id}
-                  onPress={() => setMapMetaAccountId(acc.id)}
+                  disabled={loadingMetaCampaigns || !!busyKey}
+                  onPress={() => void handleLoadMetaCampaigns(acc.id)}
                   style={[
                     styles.selectChip,
                     active && styles.selectChipActive,
@@ -1700,22 +2175,80 @@ export default function TelegramConversionScreen() {
             })}
           </ScrollView>
 
-          <Text style={styles.inputLabel}>Meta Campaign ID</Text>
-          <TextInput
-            value={mapMetaCampaignId}
-            onChangeText={setMapMetaCampaignId}
-            placeholder="Numeric Meta campaign ID (e.g. 120214567890123)"
-            placeholderTextColor={colors.inputPlaceholder}
-            keyboardType="number-pad"
-            style={styles.input}
-          />
+          <Text style={styles.inputLabel}>Meta Campaign</Text>
+          <Pressable
+            style={[
+              styles.dropdownTrigger,
+              (!mapMetaAccountId ||
+                loadingMetaCampaigns ||
+                metaCampaignOptions.length === 0) && { opacity: 0.75 },
+            ]}
+            disabled={
+              !mapMetaAccountId ||
+              loadingMetaCampaigns ||
+              metaCampaignOptions.length === 0
+            }
+            onPress={() => {
+              soundService.play("click");
+              setMetaCampaignSearch("");
+              setMetaCampaignModalOpen(true);
+            }}
+          >
+            <View style={styles.dropdownIconBox}>
+              <HugeiconsIcon
+                icon={Megaphone01Icon}
+                size={15}
+                color="#7C3AED"
+                strokeWidth={2}
+              />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.dropdownLabel}>Meta Campaign</Text>
+              <Text style={styles.dropdownValue} numberOfLines={1}>
+                {loadingMetaCampaigns
+                  ? "Loading campaigns..."
+                  : selectedMetaCampaign
+                    ? selectedMetaCampaign.name
+                    : metaCampaignOptions.length > 0
+                      ? "Select Meta campaign..."
+                      : "No campaigns loaded"}
+              </Text>
+            </View>
+            {selectedMetaCampaign ? (
+              <View style={styles.verifiedBadge}>
+                <Text style={styles.verifiedBadgeText}>
+                  #{selectedMetaCampaign.id}
+                </Text>
+              </View>
+            ) : null}
+            <Text style={styles.dropdownChevron}>▾</Text>
+          </Pressable>
+
+          {metaCampaignError ? (
+            <View style={styles.itemActions}>
+              <Text style={[styles.warnText, { flex: 1 }]}>
+                {metaCampaignError}
+              </Text>
+              {mapMetaAccountId ? (
+                <Pressable
+                  style={styles.ghostBtn}
+                  disabled={loadingMetaCampaigns || !!busyKey}
+                  onPress={() => void handleLoadMetaCampaigns(mapMetaAccountId)}
+                >
+                  <Text style={styles.ghostBtnText}>Retry</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
 
           <Pressable
             style={[
               styles.primaryBtn,
-              busyKey === "map-meta" && { opacity: 0.7 },
+              (!mapMetaCampaignId || busyKey === "map-meta" || !!busyKey) && {
+                opacity: 0.7,
+              },
             ]}
-            disabled={!!busyKey}
+            disabled={!mapMetaCampaignId || !!busyKey}
             onPress={() => void handleMapMetaCampaign()}
           >
             <Text style={styles.primaryBtnText}>
@@ -4046,10 +4579,10 @@ export default function TelegramConversionScreen() {
                 </View>
               </View>
             )}
-
-            {renderMetaReportingPanel()}
             </>
             )}
+
+            {renderMetaReportingPanel()}
 
             {/* Created Designs Dropdown Modal */}
             <Modal
@@ -4474,6 +5007,228 @@ export default function TelegramConversionScreen() {
         )}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Meta Campaign Picker Modal */}
+      <Modal
+        visible={metaCampaignModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMetaCampaignModalOpen(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={{ flex: 1 }}
+        >
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={() => setMetaCampaignModalOpen(false)}
+          >
+            <Pressable
+              style={styles.modalSheet}
+              onPress={(e) => e.stopPropagation()}
+            >
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>
+                  Select Meta Campaign ({metaCampaignOptions.length})
+                </Text>
+                <Pressable
+                  onPress={() => setMetaCampaignModalOpen(false)}
+                  hitSlop={8}
+                  style={styles.modalCloseBtn}
+                >
+                  <HugeiconsIcon
+                    icon={Cancel01Icon}
+                    size={16}
+                    color={colors.textSecondary}
+                    strokeWidth={2}
+                  />
+                </Pressable>
+              </View>
+
+              <View style={styles.modalSearchWrap}>
+                <HugeiconsIcon
+                  icon={Search01Icon}
+                  size={16}
+                  color={colors.textSecondary}
+                  strokeWidth={1.9}
+                />
+                <TextInput
+                  value={metaCampaignSearch}
+                  onChangeText={setMetaCampaignSearch}
+                  placeholder="Search Meta campaigns by name or ID..."
+                  placeholderTextColor={colors.inputPlaceholder}
+                  style={styles.modalSearchInput}
+                />
+              </View>
+
+              <ScrollView
+                style={styles.modalList}
+                showsVerticalScrollIndicator={false}
+              >
+                {filteredMetaCampaigns.length === 0 ? (
+                  <Text style={styles.modalEmptyText}>
+                    No Meta campaigns match &quot;{metaCampaignSearch}&quot;.
+                  </Text>
+                ) : (
+                  filteredMetaCampaigns.map((mc) => {
+                    const isSelected = mapMetaCampaignId === mc.id;
+                    return (
+                      <Pressable
+                        key={mc.id}
+                        onPress={() => {
+                          soundService.play("click");
+                          setMapMetaCampaignId(mc.id);
+                          setMetaCampaignModalOpen(false);
+                        }}
+                        style={[
+                          styles.modalOption,
+                          isSelected && styles.modalOptionActive,
+                        ]}
+                      >
+                        <View style={styles.modalThumbFallback}>
+                          <HugeiconsIcon
+                            icon={Megaphone01Icon}
+                            size={16}
+                            color="#7C3AED"
+                            strokeWidth={1.9}
+                          />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.itemTitle} numberOfLines={1}>
+                            {mc.name}
+                          </Text>
+                          <Text style={styles.itemUrl} numberOfLines={1}>
+                            ID: {mc.id}
+                            {mc.status ? ` · ${mc.status}` : ""}
+                          </Text>
+                        </View>
+                        {isSelected ? (
+                          <View style={styles.verifiedBadge}>
+                            <HugeiconsIcon
+                              icon={CheckmarkCircle01Icon}
+                              size={11}
+                              color="#047857"
+                              strokeWidth={2.2}
+                            />
+                            <Text style={styles.verifiedBadgeText}>
+                              Selected
+                            </Text>
+                          </View>
+                        ) : (
+                          <View style={styles.unverifiedBadge}>
+                            <Text style={styles.unverifiedBadgeText}>
+                              Select
+                            </Text>
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })
+                )}
+              </ScrollView>
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Meta Ads OAuth WebView Modal (intercepts redirect with ?code=...&state=...) */}
+      <Modal
+        visible={Boolean(metaOAuthUrl)}
+        animationType="slide"
+        onRequestClose={() => {
+          setMetaOAuthUrl(null);
+          setMetaOAuthState("");
+        }}
+      >
+        <View
+          style={[
+            styles.oauthModalContainer,
+            {
+              paddingTop: insets.top,
+              paddingBottom: insets.bottom,
+            },
+          ]}
+        >
+          <View style={styles.oauthModalHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.oauthModalTitle}>Connect Meta Ads</Text>
+              <Text style={styles.oauthModalSub}>
+                Sign in with Facebook &amp; grant ads_read permission
+              </Text>
+            </View>
+            <Pressable
+              style={styles.oauthCloseBtn}
+              onPress={() => {
+                soundService.play("click");
+                setMetaOAuthUrl(null);
+                setMetaOAuthState("");
+              }}
+            >
+              <Text style={styles.oauthCloseBtnText}>Cancel</Text>
+            </Pressable>
+          </View>
+
+          {metaOAuthLoading && (
+            <View style={styles.oauthLoadingBar}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.oauthLoadingText}>
+                Loading Meta authorization...
+              </Text>
+            </View>
+          )}
+
+          {metaOAuthUrl && Platform.OS !== "web" && (
+            <WebView
+              source={{ uri: metaOAuthUrl }}
+              userAgent={
+                Platform.OS === "ios"
+                  ? "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
+                  : "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+              }
+              javaScriptEnabled={true}
+              domStorageEnabled={true}
+              thirdPartyCookiesEnabled={true}
+              sharedCookiesEnabled={true}
+              setSupportMultipleWindows={false}
+              onLoadStart={(e) => {
+                const startUrl = e?.nativeEvent?.url;
+                if (startUrl && handleMetaOAuthCallbackUrl(startUrl)) {
+                  return;
+                }
+                setMetaOAuthLoading(true);
+              }}
+              onLoadEnd={() => setMetaOAuthLoading(false)}
+              onError={() => {
+                setMetaOAuthLoading(false);
+                setMetaOAuthUrl(null);
+                setMetaOAuthState("");
+                showNotice(
+                  "Meta Sign-In Interrupted",
+                  "Could not load Facebook login. Check your internet connection and try again.",
+                );
+              }}
+              onShouldStartLoadWithRequest={(req) => {
+                if (handleMetaOAuthCallbackUrl(req.url)) {
+                  return false;
+                }
+                if (
+                  !/^https?:\/\//i.test(req.url) &&
+                  !/^about:/i.test(req.url)
+                ) {
+                  return false;
+                }
+                return true;
+              }}
+              onNavigationStateChange={(navState) => {
+                if (navState?.url) {
+                  handleMetaOAuthCallbackUrl(navState.url);
+                }
+              }}
+              style={{ flex: 1 }}
+            />
+          )}
+        </View>
+      </Modal>
     </AppScreen>
   );
 }
@@ -5674,14 +6429,6 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       fontWeight: "700",
       color: colors.textSecondary,
     },
-    identityCard: {
-      padding: 12,
-      borderRadius: 12,
-      backgroundColor: isDark ? "rgba(16, 185, 129, 0.12)" : "#ECFDF5",
-      borderWidth: 1,
-      borderColor: isDark ? "rgba(16, 185, 129, 0.25)" : "#A7F3D0",
-      gap: 2,
-    },
     heroFeaturePill: {
       flexDirection: "row",
       alignItems: "center",
@@ -6386,5 +7133,55 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     campaignMetaStrong: {
       fontWeight: "700",
       color: isDark ? "#DDD6FE" : "#5B21B6",
+    },
+    oauthModalContainer: {
+      flex: 1,
+      backgroundColor: isDark ? "#0D0B14" : "#FFFFFF",
+    },
+    oauthModalHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
+      backgroundColor: isDark ? "#14111F" : "#F8FAFC",
+    },
+    oauthModalTitle: {
+      fontSize: 15,
+      fontWeight: "800",
+      color: colors.text,
+    },
+    oauthModalSub: {
+      fontSize: 11.5,
+      color: colors.textSecondary,
+      marginTop: 1,
+    },
+    oauthCloseBtn: {
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 9,
+      backgroundColor: isDark ? "#232030" : "#E2E8F0",
+    },
+    oauthCloseBtnText: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    oauthLoadingBar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      paddingVertical: 8,
+      backgroundColor: isDark ? "#181526" : "#F1F5F9",
+      borderBottomWidth: 1,
+      borderBottomColor: isDark ? "rgba(255,255,255,0.06)" : "#E2E8F0",
+    },
+    oauthLoadingText: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      fontWeight: "600",
     },
   });

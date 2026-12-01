@@ -124,9 +124,9 @@ export default function HelpCenterScreen() {
 
   return (
     <AppScreen safeArea={false} backgroundColor={isDark ? '#000000' : '#F5F3FB'}>
-      <AppTopBar title="Help & Support" 
-      // subtitle="Documentation, FAQs & Dedicated Engineering"
-      showBack={true} />
+      <AppTopBar title="Help & Support"
+        // subtitle="Documentation, FAQs & Dedicated Engineering"
+        showBack={true} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Quick Connect Inset Group */}
@@ -241,14 +241,14 @@ export default function HelpCenterScreen() {
                       selectedCategory === cat.key
                         ? '#10B981'
                         : isDark
-                        ? '#12151A'
-                        : '#FFFFFF',
+                          ? '#12151A'
+                          : '#FFFFFF',
                     borderColor:
                       selectedCategory === cat.key
                         ? '#10B981'
                         : isDark
-                        ? '#1F242F'
-                        : '#CBD5E1',
+                          ? '#1F242F'
+                          : '#CBD5E1',
                   },
                 ]}
                 onPress={() => handleCategorySelect(cat.key)}
@@ -261,8 +261,8 @@ export default function HelpCenterScreen() {
                         selectedCategory === cat.key
                           ? '#000000'
                           : isDark
-                          ? '#777383'
-                          : '#64748B',
+                            ? '#777383'
+                            : '#64748B',
                       fontWeight: selectedCategory === cat.key ? '800' : '600',
                     },
                   ]}
@@ -288,15 +288,15 @@ export default function HelpCenterScreen() {
                           ? '#0B1416'
                           : '#F0FDF4'
                         : isDark
-                        ? '#0D1117'
-                        : '#FFFFFF',
+                          ? '#0D1117'
+                          : '#FFFFFF',
                       borderColor: isExpanded
                         ? isDark
                           ? '#10B98166'
                           : '#10B981'
                         : isDark
-                        ? '#1F242F'
-                        : '#E9E6F2',
+                          ? '#1F242F'
+                          : '#E9E6F2',
                     },
                   ]}
                   onPress={() => handleToggleFaq(idx)}
@@ -314,8 +314,8 @@ export default function HelpCenterScreen() {
                               ? '#10B98133'
                               : '#D1FAE5'
                             : isDark
-                            ? '#161B22'
-                            : '#F0EEF8',
+                              ? '#161B22'
+                              : '#F0EEF8',
                         },
                       ]}
                     >
@@ -372,13 +372,13 @@ export default function HelpCenterScreen() {
                             ? '#10B98122'
                             : '#D1FAE5'
                           : isDark
-                          ? '#161B22'
-                          : '#F5F3FB',
+                            ? '#161B22'
+                            : '#F5F3FB',
                         borderColor: isSelected
                           ? '#10B981'
                           : isDark
-                          ? '#21262D'
-                          : '#CBD5E1',
+                            ? '#21262D'
+                            : '#CBD5E1',
                       },
                     ]}
                     onPress={() => {
@@ -393,8 +393,8 @@ export default function HelpCenterScreen() {
                           color: isSelected
                             ? '#10B981'
                             : isDark
-                            ? '#777383'
-                            : '#64748B',
+                              ? '#777383'
+                              : '#64748B',
                           fontWeight: isSelected ? '700' : '600',
                         },
                       ]}
