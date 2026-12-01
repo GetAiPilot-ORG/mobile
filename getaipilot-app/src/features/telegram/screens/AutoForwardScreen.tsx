@@ -81,7 +81,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
   ];
 
   const kpiItems = [
-    { label: 'ACTIVE MAPPINGS', value: (forwardRules || []).length, color: '#0284C7', icon: 'arrow-redo', bg: 'rgba(2,132,199,0.12)', tab: 'mappings', sub: 'Source routes' },
+    { label: 'ACTIVE MAPPINGS', value: (forwardRules || []).length, color: '#6C55C5', icon: 'arrow-redo', bg: 'rgba(108, 85, 197,0.12)', tab: 'mappings', sub: 'Source routes' },
     { label: 'TARGET CHANNELS', value: targetCount || (forwardRules.length > 0 ? forwardRules.length : 0), color: '#06B6D4', icon: 'paper-plane', bg: 'rgba(6,182,212,0.12)', tab: 'mappings', sub: 'Receiving chats' },
     { label: 'TEXT FILTERS', value: filtersCount, color: '#8B5CF6', icon: 'filter', bg: 'rgba(139,92,246,0.12)', tab: 'filters', sub: 'Word replace' },
     { label: 'BLOCKED WORDS', value: blockedCount, color: '#EF4444', icon: 'shield', bg: 'rgba(239,68,68,0.12)', tab: 'blocked', sub: 'Blacklist terms' },
@@ -177,8 +177,8 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
       {afSection === 'mappings' && (
         <View style={[styles.sectionCard, card]}>
           <View style={styles.sectionHeader}>
-            <View style={[styles.sectionIconCircle, { backgroundColor: 'rgba(2,132,199,0.12)' }]}>
-              <Ionicons name="arrow-redo" size={14} color="#0284C7" />
+            <View style={[styles.sectionIconCircle, { backgroundColor: 'rgba(108, 85, 197,0.12)' }]}>
+              <Ionicons name="arrow-redo" size={14} color="#6C55C5" />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.sectionTitle, txt]} numberOfLines={1}>Active Routing Rules</Text>
@@ -211,7 +211,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                     <View style={styles.routeHeaderRow}>
                       <View style={styles.routeChannelLeft}>
                         <View style={styles.channelIconMini}>
-                          <Ionicons name="megaphone-outline" size={12} color="#0284C7" />
+                          <Ionicons name="megaphone-outline" size={12} color="#6C55C5" />
                         </View>
                         <Text style={[styles.channelTitleText, txt]} numberOfLines={1}>{sourceLabel}</Text>
                       </View>
@@ -225,7 +225,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                     <View style={styles.connectorRow}>
                       <View style={[styles.connectorLine, { backgroundColor: isDark ? '#27272A' : '#E9E6F2' }]} />
                       <View style={styles.connectorPill}>
-                        <Ionicons name="arrow-forward" size={11} color="#0284C7" />
+                        <Ionicons name="arrow-forward" size={11} color="#6C55C5" />
                         <Text style={styles.connectorPillText}>Auto-Forward</Text>
                       </View>
                       <View style={[styles.connectorLine, { backgroundColor: isDark ? '#27272A' : '#E9E6F2' }]} />
@@ -375,8 +375,8 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                   style={[
                     styles.delayPresetBtn,
                     {
-                      backgroundColor: isActive ? '#0284C7' : colors.backgroundSecondary,
-                      borderColor: isActive ? '#0284C7' : colors.cardBorder,
+                      backgroundColor: isActive ? '#6C55C5' : colors.backgroundSecondary,
+                      borderColor: isActive ? '#6C55C5' : colors.cardBorder,
                     },
                   ]}
                   onPress={() => setSelectedDelay(sec)}
@@ -412,7 +412,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
             </View>
           </View>
 
-          <View style={[styles.previewBox, { backgroundColor: isDark ? 'rgba(2,132,199,0.08)' : 'rgba(2,132,199,0.05)', borderColor: 'rgba(2,132,199,0.2)' }]}>
+          <View style={[styles.previewBox, { backgroundColor: isDark ? 'rgba(108, 85, 197,0.08)' : 'rgba(108, 85, 197,0.05)', borderColor: 'rgba(108, 85, 197,0.2)' }]}>
             {(() => {
               const ruleWithHeader = forwardRules.find(r => r.header);
               const ruleWithFooter = forwardRules.find(r => r.footer);
@@ -420,7 +420,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               const footer = dbSettings?.footer_text || ruleWithFooter?.footer || '(No custom footer configured)';
               return (
                 <>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#0284C7', marginBottom: 4 }}>{header}</Text>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#6C55C5', marginBottom: 4 }}>{header}</Text>
                   <Text style={[styles.previewText, txt]}>Buy BankNifty 51,200 CE at 340-350 | Target 420 | SL 290. Strict trailing.</Text>
                   <Text style={{ fontSize: 10, fontWeight: '600', color: '#10B981', marginTop: 4 }}>{footer}</Text>
                 </>
@@ -447,7 +447,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
 const styles = StyleSheet.create({
   sectionCard: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  sectionIconCircle: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(2,132,199,0.12)', alignItems: 'center', justifyContent: 'center' },
+  sectionIconCircle: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { fontSize: 17, fontWeight: '700', lineHeight: 22 },
   sectionSub: { fontSize: 12, color: '#716B7C', marginTop: 1 },
   addMiniBtn: {
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 6,
-    backgroundColor: 'rgba(2,132,199,0.12)',
+    backgroundColor: 'rgba(108, 85, 197,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -563,12 +563,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
-    backgroundColor: 'rgba(2,132,199,0.1)',
+    backgroundColor: 'rgba(108, 85, 197,0.1)',
   },
   connectorPillText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#0284C7',
+    color: '#6C55C5',
   },
   filterItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderBottomWidth: 1 },
   filterChipFrom: {
@@ -602,8 +602,8 @@ const styles = StyleSheet.create({
   delayPresetsRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   delayPresetBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
   delayPresetText: { fontSize: 12, fontWeight: '700' },
-  previewBox: { backgroundColor: 'rgba(2,132,199,0.06)', borderRadius: 10, padding: 12, marginVertical: 12 },
+  previewBox: { backgroundColor: 'rgba(108, 85, 197,0.06)', borderRadius: 10, padding: 12, marginVertical: 12 },
   previewText: { fontSize: 12, color: '#64748B', lineHeight: 18 },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#17171C', borderRadius: 28, paddingVertical: 13, marginBottom: 12 , minHeight: 44 , shadowOpacity: 0 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 28, paddingVertical: 13, marginBottom: 12 , minHeight: 44 , shadowOpacity: 0 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

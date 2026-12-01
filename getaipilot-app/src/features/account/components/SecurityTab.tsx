@@ -529,9 +529,9 @@ const styles = StyleSheet.create({
   },
   currentDevicePill: {
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 9999,
   },
   currentDeviceText: {
     color: '#16A34A',
@@ -540,9 +540,9 @@ const styles = StyleSheet.create({
   },
   signOutDeviceBtn: {
     borderWidth: 1,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 9999,
   },
   signOutDeviceText: {
     color: '#E5484D',
@@ -565,9 +565,9 @@ const styles = StyleSheet.create({
   },
   resetBtn: {
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 9999,
   },
   resetBtnText: {
     fontSize: 12,
@@ -575,9 +575,9 @@ const styles = StyleSheet.create({
   },
   activePill: {
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 9999,
   },
   activePillText: {
     color: '#16A34A',

@@ -76,17 +76,17 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               style={[
                 styles.contactCountBadge,
                 {
-                  backgroundColor: isDark ? '#252230' : '#eff6ff',
-                  borderColor: isDark ? '#334155' : '#bfdbfe',
+                  backgroundColor: isDark ? '#252230' : '#F5F3FB',
+                  borderColor: isDark ? '#2E2B3F' : '#E9E3FA',
                 },
               ]}
             >
-              <Text style={{ fontSize: 11, fontWeight: '800', color: '#3b82f6' }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: '#6C55C5' }}>
                 {dynamicContacts.length}
               </Text>
             </View>
           </View>
-          <Text style={{ fontSize: 12, color: isDark ? '#777383' : '#64748b', marginTop: 2 }}>
+          <Text style={{ fontSize: 12, color: isDark ? '#ACA6BB' : '#696575', marginTop: 2 }}>
             Instagram AutoDM audience & CRM synced contacts
           </Text>
         </View>
@@ -98,7 +98,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
           style={({ pressed }) => [
             styles.contactExportButton,
             {
-              backgroundColor: dynamicContacts.length === 0 ? (isDark ? '#334155' : '#cbd5e1') : '#3b82f6',
+              backgroundColor: dynamicContacts.length === 0 ? (isDark ? '#2E2B3F' : '#E9E6F2') : '#6C55C5',
               opacity: pressed ? 0.85 : 1,
             },
           ]}
@@ -127,15 +127,15 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
             styles.inboxSearchInputBox,
             {
               backgroundColor: isDark ? '#252230' : '#F5F3FB',
-              borderColor: isDark ? '#334155' : '#cbd5e1',
+              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
             },
           ]}
         >
-          <Ionicons name="search" size={15} color={isDark ? '#777383' : '#64748b'} />
+          <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
           <TextInput
             style={[styles.inboxSearchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
             placeholder="Search by username, full name, CRM ID..."
-            placeholderTextColor={isDark ? '#64748b' : '#777383'}
+            placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
             value={contactSearch}
             onChangeText={setContactSearch}
           />
@@ -146,7 +146,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                 setContactSearch('');
               }}
             >
-              <Ionicons name="close-circle" size={16} color={isDark ? '#777383' : '#64748b'} />
+              <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
             </Pressable>
           )}
         </View>
@@ -161,7 +161,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
             style={[
               styles.statusChip,
               contactFilter === 'all'
-                ? { backgroundColor: 'rgba(59, 130, 246, 0.14)', borderColor: '#3b82f6' }
+                ? { backgroundColor: 'rgba(108, 85, 197, 0.14)', borderColor: '#6C55C5' }
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
@@ -169,7 +169,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               style={[
                 styles.statusChipText,
                 {
-                  color: contactFilter === 'all' ? '#3b82f6' : isDark ? '#777383' : '#64748b',
+                  color: contactFilter === 'all' ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: contactFilter === 'all' ? '700' : '500',
                 },
               ]}
@@ -194,7 +194,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               style={[
                 styles.statusChipText,
                 {
-                  color: contactFilter === 'synced' ? '#10b981' : isDark ? '#777383' : '#64748b',
+                  color: contactFilter === 'synced' ? '#10b981' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: contactFilter === 'synced' ? '700' : '500',
                 },
               ]}
@@ -219,7 +219,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               style={[
                 styles.statusChipText,
                 {
-                  color: contactFilter === 'with_dms' ? '#8b5cf6' : isDark ? '#777383' : '#64748b',
+                  color: contactFilter === 'with_dms' ? '#8b5cf6' : isDark ? '#ACA6BB' : '#696575',
                   fontWeight: contactFilter === 'with_dms' ? '700' : '500',
                 },
               ]}
@@ -233,8 +233,8 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
       {/* Loading State */}
       {isLoading && (
         <View style={{ paddingVertical: 40, alignItems: 'center', gap: 12 }}>
-          <ActivityIndicator size="large" color="#3b82f6" />
-          <Text style={{ fontSize: 13, color: isDark ? '#777383' : '#64748b' }}>
+          <ActivityIndicator size="large" color="#6C55C5" />
+          <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
             Loading captured contacts...
           </Text>
         </View>
@@ -251,13 +251,13 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
             },
           ]}
         >
-          <View style={[styles.autodmEmptyIconCircle, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
-            <Ionicons name="people" size={32} color="#3b82f6" />
+          <View style={[styles.autodmEmptyIconCircle, { backgroundColor: 'rgba(108, 85, 197, 0.12)' }]}>
+            <Ionicons name="people" size={32} color="#6C55C5" />
           </View>
           <Text style={[styles.autodmEmptyTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             No Contacts Captured Yet
           </Text>
-          <Text style={[styles.autodmEmptyDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.autodmEmptyDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             When users comment on your Instagram posts with trigger keywords or respond to your automated DMs, their profile data and lead tags will be organized here.
           </Text>
 
@@ -266,7 +266,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               onRefreshContacts();
             }}
-            style={[styles.primaryActionBtn, { backgroundColor: '#3b82f6', marginTop: 8 }]}
+            style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5', marginTop: 8 }]}
           >
             <Ionicons name="refresh" size={14} color="#ffffff" />
             <Text style={styles.primaryActionBtnText}>Refresh Contacts</Text>
@@ -288,11 +288,11 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
             },
           ]}
         >
-          <Ionicons name="search" size={28} color={isDark ? '#64748b' : '#777383'} />
+          <Ionicons name="search" size={28} color={isDark ? '#696575' : '#ACA6BB'} />
           <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? '#F5F3FB' : '#1C1A25' }}>
             No Matching Contacts
           </Text>
-          <Text style={{ fontSize: 12, color: isDark ? '#777383' : '#64748b' }}>
+          <Text style={{ fontSize: 12, color: isDark ? '#ACA6BB' : '#696575' }}>
             Try clearing your search query or changing the filter.
           </Text>
           <Pressable
@@ -302,7 +302,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
             }}
             style={{ marginTop: 8 }}
           >
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#3b82f6' }}>Clear Filters</Text>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#6C55C5' }}>Clear Filters</Text>
           </Pressable>
         </View>
       )}
@@ -363,7 +363,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     />
                   ) : (
                     <View style={[styles.contactAvatarFallback, { backgroundColor: isDark ? '#252230' : '#fdf2f8' }]}>
-                      <Text style={{ fontSize: 18, fontWeight: '800', color: '#e1306c' }}>
+                      <Text style={{ fontSize: 18, fontWeight: '800', color: '#6C55C5' }}>
                         {(contact.username || 'U').charAt(0).toUpperCase()}
                       </Text>
                     </View>
@@ -384,10 +384,10 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     <Text style={[styles.contactUsername, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       @{contact.username}
                     </Text>
-                    <Ionicons name="open-outline" size={13} color="#3b82f6" />
+                    <Ionicons name="open-outline" size={13} color="#6C55C5" />
                   </Pressable>
                   {contact.full_name ? (
-                    <Text style={[styles.contactFullName, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Text style={[styles.contactFullName, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {contact.full_name}
                     </Text>
                   ) : null}
@@ -425,12 +425,12 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     styles.contactRelationshipPill,
                     {
                       backgroundColor: isDark ? '#252230' : '#F0EEF8',
-                      borderColor: isDark ? '#334155' : '#E9E6F2',
+                      borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                     },
                   ]}
                 >
-                  <Ionicons name="people" size={12} color={isDark ? '#777383' : '#64748b'} />
-                  <Text style={[styles.contactRelationshipPillText, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+                  <Ionicons name="people" size={12} color={isDark ? '#ACA6BB' : '#696575'} />
+                  <Text style={[styles.contactRelationshipPillText, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
                     {contact.follower_count ?? 0} followers
                   </Text>
                 </View>
@@ -440,18 +440,18 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     styles.contactRelationshipPill,
                     contact.is_following_you
                       ? { backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.25)' }
-                      : { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#334155' : '#E9E6F2' },
+                      : { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
                   ]}
                 >
                   <Ionicons
                     name={contact.is_following_you ? 'checkmark-circle' : 'close-circle-outline'}
                     size={12}
-                    color={contact.is_following_you ? '#10b981' : isDark ? '#64748b' : '#777383'}
+                    color={contact.is_following_you ? '#10b981' : isDark ? '#696575' : '#ACA6BB'}
                   />
                   <Text
                     style={[
                       styles.contactRelationshipPillText,
-                      { color: contact.is_following_you ? '#10b981' : isDark ? '#777383' : '#64748b' },
+                      { color: contact.is_following_you ? '#10b981' : isDark ? '#ACA6BB' : '#696575' },
                     ]}
                   >
                     {contact.is_following_you ? 'Follows You' : 'Not Following You'}
@@ -462,19 +462,19 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                   style={[
                     styles.contactRelationshipPill,
                     contact.you_are_following
-                      ? { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.25)' }
-                      : { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#334155' : '#E9E6F2' },
+                      ? { backgroundColor: 'rgba(108, 85, 197, 0.1)', borderColor: 'rgba(108, 85, 197, 0.25)' }
+                      : { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
                   ]}
                 >
                   <Ionicons
                     name={contact.you_are_following ? 'person-add' : 'person-remove-outline'}
                     size={12}
-                    color={contact.you_are_following ? '#3b82f6' : isDark ? '#64748b' : '#777383'}
+                    color={contact.you_are_following ? '#6C55C5' : isDark ? '#696575' : '#ACA6BB'}
                   />
                   <Text
                     style={[
                       styles.contactRelationshipPillText,
-                      { color: contact.you_are_following ? '#3b82f6' : isDark ? '#777383' : '#64748b' },
+                      { color: contact.you_are_following ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575' },
                     ]}
                   >
                     {contact.you_are_following ? 'You Follow' : 'Not Following'}
@@ -485,7 +485,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               {/* Engagement & Telemetry Grid */}
               <View style={styles.contactStatsGrid}>
                 <View style={[styles.contactStatBox, { backgroundColor: isDark ? '#252230' : '#F5F3FB' }]}>
-                  <Ionicons name="paper-plane" size={15} color="#3b82f6" />
+                  <Ionicons name="paper-plane" size={15} color="#6C55C5" />
                   <Text style={[styles.contactStatVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                     {contact.total_messages_sent ?? 0}
                   </Text>
@@ -522,10 +522,10 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                 >
                   {firstSeenFormatted && (
                     <View style={styles.contactTimelineItem}>
-                      <Ionicons name="calendar-outline" size={13} color={isDark ? '#64748b' : '#777383'} />
-                      <Text style={[styles.contactTimelineText, { color: isDark ? '#777383' : '#64748b' }]}>
+                      <Ionicons name="calendar-outline" size={13} color={isDark ? '#696575' : '#ACA6BB'} />
+                      <Text style={[styles.contactTimelineText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                         First: {' '}
-                        <Text style={{ color: isDark ? '#cbd5e1' : '#334155' }}>
+                        <Text style={{ color: isDark ? '#E9E6F2' : '#2E2B3F' }}>
                           {firstSeenFormatted}
                         </Text>
                       </Text>
@@ -534,10 +534,10 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
 
                   {lastActiveFormatted && (
                     <View style={styles.contactTimelineItem}>
-                      <Ionicons name="time-outline" size={13} color={isDark ? '#64748b' : '#777383'} />
-                      <Text style={[styles.contactTimelineText, { color: isDark ? '#777383' : '#64748b' }]}>
+                      <Ionicons name="time-outline" size={13} color={isDark ? '#696575' : '#ACA6BB'} />
+                      <Text style={[styles.contactTimelineText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                         Last: {' '}
-                        <Text style={{ color: isDark ? '#cbd5e1' : '#334155' }}>
+                        <Text style={{ color: isDark ? '#E9E6F2' : '#2E2B3F' }}>
                           {lastActiveFormatted}
                         </Text>
                       </Text>
@@ -551,20 +551,20 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                 style={[
                   styles.contactCrmStrip,
                   {
-                    backgroundColor: isDark ? '#131e32' : '#F0EEF8',
+                    backgroundColor: isDark ? '#252230' : '#F0EEF8',
                     borderColor: isDark ? '#252230' : '#E9E6F2',
                   },
                 ]}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <Ionicons name="git-network-outline" size={13} color="#6366f1" />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: isDark ? '#e0e7ff' : '#4338ca' }}>
+                    <Ionicons name="git-network-outline" size={13} color="#6C55C5" />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: isDark ? '#F0EEF8' : '#55419F' }}>
                       CRM Canonical Profile
                     </Text>
                   </View>
                   {contact.ecosystem_sync_source && (
-                    <Text style={{ fontSize: 10, color: isDark ? '#777383' : '#64748b', textTransform: 'uppercase', fontWeight: '600' }}>
+                    <Text style={{ fontSize: 10, color: isDark ? '#ACA6BB' : '#696575', textTransform: 'uppercase', fontWeight: '600' }}>
                       Source: {contact.ecosystem_sync_source}
                     </Text>
                   )}
@@ -574,7 +574,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                   <Text
                     style={[
                       styles.contactCrmIdText,
-                      { color: isDark ? '#777383' : '#64748b' },
+                      { color: isDark ? '#ACA6BB' : '#696575' },
                     ]}
                     numberOfLines={1}
                   >
@@ -583,7 +583,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                 ) : null}
 
                 {syncedAtFormatted && (
-                  <Text style={{ fontSize: 10, color: isDark ? '#64748b' : '#777383' }}>
+                  <Text style={{ fontSize: 10, color: isDark ? '#696575' : '#ACA6BB' }}>
                     Last synced: {syncedAtFormatted}
                   </Text>
                 )}
@@ -600,7 +600,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     styles.contactActionBtn,
                     {
                       backgroundColor: isDark ? '#252230' : '#F5F3FB',
-                      borderColor: isDark ? '#334155' : '#E9E6F2',
+                      borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                       borderWidth: 1,
                     },
                   ]}
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
   },
   contactStatLabel: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '500',
   },
   contactTimelineContainer: {

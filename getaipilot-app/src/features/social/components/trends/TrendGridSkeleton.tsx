@@ -23,9 +23,9 @@ export const TrendGridSkeleton: React.FC<{ isDark: boolean }> = ({ isDark }) => 
     return () => loop.stop();
   }, [shimmerAnim]);
 
-  const bgPlaceholder = isDark ? '#252230' : '#E9EAF1';
+  const bgPlaceholder = isDark ? '#252230' : '#E9E6F2';
   const cardBg = isDark ? '#1C1A25' : '#FFFFFF';
-  const borderCol = isDark ? 'rgba(255, 255, 255, 0.08)' : '#E9EAF1';
+  const borderCol = isDark ? 'rgba(255, 255, 255, 0.08)' : '#E9E6F2';
 
   return (
     <View style={styles.gridContainer}>

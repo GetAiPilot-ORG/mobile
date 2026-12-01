@@ -114,12 +114,12 @@ export const getChannelMeta = (channelKey: string): ChannelMeta => {
 
   // Never leak a UUID or ID as the name
   if (UUID_REGEX.test(channelKey) || HEX_ID_REGEX.test(channelKey) || NUMERIC_ID_REGEX.test(channelKey)) {
-    return { name: 'Social', icon: 'share-social', color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' };
+    return { name: 'Social', icon: 'share-social', color: '#6C55C5', bg: 'rgba(236, 72, 153, 0.12)' };
   }
 
   const rawName = channelKey.includes(':') ? channelKey.split(':')[0] : channelKey;
   const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-  return { name: displayName, icon: 'share-social', color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' };
+  return { name: displayName, icon: 'share-social', color: '#6C55C5', bg: 'rgba(236, 72, 153, 0.12)' };
 };
 
 export const getStatusMeta = (status: string): StatusMeta => {
@@ -136,7 +136,7 @@ export const getStatusMeta = (status: string): StatusMeta => {
     case 'processing':
       return { label: 'Processing', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)', icon: 'sync' };
     case 'cancelled':
-      return { label: 'Cancelled', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.14)', icon: 'close-circle' };
+      return { label: 'Cancelled', color: '#ACA6BB', bg: 'rgba(148, 163, 184, 0.14)', icon: 'close-circle' };
     default:
       return { label: status || 'Pending', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)', icon: 'time' };
   }

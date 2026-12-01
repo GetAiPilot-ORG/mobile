@@ -1174,7 +1174,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
               styles.actionChip,
               {
                 backgroundColor: isDark ? '#252230' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9EAF1',
+                borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -1197,10 +1197,10 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                 backgroundColor: isDark ? '#252230' : '#FFFFFF',
                 borderColor:
                   savedTrends.length > 0
-                    ? '#E83E91'
+                    ? '#6C55C5'
                     : isDark
                       ? 'rgba(255,255,255,0.1)'
-                      : '#E9EAF1',
+                      : '#E9E6F2',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -1208,7 +1208,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             <HugeiconsIcon
               icon={Folder01Icon}
               size={13}
-              color={savedTrends.length > 0 ? '#E83E91' : colors.textMuted}
+              color={savedTrends.length > 0 ? '#6C55C5' : colors.textMuted}
             />
             <Text style={[styles.actionChipText, { color: colors.text }]}>
               Saved ({savedTrends.length})
@@ -1236,7 +1236,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                   ? '#10B981'
                   : isDark
                     ? 'rgba(255,255,255,0.1)'
-                    : '#E9EAF1',
+                    : '#E9E6F2',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -1267,20 +1267,20 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           style={({ pressed }) => [
             styles.refreshIconBtn,
             {
-              backgroundColor: isDark ? '#252230' : '#F4F1FF',
-              borderColor: isDark ? 'rgba(112,85,232,0.35)' : '#DDD6FE',
+              backgroundColor: isDark ? '#252230' : '#F0EEF8',
+              borderColor: isDark ? 'rgba(112,85,232,0.35)' : '#E9E3FA',
               opacity: pressed ? 0.75 : 1,
               transform: [{ scale: pressed ? 0.94 : 1 }],
             },
           ]}
         >
           {isFetchingFeed && feedItems.length > 0 ? (
-            <ActivityIndicator size="small" color="#7055E8" />
+            <ActivityIndicator size="small" color="#6C55C5" />
           ) : (
             <HugeiconsIcon
               icon={RefreshCwIcon}
               size={15}
-              color="#7055E8"
+              color="#6C55C5"
             />
           )}
         </Pressable>
@@ -1293,17 +1293,17 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           {
             backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
             borderColor: activeSearch
-              ? '#7055E8'
+              ? '#6C55C5'
               : isDark
                 ? 'rgba(255,255,255,0.1)'
-                : '#E9EAF1',
+                : '#E9E6F2',
           },
         ]}
       >
         <HugeiconsIcon
           icon={Search01Icon}
           size={15}
-          color={activeSearch || activeTunedTerms.length > 0 ? '#7055E8' : colors.textMuted}
+          color={activeSearch || activeTunedTerms.length > 0 ? '#6C55C5' : colors.textMuted}
         />
         <TextInput
           style={[styles.searchInput, { color: colors.text }]}
@@ -1365,15 +1365,15 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                 styles.formatPill,
                 {
                   backgroundColor: isActive
-                    ? '#7055E8'
+                    ? '#6C55C5'
                     : isDark
                       ? '#252230'
                       : '#FFFFFF',
                   borderColor: isActive
-                    ? '#7055E8'
+                    ? '#6C55C5'
                     : isDark
                       ? 'rgba(255,255,255,0.09)'
-                      : '#E9EAF1',
+                      : '#E9E6F2',
                   opacity: pressed ? 0.8 : 1,
                 },
               ]}
@@ -1416,15 +1416,15 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     styles.searchedHotChip,
                     {
                       backgroundColor: isSelected
-                        ? '#7055E8'
+                        ? '#6C55C5'
                         : isDark
                           ? '#252230'
                           : '#FFFFFF',
                       borderColor: isSelected
-                        ? '#7055E8'
+                        ? '#6C55C5'
                         : isDark
                           ? 'rgba(112,85,232,0.4)'
-                          : '#DDD6FE',
+                          : '#E9E3FA',
                     },
                   ]}
                 >
@@ -1439,7 +1439,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Search01Icon}
                       size={10}
-                      color={isSelected ? '#FFFFFF' : '#7055E8'}
+                      color={isSelected ? '#FFFFFF' : '#6C55C5'}
                     />
                     <Text
                       style={[
@@ -1462,7 +1462,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Cancel01Icon}
                       size={11}
-                      color={isSelected ? '#E0E7FF' : colors.textMuted}
+                      color={isSelected ? '#F0EEF8' : colors.textMuted}
                     />
                   </Pressable>
                 </View>
@@ -1489,7 +1489,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                   styles.hotTopicChip,
                   {
                     backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9EAF1',
+                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
                     opacity: pressed ? 0.75 : 1,
                   },
                 ]}
@@ -1518,7 +1518,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             styles.emptyBox,
             {
               backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9EAF1',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
             },
           ]}
         >
@@ -1575,7 +1575,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           {/* Auto-fetch Scroll Footer */}
           {isLoadingMore ? (
             <View style={styles.autoLoadFooter}>
-              <ActivityIndicator size="small" color="#7055E8" />
+              <ActivityIndicator size="small" color="#6C55C5" />
               <Text style={[styles.autoLoadText, { color: colors.textMuted }]}>
                 Loading more trends...
               </Text>
@@ -1608,7 +1608,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
               styles.regionModalBox,
               {
                 backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9EAF1',
+                borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
               },
             ]}
           >
@@ -1628,7 +1628,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                       backgroundColor: isSelected
                         ? isDark
                           ? 'rgba(112,85,232,0.18)'
-                          : '#F0ECFF'
+                          : '#F0EEF8'
                         : 'transparent',
                       opacity: pressed ? 0.75 : 1,
                     },
@@ -1639,7 +1639,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     style={[
                       styles.regionOptionLabel,
                       {
-                        color: isSelected ? '#7055E8' : colors.text,
+                        color: isSelected ? '#6C55C5' : colors.text,
                         fontWeight: isSelected ? '700' : '500',
                       },
                     ]}
@@ -1650,7 +1650,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={CheckmarkCircle01Icon}
                       size={18}
-                      color="#7055E8"
+                      color="#6C55C5"
                     />
                   )}
                 </Pressable>
@@ -1804,7 +1804,7 @@ const styles = StyleSheet.create({
     }),
   },
   searchGoBtn: {
-    backgroundColor: '#7055E8',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 10,
     height: 28,
     borderRadius: 8,
@@ -1977,7 +1977,7 @@ const styles = StyleSheet.create({
   },
   resetBtn: {
     marginTop: 8,
-    backgroundColor: '#7055E8',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,

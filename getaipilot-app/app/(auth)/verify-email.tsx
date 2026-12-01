@@ -136,7 +136,7 @@ export default function VerifyEmailScreen() {
   const isNavigatingRef = useRef(false);
 
   // Navigate to onboarding strictly once verified
-  const proceedToOnboarding = (session?: any) => {
+  const proceedToOnboarding = async (session?: any) => {
     if (isNavigatingRef.current) return;
     isNavigatingRef.current = true;
 
@@ -151,19 +151,31 @@ export default function VerifyEmailScreen() {
       Animated.timing(scaleIconAnim, { toValue: 1, duration: 150, useNativeDriver: true }),
     ]).start();
 
-    if (session) {
-      syncSession({
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-        user: session.user,
-      });
+    // 1. Clear any stale global onboarding flags
+    await AsyncStorage.removeItem('@onboarding_completed_global').catch(() => {});
+    if (session?.user?.id) {
+      await AsyncStorage.setItem(`onboarding_completed_${session.user.id}`, 'false').catch(() => {});
     }
 
+    // 2. Sync session into auth store
+    if (session) {
+      try {
+        await syncSession({
+          access_token: session.access_token,
+          refresh_token: session.refresh_token,
+          user: session.user,
+        });
+      } catch (syncErr) {
+        console.warn('[VerifyEmail] syncSession note:', syncErr);
+      }
+    }
+
+    // 3. Newly registered user must complete onboarding
     useAuthStore.getState().setOnboardingCompleted(false);
 
     setTimeout(() => {
       router.replace('/onboarding' as any);
-    }, 800);
+    }, 500);
   };
 
   // Background auth listener (ONLY proceeds if user email is actually confirmed)
@@ -453,7 +465,7 @@ export default function VerifyEmailScreen() {
                   styles.otpInputWrapper,
                   isDark && styles.otpInputWrapperDark,
                   otpCode.length > 0 &&
-                    (isDark ? styles.otpInputWrapperActiveDark : styles.otpInputWrapperActive),
+                  (isDark ? styles.otpInputWrapperActiveDark : styles.otpInputWrapperActive),
                 ]}
               >
                 <TextInput
@@ -478,9 +490,8 @@ export default function VerifyEmailScreen() {
 
             {/* Primary Action Button ("Verify Code") */}
             <Pressable
-              style={({ pressed }) => [
+              style={[
                 styles.primaryButton,
-                pressed && styles.primaryButtonPressed,
                 otpCode.length < 6 && { opacity: 0.6 },
               ]}
               onPress={() => handleVerifyOtp()}

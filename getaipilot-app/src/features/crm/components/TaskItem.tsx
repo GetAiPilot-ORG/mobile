@@ -47,7 +47,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
         {/* Interactive Checkbox */}
         <Pressable
           className={`w-5 h-5 rounded-md border-2 items-center justify-center mr-3 mt-0.5 ${
-            isDone ? 'bg-[#10B981] border-[#10B981]' : 'border-[#6B7280]'
+            isDone ? 'bg-[#10B981] border-[#10B981]' : 'border-[#696575]'
           }`}
           onPress={() => onToggle(!isDone)}
           hitSlop={8}

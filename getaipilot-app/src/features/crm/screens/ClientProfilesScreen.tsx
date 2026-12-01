@@ -185,8 +185,8 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
               onRefresh={() => {
                 refetch();
               }}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
           contentContainerStyle={styles.listContent}
@@ -209,7 +209,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                     backgroundColor: colors.surface,
                     borderColor: colors.border,
                   },
-                  pressed && { opacity: 0.9, borderColor: '#3B82F6' },
+                  pressed && { opacity: 0.9, borderColor: '#6C55C5' },
                 ]}
                 onPress={() => open(item)}
               >
@@ -218,7 +218,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                     style={[
                       styles.avatar,
                       {
-                        backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF',
+                        backgroundColor: isDark ? 'rgba(108, 85, 197, 0.15)' : '#EDE9FE',
                       },
                     ]}
                   >
@@ -248,12 +248,12 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                         style={[
                           styles.badge,
                           {
-                            backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : '#EFF6FF',
+                            backgroundColor: isDark ? 'rgba(108, 85, 197, 0.12)' : '#EDE9FE',
                           },
                         ]}
                       >
-                        <Ionicons name="receipt-outline" size={11} color="#3B82F6" />
-                        <Text style={[styles.badgeText, { color: '#3B82F6' }]}>
+                        <Ionicons name="receipt-outline" size={11} color="#6C55C5" />
+                        <Text style={[styles.badgeText, { color: '#6C55C5' }]}>
                           GST: {item.gstin}
                         </Text>
                       </View>
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   card: {
     borderRadius: 24,
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#3B82F6',
+    color: '#6C55C5',
   },
   cardMain: {
     flex: 1,
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,

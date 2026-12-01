@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { FeaturePlanModal } from "@/components/FeaturePlanModal";
 import { ProductActions, ProductButton, ProductEmpty, ProductMetrics, ProductRow, ProductSection, useProductPalette } from "@/components/ProductUI";
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
@@ -6,6 +7,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
+  Platform,
+  Pressable,
   RefreshControl,
   ScrollView,
   Text,
@@ -22,6 +25,7 @@ interface Props {
   onOpenTriggerCall?: (assistantId?: string) => void;
   onOpenCreateCampaign?: () => void;
   onOpenCreateAssistant?: () => void;
+  onEditAssistant?: (assistant: any) => void;
 }
 
 const EMPTY: VoiceOverview = {
@@ -37,6 +41,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
   onOpenTriggerCall,
   onOpenCreateCampaign,
   onOpenCreateAssistant,
+  onEditAssistant,
 }) => {
   const queryClient = useQueryClient();
   const { isDark } = useTheme();
@@ -297,6 +302,57 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                   }
                   onOpenTriggerCall?.(assistant.id);
                 }}
+                trailing={
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Pressable
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${assistant.name}`}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 14,
+                        backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F0EEF8",
+                        borderWidth: 1,
+                        borderColor: isDark ? "rgba(255,255,255,0.12)" : "#E9E6F2",
+                      }}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        if (!hasVoice) {
+                          openLockModal("Custom AI Voice Assistants");
+                          return;
+                        }
+                        if (Platform.OS !== "web") {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                        }
+                        onEditAssistant?.(assistant);
+                      }}
+                    >
+                      <Ionicons
+                        name="create-outline"
+                        size={14}
+                        color={isDark ? "#F0EEF8" : "#1C1A25"}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: "600",
+                          color: isDark ? "#F0EEF8" : "#1C1A25",
+                        }}
+                      >
+                        Edit
+                      </Text>
+                    </Pressable>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={16}
+                      color={palette.textSecondary}
+                    />
+                  </View>
+                }
               />
             ))
           )}

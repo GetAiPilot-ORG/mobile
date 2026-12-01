@@ -28,11 +28,11 @@ const TOOL_VISUAL_MAP: Record<string, ToolVisualConfig> = {
     badgeBg: 'rgba(99, 102, 241, 0.15)',
   },
   tracker: {
-    gradient: ['#0284C7', '#0369A1'],
+    gradient: ['#6C55C5', '#5B43B6'],
     icon: 'share-social',
     badge: 'POPULAR',
     badgeColor: '#38BDF8',
-    badgeBg: 'rgba(2, 132, 199, 0.15)',
+    badgeBg: 'rgba(108, 85, 197, 0.15)',
   },
   report_bot: {
     gradient: ['#10B981', '#059669'],
@@ -42,7 +42,7 @@ const TOOL_VISUAL_MAP: Record<string, ToolVisualConfig> = {
     badgeBg: 'rgba(16, 185, 129, 0.15)',
   },
   autoforward: {
-    gradient: ['#3B82F6', '#1D4ED8'],
+    gradient: ['#7C3AED', '#6D28D9'],
     icon: 'git-compare-outline',
     badge: 'AUTOMATION',
     badgeColor: '#60A5FA',

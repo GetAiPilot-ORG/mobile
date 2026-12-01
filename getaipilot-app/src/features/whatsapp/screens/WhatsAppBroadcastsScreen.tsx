@@ -79,25 +79,25 @@ export const WhatsAppBroadcastsScreen: React.FC<
     <SafeAreaView
       edges={["top", "left", "right"]}
       className="flex-1"
-      style={{ backgroundColor: isDark ? "#000000" : "#F5F3FB" }}
+      style={{ backgroundColor: isDark ? "#14131B" : "#F5F3FB" }}
     >
       <View className="flex-1">
         <ProductPageHeader title="Your broadcasts" onBack={handleBack} />
 
         {/* Filter Pills */}
-        <View className="flex-row px-4 py-3 gap-2">
+        <View className="flex-row px-4 py-2 gap-2">
           {statusTabs.map((tab) => {
             const isSelected = selectedStatus === tab.id;
             return (
               <Pressable
                 key={tab.id}
-                className={`px-4 py-2 rounded-full border active:opacity-80 ${
+                className={`px-3.5 py-1.5 rounded-full border active:opacity-80 ${
                   isSelected
                     ? isDark
-                      ? "bg-white border-white"
-                      : "bg-black border-black"
+                      ? "bg-[#25D366]/15 border-[#25D366]/40"
+                      : "bg-[#ECFDF5] border-[#A7F3D0]"
                     : isDark
-                    ? "bg-[#252230] border-[#3A3549]"
+                    ? "bg-[#1C1A25] border-[#2E2B3F]"
                     : "bg-[#F0EEF8] border-[#E9E6F2]"
                 }`}
                 onPress={() => handleStatusSelect(tab.id)}
@@ -106,11 +106,11 @@ export const WhatsAppBroadcastsScreen: React.FC<
                   className={`text-xs font-semibold tracking-tight ${
                     isSelected
                       ? isDark
-                        ? "text-black font-bold"
-                        : "text-white font-bold"
+                        ? "text-[#34D399] font-bold"
+                        : "text-[#059669] font-bold"
                       : isDark
-                      ? "text-[#8E8E93]"
-                      : "text-[#6B7280]"
+                      ? "text-[#ACA6BB]"
+                      : "text-[#696575]"
                   }`}
                 >
                   {tab.label}
@@ -135,13 +135,16 @@ export const WhatsAppBroadcastsScreen: React.FC<
               />
             )}
             contentContainerStyle={{
-              padding: 20,
+              paddingHorizontal: 16,
+              paddingTop: 6,
               paddingBottom: 130,
             }}
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={refetch}
+                onRefresh={() => {
+                  void refetch();
+                }}
                 tintColor="#25D366"
               />
             }

@@ -151,28 +151,25 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
   const filteredContacts = useMemo(() => {
     if (activeFilter === "ALL") return rawContacts;
     if (activeFilter === "UNREAD") {
-      const list = rawContacts.filter((c) =>
+      return rawContacts.filter((c) =>
         c.tags?.some((t) => t.toLowerCase() === "unread")
       );
-      return list.length > 0 ? list : rawContacts;
     }
     if (activeFilter === "UNASSIGNED") {
-      const list = rawContacts.filter(
+      return rawContacts.filter(
         (c) =>
           !c.crm_lead_id ||
           c.tags?.some((t) => t.toLowerCase() === "unassigned")
       );
-      return list.length > 0 ? list : rawContacts;
     }
     if (activeFilter === "MINE") {
-      const list = rawContacts.filter(
+      return rawContacts.filter(
         (c) =>
           Boolean(c.crm_lead_id) ||
           c.tags?.some((t) =>
             ["mine", "assigned", "crm"].includes(t.toLowerCase())
           )
       );
-      return list.length > 0 ? list : rawContacts;
     }
     return rawContacts.filter((c) =>
       c.tags?.some((t) => t.toLowerCase() === activeFilter.toLowerCase())
@@ -253,10 +250,10 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
                   className={`px-4 py-1.5 rounded-full border items-center justify-center active:opacity-80 ${
                     isSelected
                       ? isDark
-                        ? "bg-white border-white"
-                        : "bg-black border-black"
+                        ? "bg-[#25D366]/15 border-[#25D366]/40"
+                        : "bg-[#ECFDF5] border-[#A7F3D0]"
                       : isDark
-                      ? "bg-[#252230] border-[#3A3549]"
+                      ? "bg-[#1C1A25] border-[#2E2B3F]"
                       : "bg-[#F0EEF8] border-[#E9E6F2]"
                   }`}
                   onPress={() => {
@@ -270,11 +267,11 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
                     className={`text-xs font-semibold tracking-tight ${
                       isSelected
                         ? isDark
-                          ? "text-black font-bold"
-                          : "text-white font-bold"
+                          ? "text-[#34D399] font-bold"
+                          : "text-[#059669] font-bold"
                         : isDark
-                        ? "text-[#8E8E93]"
-                        : "text-[#6B7280]"
+                        ? "text-[#ACA6BB]"
+                        : "text-[#696575]"
                     }`}
                   >
                     {tab.label}
@@ -304,7 +301,9 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={refetch}
+                onRefresh={() => {
+                void refetch();
+              }}
                 tintColor="#25D366"
               />
             }

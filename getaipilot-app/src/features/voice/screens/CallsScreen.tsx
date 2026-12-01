@@ -1,4 +1,4 @@
-import { ProductEmpty,ProductHeading,ProductMetrics,ProductRow,ProductSection } from "@/components/ProductUI";
+﻿import { ProductEmpty,ProductHeading,ProductMetrics,ProductRow,ProductSection } from "@/components/ProductUI";
 import { getColors,useTheme } from "@/theme";
 import { useMutation,useQuery,useQueryClient } from "@tanstack/react-query";
 import React,{ useState } from "react";
@@ -109,7 +109,7 @@ export const CallsScreen: React.FC = () => {
       contentContainerStyle={{
         paddingHorizontal: 20,
         paddingTop: 8,
-        paddingBottom: 110,
+        paddingBottom: 130,
         gap: 8,
         width: "100%",
       }}

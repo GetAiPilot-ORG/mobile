@@ -45,7 +45,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
         <View
           style={[
             styles.countBadge,
-            { backgroundColor: isSelected ? accentColor : isDark ? '#3A3549' : '#E9E6F2' },
+            { backgroundColor: isSelected ? accentColor : isDark ? '#2E2B3F' : '#E9E6F2' },
           ]}
         >
           <Text

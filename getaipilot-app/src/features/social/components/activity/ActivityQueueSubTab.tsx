@@ -98,7 +98,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
           <Text style={[styles.subTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             Scheduled Broadcast Queue
           </Text>
-          <Text style={[styles.subDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.subDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Pending publications automatically firing across channels
           </Text>
         </View>
@@ -116,8 +116,8 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
             {
               backgroundColor: isQueueFull
                 ? isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2'
-                : isDark ? 'rgba(59, 130, 246, 0.1)' : '#eff6ff',
-              borderColor: isQueueFull ? '#ef4444' : isDark ? '#1e3a8a' : '#bfdbfe',
+                : isDark ? 'rgba(108, 85, 197, 0.1)' : '#F5F3FB',
+              borderColor: isQueueFull ? '#ef4444' : isDark ? '#55419F' : '#E9E3FA',
             },
           ]}
         >
@@ -125,13 +125,13 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
             <Ionicons
               name={isQueueFull ? 'alert-circle' : 'information-circle'}
               size={18}
-              color={isQueueFull ? '#ef4444' : '#3b82f6'}
+              color={isQueueFull ? '#ef4444' : '#6C55C5'}
             />
             <View style={{ flex: 1 }}>
               <Text
                 style={[
                   styles.queueQuotaTitle,
-                  { color: isQueueFull ? '#ef4444' : isDark ? '#93c5fd' : '#1d4ed8' },
+                  { color: isQueueFull ? '#ef4444' : isDark ? '#B9A8FF' : '#6C55C5' },
                 ]}
               >
                 {isQueueFull
@@ -141,7 +141,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
               <Text
                 style={[
                   styles.queueQuotaSub,
-                  { color: isQueueFull ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#cbd5e1' : '#475569') },
+                  { color: isQueueFull ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#E9E6F2' : '#696575') },
                 ]}
               >
                 {isQueueFull
@@ -172,8 +172,8 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
           contentContainerStyle={styles.statusFilterRow}
         >
           {[
-            { key: 'ALL', label: 'All', count: queueCounts.all, color: '#ec4899' },
-            { key: 'scheduled', label: 'Scheduled', count: queueCounts.scheduled, color: '#3b82f6' },
+            { key: 'ALL', label: 'All', count: queueCounts.all, color: '#6C55C5' },
+            { key: 'scheduled', label: 'Scheduled', count: queueCounts.scheduled, color: '#6C55C5' },
             { key: 'sent', label: 'Published', count: queueCounts.sent, color: '#22c55e' },
             { key: 'failed', label: 'Failed', count: queueCounts.failed, color: '#ef4444' },
           ].map((tab) => {
@@ -203,7 +203,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                   style={[
                     styles.statusFilterLabel,
                     {
-                      color: isSelected ? tab.color : isDark ? '#777383' : '#64748b',
+                      color: isSelected ? tab.color : isDark ? '#ACA6BB' : '#696575',
                     },
                   ]}
                 >
@@ -225,7 +225,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                     style={[
                       styles.statusCountText,
                       {
-                        color: isSelected ? '#ffffff' : isDark ? '#777383' : '#64748b',
+                        color: isSelected ? '#ffffff' : isDark ? '#ACA6BB' : '#696575',
                       },
                     ]}
                   >
@@ -239,14 +239,14 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
       </View>
 
       {queueLoading ? (
-        <ActivityIndicator size="large" color="#ec4899" style={{ marginVertical: 40 }} />
+        <ActivityIndicator size="large" color="#6C55C5" style={{ marginVertical: 40 }} />
       ) : filteredQueueList.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Ionicons name="calendar-outline" size={48} color={isDark ? '#475569' : '#777383'} />
+          <Ionicons name="calendar-outline" size={48} color={isDark ? '#696575' : '#ACA6BB'} />
           <Text style={[styles.emptyTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             {queueStatusFilter === 'ALL' ? 'Queue is Empty' : `No ${queueStatusFilter} posts`}
           </Text>
-          <Text style={[styles.emptyDesc, { color: isDark ? '#64748b' : '#777383' }]}>
+          <Text style={[styles.emptyDesc, { color: isDark ? '#696575' : '#ACA6BB' }]}>
             {queueStatusFilter === 'ALL'
               ? 'You have no scheduled social posts waiting in the queue. Plan your next broadcast in advance!'
               : `There are currently no broadcasts with status "${queueStatusFilter}".`}
@@ -286,7 +286,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                 minute: '2-digit',
               })}`;
               timingIcon = 'alarm-outline';
-              timingColor = '#ec4899';
+              timingColor = '#6C55C5';
             } else if (item.posted_at) {
               timingText = `Published: ${new Date(item.posted_at).toLocaleString([], {
                 month: 'short',
@@ -304,7 +304,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                 minute: '2-digit',
               })}`;
               timingIcon = 'time-outline';
-              timingColor = '#777383';
+              timingColor = '#ACA6BB';
             }
 
             const liveUrl =
@@ -379,7 +379,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                         },
                       ]}
                     >
-                      <Ionicons name="videocam" size={20} color="#ec4899" />
+                      <Ionicons name="videocam" size={20} color="#6C55C5" />
                     </View>
                   ) : null}
 
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   queueUpgradeBtn: {
-    backgroundColor: '#ec4899',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
   chBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#ec4899',
+    color: '#6C55C5',
     textTransform: 'capitalize',
   },
   statusBadge: {
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
   },
   scheduledTimeText: {
     fontSize: 12,
-    color: '#ec4899',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   cardFooter: {
@@ -683,12 +683,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: '#E9E6F2',
   },
   actionLinkText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748b',
+    color: '#696575',
   },
   queueList: {
     gap: 12,
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   emptyActionBtn: {
-    backgroundColor: '#ec4899',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 10,

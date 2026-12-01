@@ -247,6 +247,10 @@ export const voiceApi = {
     return apiClient.post('/mobile/v1/voice/agents', payload);
   },
 
+  updateAssistant: async (agentId: string, payload: Record<string, any>) => {
+    return apiClient.put(`/mobile/v1/voice/agents/${agentId}`, payload);
+  },
+
   // Campaigns
   getCampaigns: async (): Promise<VoiceCampaign[]> => {
     const res = await apiClient.get<any>('/mobile/v1/voice/campaigns');

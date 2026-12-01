@@ -1,7 +1,9 @@
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { FloatingTabBar } from "../../src/components/FloatingTabBar";
 import { useTheme, getColors } from "@/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useAuthStore } from "../../src/core/store/authStore";
 export const unstable_settings = {
   anchor: "index",
 };
@@ -10,6 +12,17 @@ export default function TabLayout() {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const reducedMotion = useReducedMotion();
+  const authStatus = useAuthStore((s) => s.authStatus);
+  const onboardingCompleted = useAuthStore((s) => s.onboardingCompleted);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (authStatus === "unauthenticated") {
+      router.replace("/(auth)/login" as any);
+    } else if (authStatus === "authenticated" && onboardingCompleted === false) {
+      router.replace("/onboarding" as any);
+    }
+  }, [authStatus, onboardingCompleted]);
 
   return (
     <Tabs

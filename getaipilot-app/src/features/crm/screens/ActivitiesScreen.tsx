@@ -42,7 +42,7 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onBack }) =>
   const createActivity = useCreateActivity();
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
@@ -130,9 +130,11 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onBack }) =>
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              onRefresh={() => {
+                void refetch();
+              }}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
         />
@@ -168,9 +170,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   backBtn: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#1E2028',
+    padding: 8,
+    borderRadius: 12,
+    borderWidth: 1,
   },
   title: {
     fontSize: 28,
@@ -184,8 +186,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
-    paddingHorizontal: 12,
+    backgroundColor: '#6C55C5',
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   addBtnText: {
@@ -203,28 +205,28 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 10,
     borderWidth: 1,
   },
   tabChipSelectedDark: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: '#3B82F6',
+    backgroundColor: 'rgba(185, 168, 255, 0.16)',
+    borderColor: '#B9A8FF',
   },
   tabChipSelectedLight: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
+    backgroundColor: '#EDE9FE',
+    borderColor: '#6C55C5',
   },
   tabText: {
     fontSize: 12,
     fontWeight: '500',
   },
   tabTextSelected: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
     paddingTop: 8,
   },
   loaderBox: {
@@ -254,10 +256,10 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   emptyBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 20,
   },
   emptyBtnText: {
     color: '#FFFFFF',

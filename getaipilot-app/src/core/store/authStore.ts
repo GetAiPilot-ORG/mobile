@@ -109,6 +109,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => {
   // Wire 401 callback from ApiClient to reset auth store cleanly
   apiClient.setOnUnauthorized(() => {
+    authStorage.clear().catch(() => {});
     AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
     AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
     set({
@@ -131,11 +132,13 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     setOnboardingCompleted: (completed: boolean) => {
       const uid = get().user?.id;
-      if (uid && completed) {
-        AsyncStorage.setItem(`onboarding_completed_${uid}`, "true").catch(() => {});
+      if (uid) {
+        AsyncStorage.setItem(`onboarding_completed_${uid}`, String(completed)).catch(() => {});
       }
       if (completed) {
         AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
+      } else {
+        AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
       }
       set({ onboardingCompleted: completed });
     },
@@ -153,6 +156,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
         if (cached === "true") {
           set({ onboardingCompleted: true });
           return true;
+        } else if (cached === "false") {
+          set({ onboardingCompleted: false });
+          return false;
         }
       } catch {}
 
@@ -160,29 +166,25 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("onboarding_completed, account_type, business_name, full_name, first_name")
+          .select("onboarding_completed, account_type, business_name")
           .eq("id", uid)
           .maybeSingle();
 
         if (error) {
           console.warn("[AuthStore] Notice checking onboarding status:", error.message);
-          // Don't lock out logged-in users on network/RLS error: default to complete
-          set({ onboardingCompleted: true });
-          return true;
+          set({ onboardingCompleted: false });
+          return false;
         }
 
         const isComplete = Boolean(
-          data?.onboarding_completed ||
-          data?.account_type ||
-          data?.business_name ||
-          data?.full_name ||
-          data?.first_name
+          data?.onboarding_completed === true ||
+          (!data?.onboarding_completed && data?.account_type && (data?.business_name || data?.account_type === 'personal'))
         );
 
         if (isComplete) {
           await AsyncStorage.setItem(`onboarding_completed_${uid}`, "true").catch(() => {});
-          await AsyncStorage.setItem("@onboarding_completed_global", "true").catch(() => {});
         } else {
+          await AsyncStorage.setItem(`onboarding_completed_${uid}`, "false").catch(() => {});
           await AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
         }
 
@@ -190,8 +192,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
         return isComplete;
       } catch (err) {
         console.warn("[AuthStore] Failed to check onboarding status:", err);
-        set({ onboardingCompleted: true });
-        return true;
+        set({ onboardingCompleted: false });
+        return false;
       }
     },
 

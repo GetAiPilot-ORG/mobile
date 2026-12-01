@@ -842,7 +842,7 @@ export default function AccountScreen() {
   const initials = (displayName.charAt(0) || 'G').toUpperCase();
 
   const getDaysLeft = () => {
-    if (!subData?.expires_at) return 24;
+    if (!isActive || !subData?.expires_at) return 0;
     const diffTime = new Date(subData.expires_at).getTime() - new Date().getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return Math.max(0, diffDays);
@@ -893,10 +893,10 @@ export default function AccountScreen() {
                   avatarUrl={avatarUrl || profile?.avatar_url}
                   isUploadingAvatar={isUploadingAvatar}
                   isAdmin={Boolean(isAdmin || profile?.is_admin)}
-                  isActive={Boolean(isActive || subData?.subscription_status === 'active')}
-                  planLabel={isActive ? (planLabel || 'Core') : 'Free'}
+                  isActive={isActive}
+                  planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
                   quotaPercent={68}
-                  renewalDateText={`Renews in ${daysRemaining} days`}
+                  renewalDateText={isActive ? `Renews in ${daysRemaining} days` : 'Free Sandbox'}
                   memberSince="Oct 2024"
                   connectedAppsCount={5}
                   deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
@@ -919,10 +919,10 @@ export default function AccountScreen() {
                 {activeTab === 'overview' && (
                   <OverviewTab
                     email={resolvedAccountEmail || '—'}
-              phone={phone}
-              isActive={Boolean(isActive || subData?.subscription_status === 'active')}
-              isAdmin={Boolean(isAdmin || profile?.is_admin)}
-              planLabel={isActive ? (planLabel || 'Core') : 'Free'}
+                    phone={phone}
+                    isActive={isActive}
+                    isAdmin={Boolean(isAdmin || profile?.is_admin)}
+                    planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
               deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
               pushEnabled={pushEnabled}
               themeMode={themeMode}
@@ -963,8 +963,8 @@ export default function AccountScreen() {
           {activeTab === 'billing' && (
             <BillingTab
               subData={subData}
-              planLabel={planLabel || 'Core'}
-              isActive={Boolean(isActive || subData?.subscription_status === 'active')}
+              planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+              isActive={isActive}
               profileSubscription={profile?.subscription || undefined}
               daysLeft={daysRemaining}
               invoicesData={invoicesData || []}

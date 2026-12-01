@@ -231,15 +231,15 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                       styles.iconContainer,
                       {
                         backgroundColor: isDark
-                          ? 'rgba(2, 132, 199, 0.15)'
+                          ? 'rgba(108, 85, 197, 0.15)'
                           : '#F0F9FF',
                         borderColor: isDark
-                          ? 'rgba(2, 132, 199, 0.28)'
+                          ? 'rgba(108, 85, 197, 0.28)'
                           : '#E0F2FE',
                       },
                     ]}
                   >
-                    <Link2 size={22} color="#0284C7" strokeWidth={2.4} />
+                    <Link2 size={22} color="#6C55C5" strokeWidth={2.4} />
                   </View>
                   <View style={styles.titleColumn}>
                     <Text
@@ -261,7 +261,7 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                     {
                       backgroundColor: isDark
                         ? 'rgba(255, 255, 255, 0.08)'
-                        : '#F1F5F9',
+                        : '#F0EEF8',
                       opacity: pressed ? 0.7 : 1,
                     },
                   ]}
@@ -280,10 +280,10 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                   styles.infoBox,
                   {
                     backgroundColor: isDark
-                      ? 'rgba(2, 132, 199, 0.08)'
-                      : '#F8FAFC',
+                      ? 'rgba(108, 85, 197, 0.08)'
+                      : '#F5F3FB',
                     borderColor: isDark
-                      ? 'rgba(2, 132, 199, 0.22)'
+                      ? 'rgba(108, 85, 197, 0.22)'
                       : '#E2E8F0',
                   },
                 ]}
@@ -310,7 +310,7 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                 <Text
                   style={[
                     styles.fieldLabel,
-                    { color: isDark ? '#E2E8F0' : '#1E293B' },
+                    { color: isDark ? '#E2E8F0' : '#202027' },
                   ]}
                 >
                   BOT TOKEN <Text style={styles.requiredAsterisk}>*</Text>
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   subtitleText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0284C7',
+    color: '#6C55C5',
     marginTop: 1,
   },
   closeBtn: {
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   botFatherLink: {
-    color: '#0284C7',
+    color: '#6C55C5',
     fontWeight: '600',
   },
   formGroup: {

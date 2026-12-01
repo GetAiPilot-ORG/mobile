@@ -9,8 +9,10 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
   Switch,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -21,6 +23,8 @@ import QRCode from 'react-native-qrcode-svg';
 import { telegramApi } from '../api/telegramApi';
 import { TelegramChat } from '../types';
 import { useTheme, getColors } from '@/theme';
+import { AppScreen } from '@/components/AppScreen';
+import { AppTopBar } from '@/components/AppTopBar';
 
 interface SubManagerModalProps {
   visible: boolean;
@@ -29,6 +33,7 @@ interface SubManagerModalProps {
   isLoading?: boolean;
   chats?: TelegramChat[];
   initialMode?: 'admin' | 'create';
+  editingPage?: any;
 }
 
 interface LandingPageItem {
@@ -71,9 +76,11 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
   onClose,
   chats = [],
   initialMode = 'admin',
+  editingPage = null,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
 
   // View state
   const [viewMode, setViewMode] = useState<'admin' | 'create'>(initialMode);
@@ -151,9 +158,35 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
   useEffect(() => {
     if (visible) {
       setViewMode(initialMode);
+      if (editingPage) {
+        setFormTitle(editingPage.title || editingPage.name || '');
+        setFormSlug(editingPage.slug || '');
+        setFormDescription(editingPage.description || '');
+        if (editingPage.community_id || editingPage.channel_id) {
+          setFormCommunityId(String(editingPage.community_id || editingPage.channel_id));
+        }
+        if (Array.isArray(editingPage.plans)) {
+          setCreatedPlansList(
+            editingPage.plans.map((p: any, idx: number) => ({
+              id: String(p.id || idx),
+              name: p.name || '',
+              price: String(p.price ?? ''),
+              durationDays: Number(p.durationDays || p.duration_days || 30),
+              durationLabel: p.durationUnit || p.duration_label || '1 Month',
+            }))
+          );
+        } else {
+          setCreatedPlansList([]);
+        }
+      } else if (initialMode === 'create') {
+        setFormTitle('');
+        setFormSlug('');
+        setFormDescription('');
+        setCreatedPlansList([]);
+      }
       fetchDashboard();
     }
-  }, [visible, initialMode]);
+  }, [visible, initialMode, editingPage]);
 
   // Form Handlers
   const handleTitleChange = (text: string) => {
@@ -373,30 +406,28 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
     <Modal
       visible={visible}
       animationType="slide"
-      presentationStyle="pageSheet"
+      presentationStyle="fullScreen"
+      statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={[styles.container, isDark ? styles.containerDark : styles.containerLight]}>
-        {/* Top Header */}
-        <View style={[styles.header, isDark ? styles.borderDark : styles.borderLight]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <LinearGradient colors={['#2563EB', '#0284C7']} style={styles.headerIconCircle}>
-              <Ionicons name="card" size={18} color="#FFFFFF" />
-            </LinearGradient>
-            <View>
-              <Text style={[styles.title, isDark ? styles.textDark : styles.textLight]}>
-                {viewMode === 'admin' ? 'Sub Manager' : 'Create Landing Page'}
-              </Text>
-              <Text style={styles.subtitle}>
-                {viewMode === 'admin'
-                  ? 'VIP Membership & Monetization Hub'
-                  : 'Configure page details & subscription plans'}
-              </Text>
-            </View>
-          </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {viewMode === 'admin' ? (
+      <AppScreen safeArea={false} backgroundColor={colors.background}>
+        <AppTopBar
+          title={
+            viewMode === 'admin'
+              ? 'Sub Manager'
+              : editingPage
+              ? 'Edit Landing Page'
+              : 'Create Landing Page'
+          }
+          onBackPress={
+            initialMode === 'create'
+              ? onClose
+              : viewMode === 'create'
+              ? () => setViewMode('admin')
+              : onClose
+          }
+          rightElement={
+            viewMode === 'admin' ? (
               <Pressable
                 style={styles.newBtnTop}
                 onPress={() => {
@@ -407,33 +438,17 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                 <Ionicons name="add" size={16} color="#FFFFFF" />
                 <Text style={styles.newBtnText}>New Page</Text>
               </Pressable>
-            ) : (
-              <Pressable
-                style={[styles.cancelBtnTop, isDark ? styles.cardDark : styles.cardLight]}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setViewMode('admin');
-                }}
-              >
-                <Text style={[styles.cancelBtnText, isDark ? styles.textDark : styles.textLight]}>
-                  Cancel
-                </Text>
-              </Pressable>
-            )}
-
-            <Pressable
-              style={[styles.closeBtn, isDark ? styles.closeBtnDark : styles.closeBtnLight]}
-              onPress={onClose}
-            >
-              <Ionicons name="close" size={18} color={isDark ? '#FFFFFF' : '#1C1A25'} />
-            </Pressable>
-          </View>
-        </View>
+            ) : undefined
+          }
+        />
 
         {viewMode === 'admin' ? (
           <ScrollView
             style={styles.scrollBody}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom + 32, 48) },
+            ]}
             showsVerticalScrollIndicator={false}
           >
             {/* Top Compact Summary Bar */}
@@ -480,7 +495,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                   {/* Landing Pages Cards List */}
                   {loading ? (
                     <View style={styles.centerLoading}>
-                      <ActivityIndicator size="large" color="#2563EB" />
+                      <ActivityIndicator size="large" color="#6C55C5" />
                       <Text style={[styles.loadingText, isDark ? styles.textDark : styles.textLight]}>
                         Loading your landing pages...
                       </Text>
@@ -513,7 +528,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                           <View style={styles.pageCardTop}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
                               <LinearGradient
-                                colors={['#3B82F6', '#1D4ED8']}
+                                colors={['#7C3AED', '#6D28D9']}
                                 style={styles.pageAvatar}
                               >
                                 <Text style={styles.pageAvatarText}>
@@ -555,7 +570,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                                 style={styles.urlIconAction}
                                 onPress={() => handleCopyLink(page.url)}
                               >
-                                <Ionicons name="copy-outline" size={15} color="#2563EB" />
+                                <Ionicons name="copy-outline" size={15} color="#6C55C5" />
                               </Pressable>
 
                               <Pressable
@@ -593,7 +608,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                               style={styles.pageActionBtn}
                               onPress={() => setPlansInspectorPage(page)}
                             >
-                              <Ionicons name="layers-outline" size={14} color="#2563EB" />
+                              <Ionicons name="layers-outline" size={14} color="#6C55C5" />
                               <Text style={styles.pageActionBtnText}>
                                 Plans ({page.plans.length})
                               </Text>
@@ -626,7 +641,10 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
           /* View 2: Create Landing Page Form */
           <ScrollView
             style={styles.scrollBody}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom + 32, 48) },
+            ]}
             showsVerticalScrollIndicator={false}
           >
             <View style={{ gap: 14 }}>
@@ -655,7 +673,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                             <Ionicons
                               name={isSel ? 'radio-button-on' : 'radio-button-off'}
                               size={13}
-                              color={isSel ? '#FFFFFF' : '#2563EB'}
+                              color={isSel ? '#FFFFFF' : '#6C55C5'}
                             />
                             <Text
                               style={[
@@ -735,51 +753,49 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                     onChangeText={setPlanDraftName}
                   />
 
-                  <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-                    <TextInput
-                      style={[styles.formInput, { flex: 1 }, isDark ? styles.formInputDark : styles.formInputLight]}
-                      placeholder="₹ 999"
-                      placeholderTextColor="#777383"
-                      keyboardType="numeric"
-                      value={planDraftPrice}
-                      onChangeText={setPlanDraftPrice}
-                    />
+                  <TextInput
+                    style={[styles.formInput, isDark ? styles.formInputDark : styles.formInputLight, { marginBottom: 8 }]}
+                    placeholder="₹ 999"
+                    placeholderTextColor="#777383"
+                    keyboardType="numeric"
+                    value={planDraftPrice}
+                    onChangeText={setPlanDraftPrice}
+                  />
 
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', gap: 4 }}>
-                        {[
-                          { label: '1 Month', days: 30 },
-                          { label: '3 Months', days: 90 },
-                          { label: '1 Year', days: 365 },
-                        ].map((dur) => {
-                          const isSel = planDraftDurationDays === dur.days;
-                          return (
-                            <Pressable
-                              key={dur.label}
-                              style={[
-                                styles.durPill,
-                                isDark ? styles.cardDark : styles.cardLight,
-                                isSel && styles.durPillActive,
-                              ]}
-                              onPress={() => {
-                                setPlanDraftDurationDays(dur.days);
-                                setPlanDraftDurationLabel(dur.label);
-                              }}
-                            >
-                              <Text
-                                style={[
-                                  styles.durPillText,
-                                  isDark ? styles.textDark : styles.textLight,
-                                  isSel && { color: '#FFFFFF', fontWeight: '700' },
-                                ]}
-                              >
-                                {dur.label}
-                              </Text>
-                            </Pressable>
-                          );
-                        })}
-                      </View>
-                    </ScrollView>
+                  <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                    {[
+                      { label: '1 Month', days: 30 },
+                      { label: '3 Months', days: 90 },
+                      { label: '1 Year', days: 365 },
+                    ].map((dur) => {
+                      const isSel = planDraftDurationDays === dur.days;
+                      return (
+                        <Pressable
+                          key={dur.label}
+                          style={[
+                            styles.durPill,
+                            { flex: 1, alignItems: 'center', justifyContent: 'center' },
+                            isDark ? styles.cardDark : styles.cardLight,
+                            isSel && styles.durPillActive,
+                          ]}
+                          onPress={() => {
+                            setPlanDraftDurationDays(dur.days);
+                            setPlanDraftDurationLabel(dur.label);
+                          }}
+                        >
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.durPillText,
+                              isDark ? styles.textDark : styles.textLight,
+                              isSel && { color: '#FFFFFF', fontWeight: '700' },
+                            ]}
+                          >
+                            {dur.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
                   </View>
 
                   <Pressable style={styles.addPlanBtn} onPress={handleAddPlanDraft}>
@@ -930,7 +946,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
             </View>
           </Modal>
         )}
-      </View>
+      </AppScreen>
     </Modal>
   );
 };
@@ -957,7 +973,7 @@ const styles = StyleSheet.create({
     borderColor: '#E9E6F2',
   },
   borderDark: {
-    borderColor: '#334155',
+    borderColor: '#2E2B3F',
   },
   headerIconCircle: {
     width: 34,
@@ -983,7 +999,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -1033,7 +1049,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabItemActiveLight: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F5F3FB',
   },
   tabItemActiveDark: {
     backgroundColor: '#252230',
@@ -1044,7 +1060,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   tabTextActive: {
-    color: '#2563EB',
+    color: '#6C55C5',
     fontWeight: '700',
   },
   tabBadge: {
@@ -1054,7 +1070,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   tabBadgeActive: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
   },
   tabBadgeText: {
     fontSize: 10,
@@ -1075,7 +1091,7 @@ const styles = StyleSheet.create({
   },
   cardDark: {
     backgroundColor: '#252230',
-    borderColor: '#334155',
+    borderColor: '#2E2B3F',
     borderWidth: 0,
   },
   compactStatBar: {
@@ -1122,7 +1138,7 @@ const styles = StyleSheet.create({
   },
   searchBoxDark: {
     backgroundColor: '#252230',
-    borderColor: '#334155',
+    borderColor: '#2E2B3F',
   },
   searchInput: {
     flex: 1,
@@ -1178,7 +1194,7 @@ const styles = StyleSheet.create({
   urlPillText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#2563EB',
+    color: '#6C55C5',
     flex: 1,
   },
   urlIconAction: {
@@ -1191,7 +1207,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   planBadge: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F5F3FB',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -1199,7 +1215,7 @@ const styles = StyleSheet.create({
   planBadgeText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#2563EB',
+    color: '#6C55C5',
   },
   pageFooterActions: {
     flexDirection: 'row',
@@ -1212,7 +1228,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F5F3FB',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
@@ -1220,7 +1236,7 @@ const styles = StyleSheet.create({
   pageActionBtnText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#2563EB',
+    color: '#6C55C5',
   },
   pageActionBtnSec: {
     flexDirection: 'row',
@@ -1316,17 +1332,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: '#2563EB',
+    borderColor: '#6C55C5',
     paddingVertical: 8,
     borderRadius: 8,
   },
   outlineBtnText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: '#2563EB',
+    color: '#6C55C5',
   },
   readyBadge: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F5F3FB',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1334,7 +1350,7 @@ const styles = StyleSheet.create({
   readyBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#6C55C5',
   },
   stepperMiniGrid: {
     flexDirection: 'row',
@@ -1391,7 +1407,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   sendOtpBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     height: 38,
     borderRadius: 8,
@@ -1438,45 +1454,45 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   formLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
-    marginBottom: 4,
+    color: '#716B7C',
+    marginBottom: 6,
   },
   formInput: {
-    height: 38,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    fontSize: 12,
+    height: 46,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    fontSize: 13.5,
     borderWidth: 1,
   },
   formInputLight: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F5F3FB',
     borderColor: '#E9E6F2',
     color: '#1C1A25',
   },
   formInputDark: {
-    backgroundColor: '#1C1A25',
-    borderColor: '#334155',
-    color: '#F5F3FB',
+    backgroundColor: '#14131B',
+    borderColor: 'rgba(255,255,255,0.12)',
+    color: '#F0EEF8',
   },
   formTextArea: {
-    height: 65,
-    paddingTop: 8,
+    height: 88,
+    paddingTop: 12,
     textAlignVertical: 'top',
   },
   commPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 6,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
     borderWidth: 1,
   },
   commPillActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#6C55C5',
+    borderColor: '#6C55C5',
   },
   commPillText: {
     fontSize: 11,
@@ -1497,8 +1513,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   durPillActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#6C55C5',
+    borderColor: '#6C55C5',
   },
   durPillText: {
     fontSize: 10.5,
@@ -1508,7 +1524,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
     paddingVertical: 7,
     borderRadius: 6,
   },
@@ -1544,9 +1560,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#2563EB',
-    paddingVertical: 12,
-    borderRadius: 10,
+    backgroundColor: '#6C55C5',
+    paddingVertical: 14,
+    borderRadius: 24,
     marginTop: 4,
   },
   savePageBtnText: {
@@ -1583,7 +1599,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
@@ -1629,7 +1645,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#6C55C5',
     paddingVertical: 8,
     borderRadius: 8,
   },

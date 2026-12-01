@@ -129,7 +129,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
             <Pressable
               style={[
                 styles.closeBtn,
-                { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' },
+                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
               ]}
               onPress={handleClose}
               hitSlop={8}
@@ -160,7 +160,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -179,7 +179,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -201,7 +201,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                 style={[
                   styles.input,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -223,7 +223,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                 style={[
                   styles.input,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -247,7 +247,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -266,7 +266,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -294,11 +294,11 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                         styles.statusOption,
                         {
                           backgroundColor: isSelected
-                            ? '#3B82F6'
+                            ? '#6C55C5'
                             : isDark
-                              ? '#1F2937'
-                              : '#F3F4F6',
-                          borderColor: isSelected ? '#2563EB' : colors.border,
+                              ? '#252230'
+                              : '#F0EEF8',
+                          borderColor: isSelected ? '#6C55C5' : colors.border,
                         },
                       ]}
                       onPress={() => {
@@ -335,7 +335,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
                   styles.input,
                   styles.textArea,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -355,7 +355,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
             <Pressable
               style={[
                 styles.cancelBtn,
-                { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' },
+                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
               ]}
               onPress={handleClose}
               disabled={isLoading}
@@ -367,7 +367,7 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
             <Pressable
               style={[
                 styles.submitBtn,
-                { backgroundColor: '#3B82F6', opacity: isLoading ? 0.7 : 1 },
+                { backgroundColor: '#6C55C5', opacity: isLoading ? 0.7 : 1 },
               ]}
               onPress={handleSubmit}
               disabled={isLoading}

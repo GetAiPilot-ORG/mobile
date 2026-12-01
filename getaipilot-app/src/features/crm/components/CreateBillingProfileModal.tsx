@@ -129,7 +129,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
               </Text>
             </View>
             <Pressable
-              style={[styles.closeBtn, { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' }]}
+              style={[styles.closeBtn, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}
               onPress={handleClose}
               hitSlop={8}
             >
@@ -158,7 +158,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                 style={[
                   styles.input,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -179,8 +179,8 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: contactId === '' ? '#3B82F6' : isDark ? '#1F2937' : '#F3F4F6',
-                        borderColor: contactId === '' ? '#2563EB' : colors.border,
+                        backgroundColor: contactId === '' ? '#6C55C5' : isDark ? '#252230' : '#F0EEF8',
+                        borderColor: contactId === '' ? '#6C55C5' : colors.border,
                       },
                     ]}
                     onPress={() => setContactId('')}
@@ -200,8 +200,8 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: contactId === c.id ? '#3B82F6' : isDark ? '#1F2937' : '#F3F4F6',
-                          borderColor: contactId === c.id ? '#2563EB' : colors.border,
+                          backgroundColor: contactId === c.id ? '#6C55C5' : isDark ? '#252230' : '#F0EEF8',
+                          borderColor: contactId === c.id ? '#6C55C5' : colors.border,
                         },
                       ]}
                       onPress={() => {
@@ -233,7 +233,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -256,7 +256,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -278,7 +278,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -297,7 +297,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -318,7 +318,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                 style={[
                   styles.input,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -338,7 +338,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -355,7 +355,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -379,7 +379,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -397,7 +397,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                      backgroundColor: isDark ? '#202027' : '#F5F3FB',
                       borderColor: colors.border,
                       color: colors.text,
                     },
@@ -418,7 +418,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
                 style={[
                   styles.input,
                   {
-                    backgroundColor: isDark ? '#111827' : '#F9FAFB',
+                    backgroundColor: isDark ? '#202027' : '#F5F3FB',
                     borderColor: colors.border,
                     color: colors.text,
                   },
@@ -434,14 +434,14 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
           {/* Footer Actions */}
           <View style={[styles.footer, { borderTopColor: colors.border }]}>
             <Pressable
-              style={[styles.cancelBtn, { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' }]}
+              style={[styles.cancelBtn, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}
               onPress={handleClose}
               disabled={isLoading}
             >
               <Text style={[styles.cancelBtnText, { color: colors.text }]}>Cancel</Text>
             </Pressable>
             <Pressable
-              style={[styles.submitBtn, { backgroundColor: '#3B82F6', opacity: isLoading ? 0.7 : 1 }]}
+              style={[styles.submitBtn, { backgroundColor: '#6C55C5', opacity: isLoading ? 0.7 : 1 }]}
               onPress={handleSubmit}
               disabled={isLoading}
             >

@@ -47,16 +47,16 @@ function getTopicIconConfig(topic: TrendInterestTopic): {
   bgDark: string;
 } {
   const id = topic.id;
-  if (id === 'ai_chatgpt') return { icon: BotMessageSquareIcon, color: '#6366F1', bgLight: '#EEF2FF', bgDark: 'rgba(99,102,241,0.18)' };
-  if (id === 'tech_gadgets' || id === 'apple_ecosystem') return { icon: SmartPhone01Icon, color: '#3B82F6', bgLight: '#EFF6FF', bgDark: 'rgba(59,130,246,0.18)' };
+  if (id === 'ai_chatgpt') return { icon: BotMessageSquareIcon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(99,102,241,0.18)' };
+  if (id === 'tech_gadgets' || id === 'apple_ecosystem') return { icon: SmartPhone01Icon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(108, 85, 197,0.18)' };
   if (id === 'coding_dev') return { icon: BrowserIcon, color: '#0EA5E9', bgLight: '#F0F9FF', bgDark: 'rgba(14,165,233,0.18)' };
   if (id === 'science_space' || id === 'robotics_hardware') return { icon: Rocket01Icon, color: '#8B5CF6', bgLight: '#F5F3FF', bgDark: 'rgba(139,92,246,0.18)' };
   if (id === 'cybersecurity_privacy') return { icon: ShieldCheckIcon, color: '#10B981', bgLight: '#ECFDF5', bgDark: 'rgba(16,185,129,0.18)' };
   if (id === 'crypto_bitcoin') return { icon: CreditCardIcon, color: '#F59E0B', bgLight: '#FFFBEB', bgDark: 'rgba(245,158,11,0.18)' };
 
   if (id === 'marketing_growth') return { icon: Megaphone01Icon, color: '#F97316', bgLight: '#FFF7ED', bgDark: 'rgba(249,115,22,0.18)' };
-  if (id === 'real_estate' || id === 'architecture_interiors') return { icon: Home01Icon, color: '#6366F1', bgLight: '#EEF2FF', bgDark: 'rgba(99,102,241,0.18)' };
-  if (id === 'ecommerce_dropship') return { icon: GiftIcon, color: '#EC4899', bgLight: '#FDF2F8', bgDark: 'rgba(236,72,153,0.18)' };
+  if (id === 'real_estate' || id === 'architecture_interiors') return { icon: Home01Icon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(99,102,241,0.18)' };
+  if (id === 'ecommerce_dropship') return { icon: GiftIcon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(236,72,153,0.18)' };
   if (id === 'creator_economy') return { icon: UserGroupIcon, color: '#8B5CF6', bgLight: '#F5F3FF', bgDark: 'rgba(139,92,246,0.18)' };
   if (id === 'startups_saas' || id === 'business_strategy') return { icon: Layout01Icon, color: '#0EA5E9', bgLight: '#F0F9FF', bgDark: 'rgba(14,165,233,0.18)' };
   if (id === 'finance_stocks' || id === 'side_hustles') return { icon: CreditCardIcon, color: '#10B981', bgLight: '#ECFDF5', bgDark: 'rgba(16,185,129,0.18)' };
@@ -64,22 +64,22 @@ function getTopicIconConfig(topic: TrendInterestTopic): {
   if (id === 'design_3d' || id === 'typography_branding') return { icon: PaintBrush01Icon, color: '#F97316', bgLight: '#FFF7ED', bgDark: 'rgba(249,115,22,0.18)' };
   if (id === 'photography_gear' || id === 'travel_nomad' || id === 'luxury_hiddenplaces') return { icon: TelescopeIcon, color: '#06B6D4', bgLight: '#ECFEFF', bgDark: 'rgba(6,182,212,0.18)' };
   if (id === 'reels_video' || id === 'video_editing_vfx' || id === 'animation_motion' || id === 'filmmaking_cinema' || id === 'cinema_movies' || id === 'anime_manga') {
-    return { icon: Forward01Icon, color: '#EC4899', bgLight: '#FDF2F8', bgDark: 'rgba(236,72,153,0.18)' };
+    return { icon: Forward01Icon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(236,72,153,0.18)' };
   }
 
-  if (id === 'productivity_habits' || id === 'mindset_selfhelp') return { icon: CheckmarkCircle01Icon, color: '#7055E8', bgLight: '#F5F3FF', bgDark: 'rgba(112,85,232,0.18)' };
-  if (id === 'books_learning' || id === 'history_lore') return { icon: File01Icon, color: '#3B82F6', bgLight: '#EFF6FF', bgDark: 'rgba(59,130,246,0.18)' };
-  if (id === 'fashion_style' || id === 'sneakerhead_drops') return { icon: CrownIcon, color: '#EC4899', bgLight: '#FDF2F8', bgDark: 'rgba(236,72,153,0.18)' };
+  if (id === 'productivity_habits' || id === 'mindset_selfhelp') return { icon: CheckmarkCircle01Icon, color: '#6C55C5', bgLight: '#F5F3FF', bgDark: 'rgba(112,85,232,0.18)' };
+  if (id === 'books_learning' || id === 'history_lore') return { icon: File01Icon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(108, 85, 197,0.18)' };
+  if (id === 'fashion_style' || id === 'sneakerhead_drops') return { icon: CrownIcon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(236,72,153,0.18)' };
   if (id === 'diy_crafting') return { icon: Edit02Icon, color: '#F59E0B', bgLight: '#FFFBEB', bgDark: 'rgba(245,158,11,0.18)' };
   if (id === 'comedy_memes') return { icon: SmileIcon, color: '#F59E0B', bgLight: '#FFFBEB', bgDark: 'rgba(245,158,11,0.18)' };
-  if (id === 'music_audio' || id === 'hiphop_beats' || id === 'podcasts_talks') return { icon: VoiceToTextIcon, color: '#EC4899', bgLight: '#FDF2F8', bgDark: 'rgba(236,72,153,0.18)' };
+  if (id === 'music_audio' || id === 'hiphop_beats' || id === 'podcasts_talks') return { icon: VoiceToTextIcon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(236,72,153,0.18)' };
   if (id === 'gaming_stream' || id === 'retro_nintendo') return { icon: SmartPhone01Icon, color: '#8B5CF6', bgLight: '#F5F3FF', bgDark: 'rgba(139,92,246,0.18)' };
   if (id === 'cars_supercars' || id === 'motorcycles_biker') return { icon: Rocket01Icon, color: '#EF4444', bgLight: '#FEF2F2', bgDark: 'rgba(239,68,68,0.18)' };
 
   if (topic.category === 'Lifestyle & Health' || topic.category === 'Travel & Culture') {
     return { icon: Leaf01Icon, color: '#10B981', bgLight: '#ECFDF5', bgDark: 'rgba(16,185,129,0.18)' };
   }
-  return { icon: Activity01Icon, color: '#6366F1', bgLight: '#EEF2FF', bgDark: 'rgba(99,102,241,0.18)' };
+  return { icon: Activity01Icon, color: '#6C55C5', bgLight: '#F5F3FB', bgDark: 'rgba(99,102,241,0.18)' };
 }
 
 export interface CreatorProfileDraft {
@@ -181,8 +181,8 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
           style={[
             styles.card,
             {
-              backgroundColor: isDark ? '#12161F' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E5E7EB',
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E9E6F2',
             },
           ]}
         >
@@ -194,13 +194,13 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
             style={[
               styles.header,
               {
-                borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
-                backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
+                borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F3FB',
               },
             ]}
           >
             <View style={{ flex: 1 }}>
-              <Text style={[styles.title, { color: isDark ? '#F8FAFC' : '#111827' }]}>
+              <Text style={[styles.title, { color: isDark ? '#F5F3FB' : '#202027' }]}>
                 {isTune
                   ? 'Tune Your Inspiration Feed'
                   : 'What topics do you create or love?'}
@@ -212,13 +212,13 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
               onPress={isTune ? onClose : onSkip}
               style={[
                 styles.closeBtn,
-                { backgroundColor: isDark ? '#1F2937' : '#F1F5F9' },
+                { backgroundColor: isDark ? '#252230' : '#E9E6F2' },
               ]}
             >
               <HugeiconsIcon
                 icon={Cancel01Icon}
                 size={16}
-                color={isDark ? '#D1D5DB' : '#4B5563'}
+                color={isDark ? '#E9E6F2' : '#696575'}
                 strokeWidth={2}
               />
             </Pressable>
@@ -232,60 +232,60 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
               keyboardShouldPersistTaps="handled"
             >
               <View style={styles.fieldGroup}>
-                <Text style={[styles.fieldLabel, { color: isDark ? '#E5E7EB' : '#374151' }]}>
+                <Text style={[styles.fieldLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                   Your creator / brand role
                 </Text>
                 <TextInput
                   value={localProfile.work}
                   onChangeText={(val) => setLocalProfile((p) => ({ ...p, work: val }))}
                   placeholder="e.g. AI SaaS Founder, YouTube Creator, Agency Lead"
-                  placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
+                  placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#1B2130' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#D1D5DB',
-                      color: isDark ? '#FFFFFF' : '#111827',
+                      backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
+                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E9E6F2',
+                      color: isDark ? '#FFFFFF' : '#202027',
                     },
                   ]}
                 />
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={[styles.fieldLabel, { color: isDark ? '#E5E7EB' : '#374151' }]}>
+                <Text style={[styles.fieldLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                   Additional custom keywords (comma-separated)
                 </Text>
                 <TextInput
                   value={localProfile.interests}
                   onChangeText={(val) => setLocalProfile((p) => ({ ...p, interests: val }))}
                   placeholder="e.g. prompt engineering, notion templates, blender tutorials"
-                  placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
+                  placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#1B2130' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#D1D5DB',
-                      color: isDark ? '#FFFFFF' : '#111827',
+                      backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
+                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E9E6F2',
+                      color: isDark ? '#FFFFFF' : '#202027',
                     },
                   ]}
                 />
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={[styles.fieldLabel, { color: isDark ? '#E5E7EB' : '#374151' }]}>
+                <Text style={[styles.fieldLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                   Preferred content formats
                 </Text>
                 <TextInput
                   value={localProfile.goal}
                   onChangeText={(val) => setLocalProfile((p) => ({ ...p, goal: val }))}
                   placeholder="e.g. 30s Viral Reels, Carousels, Twitter/X Threads"
-                  placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
+                  placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
                   style={[
                     styles.input,
                     {
-                      backgroundColor: isDark ? '#1B2130' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#D1D5DB',
-                      color: isDark ? '#FFFFFF' : '#111827',
+                      backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
+                      borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E9E6F2',
+                      color: isDark ? '#FFFFFF' : '#202027',
                     },
                   ]}
                 />
@@ -303,20 +303,20 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                       style={[
                         styles.quickPickChip,
                         {
-                          backgroundColor: isDark ? '#1E2433' : '#F3F4F6',
+                          backgroundColor: isDark ? '#252230' : '#F0EEF8',
                           borderColor:
                             localProfile.goal === pick
                               ? '#F97316'
                               : isDark
                               ? 'rgba(255,255,255,0.08)'
-                              : '#E5E7EB',
+                              : '#E9E6F2',
                         },
                       ]}
                     >
                       <Text
                         style={[
                           styles.quickPickText,
-                          { color: isDark ? '#D1D5DB' : '#374151' },
+                          { color: isDark ? '#E9E6F2' : '#696575' },
                         ]}
                       >
                         {pick}
@@ -348,13 +348,13 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                             backgroundColor: active
                               ? '#F97316'
                               : isDark
-                              ? '#1E2433'
-                              : '#F3F4F6',
+                              ? '#252230'
+                              : '#F0EEF8',
                             borderColor: active
                               ? '#F97316'
                               : isDark
                               ? 'rgba(255,255,255,0.08)'
-                              : '#E5E7EB',
+                              : '#E9E6F2',
                           },
                         ]}
                       >
@@ -365,8 +365,8 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                               color: active
                                 ? '#FFFFFF'
                                 : isDark
-                                ? '#D1D5DB'
-                                : '#4B5563',
+                                ? '#E9E6F2'
+                                : '#696575',
                             },
                           ]}
                         >
@@ -399,12 +399,12 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                               : '#FFFBEB'
                             : isDark
                             ? 'rgba(255,255,255,0.03)'
-                            : '#F8FAFC',
+                            : '#F5F3FB',
                           borderColor: selected
                             ? '#F59E0B'
                             : isDark
                             ? 'rgba(255,255,255,0.08)'
-                            : '#E2E8F0',
+                            : '#E9E6F2',
                         },
                       ]}
                     >
@@ -432,7 +432,7 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                         numberOfLines={2}
                         style={[
                           styles.topicLabel,
-                          { flex: 1, minWidth: 0, color: isDark ? '#F9FAFB' : '#111827' },
+                          { flex: 1, minWidth: 0, color: isDark ? '#F5F3FB' : '#202027' },
                         ]}
                       >
                         {topic.label}
@@ -450,7 +450,7 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                             {
                               borderColor: isDark
                                 ? 'rgba(255,255,255,0.22)'
-                                : '#CBD5E1',
+                                : '#E9E6F2',
                             },
                           ]}
                         />
@@ -467,8 +467,8 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
             style={[
               styles.footer,
               {
-                borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
-                backgroundColor: isDark ? '#12161F' : '#F8FAFC',
+                borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
+                backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
               },
             ]}
           >
@@ -477,7 +477,7 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                 <View
                   style={[
                     styles.progressTrack,
-                    { backgroundColor: isDark ? '#1F2937' : '#E5E7EB' },
+                    { backgroundColor: isDark ? '#252230' : '#E9E6F2' },
                   ]}
                 >
                   <View
@@ -501,7 +501,7 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                     <Text
                       style={[
                         styles.progressHint,
-                        { color: isDark ? '#9CA3AF' : '#6B7280' },
+                        { color: isDark ? '#ACA6BB' : '#696575' },
                       ]}
                     >
                       {localTopicIds.length} / 3 recommended
@@ -521,7 +521,7 @@ export const CreatorInterestModal: React.FC<CreatorInterestModalProps> = ({
                     { opacity: pressed ? 0.7 : 1 },
                   ]}
                 >
-                  <Text style={[styles.skipText, { color: isDark ? '#9CA3AF' : '#6B7280' }]}>
+                  <Text style={[styles.skipText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                     {isTune ? 'Cancel' : 'Skip for now'}
                   </Text>
                 </Pressable>

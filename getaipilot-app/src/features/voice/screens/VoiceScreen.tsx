@@ -75,6 +75,9 @@ export const VoiceScreen: React.FC = () => {
     useState(false);
   const [isOverviewCreateAgentOpen, setIsOverviewCreateAgentOpen] =
     useState(false);
+  const [editingOverviewAgent, setEditingOverviewAgent] = useState<any | null>(
+    null,
+  );
 
   const { data: assistants = [] } = useQuery({
     queryKey: ["voice", "assistants"],
@@ -110,6 +113,16 @@ export const VoiceScreen: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
       queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
       setIsOverviewCreateAgentOpen(false);
+    },
+  });
+
+  const updateAgentMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: any }) =>
+      voiceApi.updateAssistant(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
+      queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
+      setEditingOverviewAgent(null);
     },
   });
 
@@ -264,6 +277,9 @@ export const VoiceScreen: React.FC = () => {
               onOpenCreateAssistant={() =>
                 setIsOverviewCreateAgentOpen(true)
               }
+              onEditAssistant={(assistant) =>
+                setEditingOverviewAgent(assistant)
+              }
             />
           )}
           {activeTab === "calls" && <CallsScreen />}
@@ -308,12 +324,23 @@ export const VoiceScreen: React.FC = () => {
       />
 
       <CreateAgentModal
-        visible={isOverviewCreateAgentOpen}
-        onClose={() => setIsOverviewCreateAgentOpen(false)}
-        onSubmit={async (payload) => {
-          await createAgentMutation.mutateAsync(payload);
+        visible={isOverviewCreateAgentOpen || Boolean(editingOverviewAgent)}
+        initialAgent={editingOverviewAgent}
+        onClose={() => {
+          setIsOverviewCreateAgentOpen(false);
+          setEditingOverviewAgent(null);
         }}
-        isLoading={createAgentMutation.isPending}
+        onSubmit={async (payload) => {
+          if (editingOverviewAgent?.id) {
+            await updateAgentMutation.mutateAsync({
+              id: editingOverviewAgent.id,
+              payload,
+            });
+          } else {
+            await createAgentMutation.mutateAsync(payload);
+          }
+        }}
+        isLoading={createAgentMutation.isPending || updateAgentMutation.isPending}
       />
     </AppScreen>
   );
