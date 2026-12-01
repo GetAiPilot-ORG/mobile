@@ -19,11 +19,12 @@ export function usePlatformSubscription() {
       // 1. Primary: Fetch via BFF API (bypasses RLS safely server-side)
       try {
         const bffRes = await apiClient.get<any>("/mobile/v1/user/subscription");
-        if (bffRes && (bffRes.sub || bffRes.isAdmin !== undefined || bffRes.isTester !== undefined)) {
+        if (bffRes && (bffRes.sub || bffRes.isAdmin !== undefined || bffRes.isTester !== undefined || bffRes.latestPaidPayment !== undefined)) {
           return {
             sub: bffRes.sub,
             isAdmin: bffRes.isAdmin || false,
             isTester: Boolean(bffRes.isTester || bffRes.role?.toLowerCase() === 'tester'),
+            latestPaidPayment: bffRes.latestPaidPayment || null,
             profileSubscription: bffRes.profileSubscription || null,
           };
         }
@@ -32,7 +33,7 @@ export function usePlatformSubscription() {
       }
 
       // 2. Fallback: Direct Supabase client
-      const [subRes, profileRes] = await Promise.all([
+      const [subRes, profileRes, paidPaymentRes] = await Promise.all([
         supabase
           .from("app_user_subscriptions")
           .select("*")
@@ -42,13 +43,23 @@ export function usePlatformSubscription() {
           .from("profiles")
           .select("is_admin, role, subscription")
           .eq("id", userId)
-          .maybeSingle()
+          .maybeSingle(),
+        supabase
+          .from("app_subscription_payments")
+          .select("id, amount_paise, payment_status, plan_id, plan_name, plan_label, charged_at, created_at, raw")
+          .eq("user_id", userId)
+          .gt("amount_paise", 0)
+          .in("payment_status", ["verified", "captured", "success", "paid"])
+          .order("charged_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
 
       return {
         sub: subRes.data,
         isAdmin: Boolean(profileRes.data?.is_admin === true || profileRes.data?.role?.toLowerCase() === 'admin'),
         isTester: Boolean(profileRes.data?.role?.toLowerCase() === 'tester'),
+        latestPaidPayment: paidPaymentRes.data || null,
         profileSubscription: profileRes.data?.subscription || null,
       };
     },
@@ -57,11 +68,35 @@ export function usePlatformSubscription() {
   const subData = data?.sub || null;
   const isAdmin = data?.isAdmin || false;
   const isTester = data?.isTester || user?.role?.toLowerCase() === 'tester' || false;
+  const latestPaidPayment = data?.latestPaidPayment || null;
   const profileSubscription = data?.profileSubscription || null;
 
   const now = Date.now();
   const startedAt = subData?.started_at ? new Date(subData.started_at).getTime() : null;
   const expiresAt = subData?.expires_at ? new Date(subData.expires_at).getTime() : null;
+
+  // Check if paid payment transaction has an active validity period
+  let paymentExpiresAt: number | null = null;
+  if (latestPaidPayment) {
+    const rawPlans = (latestPaidPayment as any).raw?.active_plans;
+    if (Array.isArray(rawPlans) && rawPlans[0]?.expires_at) {
+      paymentExpiresAt = new Date(rawPlans[0].expires_at).getTime();
+    } else if (latestPaidPayment.charged_at) {
+      paymentExpiresAt = new Date(latestPaidPayment.charged_at).getTime() + 30 * 86400000;
+    }
+  }
+
+  const isPaidPaymentValid = Boolean(
+    latestPaidPayment &&
+    latestPaidPayment.amount_paise > 0 &&
+    (!paymentExpiresAt || paymentExpiresAt > now)
+  );
+
+  const hasPaidSubPrice = Boolean(
+    subData &&
+    Number(subData.plan_price_paise || 0) > 0 &&
+    (!expiresAt || expiresAt > now)
+  );
 
   // Real active subscription check based on actual database records in app_user_subscriptions
   const hasValidStatus = Boolean(
@@ -71,15 +106,27 @@ export function usePlatformSubscription() {
       subData.subscription_status === 'created' ||
       subData.status === 'active')
   );
-  const isActive = Boolean(
-    (hasValidStatus && (!expiresAt || expiresAt > now)) || isAdmin
-  );
 
-  const isTrial = isActive && Boolean(
+  const isTrial = Boolean(
+    hasValidStatus &&
+    (!expiresAt || expiresAt > now) &&
     (subData?.plan_id || subData?.plan_label || "")
       .toLowerCase()
       .includes("free_trial")
   );
+
+  // A subscription is genuinely active if:
+  // 1. User is Admin
+  // 2. User has an active unexpired paid payment transaction (amount_paise > 0)
+  // 3. User has a paid subscription price in app_user_subscriptions that is unexpired
+  // 4. User is in an active free trial
+  const isActive = Boolean(
+    isAdmin ||
+    isPaidPaymentValid ||
+    (hasValidStatus && hasPaidSubPrice) ||
+    isTrial
+  );
+
   const trialDaysLeft = isTrial && expiresAt
     ? Math.max(0, Math.ceil((expiresAt - now) / (1000 * 60 * 60 * 24)))
     : null;
@@ -140,9 +187,9 @@ export function usePlatformSubscription() {
     loading: authLoading || Boolean(userId && isLoading),
     plan: isActive ? (subData?.plan_id || profileSubscription || (isAdmin ? 'admin' : null)) : null,
     planLabel: isActive
-      ? (formatPlanLabel(subData?.plan_label, subData?.plan_id) ||
+      ? (formatPlanLabel(latestPaidPayment?.plan_label || subData?.plan_label, latestPaidPayment?.plan_id || subData?.plan_id) ||
          formatPlanLabel(profileSubscription) ||
-         (isAdmin ? 'Admin' : 'Pro'))
+         (isAdmin ? 'Admin' : (isTrial ? 'Free Trial' : 'Pro')))
       : "Free",
     startedAt: startedAt ? new Date(startedAt).toISOString() : null,
     expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
