@@ -256,6 +256,15 @@ export async function trackingRequest<T>(
     throw new Error("Sign in to manage Telegram conversion tracking.");
   }
 
+  const isMetaAction = action.includes("meta");
+  if (__DEV__ && isMetaAction) {
+    console.log("[TrackingAPI] Request:", {
+      action,
+      endpoint: conversionEndpoint,
+      platform: Platform.OS,
+    });
+  }
+
   const response = await fetch(
     `${conversionEndpoint}?action=${encodeURIComponent(action)}`,
     {
@@ -285,6 +294,15 @@ export async function trackingRequest<T>(
   const result = await response
     .json()
     .catch(() => ({ error: "Tracking service returned an invalid response." }));
+
+  if (__DEV__ && isMetaAction) {
+    console.log("[TrackingAPI] Response:", {
+      action,
+      status: response.status,
+      ok: response.ok,
+      error: result?.error,
+    });
+  }
 
   if (!response.ok) {
     throw new Error(result.error || "Could not load conversion tracking.");

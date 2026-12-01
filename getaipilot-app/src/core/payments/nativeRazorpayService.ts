@@ -1,5 +1,5 @@
 import { Alert, NativeModules, Platform, TurboModuleRegistry } from 'react-native';
-import RazorpayCheckout, {
+import type {
   RazorpayErrorData,
   RazorpayOptions,
   RazorpaySuccessData,
@@ -48,8 +48,6 @@ export class NativeRazorpayService {
     let orderId: string | undefined = undefined;
 
     try {
-      // Load the SDK only when its native module exists; web and Expo Go retain the modal fallback.
-      const { default: RazorpayCheckout } = await import("react-native-razorpay");
       // 1. Fetch Gateway Config
       const config = await RazorpayApiService.getConfig();
       if (config?.keyId) {
@@ -127,6 +125,11 @@ export class NativeRazorpayService {
     };
 
     try {
+      if (!this.isNativeSdkAvailable()) {
+        throw new Error('Native Razorpay SDK module is null in current runtime.');
+      }
+      // Load the SDK only when its native module exists; web and Expo Go retain the modal fallback.
+      const { default: RazorpayCheckout } = await import('react-native-razorpay');
       const data: RazorpaySuccessData = await RazorpayCheckout.open(sdkOptions);
 
       let verifiedResult: RazorpaySuccessResponse;
