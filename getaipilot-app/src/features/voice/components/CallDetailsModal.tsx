@@ -165,7 +165,7 @@ export const CallDetailsModal: React.FC<CallDetailsModalProps> = ({
               style={[styles.headerSubtitle, { color: colors.textSecondary }]}
               numberOfLines={1}
             >
-              {call.time || "Recent"} â€¢ Assistant: {" "}
+              {call.time || "Recent"} • Assistant: {" "}
               {call.assistant || "Voice Assistant"}
             </Text>
           </View>
@@ -240,7 +240,7 @@ export const CallDetailsModal: React.FC<CallDetailsModalProps> = ({
               style={[
                 styles.summaryInnerBox,
                 {
-                  backgroundColor: isDark ? "#141418" : "#FFFFFF",
+                  backgroundColor: isDark ? "#1C1A25" : "#FFFFFF",
                   borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
                 },
               ]}
@@ -248,7 +248,7 @@ export const CallDetailsModal: React.FC<CallDetailsModalProps> = ({
               <Text
                 style={[
                   styles.summaryBodyText,
-                  { color: isDark ? "#E9E6F2" : "#334155" },
+                  { color: isDark ? "#E9E6F2" : "#474454" },
                 ]}
               >
                 {call.summary || "Conversation completed and logged successfully."}
@@ -278,7 +278,7 @@ export const CallDetailsModal: React.FC<CallDetailsModalProps> = ({
               style={[
                 styles.transcriptContainer,
                 {
-                  backgroundColor: isDark ? "#121216" : "#F5F3FB",
+                  backgroundColor: isDark ? "#14131B" : "#F5F3FB",
                   borderColor: colors.border,
                 },
               ]}
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "flex-start",
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: Platform.OS === 'android' ? 38 : 14,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },

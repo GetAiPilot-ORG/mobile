@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 
 import {
@@ -16,7 +18,10 @@ import {
   DangerButton,
   SectionHeading,
   getAccountPalette,
+  safeHaptic,
 } from './AccountUIComponents';
+import { ContactSupportModal } from './ContactSupportModal';
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
 
 export interface OverviewTabProps {
   email: string;
@@ -65,11 +70,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   }, []);
 
   const togglePhoneReveal = () => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
+    safeHaptic.impact();
 
     if (isPhoneRevealed) {
       setIsPhoneRevealed(false);
@@ -87,9 +88,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     if (!text || text === 'Not provided') return;
     try {
       await Clipboard.setStringAsync(text);
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
+      safeHaptic.notification();
       onShowToast(`${label} copied to clipboard`);
     } catch {}
   };
@@ -102,6 +101,36 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     const end = trimmed.slice(-Math.min(4, Math.floor(trimmed.length * 0.3)));
     return `${start}•••• ${end}`;
   }, [phone]);
+
+  const [isContactSupportOpen, setIsContactSupportOpen] = useState(false);
+
+  const handleOpenPrivacy = async () => {
+    safeHaptic.impact();
+    const privacyUrl = 'https://www.getaipilot.in/privacy-policy';
+    try {
+      await WebBrowser.openBrowserAsync(privacyUrl);
+    } catch {
+      try {
+        await Linking.openURL(privacyUrl);
+      } catch {
+        onShowToast('Could not open privacy policy');
+      }
+    }
+  };
+
+  const handleOpenTerms = async () => {
+    safeHaptic.impact();
+    const termsUrl = 'https://www.getaipilot.in/terms-of-service';
+    try {
+      await WebBrowser.openBrowserAsync(termsUrl);
+    } catch {
+      try {
+        await Linking.openURL(termsUrl);
+      } catch {
+        onShowToast('Could not open terms of service');
+      }
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -267,7 +296,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconColor="#F59E0B"
           title="Plans & Subscriptions"
           subtitle="Manage active tier, AI quotas, and limits"
-          rightBadge={isActive ? (planLabel || 'Core') : 'Free'}
+          rightBadge={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
           onPress={() => router.push('/account/plans' as any)}
           isDark={isDark}
         />
@@ -354,11 +383,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 key={mode}
                 cssInterop={false}
                 onPress={() => {
-                  if (Platform.OS !== 'web') {
-                    try {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    } catch {}
-                  }
+                  safeHaptic.impact();
                   onSelectTheme(mode);
                 }}
                 accessibilityRole="button"
@@ -433,8 +458,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconBg={isDark ? 'rgba(6, 182, 212, 0.16)' : '#E0F2FE'}
           iconColor="#06B6D4"
           title="Contact Support"
-          subtitle="Get 24/7 priority help from human concierge"
-          onPress={() => onShowToast('Connecting you with support team...')}
+          subtitle="Direct phone, WhatsApp & email concierge"
+          onPress={() => setIsContactSupportOpen(true)}
           isDark={isDark}
         />
         <SettingsRowItem
@@ -442,8 +467,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconBg={isDark ? 'rgba(100, 116, 139, 0.16)' : '#F1F5F9'}
           iconColor="#64748B"
           title="Privacy & Data"
-          subtitle="Manage cloud telemetry, GDPR & terms"
-          onPress={() => onShowToast('Opening privacy controls...')}
+          subtitle="Manage cloud telemetry, GDPR & privacy policy"
+          onPress={handleOpenPrivacy}
           isDark={isDark}
           isLast
         />
@@ -466,7 +491,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <View style={styles.legalLinksRow}>
           <Pressable
             cssInterop={false}
-            onPress={() => onShowToast('Opening Terms of Service...')}
+            onPress={handleOpenTerms}
             accessibilityRole="link"
             accessibilityLabel="Terms of Service"
           >
@@ -477,7 +502,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <Text style={{ color: palette.border }}>•</Text>
           <Pressable
             cssInterop={false}
-            onPress={() => onShowToast('Opening Privacy Policy...')}
+            onPress={handleOpenPrivacy}
             accessibilityRole="link"
             accessibilityLabel="Privacy Policy"
           >
@@ -487,6 +512,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </Pressable>
         </View>
       </View>
+
+      {/* ─── 8. CONTACT SUPPORT MODAL WITH ACCORDIONS ──────────────────────── */}
+      <ContactSupportModal
+        visible={isContactSupportOpen}
+        onClose={() => setIsContactSupportOpen(false)}
+        isDark={isDark}
+        onShowToast={onShowToast}
+      />
     </View>
   );
 };
@@ -521,11 +554,7 @@ const SettingsRowItem: React.FC<{
     <Pressable
       cssInterop={false}
       onPress={() => {
-        if (Platform.OS !== 'web') {
-          try {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          } catch {}
-        }
+        safeHaptic.impact();
         onPress();
       }}
       accessibilityRole="button"
@@ -582,13 +611,13 @@ const SettingsRowItem: React.FC<{
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: HOME_SPACING.xs,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   infoLabelCol: {
     flex: 1,
@@ -599,7 +628,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   infoValueMain: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
@@ -608,9 +637,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   iconActionBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 34,
+    height: 34,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -618,50 +647,50 @@ const styles = StyleSheet.create({
   microBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    gap: 3.5,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: HOME_RADIUS.pill,
   },
   microBadgeText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '700',
-    color: '#16A34A',
+    color: '#10B981',
   },
   activeDotPulse: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   roleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 8,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   roleBadgeText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
   },
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 13,
     gap: 12,
     minHeight: 56, // Accessible 56px minimum height
   },
   squircleIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   navTitle: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
@@ -671,9 +700,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   rightBadgePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   rightBadgeText: {
@@ -690,31 +719,31 @@ const styles = StyleSheet.create({
   themeSegmentTrack: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
-    borderRadius: 10,
+    padding: 4,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
     marginBottom: 8,
-    gap: 2,
+    gap: 4,
   },
   themeSegmentBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: HOME_RADIUS.pill,
   },
   themeSegmentText: {
     fontSize: 12,
   },
   signOutWrapper: {
-    marginTop: 24, // 24px spacing above sign out button as requested
-    marginBottom: 16,
+    marginTop: HOME_SPACING.lg, // 24px spacing above sign out button
+    marginBottom: HOME_SPACING.md,
   },
   footerContainer: {
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 12,
+    paddingVertical: HOME_SPACING.md,
   },
   versionText: {
     fontSize: 12,
@@ -724,7 +753,7 @@ const styles = StyleSheet.create({
   legalLinksRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   legalLink: {
     fontSize: 12,

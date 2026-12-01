@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { getAccountPalette } from './AccountUIComponents';
+import { getAccountPalette, safeHaptic } from './AccountUIComponents';
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
 
 export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 
@@ -37,13 +38,10 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   isDark,
 }) => {
   const palette = getAccountPalette(isDark);
+  const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
 
   const handleSelectTab = (tabId: AccountTab) => {
-    if (Platform.OS !== 'web') {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
-    }
+    safeHaptic.impact();
     onChangeTab(tabId);
   };
 
@@ -53,8 +51,10 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
         style={[
           styles.tabsTrack,
           {
-            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderColor: palette.border,
+            backgroundColor: isDark ? 'rgba(22, 17, 44, 0.85)' : 'rgba(255, 255, 255, 0.9)',
+            borderColor: contrast.cardBorder,
+            shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
+            shadowOpacity: isDark ? 0.2 : 0.05,
           },
         ]}
       >
@@ -73,13 +73,13 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
                 {
                   backgroundColor: isActive
                     ? isDark
-                      ? 'rgba(185, 168, 255, 0.18)'
-                      : '#EEE8FF'
+                      ? 'rgba(168, 85, 247, 0.22)'
+                      : '#F3E8FF'
                     : 'transparent',
                   borderColor: isActive
                     ? isDark
-                      ? 'rgba(185, 168, 255, 0.28)'
-                      : 'rgba(112, 85, 232, 0.2)'
+                      ? 'rgba(192, 132, 252, 0.38)'
+                      : 'rgba(124, 58, 237, 0.25)'
                     : 'transparent',
                   opacity: pressed ? 0.75 : 1,
                 },
@@ -87,14 +87,14 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
             >
               <Ionicons
                 name={tab.icon}
-                size={13}
-                color={isActive ? palette.primary : palette.textSecondary}
+                size={14}
+                color={isActive ? (isDark ? '#C084FC' : '#7C3AED') : contrast.textSecondary}
               />
               <Text
                 style={[
                   styles.tabLabel,
                   {
-                    color: isActive ? palette.primary : palette.textSecondary,
+                    color: isActive ? (isDark ? '#FFFFFF' : '#7C3AED') : contrast.textSecondary,
                     fontWeight: isActive ? '700' : '500',
                   },
                 ]}
@@ -115,31 +115,34 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     width: '100%',
-    marginBottom: 16,
+    marginBottom: HOME_SPACING.md,
   },
   tabsTrack: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    padding: 3,
-    borderRadius: 14,
+    padding: 4,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
-    gap: 3,
+    gap: 4,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 10,
+    elevation: 2,
   },
   tabItem: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 2,
-    paddingVertical: 7,
-    borderRadius: 10,
-    minHeight: 34,
+    gap: 5,
+    paddingHorizontal: 4,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.pill,
+    minHeight: 38,
     borderWidth: 1,
   },
   tabLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     letterSpacing: -0.2,
   },
 });

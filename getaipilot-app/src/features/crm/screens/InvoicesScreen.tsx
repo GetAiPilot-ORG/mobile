@@ -13,7 +13,7 @@ const WEB_APP_URL = 'https://getaipilot.in';
 const STATUS_COLOR: Record<InvoiceStatus, { bg: string; text: string }> = {
   PAID: { bg: '#ECFDF5', text: '#10B981' },
   DUE: { bg: '#FEF3C7', text: '#F59E0B' },
-  PARTIALLY_PAID: { bg: '#EFF6FF', text: '#3B82F6' },
+  PARTIALLY_PAID: { bg: '#F3EFFE', text: '#6C55C5' },
   CANCELLED: { bg: '#FEF2F2', text: '#EF4444' },
 };
 
@@ -120,7 +120,7 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
           keyExtractor={(_, i) => String(i)}
           renderItem={({ item, index }) => (
             <Pressable
-              style={[s.filterChip, filter === item && s.filterChipActive, { backgroundColor: filter === item ? '#3B82F6' : card, borderColor: border }]}
+              style={[s.filterChip, filter === item && s.filterChipActive, { backgroundColor: filter === item ? '#6C55C5' : card, borderColor: filter === item ? '#6C55C5' : border }]}
               onPress={() => setFilter(item)}
             >
               <Text style={[s.filterChipText, { color: filter === item ? '#FFF' : sub }]}>{FILTER_LABELS[index]}</Text>
@@ -131,7 +131,7 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
       </View>
 
       {isLoading ? (
-        <View style={s.center}><ActivityIndicator color="#3B82F6" /></View>
+        <View style={s.center}><ActivityIndicator color={colors.primary} /></View>
       ) : invoices.length === 0 ? (
         <View style={s.center}>
           <Ionicons name="receipt-outline" size={48} color={sub} />
@@ -145,7 +145,15 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
           renderItem={renderInvoice}
           contentContainerStyle={s.list}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#3B82F6" />}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                void refetch();
+              }}
+              tintColor="#6C55C5"
+            />
+          }
         />
       )}
     </SafeAreaView>
@@ -157,7 +165,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 28, fontWeight: '500', letterSpacing: -0.5, lineHeight: 36 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#17171C', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   filterRow: { marginBottom: 12 },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1 },

@@ -33,6 +33,7 @@ import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { supabase } from "../../src/lib/supabase";
 import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
+import { useAuthStore } from "../../src/core/store/authStore";
 
 interface LoginDevice {
   sessionId: string;
@@ -69,12 +70,24 @@ export default function HomeScreen() {
   const { isOnline, networkChecked, refresh, isChecking } = useNetwork();
   const { expoPushToken, requestPermissions } = useNotifications();
 
+  const authStatus = useAuthStore((s) => s.authStatus);
+  const onboardingCompleted = useAuthStore((s) => s.onboardingCompleted);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (authStatus === 'unauthenticated') {
+        router.replace('/(auth)/login' as any);
+      } else if (authStatus === 'authenticated' && onboardingCompleted === false) {
+        router.replace('/onboarding' as any);
+      }
+    }, [authStatus, onboardingCompleted])
+  );
+
   useEffect(() => {
     if (Platform.OS === 'web') return;
     (async () => {
       try {
-        const token =
-          expoPushToken || (requestPermissions ? await requestPermissions() : null);
+        const token = expoPushToken || null;
         console.log(
           '[HomeScreen] Push Token:',
           token
@@ -176,6 +189,7 @@ export default function HomeScreen() {
         };
       }
     },
+    staleTime: 60_000,
   });
 
   const {
@@ -236,12 +250,6 @@ export default function HomeScreen() {
     }
     prevOnlineRef.current = isOnline;
   }, [isOnline, refetchDeviceSessions, refetchTelemetry]);
-
-  useFocusEffect(
-    useCallback(() => {
-      refetchTelemetry();
-    }, [refetchTelemetry])
-  );
 
   const triggerHaptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     if (Platform.OS !== "web") Haptics.impactAsync(style).catch(() => {});

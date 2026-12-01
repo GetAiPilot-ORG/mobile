@@ -17,10 +17,10 @@ export function PlannerScreen() {
   const [activeTab, setActiveTab] = useState<TabType>('birthdays');
 
   const bg = colors.background;
-  const card = colors.card;
+  const card = colors.surface;
   const text = colors.text;
   const sub = colors.textSecondary;
-  const border = colors.border;
+  const border = isDark ? '#2E2B3F' : '#E9E6F2';
 
   const { data: bdayData, isLoading: bdayLoading, refetch: refetchBday, isRefetching: bdayRefetching } = useQuery({
     queryKey: ['team-birthdays'],
@@ -139,45 +139,85 @@ export function PlannerScreen() {
       <View style={s.summaryRow}>
         {activeTab === 'birthdays' ? (
           <>
-            <View style={[s.summaryCard, { backgroundColor: '#FDF2F8', borderColor: '#FBCFE8' }]}>
+            <View
+              style={[
+                s.summaryCard,
+                {
+                  backgroundColor: isDark ? 'rgba(236, 72, 153, 0.12)' : '#FDF2F8',
+                  borderColor: isDark ? 'rgba(236, 72, 153, 0.28)' : '#FBCFE8',
+                },
+              ]}
+            >
               <Text style={[s.summaryValue, { color: '#EC4899' }]}>
                 {bdayData?.birthdays.filter(b => b.days_until === 0).length ?? 0}
               </Text>
-              <Text style={[s.summaryLabel, { color: '#BE185D' }]}>Today</Text>
+              <Text style={[s.summaryLabel, { color: isDark ? '#F472B6' : '#BE185D' }]}>Today</Text>
             </View>
-            <View style={[s.summaryCard, { backgroundColor: '#FFF7F0', borderColor: '#FED7AA' }]}>
+            <View
+              style={[
+                s.summaryCard,
+                {
+                  backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : '#FFF7F0',
+                  borderColor: isDark ? 'rgba(245, 158, 11, 0.28)' : '#FED7AA',
+                },
+              ]}
+            >
               <Text style={[s.summaryValue, { color: '#F59E0B' }]}>
                 {bdayData?.birthdays.filter(b => b.days_until <= 7 && b.days_until > 0).length ?? 0}
               </Text>
-              <Text style={[s.summaryLabel, { color: '#D97706' }]}>This Week</Text>
+              <Text style={[s.summaryLabel, { color: isDark ? '#FBBF24' : '#D97706' }]}>This Week</Text>
             </View>
-            <View style={[s.summaryCard, { backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' }]}>
+            <View
+              style={[
+                s.summaryCard,
+                {
+                  backgroundColor: isDark ? 'rgba(139, 92, 246, 0.14)' : '#F5F3FF',
+                  borderColor: isDark ? 'rgba(139, 92, 246, 0.3)' : '#DDD6FE',
+                },
+              ]}
+            >
               <Text style={[s.summaryValue, { color: '#8B5CF6' }]}>
                 {bdayData?.birthdays.length ?? 0}
               </Text>
-              <Text style={[s.summaryLabel, { color: '#7C3AED' }]}>Total</Text>
+              <Text style={[s.summaryLabel, { color: isDark ? '#C4B5FD' : '#6C55C5' }]}>Total</Text>
             </View>
           </>
         ) : (
           <>
-            <View style={[s.summaryCard, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
+            <View
+              style={[
+                s.summaryCard,
+                {
+                  backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : '#FFFBEB',
+                  borderColor: isDark ? 'rgba(245, 158, 11, 0.28)' : '#FDE68A',
+                },
+              ]}
+            >
               <Text style={[s.summaryValue, { color: '#F59E0B' }]}>
                 {holidayData?.holidays.filter(h => Math.ceil((new Date(h.holiday_date).getTime() - Date.now()) / 86400000) <= 7).length ?? 0}
               </Text>
-              <Text style={[s.summaryLabel, { color: '#D97706' }]}>This Week</Text>
+              <Text style={[s.summaryLabel, { color: isDark ? '#FBBF24' : '#D97706' }]}>This Week</Text>
             </View>
-            <View style={[s.summaryCard, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]}>
+            <View
+              style={[
+                s.summaryCard,
+                {
+                  backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                  borderColor: isDark ? 'rgba(16, 185, 129, 0.28)' : '#A7F3D0',
+                },
+              ]}
+            >
               <Text style={[s.summaryValue, { color: '#10B981' }]}>
                 {holidayData?.holidays.length ?? 0}
               </Text>
-              <Text style={[s.summaryLabel, { color: '#059669' }]}>Upcoming</Text>
+              <Text style={[s.summaryLabel, { color: isDark ? '#34D399' : '#059669' }]}>Upcoming</Text>
             </View>
           </>
         )}
       </View>
 
       {isLoading ? (
-        <View style={s.center}><ActivityIndicator color="#EC4899" /></View>
+        <View style={s.center}><ActivityIndicator color="#6C55C5" /></View>
       ) : data.length === 0 ? (
         <View style={s.center}>
           <Ionicons name={activeTab === 'birthdays' ? 'gift-outline' : 'sunny-outline'} size={48} color={sub} />
@@ -190,9 +230,17 @@ export function PlannerScreen() {
           data={data}
           keyExtractor={(item: any) => item.id}
           renderItem={activeTab === 'birthdays' ? renderBirthday : renderHoliday as any}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 100 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 110 }}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={onRefresh} tintColor="#EC4899" />}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                void onRefresh();
+              }}
+              tintColor="#6C55C5"
+            />
+          }
         />
       )}
     </SafeAreaView>
@@ -205,13 +253,13 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 13, marginTop: 2 },
   tabRow: { flexDirection: 'row', marginHorizontal: 16, borderRadius: 14, padding: 4, borderWidth: 1, marginBottom: 12 },
   tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: 10 },
-  tabBtnActive: { backgroundColor: '#EC4899' },
+  tabBtnActive: { backgroundColor: '#6C55C5' },
   tabBtnText: { fontSize: 14, fontWeight: '700' },
   summaryRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 12 },
-  summaryCard: { flex: 1, borderRadius: 24, borderWidth: 0, padding: 12, alignItems: 'center' },
+  summaryCard: { flex: 1, borderRadius: 20, borderWidth: 1, padding: 12, alignItems: 'center' },
   summaryValue: { fontSize: 24, fontWeight: '800' },
   summaryLabel: { fontSize: 11, marginTop: 2, fontWeight: '600' },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 0, padding: 14 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: 1, padding: 14 },
   dateBox: { width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   dateDay: { fontSize: 20, fontWeight: '800' },
   dateMonth: { fontSize: 10, fontWeight: '600', marginTop: -2 },

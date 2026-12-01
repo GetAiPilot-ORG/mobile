@@ -147,14 +147,16 @@ export const CampaignsScreen: React.FC = () => {
       contentContainerStyle={{
         paddingHorizontal: 20,
         paddingTop: 8,
-        paddingBottom: 110,
+        paddingBottom: 130,
         gap: 8,
         width: "100%",
       }}
       refreshControl={
         <RefreshControl
           refreshing={isRefetching}
-          onRefresh={refetch}
+          onRefresh={() => {
+            void refetch();
+          }}
           tintColor={isDark ? "#FFFFFF" : colors.primary}
         />
       }

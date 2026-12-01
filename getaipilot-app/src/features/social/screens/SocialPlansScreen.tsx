@@ -265,7 +265,7 @@ export const SocialPlansScreen: React.FC = () => {
   };
 
   return (
-    <AppScreen safeArea={false} backgroundColor={isDark ? '#000000' : '#F5F3FB'}>
+    <AppScreen safeArea={false} backgroundColor={isDark ? '#14131B' : '#F5F3FB'}>
       <AppTopBar
         title="SocialPilot Plans"
         // subtitle="Multi-Channel Quotas & Pricing"
@@ -289,15 +289,15 @@ export const SocialPlansScreen: React.FC = () => {
           <View style={styles.activeCardHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={styles.activeIconWrap}>
-                <Ionicons name="shield-checkmark" size={18} color="#ec4899" />
+                <Ionicons name="shield-checkmark" size={18} color="#6C55C5" />
               </View>
               <View>
                 <Text style={[styles.activeCardTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                   Active Plan: {currentPlanName}
                 </Text>
-                <Text style={[styles.activeCardSub, { color: isDark ? '#777383' : '#64748b' }]}>
+                <Text style={[styles.activeCardSub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   {subscription?.current_period_end
-                    ? `Renews ${new Date(subscription.current_period_end).toLocaleDateString()} · ${subscription.billing_interval?.toUpperCase() || 'QUARTERLY'}`
+                    ? `Renews ${new Date(subscription.current_period_end).toLocaleDateString()} � ${subscription.billing_interval?.toUpperCase() || 'QUARTERLY'}`
                     : 'Standard Free Workspace Quotas'}
                 </Text>
               </View>
@@ -311,14 +311,14 @@ export const SocialPlansScreen: React.FC = () => {
           {/* Quota Metrics Row */}
           <View style={styles.quotaPillsRow}>
             <View style={[styles.quotaPill, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}>
-              <Ionicons name="apps" size={12} color="#ec4899" />
+              <Ionicons name="apps" size={12} color="#6C55C5" />
               <Text style={[styles.quotaPillText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                 {limits.social_accounts} Channels
               </Text>
             </View>
 
             <View style={[styles.quotaPill, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]}>
-              <Ionicons name="calendar" size={12} color="#3b82f6" />
+              <Ionicons name="calendar" size={12} color="#6C55C5" />
               <Text style={[styles.quotaPillText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                 {limits.scheduled_queue >= 1000000 ? 'Unlimited' : `${limits.scheduled_queue}`} Queue
               </Text>
@@ -345,7 +345,7 @@ export const SocialPlansScreen: React.FC = () => {
           <Text style={[styles.sectionHeading, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             Choose Your Billing Interval
           </Text>
-          <Text style={[styles.sectionSub, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.sectionSub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Save up to 30% with annual & semi-annual commitments
           </Text>
         </View>
@@ -369,18 +369,18 @@ export const SocialPlansScreen: React.FC = () => {
                     styles.intervalChip,
                     {
                       backgroundColor: isSelected
-                        ? '#ec4899'
+                        ? '#6C55C5'
                         : isDark
                           ? '#252230'
                           : '#ffffff',
-                      borderColor: isSelected ? '#ec4899' : isDark ? '#334155' : '#E9E6F2',
+                      borderColor: isSelected ? '#6C55C5' : isDark ? '#2E2B3F' : '#E9E6F2',
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.intervalChipText,
-                      { color: isSelected ? '#ffffff' : isDark ? '#cbd5e1' : '#475569' },
+                      { color: isSelected ? '#ffffff' : isDark ? '#E9E6F2' : '#696575' },
                     ]}
                   >
                     {inv.label}
@@ -428,7 +428,7 @@ export const SocialPlansScreen: React.FC = () => {
                     borderColor: isCurrent
                       ? '#22c55e'
                       : plan.isPopular
-                        ? '#ec4899'
+                        ? '#6C55C5'
                         : isDark
                           ? '#252230'
                           : '#E9E6F2',
@@ -455,7 +455,7 @@ export const SocialPlansScreen: React.FC = () => {
                         </View>
                       )}
                     </View>
-                    <Text style={[styles.planTagline, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Text style={[styles.planTagline, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {plan.tagline}
                     </Text>
                   </View>
@@ -465,23 +465,23 @@ export const SocialPlansScreen: React.FC = () => {
                 <View style={styles.priceRow}>
                   {plan.id === 'free' ? (
                     <View style={styles.priceValueWrap}>
-                      <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>₹</Text>
+                      <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>?</Text>
                       <Text style={[styles.priceLarge, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>0</Text>
-                      <Text style={[styles.pricePeriod, { color: isDark ? '#777383' : '#64748b' }]}>/ month</Text>
+                      <Text style={[styles.pricePeriod, { color: isDark ? '#ACA6BB' : '#696575' }]}>/ month</Text>
                     </View>
                   ) : (
                     <View>
                       <View style={styles.priceValueWrap}>
-                        <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>₹</Text>
+                        <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>?</Text>
                         <Text style={[styles.priceLarge, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                           {Math.round(price)}
                         </Text>
-                        <Text style={[styles.pricePeriod, { color: isDark ? '#777383' : '#64748b' }]}>/ mo</Text>
+                        <Text style={[styles.pricePeriod, { color: isDark ? '#ACA6BB' : '#696575' }]}>/ mo</Text>
                         {hasDiscount && (
-                          <Text style={styles.originalPrice}>₹{originalPrice}</Text>
+                          <Text style={styles.originalPrice}>?{originalPrice}</Text>
                         )}
                       </View>
-                      <Text style={[styles.billingFrequency, { color: isDark ? '#777383' : '#64748b' }]}>
+                      <Text style={[styles.billingFrequency, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                         {selectedInterval === 'month'
                           ? 'Billed monthly'
                           : `Billed ${BILLING_INTERVALS.find(b => b.key === selectedInterval)?.label.toLowerCase()}`}
@@ -501,7 +501,7 @@ export const SocialPlansScreen: React.FC = () => {
                     onPress={() => handleSelectPlan(plan)}
                     style={[
                       styles.actionBtn,
-                      { backgroundColor: plan.id === 'sgrowth' ? '#8b5cf6' : '#ec4899' },
+                      { backgroundColor: plan.id === 'sgrowth' ? '#8b5cf6' : '#6C55C5' },
                     ]}
                   >
                     <Ionicons name="sparkles" size={15} color="#ffffff" />
@@ -514,13 +514,13 @@ export const SocialPlansScreen: React.FC = () => {
                 <View style={[styles.divider, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]} />
 
                 {/* Workspace Limits List */}
-                <Text style={[styles.specsTitle, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+                <Text style={[styles.specsTitle, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
                   INCLUDED CAPACITY & QUOTAS
                 </Text>
                 <View style={styles.specsList}>
                   <View style={styles.specItem}>
-                    <Ionicons name="apps-outline" size={14} color="#ec4899" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Ionicons name="apps-outline" size={14} color="#6C55C5" />
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Connected Channels:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -529,8 +529,8 @@ export const SocialPlansScreen: React.FC = () => {
                   </View>
 
                   <View style={styles.specItem}>
-                    <Ionicons name="calendar-outline" size={14} color="#3b82f6" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Ionicons name="calendar-outline" size={14} color="#6C55C5" />
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Scheduled Queue:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -540,7 +540,7 @@ export const SocialPlansScreen: React.FC = () => {
 
                   <View style={styles.specItem}>
                     <Ionicons name="chatbubbles-outline" size={14} color="#8b5cf6" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       AutoDM Automations:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -550,7 +550,7 @@ export const SocialPlansScreen: React.FC = () => {
 
                   <View style={styles.specItem}>
                     <Ionicons name="send-outline" size={14} color="#10b981" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Monthly AutoDM Replies:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -560,7 +560,7 @@ export const SocialPlansScreen: React.FC = () => {
 
                   <View style={styles.specItem}>
                     <Ionicons name="people-outline" size={14} color="#f59e0b" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Audience Contacts:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -570,7 +570,7 @@ export const SocialPlansScreen: React.FC = () => {
 
                   <View style={styles.specItem}>
                     <Ionicons name="time-outline" size={14} color="#06b6d4" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Analytics History:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -579,8 +579,8 @@ export const SocialPlansScreen: React.FC = () => {
                   </View>
 
                   <View style={styles.specItem}>
-                    <Ionicons name="person-circle-outline" size={14} color="#ec4899" />
-                    <Text style={[styles.specLabel, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Ionicons name="person-circle-outline" size={14} color="#6C55C5" />
+                    <Text style={[styles.specLabel, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Team Seats:
                     </Text>
                     <Text style={[styles.specVal, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
@@ -592,27 +592,27 @@ export const SocialPlansScreen: React.FC = () => {
                 <View style={[styles.divider, { backgroundColor: isDark ? '#252230' : '#F0EEF8' }]} />
 
                 {/* Features Checklist */}
-                <Text style={[styles.specsTitle, { color: isDark ? '#cbd5e1' : '#334155' }]}>
+                <Text style={[styles.specsTitle, { color: isDark ? '#E9E6F2' : '#2E2B3F' }]}>
                   FEATURES & WORKFLOWS
                 </Text>
                 <View style={styles.featuresList}>
                   <View style={styles.featureItem}>
                     <Ionicons name="checkmark-circle" size={15} color="#22c55e" />
-                    <Text style={[styles.featureText, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.featureText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Omnichannel Publishing (IG, YT, X, FB, LinkedIn, Pinterest)
                     </Text>
                   </View>
 
                   <View style={styles.featureItem}>
                     <Ionicons name="checkmark-circle" size={15} color="#22c55e" />
-                    <Text style={[styles.featureText, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.featureText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Reels & Shorts Automated Scheduling Engine
                     </Text>
                   </View>
 
                   <View style={styles.featureItem}>
                     <Ionicons name="checkmark-circle" size={15} color="#22c55e" />
-                    <Text style={[styles.featureText, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.featureText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       Keyword-Triggered AutoDM & Lead Capture
                     </Text>
                   </View>
@@ -621,15 +621,15 @@ export const SocialPlansScreen: React.FC = () => {
                     <Ionicons
                       name={plan.features.approval_workflow ? 'checkmark-circle' : 'close-circle'}
                       size={15}
-                      color={plan.features.approval_workflow ? '#22c55e' : isDark ? '#64748b' : '#777383'}
+                      color={plan.features.approval_workflow ? '#22c55e' : isDark ? '#696575' : '#ACA6BB'}
                     />
                     <Text
                       style={[
                         styles.featureText,
                         {
                           color: plan.features.approval_workflow
-                            ? isDark ? '#cbd5e1' : '#475569'
-                            : isDark ? '#64748b' : '#777383',
+                            ? isDark ? '#E9E6F2' : '#696575'
+                            : isDark ? '#696575' : '#ACA6BB',
                         },
                       ]}
                     >
@@ -641,15 +641,15 @@ export const SocialPlansScreen: React.FC = () => {
                     <Ionicons
                       name={plan.features.api ? 'checkmark-circle' : 'close-circle'}
                       size={15}
-                      color={plan.features.api ? '#22c55e' : isDark ? '#64748b' : '#777383'}
+                      color={plan.features.api ? '#22c55e' : isDark ? '#696575' : '#ACA6BB'}
                     />
                     <Text
                       style={[
                         styles.featureText,
                         {
                           color: plan.features.api
-                            ? isDark ? '#cbd5e1' : '#475569'
-                            : isDark ? '#64748b' : '#777383',
+                            ? isDark ? '#E9E6F2' : '#696575'
+                            : isDark ? '#696575' : '#ACA6BB',
                         },
                       ]}
                     >
@@ -661,9 +661,9 @@ export const SocialPlansScreen: React.FC = () => {
                     <Ionicons
                       name={plan.features.priority_support ? 'checkmark-circle' : 'checkmark-circle-outline'}
                       size={15}
-                      color={plan.features.priority_support ? '#22c55e' : '#3b82f6'}
+                      color={plan.features.priority_support ? '#22c55e' : '#6C55C5'}
                     />
-                    <Text style={[styles.featureText, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                    <Text style={[styles.featureText, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                       {plan.features.priority_support ? 'Priority 24/7 Support with SLA' : 'Standard Community Support'}
                     </Text>
                   </View>
@@ -683,7 +683,7 @@ export const SocialPlansScreen: React.FC = () => {
             <Text style={[styles.faqQuestion, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
               Can I upgrade or change billing cycles anytime?
             </Text>
-            <Text style={[styles.faqAnswer, { color: isDark ? '#777383' : '#64748b' }]}>
+            <Text style={[styles.faqAnswer, { color: isDark ? '#ACA6BB' : '#696575' }]}>
               Yes. You can switch between Monthly, Quarterly, and Annual plans at any moment. Your new quotas will be activated instantly on your account.
             </Text>
           </View>
@@ -692,7 +692,7 @@ export const SocialPlansScreen: React.FC = () => {
             <Text style={[styles.faqQuestion, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
               What happens if I reach my queue limit on Free?
             </Text>
-            <Text style={[styles.faqAnswer, { color: isDark ? '#777383' : '#64748b' }]}>
+            <Text style={[styles.faqAnswer, { color: isDark ? '#ACA6BB' : '#696575' }]}>
               On the Free plan, you can have up to 10 publications in your scheduled broadcast queue. Once a post is sent, you can schedule another, or upgrade to Starter/Growth for unlimited queue slots.
             </Text>
           </View>
@@ -701,7 +701,7 @@ export const SocialPlansScreen: React.FC = () => {
             <Text style={[styles.faqQuestion, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
               Are all social media channels supported?
             </Text>
-            <Text style={[styles.faqAnswer, { color: isDark ? '#777383' : '#64748b' }]}>
+            <Text style={[styles.faqAnswer, { color: isDark ? '#ACA6BB' : '#696575' }]}>
               SocialPilot connects with Instagram, Facebook, YouTube, LinkedIn, X (Twitter), and Pinterest, with cross-posting supported across all plans.
             </Text>
           </View>
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#ec4899',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -903,7 +903,7 @@ const styles = StyleSheet.create({
   originalPrice: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#777383',
+    color: '#ACA6BB',
     textDecorationLine: 'line-through',
     marginLeft: 8,
   },

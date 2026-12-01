@@ -95,15 +95,15 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
                 {/* Sub-badges: Followers & Follows */}
                 <View style={styles.metaBadgesRow}>
                   <View style={styles.metaBadge}>
-                    <Ionicons name="people-outline" size={11} color="#777383" />
+                    <Ionicons name="people-outline" size={11} color="#ACA6BB" />
                     <Text style={styles.metaBadgeText}>
                       {conversation.follower_count ?? 0} followers
                     </Text>
                   </View>
 
                   {conversation.is_business_follow_user && (
-                    <View style={[styles.metaBadge, { backgroundColor: 'rgba(225, 48, 108, 0.12)' }]}>
-                      <Text style={[styles.metaBadgeText, { color: '#e1306c' }]}>Follows you</Text>
+                    <View style={[styles.metaBadge, { backgroundColor: 'rgba(108, 85, 197, 0.12)' }]}>
+                      <Text style={[styles.metaBadgeText, { color: '#6C55C5' }]}>Follows you</Text>
                     </View>
                   )}
                 </View>
@@ -115,7 +115,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
                 <Ionicons name="logo-instagram" size={16} color="#e1306c" />
               </Pressable>
               <Pressable onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={isDark ? '#777383' : '#64748b'} />
+                <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
               </Pressable>
             </View>
           </View>
@@ -128,7 +128,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
                   styles.leadCard,
                   {
                     backgroundColor: isDark ? '#252230' : '#f0fdf4',
-                    borderColor: isDark ? '#334155' : '#86efac',
+                    borderColor: isDark ? '#2E2B3F' : '#86efac',
                   },
                 ]}
               >
@@ -147,8 +147,8 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
                       onPress={() => Linking.openURL(`mailto:${lead.email}`)}
                       style={styles.leadItemRow}
                     >
-                      <Ionicons name="mail" size={14} color="#3b82f6" />
-                      <Text style={[styles.leadValue, { color: isDark ? '#93c5fd' : '#1d4ed8' }]}>
+                      <Ionicons name="mail" size={14} color="#6C55C5" />
+                      <Text style={[styles.leadValue, { color: isDark ? '#B9A8FF' : '#6C55C5' }]}>
                         {lead.email}
                       </Text>
                     </Pressable>
@@ -171,7 +171,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
             {/* Conversation Messages Timeline */}
             <View style={styles.messagesSection}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={[styles.sectionTitle, { color: isDark ? '#cbd5e1' : '#475569' }]}>
+                <Text style={[styles.sectionTitle, { color: isDark ? '#E9E6F2' : '#696575' }]}>
                   Direct Messages History ({messages.length})
                 </Text>
                 {conversation.last_message_at && (
@@ -183,7 +183,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
 
               {messages.length === 0 ? (
                 <View style={styles.emptyMessages}>
-                  <Ionicons name="chatbubbles-outline" size={32} color="#777383" />
+                  <Ionicons name="chatbubbles-outline" size={32} color="#ACA6BB" />
                   <Text style={styles.emptyMessagesText}>No message history available.</Text>
                 </View>
               ) : (
@@ -223,7 +223,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
                             style={[
                               styles.messageTimestamp,
                               isInbound
-                                ? { color: isDark ? '#777383' : '#64748b' }
+                                ? { color: isDark ? '#ACA6BB' : '#696575' }
                                 : { color: 'rgba(255, 255, 255, 0.75)' },
                             ]}
                           >
@@ -273,13 +273,13 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
           <View style={styles.modalFooter}>
             <Pressable
               onPress={openInstagramProfile}
-              style={[styles.primaryActionBtn, { backgroundColor: '#e1306c' }]}
+              style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
             >
               <Ionicons name="logo-instagram" size={16} color="#ffffff" />
               <Text style={styles.primaryActionBtnText}>Open on Instagram</Text>
             </Pressable>
             <Pressable onPress={onClose} style={styles.dismissBtn}>
-              <Text style={[styles.dismissBtnText, { color: isDark ? '#777383' : '#64748b' }]}>
+              <Text style={[styles.dismissBtnText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                 Close
               </Text>
             </Pressable>
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#e1306c',
+    backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   usernameText: {
     fontSize: 12,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '600',
   },
   metaBadgesRow: {
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   },
   metaBadgeText: {
     fontSize: 10,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '600',
   },
   headerActions: {
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   igProfileBtn: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: 'rgba(225, 48, 108, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   closeBtn: {
     padding: 6,
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     fontWeight: '500', lineHeight: 24 },
   lastActiveText: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   emptyMessages: {
     paddingVertical: 32,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
   emptyMessagesText: {
     fontSize: 12,
-    color: '#777383',
+    color: '#ACA6BB',
   },
   messagesList: {
     gap: 10,
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   bubbleOutbound: {
-    backgroundColor: '#ec4899',
+    backgroundColor: '#6C55C5',
     borderBottomRightRadius: 4,
   },
   messageText: {
@@ -507,12 +507,12 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     fontWeight: '600',
   },
   metaVal: {
     fontSize: 11,
-    color: '#64748b',
+    color: '#696575',
     fontWeight: '700',
   },
   modalFooter: {
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 13,

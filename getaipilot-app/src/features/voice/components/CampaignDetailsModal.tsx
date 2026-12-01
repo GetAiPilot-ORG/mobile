@@ -8,6 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
 } from "react-native";
 import { useTheme, getColors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -99,7 +100,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
               {campaign.name}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {campaign.category || "Outreach"} â€¢ Created on{" "}
+              {campaign.category || "Outreach"} • Created on{" "}
               {campaign.created_at
                 ? new Date(campaign.created_at).toLocaleDateString()
                 : "Recent"}
@@ -115,7 +116,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
             <Ionicons
               name="close"
               size={20}
-              color={isDark ? "#FFFFFF" : "#000000"}
+              color={isDark ? "#F0EEF8" : "#202027"}
             />
           </Pressable>
         </View>
@@ -201,7 +202,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
                   <Ionicons
                     name="create-outline"
                     size={15}
-                    color={isDark ? "#FFFFFF" : "#000000"}
+                    color={isDark ? "#F0EEF8" : "#202027"}
                   />
                   <Text
                     style={[styles.lifecycleBtnText, isDark && styles.textDark]}
@@ -327,7 +328,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
 
             <View style={styles.configItem}>
               <View style={styles.configIconBox}>
-                <Ionicons name="keypad" size={16} color="#0A84FF" />
+                <Ionicons name="keypad" size={16} color="#8B5CF6" />
               </View>
               <View style={styles.configContent}>
                 <Text style={styles.metaLabel}>DEDICATED CALLER NUMBER</Text>
@@ -388,7 +389,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
                         {rc.customerNumber}
                       </Text>
                       <Text style={styles.recentCallMeta}>
-                        {rc.time || "Recent"} â€¢ Duration: {rc.duration || "0s"}
+                        {rc.time || "Recent"} • Duration: {rc.duration || "0s"}
                       </Text>
                     </View>
                     <Ionicons
@@ -433,7 +434,7 @@ function getStatusColor(status: string) {
     case "paused":
       return "#F59E0B";
     case "completed":
-      return "#0A84FF";
+      return "#8B5CF6";
     case "failed":
       return "#EF4444";
     default:
@@ -448,7 +449,7 @@ function getStatusBadgeStyle(status: string) {
     case "paused":
       return { backgroundColor: "rgba(245, 158, 11, 0.15)" };
     case "completed":
-      return { backgroundColor: "rgba(10, 132, 255, 0.15)" };
+      return { backgroundColor: "rgba(139, 92, 246, 0.15)" };
     case "failed":
       return { backgroundColor: "rgba(239, 68, 68, 0.15)" };
     default:
@@ -458,22 +459,22 @@ function getStatusBadgeStyle(status: string) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  containerLight: { backgroundColor: "#F7F7F8" },
-  containerDark: { backgroundColor: "#000000" },
+  containerLight: { backgroundColor: "#F5F3FB" },
+  containerDark: { backgroundColor: "#14131B" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: Platform.OS === 'android' ? 38 : 16,
     paddingBottom: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E5E5EA" },
-  headerDark: { backgroundColor: "#252230", borderBottomColor: "#3A3549" },
-  headerTitle: { fontSize: 28, fontWeight: '500', color: "#000000" , lineHeight: 36 , letterSpacing: -0.5 },
+  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E9E6F2" },
+  headerDark: { backgroundColor: "#252230", borderBottomColor: "#2E2B3F" },
+  headerTitle: { fontSize: 20, fontWeight: '700', lineHeight: 26, letterSpacing: -0.3 },
   headerSubtitle: { fontSize: 13, color: "#65656B", marginTop: 2 },
-  textDark: { color: "#F7F7F8" },
+  textDark: { color: "#F0EEF8" },
   closeBtn: {
     width: 32,
     height: 32,
@@ -481,8 +482,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  closeBtnLight: { backgroundColor: "#E5E5EA" },
-  closeBtnDark: { backgroundColor: "#3A3549" },
+  closeBtnLight: { backgroundColor: "#E9E6F2" },
+  closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
   card: { borderRadius: 24, padding: 16 , borderWidth: 0 , shadowOpacity: 0 },
@@ -525,11 +526,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F0EEF8",
   },
   iconBtnDark: {
-    backgroundColor: "#3A3549",
+    backgroundColor: "#2E2B3F",
   },
   divider: { height: 1, marginVertical: 12 },
-  dividerLight: { backgroundColor: "#E5E5EA" },
-  dividerDark: { backgroundColor: "#3A3549" },
+  dividerLight: { backgroundColor: "#E9E6F2" },
+  dividerDark: { backgroundColor: "#2E2B3F" },
   progressContainer: { gap: 6 },
   progressHeader: {
     flexDirection: "row",
@@ -538,8 +539,8 @@ const styles = StyleSheet.create({
   },
   progressPctText: { fontSize: 13, fontWeight: "700" },
   progressBarTrack: { height: 8, borderRadius: 4, overflow: "hidden" },
-  trackLight: { backgroundColor: "#E5E5EA" },
-  trackDark: { backgroundColor: "#3A3549" },
+  trackLight: { backgroundColor: "#E9E6F2" },
+  trackDark: { backgroundColor: "#2E2B3F" },
   progressBarFill: {
     height: "100%",
     backgroundColor: "#6D3CF5",

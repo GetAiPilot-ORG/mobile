@@ -448,7 +448,7 @@ export class HubAdapter {
   }
 
   /**
-   * Fetches full profile record bypassing RLS
+   * Fetches full profile record bypassing RLS, enriching phone from auth.users if missing
    */
   public static async getUserProfileDetails(userId: string) {
     const client = this.adminClient;
@@ -461,6 +461,23 @@ export class HubAdapter {
     if (error) {
       console.warn(`[HubAdapter] Failed to fetch full profile for ${userId}:`, error.message);
     }
+
+    if (profile && !profile.phone && !profile.mobile_number) {
+      try {
+        const { data: authData } = await client.auth.admin.getUserById(userId);
+        const authPhone = authData?.user?.phone || (authData?.user?.user_metadata?.phone as string | undefined);
+        if (authPhone) {
+          return {
+            ...profile,
+            phone: authPhone,
+            mobile_number: authPhone,
+          };
+        }
+      } catch (authErr: any) {
+        console.warn(`[HubAdapter] Failed to enrich auth phone for ${userId}:`, authErr?.message);
+      }
+    }
+
     return profile;
   }
 
@@ -537,11 +554,28 @@ export class HubAdapter {
 
 
 
-    const isAdmin = Boolean(profile?.is_admin || profile?.role === 'admin' || profile?.role === 'Admin');
+    const roleLower = (profile?.role || '').toLowerCase();
+    const isAdmin = Boolean(profile?.is_admin || roleLower === 'admin');
+    const isTester = roleLower === 'tester';
+
+    // 4. Check verified payment transactions with amount_paise > 0 (pricing check)
+    const { data: latestPaidPayment } = await client
+      .from('app_subscription_payments')
+      .select('id, amount_paise, payment_status, plan_id, plan_name, plan_label, charged_at, created_at, raw')
+      .eq('user_id', userId)
+      .gt('amount_paise', 0)
+      .in('payment_status', ['verified', 'captured', 'success', 'paid'])
+      .order('charged_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     return {
       sub,
       isAdmin,
+      isTester,
+      latestPaidPayment: latestPaidPayment || null,
+      role: profile?.role || null,
+      profileSubscription: profile?.subscription || null,
     };
   }
 

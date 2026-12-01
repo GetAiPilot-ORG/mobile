@@ -1,35 +1,35 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  Alert,
-} from 'react-native';
-import { useRouter } from 'expo-router';
+import { supabase } from '@/lib/supabase';
+import { getColors, useTheme } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors } from '@/theme';
-import { supabase } from '@/lib/supabase';
+import { CanvasFormInputs } from '../../src/components/qr-studio/CanvasFormInputs';
+import { CanvasGallery } from '../../src/components/qr-studio/CanvasGallery';
+import { CanvasPreview } from '../../src/components/qr-studio/CanvasPreview';
+import { CustomerReviewsList } from '../../src/components/qr-studio/CustomerReviewsList';
+import { SavedStandeesList } from '../../src/components/qr-studio/SavedStandeesList';
 import {
-  CanvasTemplateId,
+  CANVAS_TEMPLATES,
   CanvasConfig,
+  CanvasTemplateId,
+  DEFAULT_CANVAS_CONFIG,
   QRStyles,
   QRType,
-  CANVAS_TEMPLATES,
-  DEFAULT_CANVAS_CONFIG,
-  SavedQRCode,
   ReviewFeedback,
+  SavedQRCode,
 } from '../../src/components/qr-studio/types';
-import { CanvasGallery } from '../../src/components/qr-studio/CanvasGallery';
-import { CanvasFormInputs } from '../../src/components/qr-studio/CanvasFormInputs';
-import { CanvasPreview } from '../../src/components/qr-studio/CanvasPreview';
-import { SavedStandeesList } from '../../src/components/qr-studio/SavedStandeesList';
-import { CustomerReviewsList } from '../../src/components/qr-studio/CustomerReviewsList';
 
 const formatExternalUrl = (url: string) => {
   if (!url) return '';
@@ -80,7 +80,7 @@ export default function QRCodeGeneratorScreen() {
   const [reviewDesc, setReviewDesc] = useState('Please rate your experience with us today');
 
   // Email Mailto
-  const [emailTo, setEmailTo] = useState('support@getaipilot.in');
+  const [emailTo, setEmailTo] = useState('support@getaipilot.com');
   const [emailSubject, setEmailSubject] = useState('Inquiry from QR Standee');
   const [emailBody, setEmailBody] = useState('Hello, I would like to learn more about your services.');
 
@@ -573,15 +573,15 @@ export default function QRCodeGeneratorScreen() {
                               ? '#143126'
                               : '#ECFDF5'
                             : isDark
-                            ? '#201F2C'
-                            : '#F8FAFC',
+                              ? '#201F2C'
+                              : '#F8FAFC',
                           borderColor: isActive
                             ? '#0A4737'
                             : isPassed
-                            ? isDark
-                              ? '#1E3A2F'
-                              : '#A7F3D0'
-                            : colors.border,
+                              ? isDark
+                                ? '#1E3A2F'
+                                : '#A7F3D0'
+                              : colors.border,
                         },
                       ]}
                     >

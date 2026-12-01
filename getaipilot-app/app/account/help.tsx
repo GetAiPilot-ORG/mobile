@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
+import { getColors, useTheme } from '@/theme';
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Pressable,
   Alert,
   Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors } from '@/theme';
-import { Ionicons } from '@expo/vector-icons';
 
 interface FaqItem {
   category: 'general' | 'whatsapp' | 'telegram' | 'voice' | 'security';
@@ -84,16 +84,21 @@ export default function HelpCenterScreen() {
     setExpandedFaq(expandedFaq === idx ? null : idx);
   };
 
+  const handleOpenPhone = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Linking.openURL('tel:7777891004');
+  };
+
   const handleOpenWhatsApp = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Linking.openURL(
-      'https://wa.me/919876543210?text=Hello%20GetAIPilot%20Support%20Team%2C%20I%20need%20assistance.'
+      'https://wa.me/917777891004?text=Hello%20GetAIPilot%20Support%20Team%2C%20I%20need%20assistance.'
     );
   };
 
   const handleOpenEmail = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Linking.openURL('mailto:support@getaipilot.in?subject=GetAIPilot%20Support%20Inquiry');
+    Linking.openURL('mailto:support@getaipilot.com?subject=GetAIPilot%20Support%20Inquiry');
   };
 
   const handleOpenDocs = () => {
@@ -184,7 +189,7 @@ export default function HelpCenterScreen() {
                 Email Support
               </Text>
               <Text style={[styles.contactCardSub, { color: isDark ? '#777383' : '#3B82F6' }]}>
-                support@getaipilot.in
+                support@getaipilot.com
               </Text>
             </Pressable>
           </View>

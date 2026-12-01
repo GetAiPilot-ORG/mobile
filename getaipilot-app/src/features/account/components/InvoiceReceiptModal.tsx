@@ -13,6 +13,7 @@ import * as Clipboard from 'expo-clipboard';
 import {
   PrimaryButton,
   getAccountPalette,
+  safeHaptic,
 } from './AccountUIComponents';
 
 interface InvoiceReceiptModalProps {
@@ -34,7 +35,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
   const amountStr = `₹${((invoice.amount_paise || 0) / 100).toFixed(2)}`;
 
   const handleShare = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptic.impact();
     const receiptText = `GetAiPilot Invoice\nReceipt #: ${invoiceNo}\nPlan: ${invoice.plan_label || 'Subscription'}\nAmount: ${amountStr}\nStatus: ${invoice.payment_status || 'Paid'}`;
     await Clipboard.setStringAsync(receiptText);
     Alert.alert('Receipt Copied', 'Receipt details have been copied to your clipboard.');

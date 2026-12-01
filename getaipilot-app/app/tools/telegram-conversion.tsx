@@ -2058,9 +2058,9 @@ export default function TelegramConversionScreen() {
                   Last sync:{" "}
                   {acc.last_synced_at
                     ? new Date(acc.last_synced_at).toLocaleString("en-IN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
                     : "Not synced yet"}
                 </Text>
                 {acc.last_error_code ? (
@@ -2406,7 +2406,7 @@ export default function TelegramConversionScreen() {
                 <View style={styles.linkBtnGroup}>
                   <Pressable
                     style={styles.linkIconBtn}
-                    onPress={() => Linking.openURL(campaignUrl).catch(() => {})}
+                    onPress={() => Linking.openURL(campaignUrl).catch(() => { })}
                   >
                     <HugeiconsIcon
                       icon={ArrowUpRight01Icon}
@@ -2690,362 +2690,12 @@ export default function TelegramConversionScreen() {
             />
           }
         >
-        {/* Top Hero Banner */}
-        {/* Top Hero Banner - Graphical & Minimal Text */}
-        <View style={styles.heroCard}>
-          <View style={styles.heroTopRow}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <View style={styles.heroIconWrap}>
-                <HugeiconsIcon
-                  icon={TelegramIcon}
-                  size={20}
-                  color={isDark ? "#38BDF8" : "#0284C7"}
-                  strokeWidth={2}
-                />
-              </View>
-              <View>
-                <Text style={styles.heroTitle}>Telegram Conversions</Text>
-                <Text style={styles.heroSubtitle}>Track verified joins & ad spend ROI</Text>
-              </View>
-            </View>
-            <View style={styles.advancedBadge}>
-              <Text style={styles.advancedBadgeText}>PRO</Text>
-            </View>
-          </View>
-
-          {/* Graphic Feature Badges */}
-          <View style={styles.heroPillRow}>
-            <View style={styles.heroFeaturePill}>
-              <HugeiconsIcon
-                icon={Rocket01Icon}
-                size={11}
-                color={isDark ? "#38BDF8" : "#0284C7"}
-                strokeWidth={2}
-              />
-              <Text style={styles.heroFeaturePillText}>Auto-Track</Text>
-            </View>
-            <View style={styles.heroFeaturePill}>
-              <HugeiconsIcon
-                icon={ShieldCheckIcon}
-                size={11}
-                color="#059669"
-                strokeWidth={2}
-              />
-              <Text style={styles.heroFeaturePillText}>Verified Joins</Text>
-            </View>
-            <View style={styles.heroFeaturePill}>
-              <HugeiconsIcon
-                icon={Activity01Icon}
-                size={11}
-                color="#7C3AED"
-                strokeWidth={2}
-              />
-              <Text style={styles.heroFeaturePillText}>Real-Time ROI</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Segmented Tabs */}
-        <View style={styles.segmentRow}>
-          {(["setup", "analytics"] as const).map((tabKey) => {
-            const active = activeTab === tabKey;
-            return (
-              <Pressable
-                key={tabKey}
-                onPress={() => {
-                  soundService.play("click");
-                  setActiveTab(tabKey);
-                }}
-                style={[styles.segmentBtn, active && styles.segmentBtnActive]}
-              >
-                <HugeiconsIcon
-                  icon={tabKey === "setup" ? Layout01Icon : Activity01Icon}
-                  size={14}
-                  color={active ? colors.text : colors.textSecondary}
-                  strokeWidth={2}
-                />
-                <Text
-                  style={[
-                    styles.segmentBtnText,
-                    active && styles.segmentBtnTextActive,
-                    { marginLeft: 6 },
-                  ]}
-                >
-                  {tabKey === "setup" ? "Setup Wizard" : "Analytics"}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {errorMsg ? (
-          <View style={styles.errorBanner}>
-            <Text style={styles.errorText}>{errorMsg}</Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              {errorMsg.toLowerCase().includes("sign in") ? (
-                <Pressable
-                  onPress={async () => {
-                    await useAuthStore.getState().logout();
-                    router.replace("/(auth)/login" as any);
-                  }}
-                >
-                  <Text style={styles.errorRetry}>Sign In</Text>
-                </Pressable>
-              ) : null}
-              <Pressable onPress={() => void loadData(true)}>
-                <Text style={styles.errorRetry}>Retry</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-
-        {loading ? (
-          <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Loading...</Text>
-          </View>
-        ) : activeTab === "setup" ? (
-          <>
-            {/* ═══════════════════════════════════════════════════════════════════════
-                STEP PROGRESS TRACKER (Interactive 3-Step Wizard Flow)
-                ═══════════════════════════════════════════════════════════════════════ */}
-            <View style={styles.stepTrackerCard}>
-              <View style={styles.stepTrackerHeader}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <View style={styles.stepNumberBadge}>
-                    <Text style={styles.stepNumberBadgeText}>{setupStep}/3</Text>
-                  </View>
-                  <Text style={styles.stepTrackerMainTitle}>
-                    {setupStep === 1
-                      ? "Connect Channel"
-                      : setupStep === 2
-                        ? "Choose Destination"
-                        : "Launch Campaign"}
-                  </Text>
-                </View>
-
-                {/* Graphical mini progress dots */}
-                <View style={styles.stepDotsRow}>
-                  {[1, 2, 3].map((s) => (
-                    <View
-                      key={s}
-                      style={[
-                        styles.stepDot,
-                        setupStep === s
-                          ? styles.stepDotActive
-                          : setupStep > s
-                            ? styles.stepDotDone
-                            : styles.stepDotPending,
-                      ]}
-                    />
-                  ))}
-                </View>
-              </View>
-
-              <View style={styles.stepTrackerRow}>
-                {/* Step 1 Pill */}
-                <Pressable
-                  style={[
-                    styles.stepTabItem,
-                    setupStep === 1 && styles.stepTabItemActive,
-                  ]}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(1);
-                  }}
-                >
-                  <View
-                    style={[
-                      styles.stepCircle,
-                      step1Done && styles.stepCircleDone,
-                      setupStep === 1 && styles.stepCircleActive,
-                    ]}
-                  >
-                    {step1Done ? (
-                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
-                    ) : (
-                      <Text
-                        style={[
-                          styles.stepCircleNum,
-                          setupStep === 1 && styles.stepCircleNumActive,
-                        ]}
-                      >
-                        1
-                      </Text>
-                    )}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text
-                      style={[
-                        styles.stepItemTitle,
-                        setupStep === 1 && styles.stepItemTitleActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      Channel
-                    </Text>
-                    <Text
-                      style={[
-                        styles.stepItemSub,
-                        step1Done && styles.stepItemSubDone,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {step1Done ? "Connected" : "Step 1"}
-                    </Text>
-                  </View>
-                </Pressable>
-
-                <View
-                  style={[
-                    styles.stepDivider,
-                    (setupStep > 1 || step1Done) && styles.stepDividerActive,
-                  ]}
-                />
-
-                {/* Step 2 Pill */}
-                <Pressable
-                  style={[
-                    styles.stepTabItem,
-                    setupStep === 2 && styles.stepTabItemActive,
-                  ]}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(2);
-                  }}
-                >
-                  <View
-                    style={[
-                      styles.stepCircle,
-                      step2Done && styles.stepCircleDone,
-                      setupStep === 2 && styles.stepCircleActive,
-                    ]}
-                  >
-                    {step2Done ? (
-                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
-                    ) : (
-                      <Text
-                        style={[
-                          styles.stepCircleNum,
-                          setupStep === 2 && styles.stepCircleNumActive,
-                        ]}
-                      >
-                        2
-                      </Text>
-                    )}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text
-                      style={[
-                        styles.stepItemTitle,
-                        setupStep === 2 && styles.stepItemTitleActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      Website
-                    </Text>
-                    <Text
-                      style={[
-                        styles.stepItemSub,
-                        step2Done && styles.stepItemSubDone,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {step2Done ? "Verified" : "Step 2"}
-                    </Text>
-                  </View>
-                </Pressable>
-
-                <View
-                  style={[
-                    styles.stepDivider,
-                    (setupStep > 2 || step2Done) && styles.stepDividerActive,
-                  ]}
-                />
-
-                {/* Step 3 Pill */}
-                <Pressable
-                  style={[
-                    styles.stepTabItem,
-                    setupStep === 3 && styles.stepTabItemActive,
-                  ]}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(3);
-                  }}
-                >
-                  <View
-                    style={[
-                      styles.stepCircle,
-                      step3Done && styles.stepCircleDone,
-                      setupStep === 3 && styles.stepCircleActive,
-                    ]}
-                  >
-                    {step3Done ? (
-                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
-                    ) : (
-                      <Text
-                        style={[
-                          styles.stepCircleNum,
-                          setupStep === 3 && styles.stepCircleNumActive,
-                        ]}
-                      >
-                        3
-                      </Text>
-                    )}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text
-                      style={[
-                        styles.stepItemTitle,
-                        setupStep === 3 && styles.stepItemTitleActive,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      Campaign
-                    </Text>
-                    <Text
-                      style={[
-                        styles.stepItemSub,
-                        step3Done && styles.stepItemSubDone,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {step3Done ? "Active" : "Step 3"}
-                    </Text>
-                  </View>
-                </Pressable>
-              </View>
-            </View>
-
-            {/* ═══════════════════════════════════════════════════════════════════════
-                STEP 1: CONNECT TELEGRAM CHANNEL
-                ═══════════════════════════════════════════════════════════════════════ */}
-            {setupStep === 1 && (
-              <View style={styles.sectionCard}>
-              <View style={styles.stepHeaderRow}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepBadgeText}>STEP 1</Text>
-                </View>
-                {inventory.connections.length > 0 ? (
-                  <View style={styles.verifiedBadge}>
-                    <HugeiconsIcon
-                      icon={CheckmarkCircle01Icon}
-                      size={12}
-                      color="#047857"
-                      strokeWidth={2.2}
-                    />
-                    <Text style={styles.verifiedBadgeText}>Channel Connected</Text>
-                  </View>
-                ) : (
-                  <View style={styles.pendingBadge}>
-                    <Text style={styles.pendingBadgeText}>Action Required</Text>
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.sectionHeaderLeft}>
-                <View style={styles.stepIconWrap}>
+          {/* Top Hero Banner */}
+          {/* Top Hero Banner - Graphical & Minimal Text */}
+          <View style={styles.heroCard}>
+            <View style={styles.heroTopRow}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <View style={styles.heroIconWrap}>
                   <HugeiconsIcon
                     icon={TelegramIcon}
                     size={20}
@@ -3053,256 +2703,541 @@ export default function TelegramConversionScreen() {
                     strokeWidth={2}
                   />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>Connect Channel</Text>
-                  <Text style={styles.sectionDesc}>
-                    Link your Telegram account & target channel
-                  </Text>
+                <View>
+                  <Text style={styles.heroTitle}>Telegram Conversions</Text>
+                  <Text style={styles.heroSubtitle}>Track verified joins & ad spend ROI</Text>
                 </View>
               </View>
-
-              {/* Graphic Setup Pipeline */}
-              <View style={styles.pipelineBar}>
-                <View style={[styles.pipelineStep, inventory.telegram.identity ? styles.pipelineStepActive : null]}>
-                  <HugeiconsIcon
-                    icon={UserIcon}
-                    size={12}
-                    color={inventory.telegram.identity ? (isDark ? "#38BDF8" : "#0284C7") : colors.textSecondary}
-                    strokeWidth={2}
-                  />
-                  <Text style={[styles.pipelineStepText, inventory.telegram.identity ? styles.pipelineStepTextActive : null]}>
-                    Account
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 12, color: colors.textSecondary }}>›</Text>
-                <View style={[styles.pipelineStep, inventory.telegram.is_admin ? styles.pipelineStepActive : null]}>
-                  <HugeiconsIcon
-                    icon={ShieldCheckIcon}
-                    size={12}
-                    color={inventory.telegram.is_admin ? (isDark ? "#38BDF8" : "#0284C7") : colors.textSecondary}
-                    strokeWidth={2}
-                  />
-                  <Text style={[styles.pipelineStepText, inventory.telegram.is_admin ? styles.pipelineStepTextActive : null]}>
-                    Bot Admin
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 12, color: colors.textSecondary }}>›</Text>
-                <View style={[styles.pipelineStep, inventory.connections.length > 0 ? styles.pipelineStepActive : null]}>
-                  <HugeiconsIcon
-                    icon={Megaphone01Icon}
-                    size={12}
-                    color={inventory.connections.length > 0 ? (isDark ? "#38BDF8" : "#0284C7") : colors.textSecondary}
-                    strokeWidth={2}
-                  />
-                  <Text style={[styles.pipelineStepText, inventory.connections.length > 0 ? styles.pipelineStepTextActive : null]}>
-                    Channel
-                  </Text>
-                </View>
+              <View style={styles.advancedBadge}>
+                <Text style={styles.advancedBadgeText}>PRO</Text>
               </View>
+            </View>
 
-              {/* Telegram Account Identity Box */}
-              {inventory.telegram.identity ? (
-                <View style={styles.identityCard}>
-                  <View style={styles.titleBadgeRow}>
-                    <View style={styles.identityAvatarWrap}>
-                      <HugeiconsIcon icon={UserIcon} size={16} color={colors.primary} strokeWidth={2} />
+            {/* Graphic Feature Badges */}
+            <View style={styles.heroPillRow}>
+              <View style={styles.heroFeaturePill}>
+                <HugeiconsIcon
+                  icon={Rocket01Icon}
+                  size={11}
+                  color={isDark ? "#38BDF8" : "#0284C7"}
+                  strokeWidth={2}
+                />
+                <Text style={styles.heroFeaturePillText}>Auto-Track</Text>
+              </View>
+              <View style={styles.heroFeaturePill}>
+                <HugeiconsIcon
+                  icon={ShieldCheckIcon}
+                  size={11}
+                  color="#059669"
+                  strokeWidth={2}
+                />
+                <Text style={styles.heroFeaturePillText}>Verified Joins</Text>
+              </View>
+              <View style={styles.heroFeaturePill}>
+                <HugeiconsIcon
+                  icon={Activity01Icon}
+                  size={11}
+                  color="#7C3AED"
+                  strokeWidth={2}
+                />
+                <Text style={styles.heroFeaturePillText}>Real-Time ROI</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Segmented Tabs */}
+          <View style={styles.segmentRow}>
+            {(["setup", "analytics"] as const).map((tabKey) => {
+              const active = activeTab === tabKey;
+              return (
+                <Pressable
+                  key={tabKey}
+                  onPress={() => {
+                    soundService.play("click");
+                    setActiveTab(tabKey);
+                  }}
+                  style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                >
+                  <HugeiconsIcon
+                    icon={tabKey === "setup" ? Layout01Icon : Activity01Icon}
+                    size={14}
+                    color={active ? colors.text : colors.textSecondary}
+                    strokeWidth={2}
+                  />
+                  <Text
+                    style={[
+                      styles.segmentBtnText,
+                      active && styles.segmentBtnTextActive,
+                      { marginLeft: 6 },
+                    ]}
+                  >
+                    {tabKey === "setup" ? "Setup Wizard" : "Analytics"}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {errorMsg ? (
+            <View style={styles.errorBanner}>
+              <Text style={styles.errorText}>{errorMsg}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                {errorMsg.toLowerCase().includes("sign in") ? (
+                  <Pressable
+                    onPress={async () => {
+                      await useAuthStore.getState().logout();
+                      router.replace("/(auth)/login" as any);
+                    }}
+                  >
+                    <Text style={styles.errorRetry}>Sign In</Text>
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={() => void loadData(true)}>
+                  <Text style={styles.errorRetry}>Retry</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+
+          {loading ? (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={styles.loadingText}>Loading...</Text>
+            </View>
+          ) : activeTab === "setup" ? (
+            <>
+              {/* ═══════════════════════════════════════════════════════════════════════
+                STEP PROGRESS TRACKER (Interactive 3-Step Wizard Flow)
+                ═══════════════════════════════════════════════════════════════════════ */}
+              <View style={styles.stepTrackerCard}>
+                <View style={styles.stepTrackerHeader}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={styles.stepNumberBadge}>
+                      <Text style={styles.stepNumberBadgeText}>{setupStep}/3</Text>
                     </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.identityTitle} numberOfLines={1}>
-                        {inventory.telegram.identity.display_name}
-                      </Text>
-                      <View style={styles.verifiedChip}>
-                        <HugeiconsIcon icon={CheckmarkCircle01Icon} size={11} color="#059669" strokeWidth={2.2} />
-                        <Text style={styles.verifiedChipText}>Verified Account</Text>
-                      </View>
-                    </View>
-                    <Pressable
-                      style={styles.dangerBtnSmall}
-                      disabled={!!busyKey}
-                      onPress={handleDisconnectTelegramAccount}
-                    >
-                      <Text style={styles.dangerBtnSmallText}>Disconnect</Text>
-                    </Pressable>
+                    <Text style={styles.stepTrackerMainTitle}>
+                      {setupStep === 1
+                        ? "Connect Channel"
+                        : setupStep === 2
+                          ? "Choose Destination"
+                          : "Launch Campaign"}
+                    </Text>
+                  </View>
+
+                  {/* Graphical mini progress dots */}
+                  <View style={styles.stepDotsRow}>
+                    {[1, 2, 3].map((s) => (
+                      <View
+                        key={s}
+                        style={[
+                          styles.stepDot,
+                          setupStep === s
+                            ? styles.stepDotActive
+                            : setupStep > s
+                              ? styles.stepDotDone
+                              : styles.stepDotPending,
+                        ]}
+                      />
+                    ))}
                   </View>
                 </View>
-              ) : (
-                <View style={styles.formStack}>
-                  {!inventory.telegram.configured ? (
-                    <Text style={styles.warnText}>
-                      Platform tracking bot not configured yet.
-                    </Text>
-                  ) : null}
+
+                <View style={styles.stepTrackerRow}>
+                  {/* Step 1 Pill */}
                   <Pressable
                     style={[
-                      styles.primaryBtn,
-                      (!inventory.telegram.configured || busyKey === "tg-link") && {
-                        opacity: 0.6,
-                      },
+                      styles.stepTabItem,
+                      setupStep === 1 && styles.stepTabItemActive,
                     ]}
-                    disabled={!inventory.telegram.configured || !!busyKey}
-                    onPress={() => void handleLinkTelegramAccount()}
+                    onPress={() => {
+                      soundService.play("click");
+                      setSetupStep(1);
+                    }}
                   >
-                    {busyKey === "tg-link" ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={colors.primaryForeground}
-                      />
-                    ) : (
-                      <>
-                        <HugeiconsIcon
-                          icon={Link01Icon}
-                          size={16}
-                          color={colors.primaryForeground}
-                          strokeWidth={2}
-                        />
-                        <Text style={styles.primaryBtnText}>
-                          {activeLink
-                            ? "Create Fresh Verification Link"
-                            : "Link Telegram Admin Account"}
-                        </Text>
-                      </>
-                    )}
-                  </Pressable>
-                </View>
-              )}
-
-              {activeLink && (
-                <View style={styles.linkStepBox}>
-                  <Text style={styles.linkStepText}>
-                    {inventory.telegram.identity
-                      ? "Tap Choose my channel inside Telegram bot and grant Invite users permission."
-                      : "Press Start in Telegram bot, then return here to confirm your account."}
-                  </Text>
-                  <Pressable
-                    style={styles.ghostBtn}
-                    onPress={() => Linking.openURL(activeLink.url).catch(() => { })}
-                  >
-                    <Text style={styles.ghostBtnText}>
-                      Open @{inventory.telegram.bot_username}
-                    </Text>
-                    <HugeiconsIcon
-                      icon={ArrowUpRight01Icon}
-                      size={13}
-                      color={colors.text}
-                      strokeWidth={2}
-                    />
-                  </Pressable>
-                </View>
-              )}
-
-              {linkClaimed && (
-                <View style={styles.confirmCard}>
-                  <Text style={styles.confirmTitle}>
-                    Confirm this Telegram account
-                  </Text>
-                  <Text style={styles.identityMeta}>
-                    {inventory.telegram.link?.display_name} · ID{" "}
-                    {inventory.telegram.link?.claimed_user_id}
-                  </Text>
-                  <Pressable
-                    style={[styles.primaryBtn, { marginTop: 10 }]}
-                    disabled={!!busyKey}
-                    onPress={() => void handleConfirmTelegramAccount()}
-                  >
-                    <Text style={styles.primaryBtnText}>Confirm Account</Text>
-                  </Pressable>
-                </View>
-              )}
-
-              {/* Bot Mode Tabs with Graphics */}
-              <View style={[styles.segmentRow, { marginTop: 8 }]}>
-                {(["shared", "own"] as const).map((m) => (
-                  <Pressable
-                    key={m}
-                    onPress={() => setBotMode(m)}
-                    style={[
-                      styles.segmentBtn,
-                      botMode === m && styles.segmentBtnActive,
-                    ]}
-                  >
-                    <HugeiconsIcon
-                      icon={m === "shared" ? Rocket01Icon : ShieldCheckIcon}
-                      size={13}
-                      color={botMode === m ? (isDark ? "#38BDF8" : "#0284C7") : colors.textSecondary}
-                      strokeWidth={2}
-                    />
-                    <Text
+                    <View
                       style={[
-                        styles.segmentBtnText,
-                        botMode === m && styles.segmentBtnTextActive,
-                        { marginLeft: 5 },
+                        styles.stepCircle,
+                        step1Done && styles.stepCircleDone,
+                        setupStep === 1 && styles.stepCircleActive,
                       ]}
                     >
-                      {m === "shared" ? "Instant Shared Bot" : "Dedicated Bot"}
-                    </Text>
+                      {step1Done ? (
+                        <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
+                      ) : (
+                        <Text
+                          style={[
+                            styles.stepCircleNum,
+                            setupStep === 1 && styles.stepCircleNumActive,
+                          ]}
+                        >
+                          1
+                        </Text>
+                      )}
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text
+                        style={[
+                          styles.stepItemTitle,
+                          setupStep === 1 && styles.stepItemTitleActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Channel
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stepItemSub,
+                          step1Done && styles.stepItemSubDone,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {step1Done ? "Connected" : "Step 1"}
+                      </Text>
+                    </View>
                   </Pressable>
-                ))}
+
+                  <View
+                    style={[
+                      styles.stepDivider,
+                      (setupStep > 1 || step1Done) && styles.stepDividerActive,
+                    ]}
+                  />
+
+                  {/* Step 2 Pill */}
+                  <Pressable
+                    style={[
+                      styles.stepTabItem,
+                      setupStep === 2 && styles.stepTabItemActive,
+                    ]}
+                    onPress={() => {
+                      soundService.play("click");
+                      setSetupStep(2);
+                    }}
+                  >
+                    <View
+                      style={[
+                        styles.stepCircle,
+                        step2Done && styles.stepCircleDone,
+                        setupStep === 2 && styles.stepCircleActive,
+                      ]}
+                    >
+                      {step2Done ? (
+                        <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
+                      ) : (
+                        <Text
+                          style={[
+                            styles.stepCircleNum,
+                            setupStep === 2 && styles.stepCircleNumActive,
+                          ]}
+                        >
+                          2
+                        </Text>
+                      )}
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text
+                        style={[
+                          styles.stepItemTitle,
+                          setupStep === 2 && styles.stepItemTitleActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Website
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stepItemSub,
+                          step2Done && styles.stepItemSubDone,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {step2Done ? "Verified" : "Step 2"}
+                      </Text>
+                    </View>
+                  </Pressable>
+
+                  <View
+                    style={[
+                      styles.stepDivider,
+                      (setupStep > 2 || step2Done) && styles.stepDividerActive,
+                    ]}
+                  />
+
+                  {/* Step 3 Pill */}
+                  <Pressable
+                    style={[
+                      styles.stepTabItem,
+                      setupStep === 3 && styles.stepTabItemActive,
+                    ]}
+                    onPress={() => {
+                      soundService.play("click");
+                      setSetupStep(3);
+                    }}
+                  >
+                    <View
+                      style={[
+                        styles.stepCircle,
+                        step3Done && styles.stepCircleDone,
+                        setupStep === 3 && styles.stepCircleActive,
+                      ]}
+                    >
+                      {step3Done ? (
+                        <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>✓</Text>
+                      ) : (
+                        <Text
+                          style={[
+                            styles.stepCircleNum,
+                            setupStep === 3 && styles.stepCircleNumActive,
+                          ]}
+                        >
+                          3
+                        </Text>
+                      )}
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text
+                        style={[
+                          styles.stepItemTitle,
+                          setupStep === 3 && styles.stepItemTitleActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Campaign
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stepItemSub,
+                          step3Done && styles.stepItemSubDone,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {step3Done ? "Active" : "Step 3"}
+                      </Text>
+                    </View>
+                  </Pressable>
+                </View>
               </View>
 
-              {botMode === "shared" && inventory.telegram.identity ? (
-                <View style={styles.formStack}>
-                  <View style={styles.channelsBlock}>
-                    <View style={styles.sectionHeader}>
-                      <Text style={styles.inputLabel}>
-                        Available Channels ({availableChannels.length})
+              {/* ═══════════════════════════════════════════════════════════════════════
+                STEP 1: CONNECT TELEGRAM CHANNEL
+                ═══════════════════════════════════════════════════════════════════════ */}
+              {setupStep === 1 && (
+                <View style={styles.sectionCard}>
+                  <View style={styles.stepHeaderRow}>
+                    <View style={styles.stepBadge}>
+                      <Text style={styles.stepBadgeText}>STEP 1</Text>
+                    </View>
+                    {inventory.connections.length > 0 ? (
+                      <View style={styles.verifiedBadge}>
+                        <HugeiconsIcon
+                          icon={CheckmarkCircle01Icon}
+                          size={12}
+                          color="#047857"
+                          strokeWidth={2.2}
+                        />
+                        <Text style={styles.verifiedBadgeText}>Channel Connected</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.pendingBadge}>
+                        <Text style={styles.pendingBadgeText}>Action Required</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={styles.sectionHeaderLeft}>
+                    <View style={styles.stepIconWrap}>
+                      <HugeiconsIcon
+                        icon={TelegramIcon}
+                        size={20}
+                        color={isDark ? "#38BDF8" : "#0284C7"}
+                        strokeWidth={2}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.sectionTitle}>Connect Channel</Text>
+                      <Text style={styles.sectionDesc}>
+                        Link your Telegram account & target channel
                       </Text>
-                      <Pressable onPress={() => void loadData(false)}>
-                        <Text style={styles.errorRetry}>Refresh</Text>
+                    </View>
+                  </View>
+
+
+
+                  {/* Telegram Account Identity Box */}
+                  {inventory.telegram.identity ? (
+                    <View style={styles.identityCard}>
+                      <View style={styles.titleBadgeRow}>
+                        <View style={styles.identityAvatarWrap}>
+                          <HugeiconsIcon icon={UserIcon} size={16} color={colors.primary} strokeWidth={2} />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.identityTitle} numberOfLines={1}>
+                            {inventory.telegram.identity.display_name}
+                          </Text>
+                          <View style={styles.verifiedChip}>
+                            <HugeiconsIcon icon={CheckmarkCircle01Icon} size={11} color="#059669" strokeWidth={2.2} />
+                            <Text style={styles.verifiedChipText}>Verified Account</Text>
+                          </View>
+                        </View>
+                        <Pressable
+                          style={styles.dangerBtnSmall}
+                          disabled={!!busyKey}
+                          onPress={handleDisconnectTelegramAccount}
+                        >
+                          <Text style={styles.dangerBtnSmallText}>Disconnect</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={styles.formStack}>
+                      {!inventory.telegram.configured ? (
+                        <Text style={styles.warnText}>
+                          Platform tracking bot not configured yet.
+                        </Text>
+                      ) : null}
+                      <Pressable
+                        style={[
+                          styles.primaryBtn,
+                          (!inventory.telegram.configured || busyKey === "tg-link") && {
+                            opacity: 0.6,
+                          },
+                        ]}
+                        disabled={!inventory.telegram.configured || !!busyKey}
+                        onPress={() => void handleLinkTelegramAccount()}
+                      >
+                        {busyKey === "tg-link" ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={colors.primaryForeground}
+                          />
+                        ) : (
+                          <>
+                            <HugeiconsIcon
+                              icon={Link01Icon}
+                              size={16}
+                              color={colors.primaryForeground}
+                              strokeWidth={2}
+                            />
+                            <Text style={styles.primaryBtnText}>
+                              {activeLink
+                                ? "Create Fresh Verification Link"
+                                : "Link Telegram Admin Account"}
+                            </Text>
+                          </>
+                        )}
                       </Pressable>
                     </View>
+                  )}
 
-                    {availableChannels.length > 0 ? (
-                      <>
-                        <Pressable
-                          style={styles.dropdownTrigger}
-                          onPress={() => {
-                            soundService.play("click");
-                            setChannelSearch("");
-                            setChannelDropdownOpen(true);
-                          }}
+                  {activeLink && (
+                    <View style={styles.linkStepBox}>
+                      <Text style={styles.linkStepText}>
+                        {inventory.telegram.identity
+                          ? "Tap Choose my channel inside Telegram bot and grant Invite users permission."
+                          : "Press Start in Telegram bot, then return here to confirm your account."}
+                      </Text>
+                      <Pressable
+                        style={styles.ghostBtn}
+                        onPress={() => Linking.openURL(activeLink.url).catch(() => { })}
+                      >
+                        <Text style={styles.ghostBtnText}>
+                          Open @{inventory.telegram.bot_username}
+                        </Text>
+                        <HugeiconsIcon
+                          icon={ArrowUpRight01Icon}
+                          size={13}
+                          color={colors.text}
+                          strokeWidth={2}
+                        />
+                      </Pressable>
+                    </View>
+                  )}
+
+                  {linkClaimed && (
+                    <View style={styles.confirmCard}>
+                      <Text style={styles.confirmTitle}>
+                        Confirm this Telegram account
+                      </Text>
+                      <Text style={styles.identityMeta}>
+                        {inventory.telegram.link?.display_name} · ID{" "}
+                        {inventory.telegram.link?.claimed_user_id}
+                      </Text>
+                      <Pressable
+                        style={[styles.primaryBtn, { marginTop: 10 }]}
+                        disabled={!!busyKey}
+                        onPress={() => void handleConfirmTelegramAccount()}
+                      >
+                        <Text style={styles.primaryBtnText}>Confirm Account</Text>
+                      </Pressable>
+                    </View>
+                  )}
+
+                  {/* Bot Mode Tabs with Graphics */}
+                  <View style={[styles.segmentRow, { marginTop: 8 }]}>
+                    {(["shared", "own"] as const).map((m) => (
+                      <Pressable
+                        key={m}
+                        onPress={() => setBotMode(m)}
+                        style={[
+                          styles.segmentBtn,
+                          botMode === m && styles.segmentBtnActive,
+                        ]}
+                      >
+                        <HugeiconsIcon
+                          icon={m === "shared" ? Rocket01Icon : ShieldCheckIcon}
+                          size={13}
+                          color={botMode === m ? (isDark ? "#38BDF8" : "#0284C7") : colors.textSecondary}
+                          strokeWidth={2}
+                        />
+                        <Text
+                          style={[
+                            styles.segmentBtnText,
+                            botMode === m && styles.segmentBtnTextActive,
+                            { marginLeft: 5 },
+                          ]}
                         >
-                          <View style={styles.dropdownIconBox}>
-                            <HugeiconsIcon icon={TelegramIcon} size={15} color={colors.primary} strokeWidth={2} />
-                          </View>
-                          <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text style={styles.dropdownLabel}>
-                              Telegram Channel
-                            </Text>
-                            <Text style={styles.dropdownValue} numberOfLines={1}>
-                              {selectedAvailableChannel
-                                ? selectedAvailableChannel.title
-                                : "Choose a channel..."}
-                            </Text>
-                          </View>
-                          {selectedAvailableChannel?.connection_id ? (
-                            <View style={styles.verifiedBadge}>
-                              <HugeiconsIcon
-                                icon={CheckmarkCircle01Icon}
-                                size={12}
-                                color="#047857"
-                                strokeWidth={2.2}
-                              />
-                              <Text style={styles.verifiedBadgeText}>
-                                Connected
-                              </Text>
-                            </View>
-                          ) : (
-                            <View style={styles.unverifiedBadge}>
-                              <Text style={styles.unverifiedBadgeText}>
-                                Not connected
-                              </Text>
-                            </View>
-                          )}
-                          <Text style={styles.dropdownChevron}>▾</Text>
-                        </Pressable>
+                          {m === "shared" ? "Instant Shared Bot" : "Dedicated Bot"}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
 
-                        {selectedAvailableChannel ? (
-                          <View style={styles.itemCard}>
-                            <View style={styles.titleBadgeRow}>
-                              <Text style={styles.itemTitle} numberOfLines={1}>
-                                {selectedAvailableChannel.title}
-                              </Text>
-                              {selectedAvailableChannel.connection_id ? (
+                  {botMode === "shared" && inventory.telegram.identity ? (
+                    <View style={styles.formStack}>
+                      <View style={styles.channelsBlock}>
+                        <View style={styles.sectionHeader}>
+                          <Text style={styles.inputLabel}>
+                            Available Channels ({availableChannels.length})
+                          </Text>
+                          <Pressable onPress={() => void loadData(false)}>
+                            <Text style={styles.errorRetry}>Refresh</Text>
+                          </Pressable>
+                        </View>
+
+                        {availableChannels.length > 0 ? (
+                          <>
+                            <Pressable
+                              style={styles.dropdownTrigger}
+                              onPress={() => {
+                                soundService.play("click");
+                                setChannelSearch("");
+                                setChannelDropdownOpen(true);
+                              }}
+                            >
+                              <View style={styles.dropdownIconBox}>
+                                <HugeiconsIcon icon={TelegramIcon} size={15} color={colors.primary} strokeWidth={2} />
+                              </View>
+                              <View style={{ flex: 1, minWidth: 0 }}>
+                                <Text style={styles.dropdownLabel}>
+                                  Telegram Channel
+                                </Text>
+                                <Text style={styles.dropdownValue} numberOfLines={1}>
+                                  {selectedAvailableChannel
+                                    ? selectedAvailableChannel.title
+                                    : "Choose a channel..."}
+                                </Text>
+                              </View>
+                              {selectedAvailableChannel?.connection_id ? (
                                 <View style={styles.verifiedBadge}>
                                   <HugeiconsIcon
                                     icon={CheckmarkCircle01Icon}
@@ -3311,8 +3246,7 @@ export default function TelegramConversionScreen() {
                                     strokeWidth={2.2}
                                   />
                                   <Text style={styles.verifiedBadgeText}>
-                                    {selectedAvailableChannel.connection_status ||
-                                      "Connected"}
+                                    Connected
                                   </Text>
                                 </View>
                               ) : (
@@ -3322,826 +3256,600 @@ export default function TelegramConversionScreen() {
                                   </Text>
                                 </View>
                               )}
-                            </View>
-                            <Text style={styles.itemMeta} numberOfLines={1}>
-                              {selectedAvailableChannel.username
-                                ? `@${selectedAvailableChannel.username.replace(/^@/, "")} · `
-                                : ""}
-                              ID: {selectedAvailableChannel.chat_id}
-                            </Text>
-                            {!selectedAvailableChannel.connection_id &&
-                              inventory.telegram.bot_username ? (
-                              <Text style={styles.itemMeta}>
-                                Make @{inventory.telegram.bot_username} admin with
-                                Invite users permission, then tap Connect Channel.
-                              </Text>
-                            ) : null}
-                            <View style={styles.itemActions}>
-                              {selectedAvailableChannel.connection_id ? (
-                                <Pressable
-                                  style={styles.outlineBtnSmall}
-                                  onPress={() => {
-                                    setSelectedConnectionId(
-                                      selectedAvailableChannel.connection_id!,
-                                    );
-                                    showNotice(
-                                      "Channel Selected",
-                                      `${selectedAvailableChannel.title} selected for campaign creation in Step 3.`,
-                                    );
-                                  }}
-                                >
-                                  <Text style={styles.outlineBtnSmallText}>
-                                    Use in Campaign
+                              <Text style={styles.dropdownChevron}>▾</Text>
+                            </Pressable>
+
+                            {selectedAvailableChannel ? (
+                              <View style={styles.itemCard}>
+                                <View style={styles.titleBadgeRow}>
+                                  <Text style={styles.itemTitle} numberOfLines={1}>
+                                    {selectedAvailableChannel.title}
                                   </Text>
-                                </Pressable>
-                              ) : (
-                                <Pressable
-                                  style={[
-                                    styles.primaryBtnSmall,
-                                    busyKey ===
-                                    `ch-${selectedAvailableChannel.chat_id}` && {
-                                      opacity: 0.7,
-                                    },
-                                  ]}
-                                  disabled={!!busyKey}
-                                  onPress={() =>
-                                    void runAction(
-                                      `ch-${selectedAvailableChannel.chat_id}`,
-                                      "connect_shared",
-                                      {
-                                        chat_id:
-                                          selectedAvailableChannel.chat_id,
-                                      },
-                                      "Channel Connected",
-                                      `${selectedAvailableChannel.title} is now connected.`,
-                                    ).then((saved) => {
-                                      if (saved?.id) {
-                                        setSelectedConnectionId(saved.id);
-                                      }
-                                    })
-                                  }
-                                >
-                                  <Text style={styles.primaryBtnSmallText}>
-                                    Connect Channel
-                                  </Text>
-                                </Pressable>
-                              )}
-                            </View>
-                          </View>
-                        ) : null}
-                      </>
-                    ) : (
-                      <View style={styles.emptyGraphicBox}>
-                        <HugeiconsIcon icon={Megaphone01Icon} size={24} color={colors.primary} strokeWidth={1.8} />
-                        <Text style={styles.emptyGraphicTitle}>No Synced Channels</Text>
-                        <Text style={styles.emptyGraphicSub}>Select a channel via Telegram or add manually</Text>
-                      </View>
-                    )}
-                  </View>
-
-                  <Pressable
-                    style={styles.secondaryBtn}
-                    disabled={!inventory.telegram.configured || !!busyKey}
-                    onPress={() => void handleOpenChannelPicker()}
-                  >
-                    <Text style={styles.secondaryBtnText}>
-                      Choose Channel in Telegram
-                    </Text>
-                  </Pressable>
-
-                  {/* Accordion for Manual Channel Entry */}
-                  <View style={styles.accordionWrap}>
-                    <Pressable
-                      style={styles.accordionHeader}
-                      onPress={() => {
-                        soundService.play("click");
-                        setManualAccordionOpen((prev) => !prev);
-                      }}
-                    >
-                      <View style={styles.accordionHeaderLeft}>
-                        <View style={styles.accordionIconBox}>
-                          <HugeiconsIcon
-                            icon={Edit02Icon}
-                            size={15}
-                            color={colors.primary}
-                            strokeWidth={2}
-                          />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.accordionTitle}>
-                            Enter Channel Manually
-                          </Text>
-                          <Text style={styles.accordionSubtitle}>
-                            Add via @username or Chat ID if not listed
-                          </Text>
-                        </View>
-                      </View>
-                      <View style={styles.accordionChevronBox}>
-                        <Text style={{ fontSize: 13, fontWeight: "700", color: colors.textSecondary }}>
-                          {manualAccordionOpen ? "▴" : "▾"}
-                        </Text>
-                      </View>
-                    </Pressable>
-
-                    {manualAccordionOpen && (
-                      <View style={styles.accordionBody}>
-                        <Text style={styles.accordionDesc}>
-                          Make sure @{inventory.telegram.bot_username || "the tracking bot"} is added as an admin with Invite users permission in your channel, then enter your channel username or chat ID below.
-                        </Text>
-
-                        <Text style={styles.inputLabel}>
-                          Channel Username or Chat ID
-                        </Text>
-                        <TextInput
-                          value={manualChannel}
-                          onChangeText={setManualChannel}
-                          placeholder="@yourchannel or -1001234567890"
-                          placeholderTextColor={colors.inputPlaceholder}
-                          autoCapitalize="none"
-                          style={styles.input}
-                        />
-                        <Pressable
-                          style={[
-                            styles.outlineBtn,
-                            (!manualChannel.trim() || !!busyKey) && { opacity: 0.6 },
-                          ]}
-                          disabled={!manualChannel.trim() || !!busyKey}
-                          onPress={() => void handleConnectManualChannel()}
-                        >
-                          {busyKey === "tg-bind" ? (
-                            <ActivityIndicator size="small" color={colors.primary} />
-                          ) : (
-                            <Text style={styles.outlineBtnText}>
-                              Verify & Connect Channel
-                            </Text>
-                          )}
-                        </Pressable>
-                      </View>
-                    )}
-                  </View>
-                </View>
-              ) : null}
-
-              {botMode === "own" ? (
-                <View style={styles.formStack}>
-                  <Text style={styles.inputLabel}>Dedicated Bot Token</Text>
-                  <TextInput
-                    value={ownBotToken}
-                    onChangeText={setOwnBotToken}
-                    placeholder="123456:ABC-DEF..."
-                    placeholderTextColor={colors.inputPlaceholder}
-                    secureTextEntry
-                    autoCapitalize="none"
-                    style={styles.input}
-                  />
-                  <Text style={styles.inputLabel}>Channel Username or ID</Text>
-                  <TextInput
-                    value={ownChatId}
-                    onChangeText={setOwnChatId}
-                    placeholder="@yourchannel or -100..."
-                    placeholderTextColor={colors.inputPlaceholder}
-                    autoCapitalize="none"
-                    style={styles.input}
-                  />
-                  <Pressable
-                    style={[
-                      styles.primaryBtn,
-                      (!inventory.telegram.identity || !!busyKey) && {
-                        opacity: 0.6,
-                      },
-                    ]}
-                    disabled={!inventory.telegram.identity || !!busyKey}
-                    onPress={() => void handleConnectOwnBot()}
-                  >
-                    <Text style={styles.primaryBtnText}>
-                      Verify & Connect Own Bot
-                    </Text>
-                  </Pressable>
-                </View>
-              ) : null}
-
-              {/* Connected Channels List */}
-              {inventory.connections.length > 0 && (
-                <View style={[styles.listStack, { marginTop: 12 }]}>
-                  <Text style={styles.subHeading}>Connected Channels</Text>
-                  {inventory.connections.map((conn) => (
-                    <View key={conn.id} style={styles.itemCard}>
-                      <View style={styles.titleBadgeRow}>
-                        <Text style={styles.itemTitle} numberOfLines={1}>
-                          {conn.title}
-                        </Text>
-                        <View
-                          style={
-                            conn.status === "healthy"
-                              ? styles.verifiedBadge
-                              : styles.pendingBadge
-                          }
-                        >
-                          <Text
-                            style={
-                              conn.status === "healthy"
-                                ? styles.verifiedBadgeText
-                                : styles.pendingBadgeText
-                            }
-                          >
-                            {conn.status}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text style={styles.itemMeta}>
-                        @{conn.bot_username} ·{" "}
-                        {conn.bot_mode === "shared"
-                          ? "GetAiPilot bot"
-                          : "Own bot"}
-                      </Text>
-                      <View style={styles.itemActions}>
-                        <Pressable
-                          style={styles.ghostBtn}
-                          disabled={!!busyKey}
-                          onPress={() =>
-                            void runAction(
-                              `health-${conn.id}`,
-                              "health",
-                              { id: conn.id },
-                              "Connection Check",
-                            )
-                          }
-                        >
-                          <Text style={styles.ghostBtnText}>Check Health</Text>
-                        </Pressable>
-                        <Pressable
-                          style={styles.dangerBtnSmall}
-                          disabled={!!busyKey}
-                          onPress={() =>
-                            handleDisconnectConnection(conn.id, conn.title)
-                          }
-                        >
-                          <Text style={styles.dangerBtnSmallText}>
-                            Disconnect
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              )}
-
-              {/* Step 1 Completion Feedback */}
-              {inventory.connections.length > 0 ? (
-                <View style={styles.completionBanner}>
-                  <HugeiconsIcon
-                    icon={CheckmarkCircle01Icon}
-                    size={16}
-                    color="#047857"
-                    strokeWidth={2.2}
-                  />
-                  <Text style={styles.completionBannerText}>
-                    Connected: {inventory.connections[0].title}
-                  </Text>
-                </View>
-              ) : null}
-
-              <View style={styles.wizardActionBox}>
-                <Pressable
-                  style={styles.wizardNextBtn}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(2);
-                  }}
-                >
-                  <Text style={styles.wizardNextBtnText}>
-                    Next: Choose Destination
-                  </Text>
-                  <HugeiconsIcon
-                    icon={ArrowRight01Icon}
-                    size={17}
-                    color="#FFFFFF"
-                    strokeWidth={2.4}
-                  />
-                </Pressable>
-              </View>
-            </View>
-          )}
-
-            {/* ═══════════════════════════════════════════════════════════════════════
-                STEP 2: CONNECT WEBSITE / LANDING PAGE (INTERNAL vs EXTERNAL)
-                ═══════════════════════════════════════════════════════════════════════ */}
-            {setupStep === 2 && (
-              <View style={styles.sectionCard}>
-              <View style={styles.stepHeaderRow}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepBadgeText}>STEP 2</Text>
-                </View>
-                {verifiedSites.length > 0 ? (
-                  <View style={styles.verifiedBadge}>
-                    <HugeiconsIcon
-                      icon={CheckmarkCircle01Icon}
-                      size={12}
-                      color="#047857"
-                      strokeWidth={2.2}
-                    />
-                    <Text style={styles.verifiedBadgeText}>Website Verified</Text>
-                  </View>
-                ) : (
-                  <View style={styles.pendingBadge}>
-                    <Text style={styles.pendingBadgeText}>Action Required</Text>
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.sectionHeaderLeft}>
-                <View style={styles.stepIconWrap}>
-                  <HugeiconsIcon
-                    icon={BrowserIcon}
-                    size={20}
-                    color={colors.primary}
-                    strokeWidth={2}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>Destination Page</Text>
-                  <Text style={styles.sectionDesc}>
-                    Select where incoming traffic lands
-                  </Text>
-                </View>
-              </View>
-
-              {/* TWO TYPES SELECTOR CARDS: INTERNAL vs EXTERNAL */}
-              <View style={styles.typeSelectorGrid}>
-                {/* Internal Option */}
-                <Pressable
-                  style={[
-                    styles.typeCard,
-                    websiteType === "internal" && styles.typeCardActive,
-                  ]}
-                  onPress={() => {
-                    soundService.play("click");
-                    setWebsiteType("internal");
-                  }}
-                >
-                  <View style={styles.typeCardTop}>
-                    <View
-                      style={[
-                        styles.typeIconBox,
-                        websiteType === "internal" && styles.typeIconBoxActive,
-                      ]}
-                    >
-                      <HugeiconsIcon
-                        icon={Rocket01Icon}
-                        size={18}
-                        color={websiteType === "internal" ? colors.primary : colors.textSecondary}
-                        strokeWidth={2}
-                      />
-                    </View>
-                    <View style={styles.typeTagInternal}>
-                      <Text style={styles.typeTagInternalText}>Instant</Text>
-                    </View>
-                  </View>
-                  <Text
-                    style={[
-                      styles.typeCardTitle,
-                      websiteType === "internal" && styles.typeCardTitleActive,
-                    ]}
-                  >
-                    Internal Funnel
-                  </Text>
-                  <Text style={styles.typeCardDesc}>
-                    GetAiPilot Funnels & Bio Pages.
-                  </Text>
-                  <View style={styles.featurePillRow}>
-                    <View style={styles.microPill}>
-                      <HugeiconsIcon icon={Rocket01Icon} size={9} color="#059669" strokeWidth={2} />
-                      <Text style={styles.microPillText}>Zero DNS</Text>
-                    </View>
-                    <View style={styles.microPill}>
-                      <HugeiconsIcon icon={CheckmarkCircle01Icon} size={9} color="#059669" strokeWidth={2} />
-                      <Text style={styles.microPillText}>Auto-Track</Text>
-                    </View>
-                  </View>
-                  <View style={styles.typeRadioRow}>
-                    <View
-                      style={[
-                        styles.typeRadioCircle,
-                        websiteType === "internal" && styles.typeRadioCircleActive,
-                      ]}
-                    >
-                      {websiteType === "internal" && <View style={styles.typeRadioDot} />}
-                    </View>
-                    <Text
-                      style={[
-                        styles.typeRadioText,
-                        websiteType === "internal" && styles.typeRadioTextActive,
-                      ]}
-                    >
-                      {templates.length > 0 ? `${templates.length} Available` : "Create Template"}
-                    </Text>
-                  </View>
-                </Pressable>
-
-                {/* External Option */}
-                <Pressable
-                  style={[
-                    styles.typeCard,
-                    websiteType === "external" && styles.typeCardActive,
-                  ]}
-                  onPress={() => {
-                    soundService.play("click");
-                    setWebsiteType("external");
-                  }}
-                >
-                  <View style={styles.typeCardTop}>
-                    <View
-                      style={[
-                        styles.typeIconBox,
-                        websiteType === "external" && styles.typeIconBoxActive,
-                      ]}
-                    >
-                      <HugeiconsIcon
-                        icon={BrowserIcon}
-                        size={18}
-                        color={websiteType === "external" ? colors.primary : colors.textSecondary}
-                        strokeWidth={2}
-                      />
-                    </View>
-                    <View style={styles.typeTagExternal}>
-                      <Text style={styles.typeTagExternalText}>Custom</Text>
-                    </View>
-                  </View>
-                  <Text
-                    style={[
-                      styles.typeCardTitle,
-                      websiteType === "external" && styles.typeCardTitleActive,
-                    ]}
-                  >
-                    External Website
-                  </Text>
-                  <Text style={styles.typeCardDesc}>
-                    Shopify, WordPress, Webflow.
-                  </Text>
-                  <View style={styles.featurePillRow}>
-                    <View style={styles.microPill}>
-                      <HugeiconsIcon icon={BrowserIcon} size={9} color="#0284C7" strokeWidth={2} />
-                      <Text style={styles.microPillText}>Any Site</Text>
-                    </View>
-                    <View style={styles.microPill}>
-                      <HugeiconsIcon icon={Link01Icon} size={9} color="#0284C7" strokeWidth={2} />
-                      <Text style={styles.microPillText}>Snippet</Text>
-                    </View>
-                  </View>
-                  <View style={styles.typeRadioRow}>
-                    <View
-                      style={[
-                        styles.typeRadioCircle,
-                        websiteType === "external" && styles.typeRadioCircleActive,
-                      ]}
-                    >
-                      {websiteType === "external" && <View style={styles.typeRadioDot} />}
-                    </View>
-                    <Text
-                      style={[
-                        styles.typeRadioText,
-                        websiteType === "external" && styles.typeRadioTextActive,
-                      ]}
-                    >
-                      {externalSites.length > 0 ? `${externalSites.length} Added` : "Add Domain"}
-                    </Text>
-                  </View>
-                </Pressable>
-              </View>
-
-              {/* ─────────────────────────────────────────────────────────────────
-                  INTERNAL MODE: GETAIPILOT CREATED DESIGNS
-                  ───────────────────────────────────────────────────────────────── */}
-              {websiteType === "internal" ? (
-                <View style={styles.modeSection}>
-                  <View style={styles.modeHeaderBar}>
-                    <View style={styles.modeIndicatorInternal} />
-                    <Text style={styles.modeHeaderTitle}>Internal Template</Text>
-                    <Text style={styles.countPill}>{templates.length}</Text>
-                  </View>
-
-                  {/* IF USER HAS NO TEMPLATES: CLEARLY INFORM LANDING TEMPLATE REQUIRED */}
-                  {templates.length === 0 ? (
-                    <View style={styles.noticeBoxGraphic}>
-                      <View style={styles.noticeIconCircle}>
-                        <HugeiconsIcon
-                          icon={Rocket01Icon}
-                          size={22}
-                          color="#D97706"
-                          strokeWidth={2}
-                        />
-                      </View>
-                      <Text style={styles.noticeGraphicTitle}>
-                        No Landing Funnels Yet
-                      </Text>
-                      <Text style={styles.noticeGraphicSub}>
-                        Create a landing template or connect your external website
-                      </Text>
-                      <View style={styles.noticeActionsGraphic}>
-                        <Pressable
-                          style={styles.primaryBtnSmall}
-                          onPress={() => router.push("/tools/landing-templates" as any)}
-                        >
-                          <HugeiconsIcon icon={Add01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                          <Text style={styles.primaryBtnSmallText}>
-                            Create Funnel
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          style={styles.outlineBtnSmall}
-                          onPress={() => {
-                            soundService.play("click");
-                            setWebsiteType("external");
-                          }}
-                        >
-                          <HugeiconsIcon icon={BrowserIcon} size={13} color={colors.text} strokeWidth={2} />
-                          <Text style={styles.outlineBtnSmallText}>
-                            Use External Site
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                  ) : (
-                    <>
-                      {/* Dropdown Trigger */}
-                      <Pressable
-                        style={styles.dropdownTrigger}
-                        onPress={() => {
-                          soundService.play("click");
-                          setDesignSearch("");
-                          setDropdownOpen(true);
-                        }}
-                      >
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.dropdownLabel}>
-                            Select Internal Template
-                          </Text>
-                          <Text style={styles.dropdownValue} numberOfLines={1}>
-                            {selectedDesign
-                              ? `${selectedDesign.page_title} (${selectedDesign.design_type === "bio"
-                                ? "Bio"
-                                : "Landing"
-                              })`
-                              : "Choose an internal design..."}
-                          </Text>
-                        </View>
-                        {selectedDesign ? (
-                          findSiteForDesign(selectedDesign)?.verified_at ? (
-                            <View style={styles.verifiedBadge}>
-                              <HugeiconsIcon
-                                icon={CheckmarkCircle01Icon}
-                                size={12}
-                                color="#047857"
-                                strokeWidth={2.2}
-                              />
-                              <Text style={styles.verifiedBadgeText}>Verified</Text>
-                            </View>
-                          ) : (
-                            <View style={styles.unverifiedBadge}>
-                              <Text style={styles.unverifiedBadgeText}>
-                                Unverified
-                              </Text>
-                            </View>
-                          )
-                        ) : null}
-                        <Text style={styles.dropdownChevron}>▾</Text>
-                      </Pressable>
-
-                      {/* Selected Design Card */}
-                      {selectedDesign
-                        ? (() => {
-                          const page = selectedDesign;
-                          const connectedSite = findSiteForDesign(page);
-                          const isVerified = Boolean(connectedSite?.verified_at);
-                          const isBusy = busyKey === `tpl-${page.id}`;
-                          const designUrl = getDesignUrl(page);
-
-                          return (
-                            <View style={styles.itemCard}>
-                              <View style={styles.itemRow}>
-                                {page.image_url ? (
-                                  <Image
-                                    source={{ uri: page.image_url }}
-                                    style={styles.thumb}
-                                    resizeMode="cover"
-                                  />
-                                ) : (
-                                  <View style={styles.thumbFallback}>
-                                    <HugeiconsIcon
-                                      icon={Rocket01Icon}
-                                      size={18}
-                                      color={colors.primary}
-                                      strokeWidth={1.9}
-                                    />
-                                  </View>
-                                )}
-
-                                <View style={{ flex: 1, minWidth: 0 }}>
-                                  <View style={styles.titleBadgeRow}>
-                                    <Text style={styles.itemTitle} numberOfLines={1}>
-                                      {page.page_title}
-                                    </Text>
-                                    {isVerified ? (
-                                      <View style={styles.verifiedBadge}>
-                                        <HugeiconsIcon
-                                          icon={CheckmarkCircle01Icon}
-                                          size={12}
-                                          color="#047857"
-                                          strokeWidth={2.2}
-                                        />
-                                        <Text style={styles.verifiedBadgeText}>
-                                          Verified
-                                        </Text>
-                                      </View>
-                                    ) : (
-                                      <View style={styles.unverifiedBadge}>
-                                        <Text style={styles.unverifiedBadgeText}>
-                                          Unverified
-                                        </Text>
-                                      </View>
-                                    )}
-                                  </View>
-                                  <Text style={styles.itemUrl} numberOfLines={1}>
-                                    {designUrl}
-                                  </Text>
-                                  {normalizeTelegramDestination(page.telegram_url) ? (
-                                    <Text style={styles.itemMeta} numberOfLines={1}>
-                                      Target: {normalizeTelegramDestination(page.telegram_url)}
-                                    </Text>
-                                  ) : null}
-                                </View>
-                              </View>
-
-                              <View style={styles.itemActions}>
-                                <Pressable
-                                  style={styles.ghostBtn}
-                                  onPress={() =>
-                                    Linking.openURL(designUrl).catch(() => { })
-                                  }
-                                >
-                                  <Text style={styles.ghostBtnText}>Open Page</Text>
-                                  <HugeiconsIcon
-                                    icon={ArrowUpRight01Icon}
-                                    size={13}
-                                    color={colors.text}
-                                    strokeWidth={2}
-                                  />
-                                </Pressable>
-
-                                {!isVerified ? (
-                                  <Pressable
-                                    style={[
-                                      styles.primaryBtnSmall,
-                                      isBusy && { opacity: 0.7 },
-                                    ]}
-                                    disabled={!!busyKey}
-                                    onPress={() => void handleConnectTemplate(page)}
-                                  >
-                                    {isBusy ? (
-                                      <ActivityIndicator
-                                        size="small"
-                                        color={colors.primaryForeground}
+                                  {selectedAvailableChannel.connection_id ? (
+                                    <View style={styles.verifiedBadge}>
+                                      <HugeiconsIcon
+                                        icon={CheckmarkCircle01Icon}
+                                        size={12}
+                                        color="#047857"
+                                        strokeWidth={2.2}
                                       />
-                                    ) : (
-                                      <Text style={styles.primaryBtnSmallText}>
-                                        Verify & Connect (Instant)
+                                      <Text style={styles.verifiedBadgeText}>
+                                        {selectedAvailableChannel.connection_status ||
+                                          "Connected"}
                                       </Text>
-                                    )}
-                                  </Pressable>
-                                ) : (
-                                  <>
+                                    </View>
+                                  ) : (
+                                    <View style={styles.unverifiedBadge}>
+                                      <Text style={styles.unverifiedBadgeText}>
+                                        Not connected
+                                      </Text>
+                                    </View>
+                                  )}
+                                </View>
+                                <Text style={styles.itemMeta} numberOfLines={1}>
+                                  {selectedAvailableChannel.username
+                                    ? `@${selectedAvailableChannel.username.replace(/^@/, "")} · `
+                                    : ""}
+                                  ID: {selectedAvailableChannel.chat_id}
+                                </Text>
+                                {!selectedAvailableChannel.connection_id &&
+                                  inventory.telegram.bot_username ? (
+                                  <Text style={styles.itemMeta}>
+                                    Make @{inventory.telegram.bot_username} admin with
+                                    Invite users permission, then tap Connect Channel.
+                                  </Text>
+                                ) : null}
+                                <View style={styles.itemActions}>
+                                  {selectedAvailableChannel.connection_id ? (
                                     <Pressable
                                       style={styles.outlineBtnSmall}
                                       onPress={() => {
-                                        if (connectedSite) {
-                                          setSelectedSiteId(connectedSite.id);
-                                          const cleanTarget =
-                                            normalizeTelegramDestination(
-                                              page.telegram_url,
-                                            );
-                                          if (cleanTarget) {
-                                            setOriginalTelegramUrl(cleanTarget);
-                                          }
-                                          showNotice(
-                                            "Design Selected",
-                                            `${page.page_title} selected for Step 3 Campaign creation below.`,
-                                          );
-                                        }
+                                        setSelectedConnectionId(
+                                          selectedAvailableChannel.connection_id!,
+                                        );
+                                        showNotice(
+                                          "Channel Selected",
+                                          `${selectedAvailableChannel.title} selected for campaign creation in Step 3.`,
+                                        );
                                       }}
                                     >
                                       <Text style={styles.outlineBtnSmallText}>
                                         Use in Campaign
                                       </Text>
                                     </Pressable>
-                                    {connectedSite ? (
-                                      <Pressable
-                                        style={styles.dangerBtnSmall}
-                                        disabled={!!busyKey}
-                                        onPress={() =>
-                                          handleDisconnectSite(
-                                            connectedSite.id,
-                                            page.page_title,
-                                          )
-                                        }
-                                      >
-                                        <Text style={styles.dangerBtnSmallText}>
-                                          Disconnect
-                                        </Text>
-                                      </Pressable>
-                                    ) : null}
-                                  </>
-                                )}
+                                  ) : (
+                                    <Pressable
+                                      style={[
+                                        styles.primaryBtnSmall,
+                                        busyKey ===
+                                        `ch-${selectedAvailableChannel.chat_id}` && {
+                                          opacity: 0.7,
+                                        },
+                                      ]}
+                                      disabled={!!busyKey}
+                                      onPress={() =>
+                                        void runAction(
+                                          `ch-${selectedAvailableChannel.chat_id}`,
+                                          "connect_shared",
+                                          {
+                                            chat_id:
+                                              selectedAvailableChannel.chat_id,
+                                          },
+                                          "Channel Connected",
+                                          `${selectedAvailableChannel.title} is now connected.`,
+                                        ).then((saved) => {
+                                          if (saved?.id) {
+                                            setSelectedConnectionId(saved.id);
+                                          }
+                                        })
+                                      }
+                                    >
+                                      <Text style={styles.primaryBtnSmallText}>
+                                        Connect Channel
+                                      </Text>
+                                    </Pressable>
+                                  )}
+                                </View>
                               </View>
-                            </View>
-                          );
-                        })()
-                        : null}
-                    </>
-                  )}
-                </View>
-              ) : null}
+                            ) : null}
+                          </>
+                        ) : (
+                          <View style={styles.emptyGraphicBox}>
+                            <HugeiconsIcon icon={Megaphone01Icon} size={24} color={colors.primary} strokeWidth={1.8} />
+                            <Text style={styles.emptyGraphicTitle}>No Synced Channels</Text>
+                            <Text style={styles.emptyGraphicSub}>Select a channel via Telegram or add manually</Text>
+                          </View>
+                        )}
+                      </View>
 
-              {/* ─────────────────────────────────────────────────────────────────
-                  EXTERNAL MODE: CUSTOM DOMAIN & DNS TXT VERIFICATION
-                  ───────────────────────────────────────────────────────────────── */}
-              {websiteType === "external" ? (
-                <View style={styles.modeSection}>
-                  <View style={styles.modeHeaderBar}>
-                    <View style={styles.modeIndicatorExternal} />
-                    <Text style={styles.modeHeaderTitle}>External Custom Domain</Text>
-                    <Text style={styles.countPill}>{externalSites.length}</Text>
+                      <Pressable
+                        style={styles.secondaryBtn}
+                        disabled={!inventory.telegram.configured || !!busyKey}
+                        onPress={() => void handleOpenChannelPicker()}
+                      >
+                        <Text style={styles.secondaryBtnText}>
+                          Choose Channel in Telegram
+                        </Text>
+                      </Pressable>
+
+                      {/* Accordion for Manual Channel Entry */}
+                      <View style={styles.accordionWrap}>
+                        <Pressable
+                          style={styles.accordionHeader}
+                          onPress={() => {
+                            soundService.play("click");
+                            setManualAccordionOpen((prev) => !prev);
+                          }}
+                        >
+                          <View style={styles.accordionHeaderLeft}>
+                            <View style={styles.accordionIconBox}>
+                              <HugeiconsIcon
+                                icon={Edit02Icon}
+                                size={15}
+                                color={colors.primary}
+                                strokeWidth={2}
+                              />
+                            </View>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.accordionTitle}>
+                                Enter Channel Manually
+                              </Text>
+                              <Text style={styles.accordionSubtitle}>
+                                Add via @username or Chat ID if not listed
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={styles.accordionChevronBox}>
+                            <Text style={{ fontSize: 13, fontWeight: "700", color: colors.textSecondary }}>
+                              {manualAccordionOpen ? "▴" : "▾"}
+                            </Text>
+                          </View>
+                        </Pressable>
+
+                        {manualAccordionOpen && (
+                          <View style={styles.accordionBody}>
+                            <Text style={styles.accordionDesc}>
+                              Make sure @{inventory.telegram.bot_username || "the tracking bot"} is added as an admin with Invite users permission in your channel, then enter your channel username or chat ID below.
+                            </Text>
+
+                            <Text style={styles.inputLabel}>
+                              Channel Username or Chat ID
+                            </Text>
+                            <TextInput
+                              value={manualChannel}
+                              onChangeText={setManualChannel}
+                              placeholder="@yourchannel or -1001234567890"
+                              placeholderTextColor={colors.inputPlaceholder}
+                              autoCapitalize="none"
+                              style={styles.input}
+                            />
+                            <Pressable
+                              style={[
+                                styles.outlineBtn,
+                                (!manualChannel.trim() || !!busyKey) && { opacity: 0.6 },
+                              ]}
+                              disabled={!manualChannel.trim() || !!busyKey}
+                              onPress={() => void handleConnectManualChannel()}
+                            >
+                              {busyKey === "tg-bind" ? (
+                                <ActivityIndicator size="small" color={colors.primary} />
+                              ) : (
+                                <Text style={styles.outlineBtnText}>
+                                  Verify & Connect Channel
+                                </Text>
+                              )}
+                            </Pressable>
+                          </View>
+                        )}
+                      </View>
+                    </View>
+                  ) : null}
+
+                  {botMode === "own" ? (
+                    <View style={styles.formStack}>
+                      <Text style={styles.inputLabel}>Dedicated Bot Token</Text>
+                      <TextInput
+                        value={ownBotToken}
+                        onChangeText={setOwnBotToken}
+                        placeholder="123456:ABC-DEF..."
+                        placeholderTextColor={colors.inputPlaceholder}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        style={styles.input}
+                      />
+                      <Text style={styles.inputLabel}>Channel Username or ID</Text>
+                      <TextInput
+                        value={ownChatId}
+                        onChangeText={setOwnChatId}
+                        placeholder="@yourchannel or -100..."
+                        placeholderTextColor={colors.inputPlaceholder}
+                        autoCapitalize="none"
+                        style={styles.input}
+                      />
+                      <Pressable
+                        style={[
+                          styles.primaryBtn,
+                          (!inventory.telegram.identity || !!busyKey) && {
+                            opacity: 0.6,
+                          },
+                        ]}
+                        disabled={!inventory.telegram.identity || !!busyKey}
+                        onPress={() => void handleConnectOwnBot()}
+                      >
+                        <Text style={styles.primaryBtnText}>
+                          Verify & Connect Own Bot
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+
+                  {/* Connected Channels List */}
+                  {inventory.connections.length > 0 && (
+                    <View style={[styles.listStack, { marginTop: 12 }]}>
+                      <Text style={styles.subHeading}>Connected Channels</Text>
+                      {inventory.connections.map((conn) => (
+                        <View key={conn.id} style={styles.itemCard}>
+                          <View style={styles.titleBadgeRow}>
+                            <Text style={styles.itemTitle} numberOfLines={1}>
+                              {conn.title}
+                            </Text>
+                            <View
+                              style={
+                                conn.status === "healthy"
+                                  ? styles.verifiedBadge
+                                  : styles.pendingBadge
+                              }
+                            >
+                              <Text
+                                style={
+                                  conn.status === "healthy"
+                                    ? styles.verifiedBadgeText
+                                    : styles.pendingBadgeText
+                                }
+                              >
+                                {conn.status}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={styles.itemMeta}>
+                            @{conn.bot_username} ·{" "}
+                            {conn.bot_mode === "shared"
+                              ? "GetAiPilot bot"
+                              : "Own bot"}
+                          </Text>
+                          <View style={styles.itemActions}>
+                            <Pressable
+                              style={styles.ghostBtn}
+                              disabled={!!busyKey}
+                              onPress={() =>
+                                void runAction(
+                                  `health-${conn.id}`,
+                                  "health",
+                                  { id: conn.id },
+                                  "Connection Check",
+                                )
+                              }
+                            >
+                              <Text style={styles.ghostBtnText}>Check Health</Text>
+                            </Pressable>
+                            <Pressable
+                              style={styles.dangerBtnSmall}
+                              disabled={!!busyKey}
+                              onPress={() =>
+                                handleDisconnectConnection(conn.id, conn.title)
+                              }
+                            >
+                              <Text style={styles.dangerBtnSmallText}>
+                                Disconnect
+                              </Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                  {/* Step 1 Completion Feedback */}
+                  {inventory.connections.length > 0 ? (
+                    <View style={styles.completionBanner}>
+                      <HugeiconsIcon
+                        icon={CheckmarkCircle01Icon}
+                        size={16}
+                        color="#047857"
+                        strokeWidth={2.2}
+                      />
+                      <Text style={styles.completionBannerText}>
+                        Connected: {inventory.connections[0].title}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  <View style={styles.wizardActionBox}>
+                    <Pressable
+                      style={styles.wizardNextBtn}
+                      onPress={() => {
+                        soundService.play("click");
+                        setSetupStep(2);
+                      }}
+                    >
+                      <Text style={styles.wizardNextBtnText}>
+                        Next: Choose Destination
+                      </Text>
+                      <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={17}
+                        color="#FFFFFF"
+                        strokeWidth={2.4}
+                      />
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════════════
+                STEP 2: CONNECT WEBSITE / LANDING PAGE (INTERNAL vs EXTERNAL)
+                ═══════════════════════════════════════════════════════════════════════ */}
+              {setupStep === 2 && (
+                <View style={styles.sectionCard}>
+                  <View style={styles.stepHeaderRow}>
+                    <View style={styles.stepBadge}>
+                      <Text style={styles.stepBadgeText}>STEP 2</Text>
+                    </View>
+                    {verifiedSites.length > 0 ? (
+                      <View style={styles.verifiedBadge}>
+                        <HugeiconsIcon
+                          icon={CheckmarkCircle01Icon}
+                          size={12}
+                          color="#047857"
+                          strokeWidth={2.2}
+                        />
+                        <Text style={styles.verifiedBadgeText}>Website Verified</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.pendingBadge}>
+                        <Text style={styles.pendingBadgeText}>Action Required</Text>
+                      </View>
+                    )}
                   </View>
 
-                  <Text style={styles.sectionDesc}>
-                    Add your existing website URL. You will receive a DNS TXT verification token to confirm ownership.
-                  </Text>
+                  <View style={styles.sectionHeaderLeft}>
+                    <View style={styles.stepIconWrap}>
+                      <HugeiconsIcon
+                        icon={BrowserIcon}
+                        size={20}
+                        color={colors.primary}
+                        strokeWidth={2}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.sectionTitle}>Destination Page</Text>
+                      <Text style={styles.sectionDesc}>
+                        Select where incoming traffic lands
+                      </Text>
+                    </View>
+                  </View>
 
-                  <View style={styles.formStack}>
-                    <Text style={styles.inputLabel}>Website / Page Name</Text>
-                    <TextInput
-                      value={siteName}
-                      onChangeText={setSiteName}
-                      placeholder="e.g. My WordPress / Shopify Landing"
-                      placeholderTextColor={colors.inputPlaceholder}
-                      style={styles.input}
-                    />
-
-                    <Text style={styles.inputLabel}>Published HTTPS URL</Text>
-                    <TextInput
-                      value={siteUrl}
-                      onChangeText={setSiteUrl}
-                      placeholder="https://yourdomain.com/landing"
-                      placeholderTextColor={colors.inputPlaceholder}
-                      autoCapitalize="none"
-                      keyboardType="url"
-                      style={styles.input}
-                    />
-
+                  {/* TWO TYPES SELECTOR CARDS: INTERNAL vs EXTERNAL */}
+                  <View style={styles.typeSelectorGrid}>
+                    {/* Internal Option */}
                     <Pressable
                       style={[
-                        styles.primaryBtn,
-                        busyKey === "add-site" && { opacity: 0.7 },
+                        styles.typeCard,
+                        websiteType === "internal" && styles.typeCardActive,
                       ]}
-                      disabled={!!busyKey}
-                      onPress={() => void handleAddWebsite()}
+                      onPress={() => {
+                        soundService.play("click");
+                        setWebsiteType("internal");
+                      }}
                     >
-                      {busyKey === "add-site" ? (
-                        <ActivityIndicator size="small" color={colors.primaryForeground} />
-                      ) : (
-                        <>
+                      <View style={styles.typeCardTop}>
+                        <View
+                          style={[
+                            styles.typeIconBox,
+                            websiteType === "internal" && styles.typeIconBoxActive,
+                          ]}
+                        >
                           <HugeiconsIcon
-                            icon={Add01Icon}
-                            size={16}
-                            color={colors.primaryForeground}
-                            strokeWidth={2.2}
+                            icon={Rocket01Icon}
+                            size={18}
+                            color={websiteType === "internal" ? colors.primary : colors.textSecondary}
+                            strokeWidth={2}
                           />
-                          <Text style={styles.primaryBtnText}>Add External Website</Text>
-                        </>
-                      )}
+                        </View>
+                        <View style={styles.typeTagInternal}>
+                          <Text style={styles.typeTagInternalText}>Instant</Text>
+                        </View>
+                      </View>
+                      <Text
+                        style={[
+                          styles.typeCardTitle,
+                          websiteType === "internal" && styles.typeCardTitleActive,
+                        ]}
+                      >
+                        Internal Funnel
+                      </Text>
+                      <Text style={styles.typeCardDesc}>
+                        GetAiPilot Funnels & Bio Pages.
+                      </Text>
+                      <View style={styles.featurePillRow}>
+                        <View style={styles.microPill}>
+                          <HugeiconsIcon icon={Rocket01Icon} size={9} color="#059669" strokeWidth={2} />
+                          <Text style={styles.microPillText}>Zero DNS</Text>
+                        </View>
+                        <View style={styles.microPill}>
+                          <HugeiconsIcon icon={CheckmarkCircle01Icon} size={9} color="#059669" strokeWidth={2} />
+                          <Text style={styles.microPillText}>Auto-Track</Text>
+                        </View>
+                      </View>
+                      <View style={styles.typeRadioRow}>
+                        <View
+                          style={[
+                            styles.typeRadioCircle,
+                            websiteType === "internal" && styles.typeRadioCircleActive,
+                          ]}
+                        >
+                          {websiteType === "internal" && <View style={styles.typeRadioDot} />}
+                        </View>
+                        <Text
+                          style={[
+                            styles.typeRadioText,
+                            websiteType === "internal" && styles.typeRadioTextActive,
+                          ]}
+                        >
+                          {templates.length > 0 ? `${templates.length} Available` : "Create Template"}
+                        </Text>
+                      </View>
+                    </Pressable>
+
+                    {/* External Option */}
+                    <Pressable
+                      style={[
+                        styles.typeCard,
+                        websiteType === "external" && styles.typeCardActive,
+                      ]}
+                      onPress={() => {
+                        soundService.play("click");
+                        setWebsiteType("external");
+                      }}
+                    >
+                      <View style={styles.typeCardTop}>
+                        <View
+                          style={[
+                            styles.typeIconBox,
+                            websiteType === "external" && styles.typeIconBoxActive,
+                          ]}
+                        >
+                          <HugeiconsIcon
+                            icon={BrowserIcon}
+                            size={18}
+                            color={websiteType === "external" ? colors.primary : colors.textSecondary}
+                            strokeWidth={2}
+                          />
+                        </View>
+                        <View style={styles.typeTagExternal}>
+                          <Text style={styles.typeTagExternalText}>Custom</Text>
+                        </View>
+                      </View>
+                      <Text
+                        style={[
+                          styles.typeCardTitle,
+                          websiteType === "external" && styles.typeCardTitleActive,
+                        ]}
+                      >
+                        External Website
+                      </Text>
+                      <Text style={styles.typeCardDesc}>
+                        Shopify, WordPress, Webflow.
+                      </Text>
+                      <View style={styles.featurePillRow}>
+                        <View style={styles.microPill}>
+                          <HugeiconsIcon icon={BrowserIcon} size={9} color="#0284C7" strokeWidth={2} />
+                          <Text style={styles.microPillText}>Any Site</Text>
+                        </View>
+                        <View style={styles.microPill}>
+                          <HugeiconsIcon icon={Link01Icon} size={9} color="#0284C7" strokeWidth={2} />
+                          <Text style={styles.microPillText}>Snippet</Text>
+                        </View>
+                      </View>
+                      <View style={styles.typeRadioRow}>
+                        <View
+                          style={[
+                            styles.typeRadioCircle,
+                            websiteType === "external" && styles.typeRadioCircleActive,
+                          ]}
+                        >
+                          {websiteType === "external" && <View style={styles.typeRadioDot} />}
+                        </View>
+                        <Text
+                          style={[
+                            styles.typeRadioText,
+                            websiteType === "external" && styles.typeRadioTextActive,
+                          ]}
+                        >
+                          {externalSites.length > 0 ? `${externalSites.length} Added` : "Add Domain"}
+                        </Text>
+                      </View>
                     </Pressable>
                   </View>
 
-                  {/* List of External Sites */}
-                  {externalSites.length > 0 && (
-                    <View style={[styles.listStack, { marginTop: 14 }]}>
-                      <Text style={styles.subHeading}>Your External Websites</Text>
-                      {externalSites.map((site) => {
-                        const isVerified = Boolean(site.verified_at);
-                        let host = "";
-                        try {
-                          host = new URL(site.url).hostname;
-                        } catch { }
-                        const txtName = host ? `_getaipilot.${host}` : "_getaipilot";
-                        const txtValue = `getaipilot-verification=${site.verification_token}`;
-                        const verifying = busyKey === `verify-${site.id}`;
+                  {/* ─────────────────────────────────────────────────────────────────
+                  INTERNAL MODE: GETAIPILOT CREATED DESIGNS
+                  ───────────────────────────────────────────────────────────────── */}
+                  {websiteType === "internal" ? (
+                    <View style={styles.modeSection}>
+                      <View style={styles.modeHeaderBar}>
+                        <View style={styles.modeIndicatorInternal} />
+                        <Text style={styles.modeHeaderTitle}>Internal Template</Text>
+                        <Text style={styles.countPill}>{templates.length}</Text>
+                      </View>
 
-                        return (
-                          <View key={site.id} style={styles.itemCard}>
-                            <View style={styles.titleBadgeRow}>
-                              <Text style={styles.itemTitle} numberOfLines={1}>
-                                {site.name}
+                      {/* IF USER HAS NO TEMPLATES: CLEARLY INFORM LANDING TEMPLATE REQUIRED */}
+                      {templates.length === 0 ? (
+                        <View style={styles.noticeBoxGraphic}>
+                          <View style={styles.noticeIconCircle}>
+                            <HugeiconsIcon
+                              icon={Rocket01Icon}
+                              size={22}
+                              color="#D97706"
+                              strokeWidth={2}
+                            />
+                          </View>
+                          <Text style={styles.noticeGraphicTitle}>
+                            No Landing Funnels Yet
+                          </Text>
+                          <Text style={styles.noticeGraphicSub}>
+                            Create a landing template or connect your external website
+                          </Text>
+                          <View style={styles.noticeActionsGraphic}>
+                            <Pressable
+                              style={styles.primaryBtnSmall}
+                              onPress={() => router.push("/tools/landing-templates" as any)}
+                            >
+                              <HugeiconsIcon icon={Add01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
+                              <Text style={styles.primaryBtnSmallText}>
+                                Create Funnel
                               </Text>
-                              {isVerified ? (
+                            </Pressable>
+                            <Pressable
+                              style={styles.outlineBtnSmall}
+                              onPress={() => {
+                                soundService.play("click");
+                                setWebsiteType("external");
+                              }}
+                            >
+                              <HugeiconsIcon icon={BrowserIcon} size={13} color={colors.text} strokeWidth={2} />
+                              <Text style={styles.outlineBtnSmallText}>
+                                Use External Site
+                              </Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                      ) : (
+                        <>
+                          {/* Dropdown Trigger */}
+                          <Pressable
+                            style={styles.dropdownTrigger}
+                            onPress={() => {
+                              soundService.play("click");
+                              setDesignSearch("");
+                              setDropdownOpen(true);
+                            }}
+                          >
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                              <Text style={styles.dropdownLabel}>
+                                Select Internal Template
+                              </Text>
+                              <Text style={styles.dropdownValue} numberOfLines={1}>
+                                {selectedDesign
+                                  ? `${selectedDesign.page_title} (${selectedDesign.design_type === "bio"
+                                    ? "Bio"
+                                    : "Landing"
+                                  })`
+                                  : "Choose an internal design..."}
+                              </Text>
+                            </View>
+                            {selectedDesign ? (
+                              findSiteForDesign(selectedDesign)?.verified_at ? (
                                 <View style={styles.verifiedBadge}>
                                   <HugeiconsIcon
                                     icon={CheckmarkCircle01Icon}
@@ -4152,406 +3860,1084 @@ export default function TelegramConversionScreen() {
                                   <Text style={styles.verifiedBadgeText}>Verified</Text>
                                 </View>
                               ) : (
-                                <View style={styles.pendingBadge}>
-                                  <Text style={styles.pendingBadgeText}>
-                                    DNS Required
+                                <View style={styles.unverifiedBadge}>
+                                  <Text style={styles.unverifiedBadgeText}>
+                                    Unverified
                                   </Text>
                                 </View>
-                              )}
-                            </View>
-                            <Text style={styles.itemUrl} numberOfLines={1}>
-                              {site.url}
-                            </Text>
+                              )
+                            ) : null}
+                            <Text style={styles.dropdownChevron}>▾</Text>
+                          </Pressable>
 
-                            {!isVerified ? (
-                              <View style={styles.dnsBox}>
-                                <Text style={styles.dnsLabel}>1. Add DNS TXT Record Name</Text>
-                                <Text style={styles.dnsCode} selectable>
-                                  {txtName}
-                                </Text>
-                                <Text style={[styles.dnsLabel, { marginTop: 6 }]}>
-                                  2. Add DNS TXT Record Value
-                                </Text>
-                                <Text style={styles.dnsCode} selectable>
-                                  {txtValue}
-                                </Text>
+                          {/* Selected Design Card */}
+                          {selectedDesign
+                            ? (() => {
+                              const page = selectedDesign;
+                              const connectedSite = findSiteForDesign(page);
+                              const isVerified = Boolean(connectedSite?.verified_at);
+                              const isBusy = busyKey === `tpl-${page.id}`;
+                              const designUrl = getDesignUrl(page);
 
-                                <View style={styles.itemActions}>
-                                  <Pressable
-                                    style={styles.ghostBtn}
-                                    onPress={() =>
-                                      void handleCopy(
-                                        `dns-${site.id}`,
-                                        txtValue,
-                                        "TXT record value",
-                                      )
-                                    }
-                                  >
-                                    <HugeiconsIcon
-                                      icon={Copy01Icon}
-                                      size={13}
-                                      color={colors.text}
-                                      strokeWidth={2}
-                                    />
-                                    <Text style={styles.ghostBtnText}>
-                                      {copiedKey === `dns-${site.id}`
-                                        ? "Copied"
-                                        : "Copy TXT"}
-                                    </Text>
-                                  </Pressable>
-
-                                  <Pressable
-                                    style={[
-                                      styles.primaryBtnSmall,
-                                      verifying && { opacity: 0.7 },
-                                    ]}
-                                    disabled={!!busyKey}
-                                    onPress={() => void handleVerifyExternalSite(site.id)}
-                                  >
-                                    {verifying ? (
-                                      <ActivityIndicator
-                                        size="small"
-                                        color={colors.primaryForeground}
+                              return (
+                                <View style={styles.itemCard}>
+                                  <View style={styles.itemRow}>
+                                    {page.image_url ? (
+                                      <Image
+                                        source={{ uri: page.image_url }}
+                                        style={styles.thumb}
+                                        resizeMode="cover"
                                       />
                                     ) : (
-                                      <Text style={styles.primaryBtnSmallText}>
-                                        Verify DNS
-                                      </Text>
+                                      <View style={styles.thumbFallback}>
+                                        <HugeiconsIcon
+                                          icon={Rocket01Icon}
+                                          size={18}
+                                          color={colors.primary}
+                                          strokeWidth={1.9}
+                                        />
+                                      </View>
                                     )}
-                                  </Pressable>
 
-                                  <Pressable
-                                    style={styles.dangerBtnSmall}
-                                    disabled={!!busyKey}
-                                    onPress={() =>
-                                      handleDisconnectSite(site.id, site.name)
-                                    }
-                                  >
-                                    <Text style={styles.dangerBtnSmallText}>
-                                      Disconnect
-                                    </Text>
-                                  </Pressable>
+                                    <View style={{ flex: 1, minWidth: 0 }}>
+                                      <View style={styles.titleBadgeRow}>
+                                        <Text style={styles.itemTitle} numberOfLines={1}>
+                                          {page.page_title}
+                                        </Text>
+                                        {isVerified ? (
+                                          <View style={styles.verifiedBadge}>
+                                            <HugeiconsIcon
+                                              icon={CheckmarkCircle01Icon}
+                                              size={12}
+                                              color="#047857"
+                                              strokeWidth={2.2}
+                                            />
+                                            <Text style={styles.verifiedBadgeText}>
+                                              Verified
+                                            </Text>
+                                          </View>
+                                        ) : (
+                                          <View style={styles.unverifiedBadge}>
+                                            <Text style={styles.unverifiedBadgeText}>
+                                              Unverified
+                                            </Text>
+                                          </View>
+                                        )}
+                                      </View>
+                                      <Text style={styles.itemUrl} numberOfLines={1}>
+                                        {designUrl}
+                                      </Text>
+                                      {normalizeTelegramDestination(page.telegram_url) ? (
+                                        <Text style={styles.itemMeta} numberOfLines={1}>
+                                          Target: {normalizeTelegramDestination(page.telegram_url)}
+                                        </Text>
+                                      ) : null}
+                                    </View>
+                                  </View>
+
+                                  <View style={styles.itemActions}>
+                                    <Pressable
+                                      style={styles.ghostBtn}
+                                      onPress={() =>
+                                        Linking.openURL(designUrl).catch(() => { })
+                                      }
+                                    >
+                                      <Text style={styles.ghostBtnText}>Open Page</Text>
+                                      <HugeiconsIcon
+                                        icon={ArrowUpRight01Icon}
+                                        size={13}
+                                        color={colors.text}
+                                        strokeWidth={2}
+                                      />
+                                    </Pressable>
+
+                                    {!isVerified ? (
+                                      <Pressable
+                                        style={[
+                                          styles.primaryBtnSmall,
+                                          isBusy && { opacity: 0.7 },
+                                        ]}
+                                        disabled={!!busyKey}
+                                        onPress={() => void handleConnectTemplate(page)}
+                                      >
+                                        {isBusy ? (
+                                          <ActivityIndicator
+                                            size="small"
+                                            color={colors.primaryForeground}
+                                          />
+                                        ) : (
+                                          <Text style={styles.primaryBtnSmallText}>
+                                            Verify & Connect (Instant)
+                                          </Text>
+                                        )}
+                                      </Pressable>
+                                    ) : (
+                                      <>
+                                        <Pressable
+                                          style={styles.outlineBtnSmall}
+                                          onPress={() => {
+                                            if (connectedSite) {
+                                              setSelectedSiteId(connectedSite.id);
+                                              const cleanTarget =
+                                                normalizeTelegramDestination(
+                                                  page.telegram_url,
+                                                );
+                                              if (cleanTarget) {
+                                                setOriginalTelegramUrl(cleanTarget);
+                                              }
+                                              showNotice(
+                                                "Design Selected",
+                                                `${page.page_title} selected for Step 3 Campaign creation below.`,
+                                              );
+                                            }
+                                          }}
+                                        >
+                                          <Text style={styles.outlineBtnSmallText}>
+                                            Use in Campaign
+                                          </Text>
+                                        </Pressable>
+                                        {connectedSite ? (
+                                          <Pressable
+                                            style={styles.dangerBtnSmall}
+                                            disabled={!!busyKey}
+                                            onPress={() =>
+                                              handleDisconnectSite(
+                                                connectedSite.id,
+                                                page.page_title,
+                                              )
+                                            }
+                                          >
+                                            <Text style={styles.dangerBtnSmallText}>
+                                              Disconnect
+                                            </Text>
+                                          </Pressable>
+                                        ) : null}
+                                      </>
+                                    )}
+                                  </View>
                                 </View>
-                              </View>
-                            ) : (
-                              <View style={styles.itemActions}>
-                                <Pressable
-                                  style={styles.outlineBtnSmall}
-                                  onPress={() => {
-                                    setSelectedSiteId(site.id);
-                                    showNotice(
-                                      "Website Selected",
-                                      `${site.name} selected for Step 3 Campaign creation below.`,
-                                    );
-                                  }}
-                                >
-                                  <Text style={styles.outlineBtnSmallText}>
-                                    Use in Campaign
-                                  </Text>
-                                </Pressable>
-                                <Pressable
-                                  style={styles.dangerBtnSmall}
-                                  disabled={!!busyKey}
-                                  onPress={() =>
-                                    handleDisconnectSite(site.id, site.name)
-                                  }
-                                >
-                                  <Text style={styles.dangerBtnSmallText}>
-                                    Disconnect
-                                  </Text>
-                                </Pressable>
-                              </View>
-                            )}
-                          </View>
-                        );
-                      })}
+                              );
+                            })()
+                            : null}
+                        </>
+                      )}
                     </View>
-                  )}
+                  ) : null}
+
+                  {/* ─────────────────────────────────────────────────────────────────
+                  EXTERNAL MODE: CUSTOM DOMAIN & DNS TXT VERIFICATION
+                  ───────────────────────────────────────────────────────────────── */}
+                  {websiteType === "external" ? (
+                    <View style={styles.modeSection}>
+                      <View style={styles.modeHeaderBar}>
+                        <View style={styles.modeIndicatorExternal} />
+                        <Text style={styles.modeHeaderTitle}>External Custom Domain</Text>
+                        <Text style={styles.countPill}>{externalSites.length}</Text>
+                      </View>
+
+                      <Text style={styles.sectionDesc}>
+                        Add your existing website URL. You will receive a DNS TXT verification token to confirm ownership.
+                      </Text>
+
+                      <View style={styles.formStack}>
+                        <Text style={styles.inputLabel}>Website / Page Name</Text>
+                        <TextInput
+                          value={siteName}
+                          onChangeText={setSiteName}
+                          placeholder="e.g. My WordPress / Shopify Landing"
+                          placeholderTextColor={colors.inputPlaceholder}
+                          style={styles.input}
+                        />
+
+                        <Text style={styles.inputLabel}>Published HTTPS URL</Text>
+                        <TextInput
+                          value={siteUrl}
+                          onChangeText={setSiteUrl}
+                          placeholder="https://yourdomain.com/landing"
+                          placeholderTextColor={colors.inputPlaceholder}
+                          autoCapitalize="none"
+                          keyboardType="url"
+                          style={styles.input}
+                        />
+
+                        <Pressable
+                          style={[
+                            styles.primaryBtn,
+                            busyKey === "add-site" && { opacity: 0.7 },
+                          ]}
+                          disabled={!!busyKey}
+                          onPress={() => void handleAddWebsite()}
+                        >
+                          {busyKey === "add-site" ? (
+                            <ActivityIndicator size="small" color={colors.primaryForeground} />
+                          ) : (
+                            <>
+                              <HugeiconsIcon
+                                icon={Add01Icon}
+                                size={16}
+                                color={colors.primaryForeground}
+                                strokeWidth={2.2}
+                              />
+                              <Text style={styles.primaryBtnText}>Add External Website</Text>
+                            </>
+                          )}
+                        </Pressable>
+                      </View>
+
+                      {/* List of External Sites */}
+                      {externalSites.length > 0 && (
+                        <View style={[styles.listStack, { marginTop: 14 }]}>
+                          <Text style={styles.subHeading}>Your External Websites</Text>
+                          {externalSites.map((site) => {
+                            const isVerified = Boolean(site.verified_at);
+                            let host = "";
+                            try {
+                              host = new URL(site.url).hostname;
+                            } catch { }
+                            const txtName = host ? `_getaipilot.${host}` : "_getaipilot";
+                            const txtValue = `getaipilot-verification=${site.verification_token}`;
+                            const verifying = busyKey === `verify-${site.id}`;
+
+                            return (
+                              <View key={site.id} style={styles.itemCard}>
+                                <View style={styles.titleBadgeRow}>
+                                  <Text style={styles.itemTitle} numberOfLines={1}>
+                                    {site.name}
+                                  </Text>
+                                  {isVerified ? (
+                                    <View style={styles.verifiedBadge}>
+                                      <HugeiconsIcon
+                                        icon={CheckmarkCircle01Icon}
+                                        size={12}
+                                        color="#047857"
+                                        strokeWidth={2.2}
+                                      />
+                                      <Text style={styles.verifiedBadgeText}>Verified</Text>
+                                    </View>
+                                  ) : (
+                                    <View style={styles.pendingBadge}>
+                                      <Text style={styles.pendingBadgeText}>
+                                        DNS Required
+                                      </Text>
+                                    </View>
+                                  )}
+                                </View>
+                                <Text style={styles.itemUrl} numberOfLines={1}>
+                                  {site.url}
+                                </Text>
+
+                                {!isVerified ? (
+                                  <View style={styles.dnsBox}>
+                                    <Text style={styles.dnsLabel}>1. Add DNS TXT Record Name</Text>
+                                    <Text style={styles.dnsCode} selectable>
+                                      {txtName}
+                                    </Text>
+                                    <Text style={[styles.dnsLabel, { marginTop: 6 }]}>
+                                      2. Add DNS TXT Record Value
+                                    </Text>
+                                    <Text style={styles.dnsCode} selectable>
+                                      {txtValue}
+                                    </Text>
+
+                                    <View style={styles.itemActions}>
+                                      <Pressable
+                                        style={styles.ghostBtn}
+                                        onPress={() =>
+                                          void handleCopy(
+                                            `dns-${site.id}`,
+                                            txtValue,
+                                            "TXT record value",
+                                          )
+                                        }
+                                      >
+                                        <HugeiconsIcon
+                                          icon={Copy01Icon}
+                                          size={13}
+                                          color={colors.text}
+                                          strokeWidth={2}
+                                        />
+                                        <Text style={styles.ghostBtnText}>
+                                          {copiedKey === `dns-${site.id}`
+                                            ? "Copied"
+                                            : "Copy TXT"}
+                                        </Text>
+                                      </Pressable>
+
+                                      <Pressable
+                                        style={[
+                                          styles.primaryBtnSmall,
+                                          verifying && { opacity: 0.7 },
+                                        ]}
+                                        disabled={!!busyKey}
+                                        onPress={() => void handleVerifyExternalSite(site.id)}
+                                      >
+                                        {verifying ? (
+                                          <ActivityIndicator
+                                            size="small"
+                                            color={colors.primaryForeground}
+                                          />
+                                        ) : (
+                                          <Text style={styles.primaryBtnSmallText}>
+                                            Verify DNS
+                                          </Text>
+                                        )}
+                                      </Pressable>
+
+                                      <Pressable
+                                        style={styles.dangerBtnSmall}
+                                        disabled={!!busyKey}
+                                        onPress={() =>
+                                          handleDisconnectSite(site.id, site.name)
+                                        }
+                                      >
+                                        <Text style={styles.dangerBtnSmallText}>
+                                          Disconnect
+                                        </Text>
+                                      </Pressable>
+                                    </View>
+                                  </View>
+                                ) : (
+                                  <View style={styles.itemActions}>
+                                    <Pressable
+                                      style={styles.outlineBtnSmall}
+                                      onPress={() => {
+                                        setSelectedSiteId(site.id);
+                                        showNotice(
+                                          "Website Selected",
+                                          `${site.name} selected for Step 3 Campaign creation below.`,
+                                        );
+                                      }}
+                                    >
+                                      <Text style={styles.outlineBtnSmallText}>
+                                        Use in Campaign
+                                      </Text>
+                                    </Pressable>
+                                    <Pressable
+                                      style={styles.dangerBtnSmall}
+                                      disabled={!!busyKey}
+                                      onPress={() =>
+                                        handleDisconnectSite(site.id, site.name)
+                                      }
+                                    >
+                                      <Text style={styles.dangerBtnSmallText}>
+                                        Disconnect
+                                      </Text>
+                                    </Pressable>
+                                  </View>
+                                )}
+                              </View>
+                            );
+                          })}
+                        </View>
+                      )}
+                    </View>
+                  ) : null}
+
+                  {/* Step 2 Completion Banner */}
+                  {verifiedSites.length > 0 ? (
+                    <View style={styles.completionBanner}>
+                      <HugeiconsIcon
+                        icon={CheckmarkCircle01Icon}
+                        size={16}
+                        color="#047857"
+                        strokeWidth={2.2}
+                      />
+                      <Text style={styles.completionBannerText}>
+                        Ready: {selectedSite?.name || `${verifiedSites.length} verified page(s)`}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  <View style={styles.wizardNavRow}>
+                    <Pressable
+                      style={styles.wizardBackBtn}
+                      onPress={() => {
+                        soundService.play("click");
+                        setSetupStep(1);
+                      }}
+                    >
+                      <HugeiconsIcon icon={ArrowLeft01Icon} size={16} color={colors.text} strokeWidth={2} />
+                      <Text style={styles.wizardBackBtnText}>Back</Text>
+                    </Pressable>
+
+                    <Pressable
+                      style={styles.wizardNextBtnFlex}
+                      onPress={() => {
+                        soundService.play("click");
+                        setSetupStep(3);
+                      }}
+                    >
+                      <Text style={styles.wizardNextBtnText}>Next: Launch Campaign</Text>
+                      <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={17}
+                        color="#FFFFFF"
+                        strokeWidth={2.4}
+                      />
+                    </Pressable>
+                  </View>
                 </View>
-              ) : null}
+              )}
 
-              {/* Step 2 Completion Banner */}
-              {verifiedSites.length > 0 ? (
-                <View style={styles.completionBanner}>
-                  <HugeiconsIcon
-                    icon={CheckmarkCircle01Icon}
-                    size={16}
-                    color="#047857"
-                    strokeWidth={2.2}
-                  />
-                  <Text style={styles.completionBannerText}>
-                    Ready: {selectedSite?.name || `${verifiedSites.length} verified page(s)`}
-                  </Text>
-                </View>
-              ) : null}
-
-              <View style={styles.wizardNavRow}>
-                <Pressable
-                  style={styles.wizardBackBtn}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(1);
-                  }}
-                >
-                  <HugeiconsIcon icon={ArrowLeft01Icon} size={16} color={colors.text} strokeWidth={2} />
-                  <Text style={styles.wizardBackBtnText}>Back</Text>
-                </Pressable>
-
-                <Pressable
-                  style={styles.wizardNextBtnFlex}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(3);
-                  }}
-                >
-                  <Text style={styles.wizardNextBtnText}>Next: Launch Campaign</Text>
-                  <HugeiconsIcon
-                    icon={ArrowRight01Icon}
-                    size={17}
-                    color="#FFFFFF"
-                    strokeWidth={2.4}
-                  />
-                </Pressable>
-              </View>
-            </View>
-          )}
-
-            {/* ═══════════════════════════════════════════════════════════════════════
+              {/* ═══════════════════════════════════════════════════════════════════════
                 STEP 3: CREATE TRACKING CAMPAIGN
                 ═══════════════════════════════════════════════════════════════════════ */}
-            {setupStep === 3 && (
-              <>
-              <View style={styles.sectionCard}>
-              <View style={styles.stepHeaderRow}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepBadgeText}>STEP 3</Text>
-                </View>
-                {inventory.campaigns.length > 0 ? (
-                  <View style={styles.verifiedBadge}>
-                    <HugeiconsIcon
-                      icon={CheckmarkCircle01Icon}
-                      size={12}
-                      color="#047857"
-                      strokeWidth={2.2}
-                    />
-                    <Text style={styles.verifiedBadgeText}>
-                      {inventory.campaigns.length} Active
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={styles.unverifiedBadge}>
-                    <Text style={styles.unverifiedBadgeText}>Launch</Text>
-                  </View>
-                )}
-              </View>
+              {setupStep === 3 && (
+                <>
+                  <View style={styles.sectionCard}>
+                    <View style={styles.stepHeaderRow}>
+                      <View style={styles.stepBadge}>
+                        <Text style={styles.stepBadgeText}>STEP 3</Text>
+                      </View>
+                      {inventory.campaigns.length > 0 ? (
+                        <View style={styles.verifiedBadge}>
+                          <HugeiconsIcon
+                            icon={CheckmarkCircle01Icon}
+                            size={12}
+                            color="#047857"
+                            strokeWidth={2.2}
+                          />
+                          <Text style={styles.verifiedBadgeText}>
+                            {inventory.campaigns.length} Active
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={styles.unverifiedBadge}>
+                          <Text style={styles.unverifiedBadgeText}>Launch</Text>
+                        </View>
+                      )}
+                    </View>
 
-              <View style={styles.sectionHeaderLeft}>
-                <View style={styles.stepIconWrap}>
-                  <HugeiconsIcon
-                    icon={Link01Icon}
-                    size={20}
-                    color={colors.primary}
-                    strokeWidth={2}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>Campaign Launch</Text>
-                  <Text style={styles.sectionDesc}>
-                    Pair channel & landing page to track conversions
-                  </Text>
-                </View>
-              </View>
+                    <View style={styles.sectionHeaderLeft}>
+                      <View style={styles.stepIconWrap}>
+                        <HugeiconsIcon
+                          icon={Link01Icon}
+                          size={20}
+                          color={colors.primary}
+                          strokeWidth={2}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.sectionTitle}>Campaign Launch</Text>
+                        <Text style={styles.sectionDesc}>
+                          Pair channel & landing page to track conversions
+                        </Text>
+                      </View>
+                    </View>
 
-              {/* Graphic Flow Map of Selections */}
-              <View style={styles.graphicFlowCard}>
-                <View style={styles.flowNode}>
-                  <View style={styles.flowIconBoxTg}>
-                    <HugeiconsIcon icon={TelegramIcon} size={16} color="#0284C7" strokeWidth={2} />
-                  </View>
-                  <Text style={styles.flowNodeTitle} numberOfLines={1}>
-                    {selectedConnection ? selectedConnection.title : "Channel"}
-                  </Text>
-                  <View style={selectedConnection ? styles.flowBadgeOk : styles.flowBadgeWait}>
-                    <Text style={selectedConnection ? styles.flowBadgeOkText : styles.flowBadgeWaitText}>
-                      {selectedConnection ? "Ready" : "Step 1"}
-                    </Text>
-                  </View>
-                </View>
+                    {/* Graphic Flow Map of Selections */}
+                    <View style={styles.graphicFlowCard}>
+                      <View style={styles.flowNode}>
+                        <View style={styles.flowIconBoxTg}>
+                          <HugeiconsIcon icon={TelegramIcon} size={16} color="#0284C7" strokeWidth={2} />
+                        </View>
+                        <Text style={styles.flowNodeTitle} numberOfLines={1}>
+                          {selectedConnection ? selectedConnection.title : "Channel"}
+                        </Text>
+                        <View style={selectedConnection ? styles.flowBadgeOk : styles.flowBadgeWait}>
+                          <Text style={selectedConnection ? styles.flowBadgeOkText : styles.flowBadgeWaitText}>
+                            {selectedConnection ? "Ready" : "Step 1"}
+                          </Text>
+                        </View>
+                      </View>
 
-                {/* Graphical Connector */}
-                <View style={styles.flowConnector}>
-                  <View style={styles.flowLine} />
-                  <View style={styles.flowConnectorBadge}>
-                    <HugeiconsIcon icon={Link01Icon} size={11} color="#FFFFFF" strokeWidth={2.2} />
-                  </View>
-                  <View style={styles.flowLine} />
-                </View>
+                      {/* Graphical Connector */}
+                      <View style={styles.flowConnector}>
+                        <View style={styles.flowLine} />
+                        <View style={styles.flowConnectorBadge}>
+                          <HugeiconsIcon icon={Link01Icon} size={11} color="#FFFFFF" strokeWidth={2.2} />
+                        </View>
+                        <View style={styles.flowLine} />
+                      </View>
 
-                <View style={styles.flowNode}>
-                  <View style={styles.flowIconBoxWeb}>
-                    <HugeiconsIcon icon={BrowserIcon} size={16} color="#10B981" strokeWidth={2} />
-                  </View>
-                  <Text style={styles.flowNodeTitle} numberOfLines={1}>
-                    {selectedSite ? selectedSite.name : "Destination"}
-                  </Text>
-                  <View style={selectedSite ? styles.flowBadgeOk : styles.flowBadgeWait}>
-                    <Text style={selectedSite ? styles.flowBadgeOkText : styles.flowBadgeWaitText}>
-                      {selectedSite ? "Ready" : "Step 2"}
-                    </Text>
-                  </View>
-                </View>
-              </View>
+                      <View style={styles.flowNode}>
+                        <View style={styles.flowIconBoxWeb}>
+                          <HugeiconsIcon icon={BrowserIcon} size={16} color="#10B981" strokeWidth={2} />
+                        </View>
+                        <Text style={styles.flowNodeTitle} numberOfLines={1}>
+                          {selectedSite ? selectedSite.name : "Destination"}
+                        </Text>
+                        <View style={selectedSite ? styles.flowBadgeOk : styles.flowBadgeWait}>
+                          <Text style={selectedSite ? styles.flowBadgeOkText : styles.flowBadgeWaitText}>
+                            {selectedSite ? "Ready" : "Step 2"}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
 
-              <View style={styles.formStack}>
-                <Text style={styles.inputLabel}>Campaign Name</Text>
-                <TextInput
-                  value={campaignName}
-                  onChangeText={setCampaignName}
-                  placeholder="e.g. VIP Member Launch Campaign"
-                  placeholderTextColor={colors.inputPlaceholder}
-                  style={styles.input}
-                />
+                    <View style={styles.formStack}>
+                      <Text style={styles.inputLabel}>Campaign Name</Text>
+                      <TextInput
+                        value={campaignName}
+                        onChangeText={setCampaignName}
+                        placeholder="e.g. VIP Member Launch Campaign"
+                        placeholderTextColor={colors.inputPlaceholder}
+                        style={styles.input}
+                      />
 
-                <Text style={styles.inputLabel}>Select Verified Page / Website</Text>
-                {verifiedSites.length === 0 ? (
-                  <Text style={styles.warnText}>
-                    Please verify an internal template or external website in Step 2 above first.
-                  </Text>
-                ) : (
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.chipRow}
+                      <Text style={styles.inputLabel}>Select Verified Page / Website</Text>
+                      {verifiedSites.length === 0 ? (
+                        <Text style={styles.warnText}>
+                          Please verify an internal template or external website in Step 2 above first.
+                        </Text>
+                      ) : (
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          contentContainerStyle={styles.chipRow}
+                        >
+                          {verifiedSites.map((s) => {
+                            const active = selectedSiteId === s.id;
+                            const isInternal = Boolean(s.landing_page_id || s.bio_page_id);
+                            return (
+                              <Pressable
+                                key={s.id}
+                                onPress={() => setSelectedSiteId(s.id)}
+                                style={[
+                                  styles.selectChip,
+                                  active && styles.selectChipActive,
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.selectChipText,
+                                    active && styles.selectChipTextActive,
+                                  ]}
+                                >
+                                  {s.name} ({isInternal ? "Internal" : "External"})
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </ScrollView>
+                      )}
+
+                      <Text style={styles.inputLabel}>Select Telegram Channel</Text>
+                      {inventory.connections.length === 0 ? (
+                        <Text style={styles.warnText}>
+                          Please connect a Telegram channel in Step 1 above first.
+                        </Text>
+                      ) : (
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          contentContainerStyle={styles.chipRow}
+                        >
+                          {inventory.connections.map((c) => {
+                            const active = selectedConnectionId === c.id;
+                            return (
+                              <Pressable
+                                key={c.id}
+                                onPress={() => setSelectedConnectionId(c.id)}
+                                style={[
+                                  styles.selectChip,
+                                  active && styles.selectChipActive,
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.selectChipText,
+                                    active && styles.selectChipTextActive,
+                                  ]}
+                                >
+                                  {c.title}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </ScrollView>
+                      )}
+
+                      <Text style={styles.inputLabel}>Current Telegram Button URL</Text>
+                      <TextInput
+                        value={originalTelegramUrl}
+                        onChangeText={setOriginalTelegramUrl}
+                        placeholder="https://t.me/yourchannel or https://t.me/+invite"
+                        placeholderTextColor={colors.inputPlaceholder}
+                        autoCapitalize="none"
+                        keyboardType="url"
+                        style={styles.input}
+                      />
+
+                      <View style={styles.switchRow}>
+                        <View style={{ flex: 1, paddingRight: 10 }}>
+                          <Text style={styles.switchLabel}>Require join approval</Text>
+                          <Text style={styles.switchHint}>
+                            Join requests count separately until approved.
+                          </Text>
+                        </View>
+                        <Switch
+                          value={joinRequest}
+                          onValueChange={setJoinRequest}
+                          trackColor={{ false: colors.border, true: colors.primary }}
+                        />
+                      </View>
+
+                      <Pressable
+                        style={[
+                          styles.primaryBtn,
+                          (!verifiedSites.length ||
+                            !inventory.connections.length ||
+                            !campaignName.trim() ||
+                            !originalTelegramUrl.trim() ||
+                            !!busyKey) && { opacity: 0.6 },
+                        ]}
+                        disabled={
+                          !verifiedSites.length ||
+                          !inventory.connections.length ||
+                          !campaignName.trim() ||
+                          !originalTelegramUrl.trim() ||
+                          !!busyKey
+                        }
+                        onPress={() => void handleCreateCampaign()}
+                      >
+                        <Text style={styles.primaryBtnText}>
+                          {busyKey === "create-campaign"
+                            ? "Creating & Generating Link..."
+                            : "Create Campaign & Get Link"}
+                        </Text>
+                      </Pressable>
+
+                      <Pressable
+                        style={styles.wizardBackBtnCenter}
+                        onPress={() => {
+                          soundService.play("click");
+                          setSetupStep(2);
+                        }}
+                      >
+                        <HugeiconsIcon icon={ArrowLeft01Icon} size={15} color={colors.textSecondary} strokeWidth={2} />
+                        <Text style={styles.wizardBackBtnCenterText}>
+                          Back to Step 2 (Destination)
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  {/* 5. CAMPAIGNS & TRACKING LINKS (VISIBLE RIGHT AFTER CREATION) */}
+                  {inventory.campaigns.length > 0 && (
+                    <View style={styles.sectionCard}>
+                      <View style={styles.sectionHeader}>
+                        <View style={styles.sectionHeaderLeft}>
+                          <HugeiconsIcon
+                            icon={Activity01Icon}
+                            size={18}
+                            color={colors.primary}
+                            strokeWidth={2}
+                          />
+                          <Text style={styles.sectionTitle}>
+                            Campaigns & Tracking Links
+                          </Text>
+                        </View>
+                        <Text style={styles.countPill}>
+                          {inventory.campaigns.length}
+                        </Text>
+                      </View>
+                      <Text style={styles.sectionDesc}>
+                        Share the Campaign Tracking URL in your ads or bio. Every
+                        click swaps to your tracked Telegram invite link and counts
+                        verified channel joins.
+                      </Text>
+                      <View style={styles.listStack}>
+                        {inventory.campaigns.map(renderCampaignCard)}
+                      </View>
+                    </View>
+                  )}
+
+                  {renderMetaReportingPanel()}
+                </>
+              )}
+
+              {/* Created Designs Dropdown Modal */}
+              <Modal
+                visible={dropdownOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setDropdownOpen(false)}
+              >
+                <KeyboardAvoidingView
+                  behavior={Platform.OS === "ios" ? "padding" : undefined}
+                  style={{ flex: 1 }}
+                >
+                  <Pressable
+                    style={styles.modalBackdrop}
+                    onPress={() => setDropdownOpen(false)}
                   >
-                    {verifiedSites.map((s) => {
-                      const active = selectedSiteId === s.id;
-                      const isInternal = Boolean(s.landing_page_id || s.bio_page_id);
-                      return (
+                    <Pressable
+                      style={styles.modalSheet}
+                      onPress={(e) => e.stopPropagation()}
+                    >
+                      <View style={styles.modalHeader}>
+                        <Text style={styles.modalTitle}>
+                          Select Internal Design ({templates.length})
+                        </Text>
                         <Pressable
-                          key={s.id}
-                          onPress={() => setSelectedSiteId(s.id)}
+                          onPress={() => setDropdownOpen(false)}
+                          hitSlop={8}
+                          style={styles.modalCloseBtn}
+                        >
+                          <HugeiconsIcon
+                            icon={Cancel01Icon}
+                            size={16}
+                            color={colors.textSecondary}
+                            strokeWidth={2}
+                          />
+                        </Pressable>
+                      </View>
+
+                      <View style={styles.modalSearchWrap}>
+                        <HugeiconsIcon
+                          icon={Search01Icon}
+                          size={16}
+                          color={colors.textSecondary}
+                          strokeWidth={1.9}
+                        />
+                        <TextInput
+                          value={designSearch}
+                          onChangeText={setDesignSearch}
+                          placeholder="Search internal designs..."
+                          placeholderTextColor={colors.inputPlaceholder}
+                          style={styles.modalSearchInput}
+                        />
+                      </View>
+
+                      <ScrollView
+                        style={styles.modalList}
+                        showsVerticalScrollIndicator={false}
+                      >
+                        {filteredDesigns.length === 0 ? (
+                          <Text style={styles.modalEmptyText}>
+                            No designs match "{designSearch}".
+                          </Text>
+                        ) : (
+                          filteredDesigns.map((page) => {
+                            const isSelected = selectedDesign?.id === page.id;
+                            const isVerified = Boolean(
+                              findSiteForDesign(page)?.verified_at,
+                            );
+                            return (
+                              <Pressable
+                                key={page.id}
+                                onPress={() => {
+                                  soundService.play("click");
+                                  setSelectedDesignId(page.id);
+                                  setDropdownOpen(false);
+                                }}
+                                style={[
+                                  styles.modalOption,
+                                  isSelected && styles.modalOptionActive,
+                                ]}
+                              >
+                                {page.image_url ? (
+                                  <Image
+                                    source={{ uri: page.image_url }}
+                                    style={styles.modalThumb}
+                                    resizeMode="cover"
+                                  />
+                                ) : (
+                                  <View style={styles.modalThumbFallback}>
+                                    <HugeiconsIcon
+                                      icon={Rocket01Icon}
+                                      size={16}
+                                      color={colors.primary}
+                                      strokeWidth={1.9}
+                                    />
+                                  </View>
+                                )}
+                                <View style={{ flex: 1, minWidth: 0 }}>
+                                  <Text style={styles.itemTitle} numberOfLines={1}>
+                                    {page.page_title}
+                                  </Text>
+                                  <Text style={styles.itemUrl} numberOfLines={1}>
+                                    {page.design_type === "bio"
+                                      ? "Bio Page · "
+                                      : "Landing Page · "}
+                                    {getDesignUrl(page)}
+                                  </Text>
+                                </View>
+                                {isVerified ? (
+                                  <View style={styles.verifiedBadge}>
+                                    <HugeiconsIcon
+                                      icon={CheckmarkCircle01Icon}
+                                      size={11}
+                                      color="#047857"
+                                      strokeWidth={2.2}
+                                    />
+                                    <Text style={styles.verifiedBadgeText}>
+                                      Verified
+                                    </Text>
+                                  </View>
+                                ) : (
+                                  <View style={styles.unverifiedBadge}>
+                                    <Text style={styles.unverifiedBadgeText}>
+                                      Unverified
+                                    </Text>
+                                  </View>
+                                )}
+                              </Pressable>
+                            );
+                          })
+                        )}
+                      </ScrollView>
+                    </Pressable>
+                  </Pressable>
+                </KeyboardAvoidingView>
+              </Modal>
+
+              {/* Telegram Channels Dropdown Modal */}
+              <Modal
+                visible={channelDropdownOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setChannelDropdownOpen(false)}
+              >
+                <KeyboardAvoidingView
+                  behavior={Platform.OS === "ios" ? "padding" : undefined}
+                  style={{ flex: 1 }}
+                >
+                  <Pressable
+                    style={styles.modalBackdrop}
+                    onPress={() => setChannelDropdownOpen(false)}
+                  >
+                    <Pressable
+                      style={styles.modalSheet}
+                      onPress={(e) => e.stopPropagation()}
+                    >
+                      <View style={styles.modalHeader}>
+                        <Text style={styles.modalTitle}>
+                          Select Telegram Channel ({availableChannels.length})
+                        </Text>
+                        <Pressable
+                          onPress={() => setChannelDropdownOpen(false)}
+                          hitSlop={8}
+                          style={styles.modalCloseBtn}
+                        >
+                          <HugeiconsIcon
+                            icon={Cancel01Icon}
+                            size={16}
+                            color={colors.textSecondary}
+                            strokeWidth={2}
+                          />
+                        </Pressable>
+                      </View>
+
+                      <View style={styles.modalSearchWrap}>
+                        <HugeiconsIcon
+                          icon={Search01Icon}
+                          size={16}
+                          color={colors.textSecondary}
+                          strokeWidth={1.9}
+                        />
+                        <TextInput
+                          value={channelSearch}
+                          onChangeText={setChannelSearch}
+                          placeholder="Search channels..."
+                          placeholderTextColor={colors.inputPlaceholder}
+                          style={styles.modalSearchInput}
+                        />
+                      </View>
+
+                      <ScrollView
+                        style={styles.modalList}
+                        showsVerticalScrollIndicator={false}
+                      >
+                        {filteredChannels.length === 0 ? (
+                          <Text style={styles.modalEmptyText}>
+                            No channels match "{channelSearch}".
+                          </Text>
+                        ) : (
+                          filteredChannels.map((ch) => {
+                            const isSelected =
+                              selectedAvailableChannel?.chat_id === ch.chat_id;
+                            return (
+                              <Pressable
+                                key={ch.chat_id}
+                                onPress={() => {
+                                  soundService.play("click");
+                                  setSelectedAvailableChatId(ch.chat_id);
+                                  if (ch.connection_id) {
+                                    setSelectedConnectionId(ch.connection_id);
+                                  }
+                                  setChannelDropdownOpen(false);
+                                }}
+                                style={[
+                                  styles.modalOption,
+                                  isSelected && styles.modalOptionActive,
+                                ]}
+                              >
+                                <View style={styles.modalThumbFallback}>
+                                  <HugeiconsIcon
+                                    icon={TelegramIcon}
+                                    size={16}
+                                    color={isDark ? "#38BDF8" : "#0284C7"}
+                                    strokeWidth={1.9}
+                                  />
+                                </View>
+                                <View style={{ flex: 1, minWidth: 0 }}>
+                                  <Text style={styles.itemTitle} numberOfLines={1}>
+                                    {ch.title}
+                                  </Text>
+                                  <Text style={styles.itemUrl} numberOfLines={1}>
+                                    {ch.username
+                                      ? `@${ch.username.replace(/^@/, "")} · `
+                                      : ""}
+                                    ID: {ch.chat_id}
+                                  </Text>
+                                </View>
+                                {ch.connection_id ? (
+                                  <View style={styles.verifiedBadge}>
+                                    <HugeiconsIcon
+                                      icon={CheckmarkCircle01Icon}
+                                      size={11}
+                                      color="#047857"
+                                      strokeWidth={2.2}
+                                    />
+                                    <Text style={styles.verifiedBadgeText}>
+                                      Connected
+                                    </Text>
+                                  </View>
+                                ) : (
+                                  <View style={styles.unverifiedBadge}>
+                                    <Text style={styles.unverifiedBadgeText}>
+                                      Select
+                                    </Text>
+                                  </View>
+                                )}
+                              </Pressable>
+                            );
+                          })
+                        )}
+                      </ScrollView>
+                    </Pressable>
+                  </Pressable>
+                </KeyboardAvoidingView>
+              </Modal>
+            </>
+          ) : (
+            /* ANALYTICS & CAMPAIGNS TAB */
+            <>
+              <View style={styles.rangeRow}>
+                {([7, 30] as const).map((days) => (
+                  <Pressable
+                    key={days}
+                    onPress={() => setReportDays(days)}
+                    style={[
+                      styles.selectChip,
+                      reportDays === days && styles.selectChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.selectChipText,
+                        reportDays === days && styles.selectChipTextActive,
+                      ]}
+                    >
+                      Last {days} days
+                    </Text>
+                  </Pressable>
+                ))}
+                {availableTimezones.length > 1 &&
+                  availableTimezones.map((tz) => (
+                    <Pressable
+                      key={tz}
+                      onPress={() => setTimezone(tz)}
+                      style={[
+                        styles.selectChip,
+                        timezone === tz && styles.selectChipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.selectChipText,
+                          timezone === tz && styles.selectChipTextActive,
+                        ]}
+                      >
+                        {tz}
+                      </Text>
+                    </Pressable>
+                  ))}
+              </View>
+
+              {inventory.campaigns.length > 1 && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
+                  <Pressable
+                    onPress={() => setSelectedCampaignFilter("")}
+                    style={[
+                      styles.selectChip,
+                      selectedCampaignFilter === "" && styles.selectChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.selectChipText,
+                        selectedCampaignFilter === "" && styles.selectChipTextActive,
+                      ]}
+                    >
+                      All Campaigns
+                    </Text>
+                  </Pressable>
+                  {inventory.campaigns.map((camp) => {
+                    const active = selectedCampaignFilter === camp.id;
+                    return (
+                      <Pressable
+                        key={camp.id}
+                        onPress={() => setSelectedCampaignFilter(camp.id)}
+                        style={[
+                          styles.selectChip,
+                          active && styles.selectChipActive,
+                        ]}
+                      >
+                        <Text
                           style={[
-                            styles.selectChip,
-                            active && styles.selectChipActive,
+                            styles.selectChipText,
+                            active && styles.selectChipTextActive,
                           ]}
                         >
-                          <Text
-                            style={[
-                              styles.selectChipText,
-                              active && styles.selectChipTextActive,
-                            ]}
-                          >
-                            {s.name} ({isInternal ? "Internal" : "External"})
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                )}
+                          {camp.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              )}
 
-                <Text style={styles.inputLabel}>Select Telegram Channel</Text>
-                {inventory.connections.length === 0 ? (
-                  <Text style={styles.warnText}>
-                    Please connect a Telegram channel in Step 1 above first.
-                  </Text>
-                ) : (
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.chipRow}
-                  >
-                    {inventory.connections.map((c) => {
-                      const active = selectedConnectionId === c.id;
-                      return (
-                        <Pressable
-                          key={c.id}
-                          onPress={() => setSelectedConnectionId(c.id)}
-                          style={[
-                            styles.selectChip,
-                            active && styles.selectChipActive,
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.selectChipText,
-                              active && styles.selectChipTextActive,
-                            ]}
-                          >
-                            {c.title}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                )}
-
-                <Text style={styles.inputLabel}>Current Telegram Button URL</Text>
-                <TextInput
-                  value={originalTelegramUrl}
-                  onChangeText={setOriginalTelegramUrl}
-                  placeholder="https://t.me/yourchannel or https://t.me/+invite"
-                  placeholderTextColor={colors.inputPlaceholder}
-                  autoCapitalize="none"
-                  keyboardType="url"
-                  style={styles.input}
-                />
-
-                <View style={styles.switchRow}>
-                  <View style={{ flex: 1, paddingRight: 10 }}>
-                    <Text style={styles.switchLabel}>Require join approval</Text>
-                    <Text style={styles.switchHint}>
-                      Join requests count separately until approved.
-                    </Text>
+              <View style={styles.kpiGrid}>
+                {[
+                  { label: "Page Views", value: reportTotals.views, icon: TelescopeIcon, color: isDark ? "#38BDF8" : "#0284C7" },
+                  { label: "TG Clicks", value: reportTotals.clicks, icon: Link01Icon, color: "#8B5CF6" },
+                  { label: "Verified Joins", value: reportTotals.joins, icon: ShieldCheckIcon, color: "#10B981" },
+                  { label: "Active Members", value: reportTotals.active, icon: UserGroupIcon, color: "#F59E0B" },
+                  { label: "Channel Leaves", value: reportTotals.leaves, icon: Forward01Icon, color: isDark ? "#FCA5A5" : "#DC2626" },
+                  {
+                    label: "Retention Rate",
+                    value: reportTotals.joins
+                      ? `${Math.round((reportTotals.active / reportTotals.joins) * 100)}%`
+                      : "—",
+                    icon: Activity01Icon,
+                    color: "#10B981",
+                  },
+                ].map((stat) => (
+                  <View key={stat.label} style={styles.kpiCard}>
+                    <View style={styles.kpiHeaderRow}>
+                      <Text style={styles.kpiLabel}>{stat.label}</Text>
+                      <HugeiconsIcon icon={stat.icon} size={15} color={stat.color} strokeWidth={2} />
+                    </View>
+                    <Text style={styles.kpiValue}>{stat.value}</Text>
                   </View>
-                  <Switch
-                    value={joinRequest}
-                    onValueChange={setJoinRequest}
-                    trackColor={{ false: colors.border, true: colors.primary }}
-                  />
-                </View>
-
-                <Pressable
-                  style={[
-                    styles.primaryBtn,
-                    (!verifiedSites.length ||
-                      !inventory.connections.length ||
-                      !campaignName.trim() ||
-                      !originalTelegramUrl.trim() ||
-                      !!busyKey) && { opacity: 0.6 },
-                  ]}
-                  disabled={
-                    !verifiedSites.length ||
-                    !inventory.connections.length ||
-                    !campaignName.trim() ||
-                    !originalTelegramUrl.trim() ||
-                    !!busyKey
-                  }
-                  onPress={() => void handleCreateCampaign()}
-                >
-                  <Text style={styles.primaryBtnText}>
-                    {busyKey === "create-campaign"
-                      ? "Creating & Generating Link..."
-                      : "Create Campaign & Get Link"}
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  style={styles.wizardBackBtnCenter}
-                  onPress={() => {
-                    soundService.play("click");
-                    setSetupStep(2);
-                  }}
-                >
-                  <HugeiconsIcon icon={ArrowLeft01Icon} size={15} color={colors.textSecondary} strokeWidth={2} />
-                  <Text style={styles.wizardBackBtnCenterText}>
-                    Back to Step 2 (Destination)
-                  </Text>
-                </Pressable>
+                ))}
               </View>
-            </View>
 
-            {/* 5. CAMPAIGNS & TRACKING LINKS (VISIBLE RIGHT AFTER CREATION) */}
-            {inventory.campaigns.length > 0 && (
+              {renderMetaSpendCard()}
+
+              {metaSetupExpanded && renderMetaReportingPanel()}
+
+              {renderTrendChart()}
+
+              {renderFunnelCard()}
+
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionHeaderLeft}>
@@ -4561,450 +4947,27 @@ export default function TelegramConversionScreen() {
                       color={colors.primary}
                       strokeWidth={2}
                     />
-                    <Text style={styles.sectionTitle}>
-                      Campaigns & Tracking Links
+                    <Text style={styles.sectionTitle}>Campaigns & Scripts</Text>
+                  </View>
+                  <Text style={styles.countPill}>{inventory.campaigns.length}</Text>
+                </View>
+
+                {inventory.campaigns.length === 0 ? (
+                  <View style={styles.emptyBox}>
+                    <Text style={styles.emptyTitle}>No campaigns created yet</Text>
+                    <Text style={styles.emptySubtitle}>
+                      Switch to Pages & Setup to verify a page, connect Telegram,
+                      and launch your first campaign.
                     </Text>
                   </View>
-                  <Text style={styles.countPill}>
-                    {inventory.campaigns.length}
-                  </Text>
-                </View>
-                <Text style={styles.sectionDesc}>
-                  Share the Campaign Tracking URL in your ads or bio. Every
-                  click swaps to your tracked Telegram invite link and counts
-                  verified channel joins.
-                </Text>
-                <View style={styles.listStack}>
-                  {inventory.campaigns.map(renderCampaignCard)}
-                </View>
+                ) : (
+                  <View style={styles.listStack}>
+                    {inventory.campaigns.map(renderCampaignCard)}
+                  </View>
+                )}
               </View>
-            )}
             </>
-            )}
-
-            {renderMetaReportingPanel()}
-
-            {/* Created Designs Dropdown Modal */}
-            <Modal
-              visible={dropdownOpen}
-              transparent
-              animationType="fade"
-              onRequestClose={() => setDropdownOpen(false)}
-            >
-              <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
-                style={{ flex: 1 }}
-              >
-                <Pressable
-                  style={styles.modalBackdrop}
-                  onPress={() => setDropdownOpen(false)}
-                >
-                  <Pressable
-                    style={styles.modalSheet}
-                    onPress={(e) => e.stopPropagation()}
-                  >
-                  <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>
-                      Select Internal Design ({templates.length})
-                    </Text>
-                    <Pressable
-                      onPress={() => setDropdownOpen(false)}
-                      hitSlop={8}
-                      style={styles.modalCloseBtn}
-                    >
-                      <HugeiconsIcon
-                        icon={Cancel01Icon}
-                        size={16}
-                        color={colors.textSecondary}
-                        strokeWidth={2}
-                      />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.modalSearchWrap}>
-                    <HugeiconsIcon
-                      icon={Search01Icon}
-                      size={16}
-                      color={colors.textSecondary}
-                      strokeWidth={1.9}
-                    />
-                    <TextInput
-                      value={designSearch}
-                      onChangeText={setDesignSearch}
-                      placeholder="Search internal designs..."
-                      placeholderTextColor={colors.inputPlaceholder}
-                      style={styles.modalSearchInput}
-                    />
-                  </View>
-
-                  <ScrollView
-                    style={styles.modalList}
-                    showsVerticalScrollIndicator={false}
-                  >
-                    {filteredDesigns.length === 0 ? (
-                      <Text style={styles.modalEmptyText}>
-                        No designs match "{designSearch}".
-                      </Text>
-                    ) : (
-                      filteredDesigns.map((page) => {
-                        const isSelected = selectedDesign?.id === page.id;
-                        const isVerified = Boolean(
-                          findSiteForDesign(page)?.verified_at,
-                        );
-                        return (
-                          <Pressable
-                            key={page.id}
-                            onPress={() => {
-                              soundService.play("click");
-                              setSelectedDesignId(page.id);
-                              setDropdownOpen(false);
-                            }}
-                            style={[
-                              styles.modalOption,
-                              isSelected && styles.modalOptionActive,
-                            ]}
-                          >
-                            {page.image_url ? (
-                              <Image
-                                source={{ uri: page.image_url }}
-                                style={styles.modalThumb}
-                                resizeMode="cover"
-                              />
-                            ) : (
-                              <View style={styles.modalThumbFallback}>
-                                <HugeiconsIcon
-                                  icon={Rocket01Icon}
-                                  size={16}
-                                  color={colors.primary}
-                                  strokeWidth={1.9}
-                                />
-                              </View>
-                            )}
-                            <View style={{ flex: 1, minWidth: 0 }}>
-                              <Text style={styles.itemTitle} numberOfLines={1}>
-                                {page.page_title}
-                              </Text>
-                              <Text style={styles.itemUrl} numberOfLines={1}>
-                                {page.design_type === "bio"
-                                  ? "Bio Page · "
-                                  : "Landing Page · "}
-                                {getDesignUrl(page)}
-                              </Text>
-                            </View>
-                            {isVerified ? (
-                              <View style={styles.verifiedBadge}>
-                                <HugeiconsIcon
-                                  icon={CheckmarkCircle01Icon}
-                                  size={11}
-                                  color="#047857"
-                                  strokeWidth={2.2}
-                                />
-                                <Text style={styles.verifiedBadgeText}>
-                                  Verified
-                                </Text>
-                              </View>
-                            ) : (
-                              <View style={styles.unverifiedBadge}>
-                                <Text style={styles.unverifiedBadgeText}>
-                                  Unverified
-                                </Text>
-                              </View>
-                            )}
-                          </Pressable>
-                        );
-                      })
-                    )}
-                  </ScrollView>
-                </Pressable>
-              </Pressable>
-            </KeyboardAvoidingView>
-          </Modal>
-
-          {/* Telegram Channels Dropdown Modal */}
-          <Modal
-            visible={channelDropdownOpen}
-            transparent
-            animationType="fade"
-            onRequestClose={() => setChannelDropdownOpen(false)}
-          >
-            <KeyboardAvoidingView
-              behavior={Platform.OS === "ios" ? "padding" : undefined}
-              style={{ flex: 1 }}
-            >
-              <Pressable
-                style={styles.modalBackdrop}
-                onPress={() => setChannelDropdownOpen(false)}
-              >
-                <Pressable
-                  style={styles.modalSheet}
-                  onPress={(e) => e.stopPropagation()}
-                >
-                  <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>
-                      Select Telegram Channel ({availableChannels.length})
-                    </Text>
-                    <Pressable
-                      onPress={() => setChannelDropdownOpen(false)}
-                      hitSlop={8}
-                      style={styles.modalCloseBtn}
-                    >
-                      <HugeiconsIcon
-                        icon={Cancel01Icon}
-                        size={16}
-                        color={colors.textSecondary}
-                        strokeWidth={2}
-                      />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.modalSearchWrap}>
-                    <HugeiconsIcon
-                      icon={Search01Icon}
-                      size={16}
-                      color={colors.textSecondary}
-                      strokeWidth={1.9}
-                    />
-                    <TextInput
-                      value={channelSearch}
-                      onChangeText={setChannelSearch}
-                      placeholder="Search channels..."
-                      placeholderTextColor={colors.inputPlaceholder}
-                      style={styles.modalSearchInput}
-                    />
-                  </View>
-
-                  <ScrollView
-                    style={styles.modalList}
-                    showsVerticalScrollIndicator={false}
-                  >
-                    {filteredChannels.length === 0 ? (
-                      <Text style={styles.modalEmptyText}>
-                        No channels match "{channelSearch}".
-                      </Text>
-                    ) : (
-                      filteredChannels.map((ch) => {
-                        const isSelected =
-                          selectedAvailableChannel?.chat_id === ch.chat_id;
-                        return (
-                          <Pressable
-                            key={ch.chat_id}
-                            onPress={() => {
-                              soundService.play("click");
-                              setSelectedAvailableChatId(ch.chat_id);
-                              if (ch.connection_id) {
-                                setSelectedConnectionId(ch.connection_id);
-                              }
-                              setChannelDropdownOpen(false);
-                            }}
-                            style={[
-                              styles.modalOption,
-                              isSelected && styles.modalOptionActive,
-                            ]}
-                          >
-                            <View style={styles.modalThumbFallback}>
-                              <HugeiconsIcon
-                                icon={TelegramIcon}
-                                size={16}
-                                color={isDark ? "#38BDF8" : "#0284C7"}
-                                strokeWidth={1.9}
-                              />
-                            </View>
-                            <View style={{ flex: 1, minWidth: 0 }}>
-                              <Text style={styles.itemTitle} numberOfLines={1}>
-                                {ch.title}
-                              </Text>
-                              <Text style={styles.itemUrl} numberOfLines={1}>
-                                {ch.username
-                                  ? `@${ch.username.replace(/^@/, "")} · `
-                                  : ""}
-                                ID: {ch.chat_id}
-                              </Text>
-                            </View>
-                            {ch.connection_id ? (
-                              <View style={styles.verifiedBadge}>
-                                <HugeiconsIcon
-                                  icon={CheckmarkCircle01Icon}
-                                  size={11}
-                                  color="#047857"
-                                  strokeWidth={2.2}
-                                />
-                                <Text style={styles.verifiedBadgeText}>
-                                  Connected
-                                </Text>
-                              </View>
-                            ) : (
-                              <View style={styles.unverifiedBadge}>
-                                <Text style={styles.unverifiedBadgeText}>
-                                  Select
-                                </Text>
-                              </View>
-                            )}
-                          </Pressable>
-                        );
-                      })
-                    )}
-                  </ScrollView>
-                </Pressable>
-              </Pressable>
-            </KeyboardAvoidingView>
-          </Modal>
-          </>
-        ) : (
-          /* ANALYTICS & CAMPAIGNS TAB */
-          <>
-            <View style={styles.rangeRow}>
-              {([7, 30] as const).map((days) => (
-                <Pressable
-                  key={days}
-                  onPress={() => setReportDays(days)}
-                  style={[
-                    styles.selectChip,
-                    reportDays === days && styles.selectChipActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.selectChipText,
-                      reportDays === days && styles.selectChipTextActive,
-                    ]}
-                  >
-                    Last {days} days
-                  </Text>
-                </Pressable>
-              ))}
-              {availableTimezones.length > 1 &&
-                availableTimezones.map((tz) => (
-                  <Pressable
-                    key={tz}
-                    onPress={() => setTimezone(tz)}
-                    style={[
-                      styles.selectChip,
-                      timezone === tz && styles.selectChipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.selectChipText,
-                        timezone === tz && styles.selectChipTextActive,
-                      ]}
-                    >
-                      {tz}
-                    </Text>
-                  </Pressable>
-                ))}
-            </View>
-
-            {inventory.campaigns.length > 1 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-              >
-                <Pressable
-                  onPress={() => setSelectedCampaignFilter("")}
-                  style={[
-                    styles.selectChip,
-                    selectedCampaignFilter === "" && styles.selectChipActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.selectChipText,
-                      selectedCampaignFilter === "" && styles.selectChipTextActive,
-                    ]}
-                  >
-                    All Campaigns
-                  </Text>
-                </Pressable>
-                {inventory.campaigns.map((camp) => {
-                  const active = selectedCampaignFilter === camp.id;
-                  return (
-                    <Pressable
-                      key={camp.id}
-                      onPress={() => setSelectedCampaignFilter(camp.id)}
-                      style={[
-                        styles.selectChip,
-                        active && styles.selectChipActive,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.selectChipText,
-                          active && styles.selectChipTextActive,
-                        ]}
-                      >
-                        {camp.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            )}
-
-            <View style={styles.kpiGrid}>
-              {[
-                { label: "Page Views", value: reportTotals.views, icon: TelescopeIcon, color: isDark ? "#38BDF8" : "#0284C7" },
-                { label: "TG Clicks", value: reportTotals.clicks, icon: Link01Icon, color: "#8B5CF6" },
-                { label: "Verified Joins", value: reportTotals.joins, icon: ShieldCheckIcon, color: "#10B981" },
-                { label: "Active Members", value: reportTotals.active, icon: UserGroupIcon, color: "#F59E0B" },
-                { label: "Channel Leaves", value: reportTotals.leaves, icon: Forward01Icon, color: isDark ? "#FCA5A5" : "#DC2626" },
-                {
-                  label: "Retention Rate",
-                  value: reportTotals.joins
-                    ? `${Math.round((reportTotals.active / reportTotals.joins) * 100)}%`
-                    : "—",
-                  icon: Activity01Icon,
-                  color: "#10B981",
-                },
-              ].map((stat) => (
-                <View key={stat.label} style={styles.kpiCard}>
-                  <View style={styles.kpiHeaderRow}>
-                    <Text style={styles.kpiLabel}>{stat.label}</Text>
-                    <HugeiconsIcon icon={stat.icon} size={15} color={stat.color} strokeWidth={2} />
-                  </View>
-                  <Text style={styles.kpiValue}>{stat.value}</Text>
-                </View>
-              ))}
-            </View>
-
-            {renderMetaSpendCard()}
-
-            {metaSetupExpanded && renderMetaReportingPanel()}
-
-            {renderTrendChart()}
-
-            {renderFunnelCard()}
-
-            <View style={styles.sectionCard}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionHeaderLeft}>
-                  <HugeiconsIcon
-                    icon={Activity01Icon}
-                    size={18}
-                    color={colors.primary}
-                    strokeWidth={2}
-                  />
-                  <Text style={styles.sectionTitle}>Campaigns & Scripts</Text>
-                </View>
-                <Text style={styles.countPill}>{inventory.campaigns.length}</Text>
-              </View>
-
-              {inventory.campaigns.length === 0 ? (
-                <View style={styles.emptyBox}>
-                  <Text style={styles.emptyTitle}>No campaigns created yet</Text>
-                  <Text style={styles.emptySubtitle}>
-                    Switch to Pages & Setup to verify a page, connect Telegram,
-                    and launch your first campaign.
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.listStack}>
-                  {inventory.campaigns.map(renderCampaignCard)}
-                </View>
-              )}
-            </View>
-          </>
-        )}
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 

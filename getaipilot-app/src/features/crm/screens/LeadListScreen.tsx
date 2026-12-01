@@ -57,11 +57,18 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
         <View style={styles.headerLeft}>
           {onBack ? (
             <Pressable
-              style={[styles.backBtn, { backgroundColor: colors.buttonPrimary }]}
+              style={[
+                styles.backBtn,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
+                  borderWidth: 1,
+                },
+              ]}
               onPress={onBack}
               hitSlop={8}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.primary} />
+              <Ionicons name="arrow-back" size={20} color={colors.text} />
             </Pressable>
           ) : null}
           <View>
@@ -115,7 +122,7 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
           <Ionicons
             name="options-outline"
             size={18}
-            color={statusFilter !== 'all' || assigneeFilter !== 'all' ? '#3B82F6' : colors.textMuted}
+            color={statusFilter !== 'all' || assigneeFilter !== 'all' ? '#8B5CF6' : colors.textMuted}
           />
         </Pressable>
       </View>
@@ -176,9 +183,11 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              onRefresh={() => {
+                void refetch();
+              }}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
         />
@@ -215,7 +224,7 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0F1015',
+    backgroundColor: '#14131B',
   },
   header: {
     flexDirection: 'row',
@@ -232,7 +241,7 @@ const styles = StyleSheet.create({
   backBtn: {
     padding: 6,
     borderRadius: 8,
-    backgroundColor: '#1E2028',
+    backgroundColor: '#1C1A25',
   },
   titleRow: {
     flexDirection: 'row',
@@ -245,18 +254,18 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: -0.5, lineHeight: 36 },
   countBadge: {
-    backgroundColor: '#262A34',
+    backgroundColor: '#252230',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
   },
   countText: {
-    color: '#3B82F6',
+    color: '#8B5CF6',
     fontSize: 12,
     fontWeight: '700',
   },
   subtitle: {
-    color: '#716B7C',
+    color: '#696575',
     fontSize: 13,
     marginTop: 2,
   },
@@ -264,8 +273,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
-    paddingHorizontal: 12,
+    backgroundColor: '#6C55C5',
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
   addBtnText: {
@@ -285,12 +294,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#181A20',
+    backgroundColor: '#1C1A25',
     borderRadius: 22,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 0,
-    borderColor: '#262A34', minHeight: 48 },
+    borderColor: '#252230', minHeight: 48 },
   searchInput: {
     flex: 1,
     color: '#FFFFFF',
@@ -300,15 +309,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#181A20',
+    backgroundColor: '#1C1A25',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#262A34',
+    borderColor: '#252230',
   },
   filterBtnActive: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: '#8B5CF6',
+    backgroundColor: 'rgba(108, 85, 197, 0.14)',
   },
   tabContainer: {
     flexDirection: 'row',
@@ -319,30 +328,30 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#181A20',
+    borderRadius: 10,
+    backgroundColor: '#1C1A25',
     borderWidth: 1,
-    borderColor: '#262A34',
+    borderColor: '#2E2B3F',
   },
   tabChipSelectedDark: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: '#3B82F6',
+    backgroundColor: 'rgba(108, 85, 197, 0.2)',
+    borderColor: '#8B5CF6',
   },
   tabChipSelectedLight: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
+    backgroundColor: '#EDE9FE',
+    borderColor: '#6C55C5',
   },
   tabText: {
     fontSize: 12,
     fontWeight: '500',
   },
   tabTextSelected: {
-    color: '#3B82F6',
+    color: '#8B5CF6',
     fontWeight: '700',
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   loaderBox: {
     flex: 1,
@@ -372,7 +381,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   emptyAddBtn: {
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },

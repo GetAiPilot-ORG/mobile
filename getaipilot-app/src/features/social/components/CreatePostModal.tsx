@@ -67,11 +67,11 @@ const QUICKPOST_PLATFORMS = [
   { id: 'facebook', name: 'Facebook', color: '#1877F2', icon: 'logo-facebook' },
   { id: 'youtube', name: 'YouTube', color: '#FF0000', icon: 'logo-youtube' },
   { id: 'linkedin', name: 'LinkedIn', color: '#0A66C2', icon: 'logo-linkedin' },
-  { id: 'threads', name: 'Threads', color: '#141413', icon: 'at' },
+  { id: 'threads', name: 'Threads', color: '#14131B', icon: 'at' },
   { id: 'pinterest', name: 'Pinterest', color: '#E60023', icon: 'logo-pinterest' },
   { id: 'bluesky', name: 'Bluesky', color: '#0285FF', icon: 'cloudy' },
   { id: 'mastodon', name: 'Mastodon', color: '#6364FF', icon: 'chatbubbles' },
-  { id: 'x', name: 'X', color: '#14171A', icon: 'logo-twitter', comingSoon: true },
+  { id: 'x', name: 'X', color: '#14131B', icon: 'logo-twitter', comingSoon: true },
   { id: 'reddit', name: 'Reddit', color: '#FF4500', icon: 'logo-reddit', comingSoon: true },
 ];
 
@@ -840,7 +840,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   style={[
                     styles.platformBadge,
                     {
-                      backgroundColor: isDark ? palette.lavender : '#E7DEFA',
+                      backgroundColor: isDark ? palette.lavender : '#F0EEF8',
                     },
                   ]}
                 >
@@ -953,7 +953,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     <View
                       style={[
                         styles.channelCountChip,
-                        { backgroundColor: isDark ? palette.lavender : '#E7DEFA' },
+                        { backgroundColor: isDark ? palette.lavender : '#F0EEF8' },
                       ]}
                     >
                       <Text
@@ -980,7 +980,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     style={[
                       styles.emptyChannelCard,
                       {
-                        backgroundColor: isDark ? palette.card : '#FAF8FF',
+                        backgroundColor: isDark ? palette.card : '#F5F3FB',
                         borderColor: isDark ? 'rgba(255,255,255,0.08)' : palette.cardBorder,
                       },
                     ]}
@@ -1359,7 +1359,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             style={[
                               styles.addMediaBtn,
                               {
-                                backgroundColor: isDark ? palette.card : '#FAF8FF',
+                                backgroundColor: isDark ? palette.card : '#F5F3FB',
                                 borderColor: isDark ? 'rgba(255,255,255,0.1)' : palette.cardBorder,
                               },
                             ]}
@@ -1375,7 +1375,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             style={[
                               styles.addMediaBtn,
                               {
-                                backgroundColor: isDark ? palette.card : '#FAF8FF',
+                                backgroundColor: isDark ? palette.card : '#F5F3FB',
                                 borderColor: isDark ? 'rgba(255,255,255,0.1)' : palette.cardBorder,
                               },
                             ]}
@@ -1458,10 +1458,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                 backgroundColor: isAdded
                                   ? isDark
                                     ? palette.lavender
-                                    : '#E7DEFA'
+                                    : '#F0EEF8'
                                   : isDark
                                   ? palette.surfaceSecondary
-                                  : '#F8F7FC',
+                                  : '#F5F3FB',
                                 borderColor: isAdded
                                   ? isDark
                                     ? palette.primary
@@ -1677,10 +1677,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                         backgroundColor: isSelected
                                           ? isDark
                                             ? palette.lavender
-                                            : '#E7DEFA'
+                                            : '#F0EEF8'
                                           : isDark
                                           ? palette.surfaceSecondary
-                                          : '#F8F7FC',
+                                          : '#F5F3FB',
                                         borderColor: isSelected
                                           ? isDark
                                             ? palette.primary
@@ -1723,7 +1723,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               style={[
                                 styles.pinterestInput,
                                 {
-                                  backgroundColor: isDark ? palette.surfaceSecondary : '#F8F7FC',
+                                  backgroundColor: isDark ? palette.surfaceSecondary : '#F5F3FB',
                                   color: palette.text,
                                   borderColor: isDark ? 'rgba(255,255,255,0.08)' : palette.cardBorder,
                                 },
@@ -1745,7 +1745,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             style={[
                               styles.pinterestInput,
                               {
-                                backgroundColor: isDark ? palette.surfaceSecondary : '#F8F7FC',
+                                backgroundColor: isDark ? palette.surfaceSecondary : '#F5F3FB',
                                 color: palette.text,
                                 borderColor: isDark ? 'rgba(255,255,255,0.08)' : palette.cardBorder,
                                 marginTop: 4,
@@ -1817,10 +1817,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                 backgroundColor: isSelected
                                   ? isDark
                                     ? palette.lavender
-                                    : '#E7DEFA'
+                                    : '#F0EEF8'
                                   : isDark
                                   ? palette.surfaceSecondary
-                                  : '#FAF8FC',
+                                  : '#F5F3FB',
                                 borderColor: isSelected
                                   ? isDark
                                     ? palette.primary
@@ -1840,7 +1840,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                     color: isSelected
                                       ? isDark
                                         ? palette.primary
-                                        : '#4B369D'
+                                        : '#55419F'
                                       : palette.text,
                                     fontWeight: isSelected ? '700' : '600',
                                   },
@@ -2036,7 +2036,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             style={[
                               styles.scheduleInput,
                               {
-                                backgroundColor: isDark ? palette.surfaceSecondary : '#F8F7FC',
+                                backgroundColor: isDark ? palette.surfaceSecondary : '#F5F3FB',
                                 color: palette.text,
                                 borderColor: isDark ? 'rgba(255,255,255,0.08)' : palette.cardBorder,
                               },
@@ -2176,7 +2176,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 style={[
                   styles.inModalDialogIconCircle,
                   {
-                    backgroundColor: isDark ? palette.lavender : '#E7DEFA',
+                    backgroundColor: isDark ? palette.lavender : '#F0EEF8',
                   },
                 ]}
               >
