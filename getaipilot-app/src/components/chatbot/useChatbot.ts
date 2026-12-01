@@ -184,9 +184,8 @@ export function useChatbot() {
 
         const confirmationMsg: ChatMessage = {
           role: 'assistant',
-          content: `🎉 **Thank you, ${name}!**\n\nWe have received your demo request. One of our specialists will reach out to **${email}**${
-            phone ? ` or call on **${phone}**` : ''
-          } shortly with demo access and tailored onboarding!`,
+          content: `🎉 **Thank you, ${name}!**\n\nWe have received your demo request. One of our specialists will reach out to **${email}**${phone ? ` or call on **${phone}**` : ''
+            } shortly with demo access and tailored onboarding!`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
