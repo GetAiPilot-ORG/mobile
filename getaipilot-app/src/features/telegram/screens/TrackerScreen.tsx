@@ -35,6 +35,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
 
   const [trackerSection, setTrackerSection] = useState<TrackerSection>('joins');
   const [selectedChannel, setSelectedChannel] = useState<string | null>(null);
+  const [selectedLinkChannel, setSelectedLinkChannel] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState('');
   const [userFilter, setUserFilter] = useState<'All' | 'Active' | 'Bot Start' | 'Leave' | 'Pending'>('All');
   const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
@@ -68,6 +69,35 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
   const displayedUsers = useMemo(() => {
     return filteredUsers.slice(0, visibleLimit);
   }, [filteredUsers, visibleLimit]);
+
+  const linkChannelOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const names: string[] = [];
+    (trackerDash?.channels || []).forEach((c: any) => {
+      const n = (c.channel_name || '').trim();
+      if (n && !seen.has(n.toLowerCase())) {
+        seen.add(n.toLowerCase());
+        names.push(n);
+      }
+    });
+    (trackerLinks || []).forEach((l: any) => {
+      const n = (l.channel_mapping?.channel_name || l.channel_name || '').trim();
+      if (n && !seen.has(n.toLowerCase())) {
+        seen.add(n.toLowerCase());
+        names.push(n);
+      }
+    });
+    return names;
+  }, [trackerDash?.channels, trackerLinks]);
+
+  const filteredLinks = useMemo(() => {
+    const list = trackerLinks || [];
+    if (!selectedLinkChannel) return list;
+    return list.filter((l: any) => {
+      const cname = (l.channel_mapping?.channel_name || l.channel_name || '').trim().toLowerCase();
+      return cname === selectedLinkChannel.toLowerCase();
+    });
+  }, [trackerLinks, selectedLinkChannel]);
 
   const handleCopyLink = async (url: string, id: string) => {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -190,30 +220,28 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
       {trackerSection === 'joins' && (
         <View style={{ gap: 14 }}>
           {/* Channel & Links Breakdown */}
-          <View style={[styles.sectionCard, card]}>
-            <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIconCircle, { backgroundColor: 'rgba(108, 85, 197,0.12)' }]}>
-                <Ionicons name="newspaper-outline" size={15} color="#6C55C5" />
-              </View>
+          <View style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[styles.sectionTitle, txt]} numberOfLines={1}>Channel & Links Breakdown</Text>
+                <Text style={[styles.sectionTitle, txt]} numberOfLines={1}>Channels & Links</Text>
                 <Text style={styles.sectionSub} numberOfLines={1}>
-                  {(trackerDash?.channels || []).length} channels actively monitored
+                  {(trackerDash?.channels || []).length} connected{trackerDash?.period?.startDate ? ` · ${trackerDash.period.startDate} – ${trackerDash.period.endDate}` : ''}
                 </Text>
               </View>
-              {trackerDash?.period?.startDate && (
-                <View style={styles.periodBadge}>
-                  <Text style={styles.periodBadgeText}>
-                    {trackerDash?.period?.startDate} - {trackerDash?.period?.endDate}
-                  </Text>
-                </View>
-              )}
+              {selectedChannel ? (
+                <Pressable
+                  onPress={() => setSelectedChannel(null)}
+                  style={[styles.periodBadge, { backgroundColor: isDark ? 'rgba(185, 168, 255, 0.16)' : '#EDE9FE' }]}
+                >
+                  <Text style={[styles.periodBadgeText, { color: isDark ? '#B9A8FF' : '#6C55C5' }]}>Clear filter</Text>
+                </Pressable>
+              ) : null}
             </View>
 
-            <View style={{ marginTop: 8 }}>
+            <View>
               {(trackerDash?.channels || []).length === 0 ? (
-                <View style={styles.emptyCardInner}>
-                  <Ionicons name="bar-chart-outline" size={26} color="#6C55C5" style={{ marginBottom: 6 }} />
+                <View style={[styles.sectionCard, card, styles.emptyCardInner]}>
+                  <Ionicons name="bar-chart-outline" size={26} color={isDark ? '#B9A8FF' : '#6C55C5'} style={{ marginBottom: 6 }} />
                   <Text style={[styles.emptyCardTitle, txt]}>No Channel Activity Data</Text>
                   <Text style={styles.emptyCardSub}>
                     Connect your Telegram bot and add it to channels to start tracking member flows.
@@ -227,6 +255,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                   ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
                   renderItem={({ item: chan }: { item: any }) => {
                     const isChanSelected = selectedChannel === chan.channel_name;
+                    const accentInk = isDark ? '#B9A8FF' : '#6C55C5';
                     return (
                     <Pressable
                       onPress={() => {
@@ -236,33 +265,50 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                       style={[
                         styles.chanCard,
                         {
-                          backgroundColor: colors.backgroundSecondary,
-                          borderWidth: isChanSelected ? 1.5 : 0,
-                          borderColor: isChanSelected ? '#6C55C5' : 'transparent',
+                          backgroundColor: colors.card,
+                          borderWidth: isChanSelected ? 1.5 : 1,
+                          borderColor: isChanSelected ? accentInk : (isDark ? '#2E2B3F' : '#E9E6F2'),
+                          borderRadius: 18,
+                          padding: 14,
+                          marginBottom: 0,
                         },
                       ]}
                     >
-                      <View style={styles.chanCardHeader}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                          <Ionicons name="megaphone-outline" size={14} color="#6C55C5" />
-                          <Text style={[styles.chanName, txt]} numberOfLines={1}>{chan.channel_name}</Text>
+                      <View style={[styles.chanCardHeader, { marginBottom: 10 }]}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
+                          <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: isDark ? '#252230' : '#EDE9FE', alignItems: 'center', justifyContent: 'center' }}>
+                            <Ionicons name="megaphone-outline" size={16} color={accentInk} />
+                          </View>
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={[styles.chanName, txt, { fontSize: 15, fontWeight: '600' }]} numberOfLines={1}>{chan.channel_name}</Text>
+                            <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 1 }} numberOfLines={1}>
+                              {chan.all_active} active · {(chan.links || []).length} {(chan.links || []).length === 1 ? 'link' : 'links'}
+                            </Text>
+                          </View>
                         </View>
-                        <View style={styles.periodPill}>
-                          <Text style={styles.periodPillText}>
-                            {isChanSelected ? 'Filtered' : `+${chan.period_joins} Joins (7d)`}
+                        <View style={[styles.periodPill, { backgroundColor: isDark ? '#252230' : '#EDE9FE', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 }]}>
+                          <Text style={[styles.periodPillText, { color: accentInk }]}>
+                            {isChanSelected ? 'Filtered' : `+${chan.period_joins} (7d)`}
                           </Text>
                         </View>
                       </View>
-                      <View style={styles.chanStats}>
+                      <View style={[styles.chanStats, { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 4, marginBottom: (chan.links && chan.links.length > 0) ? 10 : 0 }]}>
                         {[
-                          { label: 'JOINED', val: chan.joined, color: txt },
-                          { label: 'PERIOD', val: `+${chan.period_joins}`, color: { color: '#10B981' } },
-                          { label: 'LEFT', val: chan.left, color: { color: '#EF4444' } },
-                          { label: 'ALL ACTIVE', val: chan.all_active, color: { color: '#6C55C5' } },
+                          { label: 'Joined', val: chan.joined, color: txt },
+                          { label: '7d New', val: `+${chan.period_joins}`, color: { color: '#10B981' } },
+                          { label: 'Left', val: chan.left, color: { color: '#EF4444' } },
+                          { label: 'Active', val: chan.all_active, color: { color: accentInk } },
                         ].map((s, idx) => (
-                          <View key={idx} style={styles.chanStatItem}>
-                            <Text style={styles.chanStatLbl}>{s.label}</Text>
-                            <Text style={[styles.chanStatVal, s.color as any]}>{s.val}</Text>
+                          <View
+                            key={idx}
+                            style={[
+                              styles.chanStatItem,
+                              { flex: 1 },
+                              idx > 0 && { borderLeftWidth: 1, borderLeftColor: isDark ? 'rgba(255,255,255,0.07)' : '#E9E6F2' },
+                            ]}
+                          >
+                            <Text style={[styles.chanStatVal, s.color as any, { fontSize: 15, fontWeight: '700' }]}>{s.val}</Text>
+                            <Text style={[styles.chanStatLbl, { fontSize: 10, marginTop: 2, color: colors.textSecondary }]}>{s.label}</Text>
                           </View>
                         ))}
                       </View>
@@ -569,7 +615,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.sectionTitle, txt]} numberOfLines={1}>Tracking Links</Text>
-              <Text style={styles.sectionSub} numberOfLines={1}>{(trackerLinks || []).length} deep join links created</Text>
+              <Text style={styles.sectionSub} numberOfLines={1}>{filteredLinks.length} deep join links</Text>
             </View>
             <Pressable
               style={styles.addMiniBtn}
@@ -583,13 +629,55 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
             </Pressable>
           </View>
 
+          {/* Channel Filter Pills for Links */}
+          {linkChannelOptions.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8, marginBottom: 4 }}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <Pressable
+                  style={[
+                    styles.filterPill,
+                    !selectedLinkChannel
+                      ? styles.filterPillActive
+                      : { backgroundColor: colors.backgroundSecondary, borderColor: 'transparent' },
+                  ]}
+                  onPress={() => setSelectedLinkChannel(null)}
+                >
+                  <Text style={[styles.filterPillText, !selectedLinkChannel ? styles.filterPillTextActive : txt]}>
+                    All Channels
+                  </Text>
+                </Pressable>
+                {linkChannelOptions.map((cname) => {
+                  const active = selectedLinkChannel === cname;
+                  return (
+                    <Pressable
+                      key={cname}
+                      style={[
+                        styles.filterPill,
+                        active
+                          ? styles.filterPillActive
+                          : { backgroundColor: colors.backgroundSecondary, borderColor: 'transparent' },
+                      ]}
+                      onPress={() => setSelectedLinkChannel(active ? null : cname)}
+                    >
+                      <Text style={[styles.filterPillText, active ? styles.filterPillTextActive : txt]}>
+                        {cname}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          )}
+
           <View style={{ marginTop: 8 }}>
-            {(trackerLinks || []).length === 0 ? (
+            {filteredLinks.length === 0 ? (
               <View style={styles.emptyCardInner}>
                 <Ionicons name="link-outline" size={32} color="#6C55C5" style={{ marginBottom: 8 }} />
                 <Text style={[styles.emptyCardTitle, txt]}>No Tracking Links</Text>
                 <Text style={styles.emptyCardSub}>
-                  Create customized invite links for marketing campaigns and monitor conversion rates.
+                  {selectedLinkChannel
+                    ? `No links found for ${selectedLinkChannel}.`
+                    : 'Create customized invite links for marketing campaigns and monitor conversion rates.'}
                 </Text>
                 <Pressable
                   style={[styles.primaryBtn, { marginTop: 12 }]}
@@ -601,7 +689,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
               </View>
             ) : (
               <FlatList
-                data={trackerLinks}
+                data={filteredLinks}
                 keyExtractor={(link: any, idx: number) => String(link.id || idx)}
                 scrollEnabled={false}
                 ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
