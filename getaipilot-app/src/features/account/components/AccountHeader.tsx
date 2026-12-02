@@ -601,7 +601,9 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
                 ACTIVE PLAN
               </Text>
               <Text style={[styles.planTitleName, { color: isDark ? '#FFFFFF' : '#1A1726' }]}>
-                GAP {isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                {isActive && planLabel && planLabel.toLowerCase() !== 'free'
+                  ? (/^(gap|getaipilot)/i.test(planLabel) ? planLabel : `GAP ${planLabel}`)
+                  : 'GAP Free'}
               </Text>
             </View>
           </View>
