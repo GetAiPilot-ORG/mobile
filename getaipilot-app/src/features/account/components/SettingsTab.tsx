@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 9999,
     borderWidth: 1,
   },
   themePillText: {

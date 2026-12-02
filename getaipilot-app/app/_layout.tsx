@@ -188,14 +188,26 @@ function AuthRouteGuard() {
         }
         router.replace("/(auth)/login" as any);
       } else if (authStatus === "authenticated") {
-        if ((inAuthGroup || inOnboarding) && !isPendingAuthScreen) {
-          if (onboardingCompleted === false) {
-            // New users who haven't completed onboarding must complete it first
-            if (!inOnboarding) {
-              router.replace("/onboarding" as any);
+        // If user is currently on an in-progress verification screen, do not interrupt
+        if (isPendingAuthScreen) return;
+
+        // Wait until onboarding check has resolved (not null)
+        if (onboardingCompleted === null) return;
+
+        if (onboardingCompleted === false) {
+          // User is authenticated but hasn't completed onboarding: MUST complete onboarding!
+          if (!inOnboarding) {
+            if (__DEV__) {
+              console.log(
+                "[AuthGuard] Authenticated user needs onboarding -> navigating to /onboarding",
+              );
             }
-          } else {
-            // Logged in or completed user on auth/onboarding screen -> go directly to Home tabs
+            router.replace("/onboarding" as any);
+          }
+        } else if (onboardingCompleted === true) {
+          // Logged in user with onboarding completed:
+          // If they land on auth or onboarding screen, navigate directly to Home tabs
+          if (inAuthGroup || inOnboarding) {
             if (__DEV__) {
               console.log(
                 "[AuthGuard] Authenticated user on auth/onboarding -> navigating to tabs (Home)",
@@ -205,7 +217,7 @@ function AuthRouteGuard() {
           }
         }
       }
-    }, 1);
+    }, 50);
 
     return () => clearTimeout(timer);
   }, [authStatus, onboardingCompleted, segments]);

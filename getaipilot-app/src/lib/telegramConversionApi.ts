@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { supabase } from "./supabase";
 import { authStorage } from "../core/storage/authStorage";
 
@@ -59,6 +60,30 @@ export interface MetaAccount {
   status: string;
   last_synced_at: string | null;
   last_error_code: string | null;
+}
+
+export interface MetaOAuthStartResult {
+  url: string;
+  state: string;
+}
+
+export interface MetaOAuthAccountOption {
+  id: string;
+  name: string;
+  account_id?: string;
+  currency?: string;
+  timezone?: string;
+}
+
+export interface MetaOAuthFinishResult {
+  accounts: MetaOAuthAccountOption[];
+  selection: unknown;
+}
+
+export interface MetaCampaignOption {
+  id: string;
+  name: string;
+  status?: string;
 }
 
 export interface MetaReport {
@@ -231,6 +256,15 @@ export async function trackingRequest<T>(
     throw new Error("Sign in to manage Telegram conversion tracking.");
   }
 
+  const isMetaAction = action.includes("meta");
+  if (__DEV__ && isMetaAction) {
+    console.log("[TrackingAPI] Request:", {
+      action,
+      endpoint: conversionEndpoint,
+      platform: Platform.OS,
+    });
+  }
+
   const response = await fetch(
     `${conversionEndpoint}?action=${encodeURIComponent(action)}`,
     {
@@ -239,6 +273,12 @@ export async function trackingRequest<T>(
         Authorization: `Bearer ${token}`,
         apikey: supabaseAnonKey,
         "content-type": "application/json",
+        ...(Platform.OS !== "web"
+          ? {
+              Origin: "https://getaipilot.in",
+              Referer: "https://getaipilot.in/free-tools/telegram-conversions",
+            }
+          : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     },
@@ -254,6 +294,15 @@ export async function trackingRequest<T>(
   const result = await response
     .json()
     .catch(() => ({ error: "Tracking service returned an invalid response." }));
+
+  if (__DEV__ && isMetaAction) {
+    console.log("[TrackingAPI] Response:", {
+      action,
+      status: response.status,
+      ok: response.ok,
+      error: result?.error,
+    });
+  }
 
   if (!response.ok) {
     throw new Error(result.error || "Could not load conversion tracking.");

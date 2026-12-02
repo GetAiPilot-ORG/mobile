@@ -558,10 +558,22 @@ export class HubAdapter {
     const isAdmin = Boolean(profile?.is_admin || roleLower === 'admin');
     const isTester = roleLower === 'tester';
 
+    // 4. Check verified payment transactions with amount_paise > 0 (pricing check)
+    const { data: latestPaidPayment } = await client
+      .from('app_subscription_payments')
+      .select('id, amount_paise, payment_status, plan_id, plan_name, plan_label, charged_at, created_at, raw')
+      .eq('user_id', userId)
+      .gt('amount_paise', 0)
+      .in('payment_status', ['verified', 'captured', 'success', 'paid'])
+      .order('charged_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     return {
       sub,
       isAdmin,
       isTester,
+      latestPaidPayment: latestPaidPayment || null,
       role: profile?.role || null,
       profileSubscription: profile?.subscription || null,
     };

@@ -141,7 +141,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
   const stats = dashboard?.stats;
 
   const navigateTo = (route: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     if (route.startsWith('section:') && onNavigateSection) {
       onNavigateSection(route.replace('section:', ''));
     } else {
@@ -150,7 +150,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
   };
 
   const openBilling = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     router.push('/account/plans?category=crm' as any);
   };
 
@@ -396,13 +396,6 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
             );
           })}
 
-          <ProductRow
-            title="Billing & Plan Settings"
-            detail="Manage CRM subscription, invoices & tax details"
-            icon="card-outline"
-            tone="lavender"
-            onPress={openBilling}
-          />
         </ProductSection>
       </ScrollView>
 

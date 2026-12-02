@@ -21,6 +21,7 @@ import {
   safeHaptic,
 } from './AccountUIComponents';
 import { ContactSupportModal } from './ContactSupportModal';
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
 
 export interface OverviewTabProps {
   email: string;
@@ -295,7 +296,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           iconColor="#F59E0B"
           title="Plans & Subscriptions"
           subtitle="Manage active tier, AI quotas, and limits"
-          rightBadge={isActive ? (planLabel || 'Core') : 'Free'}
+          rightBadge={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
           onPress={() => router.push('/account/plans' as any)}
           isDark={isDark}
         />
@@ -610,13 +611,13 @@ const SettingsRowItem: React.FC<{
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: HOME_SPACING.xs,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   infoLabelCol: {
     flex: 1,
@@ -627,7 +628,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   infoValueMain: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
@@ -636,9 +637,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   iconActionBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 34,
+    height: 34,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -646,50 +647,50 @@ const styles = StyleSheet.create({
   microBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    gap: 3.5,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: HOME_RADIUS.pill,
   },
   microBadgeText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '700',
-    color: '#16A34A',
+    color: '#10B981',
   },
   activeDotPulse: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   roleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 8,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   roleBadgeText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
   },
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 13,
     gap: 12,
     minHeight: 56, // Accessible 56px minimum height
   },
   squircleIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   navTitle: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
@@ -699,9 +700,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   rightBadgePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   rightBadgeText: {
@@ -718,31 +719,31 @@ const styles = StyleSheet.create({
   themeSegmentTrack: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
-    borderRadius: 10,
+    padding: 4,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
     marginBottom: 8,
-    gap: 2,
+    gap: 4,
   },
   themeSegmentBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: HOME_RADIUS.pill,
   },
   themeSegmentText: {
     fontSize: 12,
   },
   signOutWrapper: {
-    marginTop: 24, // 24px spacing above sign out button as requested
-    marginBottom: 16,
+    marginTop: HOME_SPACING.lg, // 24px spacing above sign out button
+    marginBottom: HOME_SPACING.md,
   },
   footerContainer: {
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 12,
+    paddingVertical: HOME_SPACING.md,
   },
   versionText: {
     fontSize: 12,
@@ -752,7 +753,7 @@ const styles = StyleSheet.create({
   legalLinksRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   legalLink: {
     fontSize: 12,

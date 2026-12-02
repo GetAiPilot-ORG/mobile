@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
 
 // ─── Safe Haptic Helper (Prevents UnavailabilityError crashes on Android / Web) ─
 export const safeHaptic = {
@@ -46,17 +47,18 @@ export interface AccountPalette {
 }
 
 export function getAccountPalette(isDark: boolean): AccountPalette {
+  const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
   return {
-    background: isDark ? '#14131B' : '#F8F9FD',
-    card: isDark ? '#1C1A25' : '#FFFFFF',
-    primary: isDark ? '#B9A8FF' : '#7055E8',
-    primaryLight: isDark ? 'rgba(112, 85, 232, 0.18)' : '#EEE8FF',
-    textPrimary: isDark ? '#F5F3FB' : '#20212B',
-    textSecondary: isDark ? '#9CA3AF' : '#73798B',
-    border: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EAEBF2',
-    success: '#16A34A',
-    danger: '#E5484D',
-    divider: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F0F1F6',
+    background: isDark ? '#0C0716' : '#FAF5FF',
+    card: isDark ? '#16112C' : '#FFFFFF',
+    primary: isDark ? '#C084FC' : '#7C3AED',
+    primaryLight: isDark ? 'rgba(168, 85, 247, 0.18)' : '#F3E8FF',
+    textPrimary: contrast.textPrimary,
+    textSecondary: contrast.textSecondary,
+    border: contrast.cardBorder,
+    success: '#10B981',
+    danger: '#EF4444',
+    divider: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
   };
 }
 
@@ -75,7 +77,9 @@ export const AccountCard: React.FC<{
         {
           backgroundColor: palette.card,
           borderColor: palette.border,
-          padding: noPadding ? 0 : 16,
+          shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
+          shadowOpacity: isDark ? 0.22 : 0.06,
+          padding: noPadding ? 0 : HOME_SPACING.md,
         },
         style,
       ]}
@@ -94,8 +98,8 @@ export const SectionHeading: React.FC<{
   const palette = getAccountPalette(isDark);
   return (
     <View style={styles.sectionHeaderRow}>
-      <Text style={[styles.sectionTitle, { color: palette.textSecondary }]}>
-        {title.toUpperCase()}
+      <Text style={[styles.sectionTitle, { color: palette.textPrimary }]}>
+        {title}
       </Text>
       {rightAction}
     </View>
@@ -339,27 +343,25 @@ export const DangerButton: React.FC<{
 
 const styles = StyleSheet.create({
   cardOuter: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
-    marginBottom: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
+    marginBottom: HOME_SPACING.md,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 14,
+    elevation: 3,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
-    marginTop: 4,
+    marginBottom: HOME_SPACING.sm,
+    marginTop: HOME_SPACING.sm,
     paddingHorizontal: 2,
   },
   sectionTitle: {
-    fontSize: 11.5,
+    fontSize: 17,
     fontWeight: '700',
-    letterSpacing: 0.6,
+    letterSpacing: -0.3,
   },
   infoRow: {
     flexDirection: 'row',
