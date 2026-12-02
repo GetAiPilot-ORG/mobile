@@ -52,12 +52,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
     }
     setError(null);
     setLoading(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     try {
       const res = await onStartLogin(phone.trim());
       if (res?.status === 'already_connected') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
         onClose();
       } else {
         setStep('otp');
@@ -76,14 +76,14 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
     }
     setError(null);
     setLoading(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     try {
       const res = await onVerifyOtp(otp.trim());
       if (res?.status === 'needs_password' || res?.next === 'password_required') {
         setStep('password');
       } else {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
         onClose();
       }
     } catch (err: any) {
@@ -100,11 +100,11 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
     }
     setError(null);
     setLoading(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     try {
       await onVerifyPassword(password.trim(), phone.trim());
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       onClose();
     } catch (err: any) {
       setError(err.message || 'Incorrect 2FA password. Please try again.');
@@ -116,11 +116,11 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
   const handleLogout = async () => {
     setError(null);
     setLoading(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     try {
       await onLogout();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       onClose();
     } catch (err: any) {
       setError(err.message || 'Failed to disconnect account.');
