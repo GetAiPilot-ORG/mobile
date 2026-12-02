@@ -623,6 +623,7 @@ export function HomeSecurityAndInviteCards({
 const styles = StyleSheet.create({
   gridRow: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     gap: HOME_SPACING.sm,
     width: '100%',
     paddingHorizontal: HOME_SPACING.md, // 16px normalized
@@ -631,6 +632,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   twinCard: {
+    flex: 1,
     borderRadius: HOME_RADIUS.medium, // 16px normalized
     borderWidth: 1.2,
     padding: 15,

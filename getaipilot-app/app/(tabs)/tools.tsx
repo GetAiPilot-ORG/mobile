@@ -19,7 +19,6 @@ import {
   Search01Icon,
   SmartPhone01Icon,
   TelegramIcon,
-  VoiceToTextIcon,
   WhatsappIcon,
 } from "@/constants/icons";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -161,20 +160,6 @@ const ALL_10_FREE_TOOLS: ToolItem[] = [
     iconBgDark: "rgba(251, 146, 60, 0.16)",
     iconColorLight: "#EA580C",
     iconColorDark: "#FB923C",
-  },
-  {
-    id: "speech-to-text",
-    title: "AI Speech to Text",
-    category: "AI AUDIO",
-    description: "Transcribe customer voice notes & audio meetings to text.",
-    icon: VoiceToTextIcon,
-    image: require("../../assets/icons/ai-speech.webp"),
-    badge: "AI PRO",
-    route: "/tools/speech-to-text",
-    iconBgLight: "#F3E8FF",
-    iconBgDark: "rgba(192, 132, 252, 0.16)",
-    iconColorLight: "#9333EA",
-    iconColorDark: "#C084FC",
   },
   {
     id: "qr-gen",
