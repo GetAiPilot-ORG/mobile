@@ -154,6 +154,8 @@ export default function TelegramConversionScreen() {
   // Meta Ads Reporting & Mapping Forms (Website-parity OAuth & Campaign Picker)
   const [metaSetupExpanded, setMetaSetupExpanded] = useState(false);
   const [metaOAuthUrl, setMetaOAuthUrl] = useState<string | null>(null);
+  const [metaWebViewUrl, setMetaWebViewUrl] = useState<string | null>(null);
+  const [metaWebViewNeedsLogin, setMetaWebViewNeedsLogin] = useState(false);
   const [metaOAuthState, setMetaOAuthState] = useState("");
   const [metaOAuthLoading, setMetaOAuthLoading] = useState(true);
   const [metaOAuthSelection, setMetaOAuthSelection] =
@@ -916,17 +918,26 @@ export default function TelegramConversionScreen() {
     }
     lastLoadedMetaAccountRef.current = accountId;
     setLoadingMetaCampaigns(true);
+    if (__DEV__) {
+      console.log("[MetaAds] Loading campaigns for account:", accountId);
+    }
     try {
       const res = await trackingRequest<{ campaigns?: MetaCampaignOption[] }>(
         "list_meta_campaigns",
         { account_id: accountId },
       );
       const list = Array.isArray(res?.campaigns) ? res.campaigns : [];
+      if (__DEV__) {
+        console.log("[MetaAds] Loaded campaigns count:", list.length);
+      }
       setMetaCampaignOptions(list);
       if (list.length === 0) {
         setMetaCampaignError("This ad account has no campaigns.");
       }
     } catch (e: any) {
+      if (__DEV__) {
+        console.warn("[MetaAds] list_meta_campaigns failed:", e?.message || e);
+      }
       setMetaCampaignError(e?.message || "Could not load Meta campaigns.");
     } finally {
       setLoadingMetaCampaigns(false);
@@ -943,12 +954,25 @@ export default function TelegramConversionScreen() {
 
   const handleFinishMetaOAuth = useCallback(async (code: string, state: string) => {
     setBusyKey("finish-meta-oauth");
+    if (__DEV__) {
+      console.log("[MetaOAuth] Calling finish_meta_oauth:", {
+        hasCode: Boolean(code),
+        codeLen: code?.length,
+        hasState: Boolean(state),
+      });
+    }
     try {
       const res = await trackingRequest<MetaOAuthFinishResult>("finish_meta_oauth", {
         code,
         state,
       });
       const accounts = Array.isArray(res?.accounts) ? res.accounts : [];
+      if (__DEV__) {
+        console.log("[MetaOAuth] finish_meta_oauth success:", {
+          accountsCount: accounts.length,
+          accounts: accounts.map((a) => ({ id: a.id, name: a.name, account_id: a.account_id })),
+        });
+      }
       setMetaOAuthSelection({
         accounts,
         selection: res?.selection,
@@ -956,6 +980,9 @@ export default function TelegramConversionScreen() {
       setSelectedOAuthAccountId(accounts.length === 1 ? accounts[0].id : "");
       soundService.play("success");
     } catch (e: any) {
+      if (__DEV__) {
+        console.warn("[MetaOAuth] finish_meta_oauth FAILED:", e?.message || e);
+      }
       soundService.play("click");
       showNotice("Meta Connection Failed", e?.message || "Could not verify Meta Ads authorization.");
     } finally {
@@ -1058,9 +1085,31 @@ export default function TelegramConversionScreen() {
         return;
       }
 
+      if (__DEV__) {
+        console.log("[MetaOAuth] Calling start_meta_oauth, platform:", Platform.OS);
+      }
       const res = await trackingRequest<MetaOAuthStartResult>("start_meta_oauth", {});
       if (!res?.url || !res?.state) {
         throw new Error("Could not initiate Meta Ads OAuth.");
+      }
+
+      if (__DEV__) {
+        try {
+          const parsedOAuth = new URL(res.url);
+          console.log("[MetaOAuth] start_meta_oauth URL:", res.url);
+          console.log("[MetaOAuth] start_meta_oauth params:", {
+            host: parsedOAuth.host,
+            pathname: parsedOAuth.pathname,
+            client_id: parsedOAuth.searchParams.get("client_id"),
+            scope: parsedOAuth.searchParams.get("scope"),
+            config_id: parsedOAuth.searchParams.get("config_id"),
+            redirect_uri: parsedOAuth.searchParams.get("redirect_uri"),
+            response_type: parsedOAuth.searchParams.get("response_type"),
+            stateLen: res.state?.length,
+          });
+        } catch (parseErr) {
+          console.warn("[MetaOAuth] Failed to parse start_meta_oauth URL:", res.url, parseErr);
+        }
       }
 
       if (Platform.OS === "web" && typeof window !== "undefined") {
@@ -1072,9 +1121,14 @@ export default function TelegramConversionScreen() {
       metaOAuthHandledRef.current = false;
       setMetaOAuthState(res.state);
       setMetaOAuthLoading(true);
+      setMetaWebViewNeedsLogin(false);
       setMetaOAuthUrl(res.url);
+      setMetaWebViewUrl(res.url);
     } catch (e: any) {
       const msg = e?.message || "Please try again.";
+      if (__DEV__) {
+        console.warn("[MetaOAuth] handleStartMetaOAuth FAILED:", msg, e);
+      }
       if (
         Platform.OS === "web" &&
         msg.toLowerCase().includes("configured meta sign-in url")
@@ -1117,7 +1171,21 @@ export default function TelegramConversionScreen() {
         parsed.searchParams.get("error_reason") ||
         parsed.searchParams.get("error");
 
+      if (__DEV__) {
+        console.log("[MetaOAuth] Callback intercepted:", {
+          url: rawUrl,
+          hasCode: Boolean(code),
+          stateMatched: state === metaOAuthState,
+          error: parsed.searchParams.get("error"),
+          error_code: parsed.searchParams.get("error_code"),
+          error_reason: parsed.searchParams.get("error_reason"),
+          error_description: parsed.searchParams.get("error_description"),
+        });
+      }
+
       setMetaOAuthUrl(null);
+      setMetaWebViewUrl(null);
+      setMetaWebViewNeedsLogin(false);
       const expectedState = metaOAuthState;
       setMetaOAuthState("");
 
@@ -1823,7 +1891,21 @@ export default function TelegramConversionScreen() {
                   : "Sync Selected Dates"}
               </Text>
             </Pressable>
-          ) : null}
+          ) : (
+            <Pressable
+              style={styles.ghostBtn}
+              disabled={!!busyKey}
+              onPress={() => {
+                soundService.play("click");
+                setMetaSetupExpanded(true);
+                setShowLocalMetaTokenForm(true);
+              }}
+            >
+              <Text style={styles.ghostBtnText}>
+                Connect with Ad Account ID & Token
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
     );
@@ -1881,6 +1963,21 @@ export default function TelegramConversionScreen() {
                 : "Connect Meta Ads"}
         </Text>
       </Pressable>
+
+      {!showLocalMetaTokenForm && (
+        <Pressable
+          style={[styles.ghostBtn, !!busyKey && { opacity: 0.7 }]}
+          disabled={!!busyKey}
+          onPress={() => {
+            soundService.play("click");
+            setShowLocalMetaTokenForm(true);
+          }}
+        >
+          <Text style={styles.ghostBtnText}>
+            Connect with Ad Account ID & Token
+          </Text>
+        </Pressable>
+      )}
 
       {showLocalMetaTokenForm && (
         <View style={[styles.confirmCard, { gap: 8, marginTop: 4 }]}>
@@ -5100,6 +5197,8 @@ export default function TelegramConversionScreen() {
         animationType="slide"
         onRequestClose={() => {
           setMetaOAuthUrl(null);
+          setMetaWebViewUrl(null);
+          setMetaWebViewNeedsLogin(false);
           setMetaOAuthState("");
         }}
       >
@@ -5120,16 +5219,76 @@ export default function TelegramConversionScreen() {
               </Text>
             </View>
             <Pressable
+              style={[styles.oauthCloseBtn, { marginRight: 6 }]}
+              onPress={() => {
+                soundService.play("click");
+                setMetaWebViewNeedsLogin(false);
+                setMetaOAuthLoading(true);
+                if (metaWebViewUrl?.includes("/login")) {
+                  setMetaWebViewUrl(metaOAuthUrl);
+                } else {
+                  setMetaWebViewUrl("https://m.facebook.com/login/");
+                }
+              }}
+            >
+              <Text style={styles.oauthCloseBtnText}>
+                {metaWebViewUrl?.includes("/login") ? "Retry OAuth" : "FB Login"}
+              </Text>
+            </Pressable>
+            <Pressable
               style={styles.oauthCloseBtn}
               onPress={() => {
                 soundService.play("click");
                 setMetaOAuthUrl(null);
+                setMetaWebViewUrl(null);
+                setMetaWebViewNeedsLogin(false);
                 setMetaOAuthState("");
               }}
             >
               <Text style={styles.oauthCloseBtnText}>Cancel</Text>
             </Pressable>
           </View>
+
+          {(metaWebViewNeedsLogin || metaWebViewUrl?.includes("/login")) && (
+            <View
+              style={[
+                styles.oauthLoadingBar,
+                {
+                  justifyContent: "space-between",
+                  paddingHorizontal: 14,
+                  gap: 10,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.oauthLoadingText, { flex: 1 }]}
+                numberOfLines={2}
+              >
+                {metaWebViewUrl?.includes("/login")
+                  ? "After signing into Facebook, tap Retry OAuth."
+                  : "Unpublished Meta apps require signing into your FB Developer account in this WebView first."}
+              </Text>
+              <Pressable
+                style={styles.primaryBtnSmall}
+                onPress={() => {
+                  soundService.play("click");
+                  setMetaOAuthLoading(true);
+                  if (metaWebViewUrl?.includes("/login")) {
+                    setMetaWebViewNeedsLogin(false);
+                    setMetaWebViewUrl(metaOAuthUrl);
+                  } else {
+                    setMetaWebViewUrl("https://m.facebook.com/login/");
+                  }
+                }}
+              >
+                <Text style={styles.primaryBtnSmallText}>
+                  {metaWebViewUrl?.includes("/login")
+                    ? "Retry OAuth"
+                    : "Sign in to FB"}
+                </Text>
+              </Pressable>
+            </View>
+          )}
 
           {metaOAuthLoading && (
             <View style={styles.oauthLoadingBar}>
@@ -5140,9 +5299,9 @@ export default function TelegramConversionScreen() {
             </View>
           )}
 
-          {metaOAuthUrl && Platform.OS !== "web" && (
+          {metaWebViewUrl && Platform.OS !== "web" && (
             <WebView
-              source={{ uri: metaOAuthUrl }}
+              source={{ uri: metaWebViewUrl }}
               userAgent={
                 Platform.OS === "ios"
                   ? "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1"
@@ -5155,15 +5314,56 @@ export default function TelegramConversionScreen() {
               setSupportMultipleWindows={false}
               onLoadStart={(e) => {
                 const startUrl = e?.nativeEvent?.url;
+                if (__DEV__) {
+                  console.log("[MetaOAuth WebView] onLoadStart:", startUrl);
+                }
                 if (startUrl && handleMetaOAuthCallbackUrl(startUrl)) {
                   return;
                 }
                 setMetaOAuthLoading(true);
               }}
-              onLoadEnd={() => setMetaOAuthLoading(false)}
-              onError={() => {
+              onLoadEnd={(e) => {
+                if (__DEV__) {
+                  console.log("[MetaOAuth WebView] onLoadEnd:", {
+                    url: e?.nativeEvent?.url,
+                    title: e?.nativeEvent?.title,
+                    loading: e?.nativeEvent?.loading,
+                  });
+                }
+                setMetaOAuthLoading(false);
+              }}
+              injectedJavaScript={`(function(){try{setTimeout(function(){var txt=(document.body&&document.body.innerText)||'';if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:'meta_page_debug',url:window.location.href,title:document.title,snippet:txt.slice(0,500)}));}},600);}catch(e){}})();true;`}
+              onMessage={(e) => {
+                try {
+                  const data = JSON.parse(e?.nativeEvent?.data || "{}");
+                  if (data?.type === "meta_page_debug") {
+                    if (__DEV__) {
+                      console.log("[MetaOAuth WebView Page]:", data);
+                    }
+                    const snippet = String(data?.snippet || "").toLowerCase();
+                    if (snippet.includes("app not active")) {
+                      setMetaWebViewNeedsLogin(true);
+                    }
+                  }
+                } catch {}
+              }}
+              onHttpError={(e) => {
+                if (__DEV__) {
+                  console.warn("[MetaOAuth WebView] onHttpError:", {
+                    url: e?.nativeEvent?.url,
+                    statusCode: e?.nativeEvent?.statusCode,
+                    description: e?.nativeEvent?.description,
+                  });
+                }
+              }}
+              onError={(e) => {
+                if (__DEV__) {
+                  console.warn("[MetaOAuth WebView] onError:", e?.nativeEvent);
+                }
                 setMetaOAuthLoading(false);
                 setMetaOAuthUrl(null);
+                setMetaWebViewUrl(null);
+                setMetaWebViewNeedsLogin(false);
                 setMetaOAuthState("");
                 showNotice(
                   "Meta Sign-In Interrupted",
@@ -5171,6 +5371,9 @@ export default function TelegramConversionScreen() {
                 );
               }}
               onShouldStartLoadWithRequest={(req) => {
+                if (__DEV__) {
+                  console.log("[MetaOAuth WebView] onShouldStartLoad:", req.url);
+                }
                 if (handleMetaOAuthCallbackUrl(req.url)) {
                   return false;
                 }
@@ -5183,6 +5386,13 @@ export default function TelegramConversionScreen() {
                 return true;
               }}
               onNavigationStateChange={(navState) => {
+                if (__DEV__) {
+                  console.log("[MetaOAuth WebView] onNavChange:", {
+                    url: navState?.url,
+                    title: navState?.title,
+                    loading: navState?.loading,
+                  });
+                }
                 if (navState?.url) {
                   handleMetaOAuthCallbackUrl(navState.url);
                 }

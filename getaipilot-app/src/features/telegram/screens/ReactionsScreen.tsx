@@ -21,6 +21,8 @@ import {
 } from 'react-native';
 
 import { getColors, useTheme } from '@/theme';
+import { supabase } from '@/lib/supabase';
+import { authStorage } from '@/core/storage/authStorage';
 import { telegramApi } from '../api/telegramApi';
 import { telegramSupabase } from '../api/telegramSupabase';
 import { ProductButton, ProductHeading, ProductMetrics } from "@/components/ProductUI";
@@ -111,7 +113,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
       return { prevDash };
     },
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
     },
     onError: (err: any, _vars, context: any) => {
@@ -125,7 +127,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const { mutateAsync: createRule, isPending: isCreatingRule } = useMutation({
     mutationFn: telegramApi.createAutopilotRule,
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       setIsAddRuleOpen(false);
       setNewChannel('');
       setNewPostsLimit('');
@@ -139,7 +141,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const { mutateAsync: deleteRule } = useMutation({
     mutationFn: telegramApi.deleteAutopilotRule,
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
     },
     onError: (err: any) => {
@@ -148,12 +150,47 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   });
 
   const { mutateAsync: placeOrder, isPending: isPlacingOrder } = useMutation({
-    mutationFn: telegramApi.createReactionOrder,
-    onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert('Order Placed', 'Your reaction boost order has been submitted successfully.');
+    mutationFn: async (payload: {
+      link: string;
+      quantity: number;
+      reactions: string[];
+      campaignType?: string;
+    }) => {
+      // Ensure Supabase client has active session JWT
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        const { accessToken, refreshToken } = await authStorage.getSession();
+        if (accessToken && refreshToken) {
+          await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+        }
+      }
+
+      const { data, error } = await supabase.functions.invoke('telegram-reactions', {
+        body: {
+          action: 'create',
+          campaignType: payload.campaignType || 'reactions',
+          link: payload.link,
+          quantity: payload.quantity,
+          reactions: payload.reactions,
+        },
+      });
+
+      if (error) throw new Error(error.message || 'Failed to place boost order');
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (data: any) => {
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+      const orderMsg = data?.orderId
+        ? `Order #${data.orderId} placed! Charged: ₹${data.cost_charged ?? orderCost}`
+        : 'Your reaction boost order has been submitted successfully.';
+      Alert.alert('Order Placed', orderMsg);
       setPostLink('');
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['telegram_all_data'] });
       setActiveTab('orders');
     },
     onError: (err: any) => {
@@ -173,7 +210,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const balanceAfter = Number((walletBalance - orderCost).toFixed(2));
 
   const toggleEmojiSelection = (emoji: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     if (selectedEmojis.includes(emoji)) {
       if (selectedEmojis.length === 1) return;
       setSelectedEmojis(selectedEmojis.filter((e) => e !== emoji));
@@ -183,7 +220,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const toggleRuleEmoji = (emoji: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     if (newRuleEmojis.includes(emoji)) {
       if (newRuleEmojis.length === 1) return;
       setNewRuleEmojis(newRuleEmojis.filter((e) => e !== emoji));
@@ -193,7 +230,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const handleOpenBot = () => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
     const cleanUsername = botUsername.replace('@', '');
     Linking.openURL(`https://t.me/${cleanUsername}`);
   };
@@ -217,7 +254,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const handleDeleteRuleConfirm = (ruleId: string, channelName: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)).catch(() => {});
     Alert.alert(
       'Delete Rule',
       `Are you sure you want to stop autopilot reactions for ${channelName}?`,
@@ -330,7 +367,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               </Text>
               <Pressable
                 onPress={() => {
-                  if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                   refetch();
                 }}
                 hitSlop={8}
@@ -357,7 +394,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           <ProductButton
             label="Top Up"
             onPress={() => {
-              if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
               setIsTopUpOpen(true);
             }}
           />
@@ -388,7 +425,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             <Pressable
               key={tab.key}
               onPress={() => {
-                if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setActiveTab(tab.key);
               }}
               style={{
@@ -477,7 +514,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             <Pressable
               style={[styles.addChannelBtn, { backgroundColor: colors.primary, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 }]}
               onPress={() => {
-                if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setIsAddRuleOpen(true);
               }}
             >
@@ -546,7 +583,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 <Pressable
                   style={[styles.registerBtn, { backgroundColor: colors.primary, borderRadius: 9999 }]}
                   onPress={() => {
-                    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                     setIsAddRuleOpen(true);
                   }}
                 >
