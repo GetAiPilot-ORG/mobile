@@ -19,6 +19,7 @@ View,
 import {
 ProductFloatingBottomBar,
 ProductTabItem,
+TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { WhatsAppHomeSkeleton } from "../../../components/skeletonScreen";
 import { getColors,useTheme } from "../../../theme";
@@ -180,6 +181,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
 
   return (
     <View className="flex-1" style={{ backgroundColor: color.background }}>
+      <TabTransitionView activeKey={activeTab} items={WHATSAPP_TABS} style={{ flex: 1 }}>
       {activeTab === "contacts" && (
         <WhatsAppContactsScreen onBack={() => setActiveTab("home")} />
       )}
@@ -316,6 +318,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
           )}
         </View>
       )}
+      </TabTransitionView>
 
       {/* Floating Bottom Navigation Bar with WhatsApp Green Accent */}
       <ProductFloatingBottomBar

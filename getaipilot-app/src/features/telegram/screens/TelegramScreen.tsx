@@ -26,6 +26,7 @@ import { AppTopBar } from "../../../components/AppTopBar";
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { supabase } from "../../../lib/supabase";
 import { subManagerService } from "../api/subManagerService";
@@ -569,7 +570,7 @@ export const TelegramScreen: React.FC = () => {
             style={{ marginTop: 40 }}
           />
         ) : (
-          <>
+          <TabTransitionView activeKey={activeTab} items={TELEGRAM_TABS}>
             {activeTab === "hub" && (
               <OverviewScreen
                 summary={summary}
@@ -671,7 +672,7 @@ export const TelegramScreen: React.FC = () => {
             {activeTab === "reactions" && (
               <ReactionsScreen chats={chats || []} onOpenModal={openModal} />
             )}
-          </>
+          </TabTransitionView>
         )}
       </ScrollView>
 

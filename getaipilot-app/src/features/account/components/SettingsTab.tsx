@@ -60,7 +60,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         <View
           style={[
             styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
           <View
@@ -149,14 +149,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   {
                     backgroundColor: isSelected
                       ? isDark
-                        ? 'rgba(185, 168, 255, 0.18)'
+                        ? 'rgba(185, 168, 255, 0.2)'
                         : '#EEE8FF'
                       : isDark
                         ? '#252230'
-                        : '#F8F9FD',
-                    borderColor: isSelected
-                      ? palette.primary
-                      : palette.border,
+                        : '#F4F1FA',
                     opacity: pressed ? 0.75 : 1,
                   },
                 ]}
@@ -190,7 +187,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         <View
           style={[
             styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
           <View style={{ flex: 1, gap: 2 }}>
@@ -219,7 +216,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         <View
           style={[
             styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
           <View style={{ flex: 1, gap: 2 }}>
@@ -268,12 +265,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: 0,
   },
   settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     gap: 12,
   },
   iconBox: {
@@ -309,7 +307,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 10,
     borderRadius: 9999,
-    borderWidth: 1,
+    borderWidth: 0,
   },
   themePillText: {
     fontSize: 12.5,
