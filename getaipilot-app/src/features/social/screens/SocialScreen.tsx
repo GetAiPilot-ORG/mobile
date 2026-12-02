@@ -17,6 +17,7 @@ import { AppTopBar } from '../../../components/AppTopBar';
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from '../../../components/ProductFloatingBottomBar';
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
 import { useTheme, getColors } from '../../../theme';
@@ -511,6 +512,7 @@ export const SocialScreen: React.FC = () => {
           />
         }
       >
+        <TabTransitionView activeKey={activeTab} items={SOCIAL_TABS}>
         {/* TAB 1: OVERVIEW WITH CONNECTED SOCIAL MEDIA APPS */}
         {activeTab === 'overview' && (
           <SocialOverviewTab
@@ -629,6 +631,7 @@ export const SocialScreen: React.FC = () => {
             onRefreshYoutubeAccounts={refetchYoutubeAccounts}
           />
         )}
+        </TabTransitionView>
       </ScrollView>
 
       {/* Modals */}

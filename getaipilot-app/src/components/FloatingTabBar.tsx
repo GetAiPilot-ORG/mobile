@@ -13,9 +13,11 @@ import {
 } from '@/constants/icons';
 import * as Haptics from 'expo-haptics';
 import { soundService } from '../services/soundFeedbackService';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   LayoutAnimation,
+  LayoutRectangle,
   Platform,
   Pressable,
   StyleSheet,
@@ -101,9 +103,11 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
   const hookNavigation = useNavigation();
   const nav = navigation || hookNavigation;
 
-  if (!state?.routes || !descriptors) {
-    return null;
-  }
+  const [slotLayouts, setSlotLayouts] = useState<Record<string, { x: number; width: number }>>({});
+  const [hasPillReady, setHasPillReady] = useState(false);
+  const pillLeft = useRef(new Animated.Value(0)).current;
+  const pillWidth = useRef(new Animated.Value(0)).current;
+  const pillInitializedRef = useRef(false);
 
   const userRole = (user?.role || profile?.role || '').toLowerCase();
   const isAdmin = Boolean(
@@ -116,7 +120,7 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
   const bottomOffset = Math.max(insets.bottom, 12);
 
   // Filter visible routes: Home, Inbox, Tools, Activity, and Admin ONLY for admin users
-  const visibleRoutes = (state.routes || []).filter((route: any) => {
+  const visibleRoutes = (state?.routes && descriptors ? state.routes : []).filter((route: any) => {
     const descriptor = descriptors[route.key];
     const options = descriptor ? descriptor.options : {};
 
@@ -133,11 +137,58 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
     return options.href !== null && !!TAB_CONFIG[route.name];
   });
 
-  const currentRouteName = state.routes[state.index]?.name;
+  const currentRouteName = state?.routes?.[state?.index]?.name;
   const activeVisibleIndex = Math.max(
     0,
     visibleRoutes.findIndex((r: any) => r.name === currentRouteName)
   );
+  const activeRouteKey = visibleRoutes[activeVisibleIndex]?.key as string | undefined;
+  const activeLayout = activeRouteKey ? slotLayouts[activeRouteKey] : undefined;
+
+  useEffect(() => {
+    if (!activeLayout || activeLayout.width <= 0) return;
+
+    if (!pillInitializedRef.current || reducedMotion) {
+      pillLeft.setValue(activeLayout.x);
+      pillWidth.setValue(activeLayout.width);
+      pillInitializedRef.current = true;
+      setHasPillReady(true);
+      return;
+    }
+
+    Animated.parallel([
+      Animated.spring(pillLeft, {
+        toValue: activeLayout.x,
+        tension: 220,
+        friction: 24,
+        useNativeDriver: false,
+      }),
+      Animated.spring(pillWidth, {
+        toValue: activeLayout.width,
+        tension: 220,
+        friction: 24,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [activeLayout?.x, activeLayout?.width, reducedMotion, pillLeft, pillWidth]);
+
+  if (!state?.routes || !descriptors) {
+    return null;
+  }
+
+  const handleSlotLayout = (key: string, layout: LayoutRectangle) => {
+    setSlotLayouts((prev) => {
+      const existing = prev[key];
+      if (
+        existing &&
+        Math.abs(existing.x - layout.x) < 0.5 &&
+        Math.abs(existing.width - layout.width) < 0.5
+      ) {
+        return prev;
+      }
+      return { ...prev, [key]: { x: layout.x, width: layout.width } };
+    });
+  };
 
   const webRootStyle = Platform.OS === 'web'
     ? ({ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999 } as any)
@@ -178,129 +229,151 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
             },
           ]}
         >
-          {visibleRoutes.map((route: { key: string; name: string }, index: number) => {
-            const descriptor = descriptors[route.key];
-            const options = descriptor ? descriptor.options : ({} as any);
-            const isFocused = activeVisibleIndex === index;
-            const config = TAB_CONFIG[route.name];
+          <View style={styles.slotsRow}>
+            {hasPillReady && (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.slidingPill,
+                  {
+                    backgroundColor: colors.accentSoft,
+                    left: pillLeft,
+                    width: pillWidth,
+                  },
+                ]}
+              />
+            )}
+            {visibleRoutes.map((route: { key: string; name: string }, index: number) => {
+              const descriptor = descriptors[route.key];
+              const options = descriptor ? descriptor.options : ({} as any);
+              const isFocused = activeVisibleIndex === index;
+              const config = TAB_CONFIG[route.name];
 
-            const onPress = () => {
-              soundService.play('click');
-              if (Platform.OS !== 'web') {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              }
-
-              if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
-
-              const event = emitter
-                ? emitter.emit({
-                    type: 'tabPress',
-                    target: route.key,
-                    canPreventDefault: true,
-                  })
-                : nav?.emit?.({
-                    type: 'tabPress',
-                    target: route.key,
-                    canPreventDefault: true,
-                  });
-
-              if (!isFocused && !event?.defaultPrevented) {
-                if (navigateToTab) {
-                  navigateToTab(route.key);
-                } else if (nav?.navigate) {
-                  nav.navigate(route.name);
+              const onPress = () => {
+                soundService.play('click');
+                if (Platform.OS !== 'web') {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 }
-              }
-            };
 
-            const onLongPress = () => {
-              if (emitter) {
-                emitter.emit({
-                  type: 'tabLongPress',
-                  target: route.key,
-                });
-              } else if (nav?.emit) {
-                nav.emit({
-                  type: 'tabLongPress',
-                  target: route.key,
-                });
-              }
-            };
+                if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
 
-            const IconComponent = config?.icon || Home01Icon;
+                const event = emitter
+                  ? emitter.emit({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    })
+                  : nav?.emit?.({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    });
 
-            return (
-              <TabMotion key={route.key} active={isFocused}>
-                {isFocused ? (
-                  <Pressable
-                    cssInterop={false}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: true }}
-                    accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                    testID={options?.tabBarButtonTestID}
-                    onPress={onPress}
-                    onLongPress={onLongPress}
-                    style={({ pressed }) => [
-                      styles.activePill,
-                      {
-                        backgroundColor: colors.accentSoft,
-                        transform: [{ scale: pressed && !reducedMotion ? 0.96 : 1 }],
-                      },
-                    ]}
-                  >
-                    <HugeiconsIcon
-                      icon={IconComponent}
-                      size={18}
-                      color={colors.accent}
-                      strokeWidth={2.2}
-                    />
-                    <Text
-                      style={[
-                        styles.activeLabel,
-                        { color: colors.accent },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {config.label}
-                    </Text>
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    cssInterop={false}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: false }}
-                    accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                    testID={options?.tabBarButtonTestID}
-                    onPress={onPress}
-                    onLongPress={onLongPress}
-                    style={({ pressed }) => [
-                      styles.inactiveButton,
-                      {
-                        backgroundColor: 'transparent',
-                        transform: [{ scale: pressed && !reducedMotion ? 0.94 : 1 }],
-                      },
-                    ]}
-                  >
-                    <HugeiconsIcon
-                      icon={IconComponent}
-                      size={19}
-                      color={isDark ? '#B4AECA' : '#555065'}
-                      strokeWidth={1.8}
-                    />
-                    <Text
-                      style={[
-                        styles.inactiveLabel,
-                        { color: isDark ? '#B4AECA' : '#555065' },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {config.label}
-                    </Text>
-                  </Pressable>
-                )}
-              </TabMotion>
-            );
-          })}
+                if (!isFocused && !event?.defaultPrevented) {
+                  if (navigateToTab) {
+                    navigateToTab(route.key);
+                  } else if (nav?.navigate) {
+                    nav.navigate(route.name);
+                  }
+                }
+              };
+
+              const onLongPress = () => {
+                if (emitter) {
+                  emitter.emit({
+                    type: 'tabLongPress',
+                    target: route.key,
+                  });
+                } else if (nav?.emit) {
+                  nav.emit({
+                    type: 'tabLongPress',
+                    target: route.key,
+                  });
+                }
+              };
+
+              const IconComponent = config?.icon || Home01Icon;
+
+              return (
+                <View
+                  key={route.key}
+                  collapsable={false}
+                  onLayout={(e) => handleSlotLayout(route.key, e.nativeEvent.layout)}
+                  style={styles.tabSlotWrapper}
+                >
+                  <TabMotion active={isFocused}>
+                    {isFocused ? (
+                      <Pressable
+                        cssInterop={false}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: true }}
+                        accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
+                        testID={options?.tabBarButtonTestID}
+                        onPress={onPress}
+                        onLongPress={onLongPress}
+                        style={({ pressed }) => [
+                          styles.activePill,
+                          {
+                            backgroundColor: hasPillReady ? 'transparent' : colors.accentSoft,
+                            transform: [{ scale: pressed && !reducedMotion ? 0.96 : 1 }],
+                          },
+                        ]}
+                      >
+                        <HugeiconsIcon
+                          icon={IconComponent}
+                          size={18}
+                          color={colors.accent}
+                          strokeWidth={2.2}
+                        />
+                        <Text
+                          style={[
+                            styles.activeLabel,
+                            { color: colors.accent },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {config.label}
+                        </Text>
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        cssInterop={false}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: false }}
+                        accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
+                        testID={options?.tabBarButtonTestID}
+                        onPress={onPress}
+                        onLongPress={onLongPress}
+                        style={({ pressed }) => [
+                          styles.inactiveButton,
+                          {
+                            backgroundColor: 'transparent',
+                            transform: [{ scale: pressed && !reducedMotion ? 0.94 : 1 }],
+                          },
+                        ]}
+                      >
+                        <HugeiconsIcon
+                          icon={IconComponent}
+                          size={19}
+                          color={isDark ? '#B4AECA' : '#555065'}
+                          strokeWidth={1.8}
+                        />
+                        <Text
+                          style={[
+                            styles.inactiveLabel,
+                            { color: isDark ? '#B4AECA' : '#555065' },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {config.label}
+                        </Text>
+                      </Pressable>
+                    )}
+                  </TabMotion>
+                </View>
+              );
+            })}
+          </View>
         </View>
       </View>
     </View>
@@ -335,15 +408,31 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
     alignSelf: 'center',
     height: 58,
     borderRadius: 29,
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderWidth: 0,
     overflow: 'hidden',
+  },
+  slotsRow: {
+    flex: 1,
+    height: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    position: 'relative',
     gap: 4,
+  },
+  slidingPill: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    borderRadius: 23,
+  },
+  tabSlotWrapper: {
+    zIndex: 1,
   },
   activePill: {
     flexDirection: 'row',
@@ -353,11 +442,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 23,
     gap: 5,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
   },
   activeLabel: {
     fontSize: 12.5,

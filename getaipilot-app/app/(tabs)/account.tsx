@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -15,6 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useTheme, getColors } from '@/theme';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -167,6 +170,45 @@ export default function AccountScreen() {
     }
     loadBiometrics();
   }, [activeTab]);
+
+  // Tab switch transition (directional slide + smooth fade)
+  const reducedMotion = useReducedMotion();
+  const tabFadeAnim = useRef(new Animated.Value(1)).current;
+  const tabSlideAnim = useRef(new Animated.Value(0)).current;
+  const prevTabRef = useRef<AccountTab>(activeTab);
+
+  useEffect(() => {
+    if (prevTabRef.current === activeTab) return;
+    const tabOrder: AccountTab[] = ['overview', 'security', 'billing', 'preferences'];
+    const prevIdx = tabOrder.indexOf(prevTabRef.current);
+    const nextIdx = tabOrder.indexOf(activeTab);
+    prevTabRef.current = activeTab;
+
+    if (reducedMotion) {
+      tabFadeAnim.setValue(1);
+      tabSlideAnim.setValue(0);
+      return;
+    }
+
+    const direction = nextIdx >= prevIdx ? 1 : -1;
+    tabFadeAnim.setValue(0.35);
+    tabSlideAnim.setValue(direction * 16);
+
+    Animated.parallel([
+      Animated.timing(tabFadeAnim, {
+        toValue: 1,
+        duration: 210,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.spring(tabSlideAnim, {
+        toValue: 0,
+        tension: 260,
+        friction: 26,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [activeTab, reducedMotion, tabFadeAnim, tabSlideAnim]);
 
   // Fetch Profile (RLS-safe via BFF with Supabase fallback + auth.users phone fallback)
   const { data: profile, isLoading: isLoadingProfile, refetch: refetchProfile } = useQuery<Profile | null>({
@@ -917,30 +959,44 @@ export default function AccountScreen() {
 
                 {/* TAB 1: PROFILE / OVERVIEW */}
                 {activeTab === 'overview' && (
-                  <OverviewTab
-                    email={resolvedAccountEmail || '—'}
-                    phone={phone}
-                    isActive={isActive}
-                    isAdmin={Boolean(isAdmin || profile?.is_admin)}
-                    planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
-              deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
-              pushEnabled={pushEnabled}
-              themeMode={themeMode}
-              onSelectTheme={async (mode) => {
-                await setThemeMode(mode);
-              }}
-              onNavigateTab={(target) => setActiveTab(target)}
-              onEditProfile={() => setIsEditSheetOpen(true)}
-              onSignOut={() => setIsSignOutSheetOpen(true)}
-              onShowToast={showToast}
-              isDark={isDark}
-            />
-          )}
+                  <Animated.View
+                    style={{
+                      opacity: tabFadeAnim,
+                      transform: [{ translateX: tabSlideAnim }],
+                    }}
+                  >
+                    <OverviewTab
+                      email={resolvedAccountEmail || '—'}
+                      phone={phone}
+                      isActive={isActive}
+                      isAdmin={Boolean(isAdmin || profile?.is_admin)}
+                      planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                      deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
+                      pushEnabled={pushEnabled}
+                      themeMode={themeMode}
+                      onSelectTheme={async (mode) => {
+                        await setThemeMode(mode);
+                      }}
+                      onNavigateTab={(target) => setActiveTab(target)}
+                      onEditProfile={() => setIsEditSheetOpen(true)}
+                      onSignOut={() => setIsSignOutSheetOpen(true)}
+                      onShowToast={showToast}
+                      isDark={isDark}
+                    />
+                  </Animated.View>
+                )}
               </>
             );
           })()}
 
-          {/* TAB 2: SECURITY */}
+          {activeTab !== 'overview' && (
+            <Animated.View
+              style={{
+                opacity: tabFadeAnim,
+                transform: [{ translateX: tabSlideAnim }],
+              }}
+            >
+              {/* TAB 2: SECURITY */}
           {activeTab === 'security' && (
             <SecurityTab
               biometricSettings={biometricSettings}
@@ -1018,6 +1074,8 @@ export default function AccountScreen() {
               isDark={isDark}
             />
           )}
+            </Animated.View>
+          )}
 
           {/* Invoice Modal */}
           <InvoiceReceiptModal
@@ -1079,7 +1137,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 160, // Clear floating bottom navigation bar
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 140, // Clear floating bottom navigation bar
   },
 });

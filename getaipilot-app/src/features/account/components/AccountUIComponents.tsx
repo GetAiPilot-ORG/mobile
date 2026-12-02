@@ -52,13 +52,13 @@ export function getAccountPalette(isDark: boolean): AccountPalette {
     background: isDark ? '#0C0716' : '#FAF5FF',
     card: isDark ? '#16112C' : '#FFFFFF',
     primary: isDark ? '#C084FC' : '#7C3AED',
-    primaryLight: isDark ? 'rgba(168, 85, 247, 0.18)' : '#F3E8FF',
+    primaryLight: isDark ? 'rgba(168, 85, 247, 0.16)' : '#F3E8FF',
     textPrimary: contrast.textPrimary,
     textSecondary: contrast.textSecondary,
-    border: contrast.cardBorder,
+    border: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
     success: '#10B981',
     danger: '#EF4444',
-    divider: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
+    divider: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.045)',
   };
 }
 
@@ -76,9 +76,10 @@ export const AccountCard: React.FC<{
         styles.cardOuter,
         {
           backgroundColor: palette.card,
+          borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
           borderColor: palette.border,
-          shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-          shadowOpacity: isDark ? 0.22 : 0.06,
+          shadowColor: isDark ? '#000000' : '#6D28D9',
+          shadowOpacity: isDark ? 0.22 : 0.045,
           padding: noPadding ? 0 : HOME_SPACING.md,
         },
         style,
@@ -118,7 +119,7 @@ export const InfoRow: React.FC<{
     <View
       style={[
         styles.infoRow,
-        !isLast && { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+        !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
       ]}
     >
       <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>{label}</Text>
@@ -161,7 +162,7 @@ export const SettingsNavRow: React.FC<{
         accessibilityLabel={title}
         style={({ pressed }) => [
           styles.navRow,
-          !isLast && { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+          !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           { opacity: pressed ? 0.75 : 1 },
         ]}
       >
@@ -207,12 +208,13 @@ export const InputField: React.FC<InputFieldProps> = ({
         style={[
           styles.textInput,
           {
-            backgroundColor: isDark ? '#252230' : '#F8F9FD',
+            backgroundColor: isDark ? '#211B38' : '#F4F1FA',
+            borderWidth: error || isFocused ? 0.8 : 0,
             borderColor: error
               ? palette.danger
               : isFocused
                 ? palette.primary
-                : palette.border,
+                : 'transparent',
             color: palette.textPrimary,
           },
           style,
@@ -288,8 +290,7 @@ export const SecondaryButton: React.FC<{
       style={({ pressed }) => [
         styles.secondaryBtn,
         {
-          backgroundColor: isDark ? '#252230' : '#FFFFFF',
-          borderColor: palette.border,
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F4F1FA',
           opacity: pressed ? 0.75 : 1,
         },
         style,
@@ -328,8 +329,7 @@ export const DangerButton: React.FC<{
       style={({ pressed }) => [
         styles.dangerBtn,
         {
-          backgroundColor: isDark ? 'rgba(229, 72, 77, 0.12)' : '#FDE8E8',
-          borderColor: isDark ? 'rgba(229, 72, 77, 0.25)' : 'rgba(229, 72, 77, 0.2)',
+          backgroundColor: isDark ? 'rgba(229, 72, 77, 0.12)' : '#FDECEC',
           opacity: pressed ? 0.75 : 1,
         },
         style,
@@ -343,23 +343,22 @@ export const DangerButton: React.FC<{
 
 const styles = StyleSheet.create({
   cardOuter: {
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    marginBottom: HOME_SPACING.md,
+    borderRadius: 22,
+    marginBottom: 14,
     shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 14,
-    elevation: 3,
+    shadowRadius: 12,
+    elevation: 2,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: HOME_SPACING.sm,
-    marginTop: HOME_SPACING.sm,
-    paddingHorizontal: 2,
+    marginBottom: 8,
+    marginTop: 8,
+    paddingHorizontal: 4,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
@@ -367,7 +366,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
+    paddingVertical: 13,
   },
   infoLabel: {
     fontSize: 13.5,
@@ -383,9 +382,9 @@ const styles = StyleSheet.create({
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 13,
     gap: 12,
-    minHeight: 56,
+    minHeight: 54,
   },
   squircleIcon: {
     width: 38,
@@ -415,7 +414,6 @@ const styles = StyleSheet.create({
   textInput: {
     height: 46,
     borderRadius: 14,
-    borderWidth: 1,
     paddingHorizontal: 14,
     fontSize: 14,
   },
@@ -424,27 +422,26 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   primaryBtn: {
-    height: 46,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: HOME_RADIUS.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
   },
   primaryBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   secondaryBtn: {
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
+    height: 46,
+    borderRadius: HOME_RADIUS.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
   secondaryBtnText: {
     fontSize: 13,
@@ -452,17 +449,16 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   dangerBtn: {
-    height: 46,
-    borderRadius: 12,
-    borderWidth: 1,
+    height: 48,
+    borderRadius: HOME_RADIUS.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
   dangerBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });
 

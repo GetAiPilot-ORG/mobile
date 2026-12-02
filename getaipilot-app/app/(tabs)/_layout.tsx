@@ -30,7 +30,7 @@ export default function TabLayout() {
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        animation: "none",
+        animation: reducedMotion ? "none" : "shift",
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           position: "absolute",
