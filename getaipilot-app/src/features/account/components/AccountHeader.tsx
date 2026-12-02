@@ -172,13 +172,14 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
       style={[
         styles.container,
         {
-          borderColor: cardBorder,
-          shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-          shadowOpacity: isDark ? 0.38 : 0.12,
+          borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+          borderColor: 'rgba(255, 255, 255, 0.06)',
+          shadowColor: isDark ? '#000000' : '#6D28D9',
+          shadowOpacity: isDark ? 0.28 : 0.07,
         },
       ]}
     >
-      {/* 1. Multi-Stop 3D Gradient Surface matching ModernHeroBanner */}
+      {/* 1. Soft Minimal Multi-Stop Gradient Surface */}
       <LinearGradient
         colors={gradientColors}
         start={{ x: 0, y: 0 }}
@@ -186,12 +187,12 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
         style={StyleSheet.absoluteFill}
       />
 
-      {/* 2. Top Specular Glass Reflection */}
+      {/* 2. Subtle Top Specular Glass Highlight */}
       <LinearGradient
         colors={
           isDark
-            ? ['rgba(255, 255, 255, 0.15)', 'transparent']
-            : ['rgba(255, 255, 255, 0.75)', 'transparent']
+            ? ['rgba(255, 255, 255, 0.1)', 'transparent']
+            : ['rgba(255, 255, 255, 0.72)', 'transparent']
         }
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.5 }}
@@ -205,60 +206,15 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           styles.ambientGlow,
           {
             backgroundColor: isDark
-              ? 'rgba(168, 85, 247, 0.22)'
-              : 'rgba(192, 132, 252, 0.2)',
+              ? 'rgba(168, 85, 247, 0.16)'
+              : 'rgba(192, 132, 252, 0.15)',
           },
         ]}
       />
 
-      {/* ─── Top Pill Badge Row ─────────────────────────────────────────── */}
-      <View style={styles.topBadgeRow}>
-        <View
-          style={[
-            styles.heroPillTag,
-            {
-              backgroundColor: isDark
-                ? 'rgba(168, 85, 247, 0.2)'
-                : 'rgba(124, 58, 237, 0.1)',
-              borderColor: isDark
-                ? 'rgba(192, 132, 252, 0.35)'
-                : 'rgba(124, 58, 237, 0.22)',
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.heroPillTagText,
-              { color: isDark ? '#C084FC' : '#7C3AED' },
-            ]}
-          >
-            ✦ GETAIPILOT PROFILE
-          </Text>
-        </View>
-
-        {/* Mascot floating mini badge on the top right */}
-        <Animated.View
-          style={[
-            styles.floatingMascotWrapper,
-            {
-              transform: [
-                { translateY: floatAnim },
-                { rotate: rotateDeg },
-              ],
-            },
-          ]}
-        >
-          <Image
-            source={require('../../../../assets/images/mascot-pilot.png')}
-            style={styles.mascotImage}
-            resizeMode="contain"
-          />
-        </Animated.View>
-      </View>
-
       {/* ─── Main Profile Row ──────────────────────────────────────────────── */}
       <View style={styles.topRow}>
-        {/* Avatar with glowing purple gradient ring + camera edit badge */}
+        {/* Avatar with soft purple gradient ring + camera edit badge */}
         <Pressable
           cssInterop={false}
           onPress={() => {
@@ -310,7 +266,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
             style={[
               styles.cameraBadge,
               {
-                backgroundColor: isDark ? '#7C3AED' : '#7C3AED',
+                backgroundColor: '#7C3AED',
                 borderColor: isDark ? '#150D27' : '#FFFFFF',
               },
             ]}
@@ -332,7 +288,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
               {cleanDisplayName}
             </Text>
 
-            {/* Pencil "Edit profile" button */}
+            {/* Minimal Borderless Edit Pill */}
             <Pressable
               cssInterop={false}
               onPress={() => {
@@ -344,8 +300,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
               style={({ pressed }) => [
                 styles.editBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(168, 85, 247, 0.18)' : '#F3E8FF',
-                  borderColor: isDark ? 'rgba(192, 132, 252, 0.35)' : 'rgba(124, 58, 237, 0.25)',
+                  backgroundColor: isDark ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255, 255, 255, 0.8)',
                   opacity: pressed ? 0.75 : 1,
                 },
               ]}
@@ -372,14 +327,13 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
             {email || phone || 'GetAiPilot User'}
           </Text>
 
-          {/* Badges Row (Verified & Admin) */}
+          {/* Clean Borderless Status Badges */}
           <View style={styles.badgesRow}>
             <View
               style={[
                 styles.badgePill,
                 {
-                  backgroundColor: isDark ? 'rgba(124, 58, 237, 0.2)' : '#F5F3FF',
-                  borderColor: isDark ? 'rgba(168, 85, 247, 0.35)' : '#E9D5FF',
+                  backgroundColor: isDark ? 'rgba(124, 58, 237, 0.22)' : 'rgba(255, 255, 255, 0.75)',
                 },
               ]}
             >
@@ -398,42 +352,27 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
               </Text>
             </View>
 
-            {isAdmin ? (
+            {isAdmin && (
               <View
                 style={[
                   styles.badgePill,
                   {
                     backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5',
-                    borderColor: isDark ? 'rgba(52, 211, 153, 0.32)' : '#A7F3D0',
                   },
                 ]}
               >
                 <Ionicons name="shield-checkmark" size={12} color="#10B981" />
                 <Text style={[styles.badgeText, { color: '#10B981' }]}>Admin</Text>
               </View>
-            ) : (
-              <View
-                style={[
-                  styles.badgePill,
-                  {
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F4F2FA',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.06)',
-                  },
-                ]}
-              >
-                <Text style={[styles.badgeText, { color: isDark ? '#C4BEDB' : '#4A4658' }]}>
-                  Member
-                </Text>
-              </View>
             )}
 
-            {/* Quick Status Dot */}
             <View
               style={[
                 styles.badgePill,
                 {
-                  backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5',
-                  borderColor: isDark ? 'rgba(52, 211, 153, 0.3)' : '#A7F3D0',
+                  backgroundColor: isActive
+                    ? isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'
+                    : isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.72)',
                 },
               ]}
             >
@@ -454,6 +393,26 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
             </View>
           </View>
         </View>
+
+        {/* Subtle Levitating Pilot Mascot Accent */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.floatingMascotWrapper,
+            {
+              transform: [
+                { translateY: floatAnim },
+                { rotate: rotateDeg },
+              ],
+            },
+          ]}
+        >
+          <Image
+            source={require('../../../../assets/images/mascot-pilot.png')}
+            style={styles.mascotImage}
+            resizeMode="contain"
+          />
+        </Animated.View>
       </View>
 
       {/* ─── Profile Completeness Row (Hidden at 100%) ─────────────────────── */}
@@ -466,11 +425,11 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           }}
           accessibilityRole="button"
           accessibilityLabel={`Profile completeness: ${completeness}%. ${missingPrompt || 'Complete profile'}. Tap to complete.`}
-          style={[
+          style={({ pressed }) => [
             styles.completenessBox,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.65)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(124, 58, 237, 0.15)',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.72)',
+              opacity: pressed ? 0.8 : 1,
             },
           ]}
         >
@@ -510,13 +469,12 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           style={[
             styles.metricPill,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.7)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.74)',
             },
           ]}
         >
           <Ionicons name="calendar-outline" size={13} color={isDark ? '#C4BEDB' : '#4A4658'} />
-          <Text style={[styles.metricPillText, { color: isDark ? '#C4BEDB' : '#4A4658' }]}>
+          <Text style={[styles.metricPillText, { color: isDark ? '#C4BEDB' : '#4A4658' }]} numberOfLines={1}>
             Since {memberSince}
           </Text>
         </View>
@@ -532,14 +490,13 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           style={({ pressed }) => [
             styles.metricPill,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.7)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.74)',
               opacity: pressed ? 0.75 : 1,
             },
           ]}
         >
           <Ionicons name="apps-outline" size={13} color={isDark ? '#C084FC' : '#7C3AED'} />
-          <Text style={[styles.metricPillText, { color: isDark ? '#FFFFFF' : '#1A1726', fontWeight: '700' }]}>
+          <Text style={[styles.metricPillText, { color: isDark ? '#FFFFFF' : '#1A1726', fontWeight: '700' }]} numberOfLines={1}>
             {connectedAppsCount} Apps
           </Text>
         </Pressable>
@@ -555,14 +512,13 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
           style={({ pressed }) => [
             styles.metricPill,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.7)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.74)',
               opacity: pressed ? 0.75 : 1,
             },
           ]}
         >
           <Ionicons name="hardware-chip-outline" size={13} color="#06B6D4" />
-          <Text style={[styles.metricPillText, { color: isDark ? '#FFFFFF' : '#1A1726', fontWeight: '700' }]}>
+          <Text style={[styles.metricPillText, { color: isDark ? '#FFFFFF' : '#1A1726', fontWeight: '700' }]} numberOfLines={1}>
             {deviceCount} {deviceCount === 1 ? 'Device' : 'Devices'}
           </Text>
         </Pressable>
@@ -580,8 +536,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
         style={({ pressed }) => [
           styles.planChipWrapper,
           {
-            backgroundColor: isDark ? 'rgba(124, 58, 237, 0.15)' : 'rgba(255, 255, 255, 0.85)',
-            borderColor: isDark ? 'rgba(192, 132, 252, 0.28)' : 'rgba(124, 58, 237, 0.2)',
+            backgroundColor: isDark ? 'rgba(124, 58, 237, 0.16)' : 'rgba(255, 255, 255, 0.88)',
             opacity: pressed ? 0.88 : 1,
           },
         ]}
@@ -601,7 +556,9 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
                 ACTIVE PLAN
               </Text>
               <Text style={[styles.planTitleName, { color: isDark ? '#FFFFFF' : '#1A1726' }]}>
-                GAP {isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                {isActive && planLabel && planLabel.toLowerCase() !== 'free'
+                  ? (/^(gap|getaipilot)/i.test(planLabel) ? planLabel : `GAP ${planLabel}`)
+                  : 'GAP Free'}
               </Text>
             </View>
           </View>
@@ -649,14 +606,13 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    padding: HOME_SPACING.md,
-    marginBottom: HOME_SPACING.md,
+    padding: 18,
+    marginBottom: 14,
     overflow: 'hidden',
     position: 'relative',
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 20,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 16,
+    elevation: 3,
   },
   specularOverlay: {
     position: 'absolute',
@@ -673,68 +629,52 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 70,
   },
-  topBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  heroPillTag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
-  },
-  heroPillTagText: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
   floatingMascotWrapper: {
-    width: 44,
-    height: 44,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: 2,
   },
   mascotImage: {
-    width: 42,
-    height: 42,
+    width: 32,
+    height: 32,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
   avatarWrapper: {
     position: 'relative',
-    width: 68,
-    height: 68,
+    width: 64,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
   },
   gradientRing: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    padding: 2.5,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInner: {
-    width: 63,
-    height: 63,
-    borderRadius: 31.5,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarImage: {
-    width: 63,
-    height: 63,
-    borderRadius: 31.5,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
   },
   avatarText: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '800',
     letterSpacing: -0.4,
   },
@@ -742,17 +682,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -1,
     right: -1,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 21,
+    height: 21,
+    borderRadius: 10.5,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 4,
   },
   infoCol: {
     flex: 1,
@@ -761,30 +696,28 @@ const styles = StyleSheet.create({
   nameActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 6,
   },
   userName: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.4,
-    flex: 1,
+    flexShrink: 1,
   },
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
   },
   editBtnText: {
     fontSize: 11,
     fontWeight: '700',
   },
   userEmail: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '500',
     marginTop: 1,
   },
@@ -802,7 +735,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
   },
   badgeText: {
     fontSize: 11,
@@ -817,7 +749,6 @@ const styles = StyleSheet.create({
     marginTop: 14,
     padding: 12,
     borderRadius: HOME_RADIUS.medium,
-    borderWidth: 1,
     gap: 8,
   },
   completenessHeader: {
@@ -834,19 +765,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   completenessTrack: {
-    height: 6,
-    borderRadius: 3,
+    height: 5,
+    borderRadius: 2.5,
     overflow: 'hidden',
   },
   completenessFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 2.5,
   },
   metricsPillsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 14,
+    marginTop: 12,
   },
   metricPill: {
     flex: 1,
@@ -855,18 +786,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
   },
   metricPillText: {
-    fontSize: 11.5,
+    fontSize: 11,
     letterSpacing: -0.1,
   },
   planChipWrapper: {
-    marginTop: 14,
-    borderRadius: HOME_RADIUS.medium,
-    borderWidth: 1,
+    marginTop: 12,
+    borderRadius: 18,
     padding: 14,
     gap: 10,
   },

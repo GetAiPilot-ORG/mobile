@@ -262,7 +262,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
         <View
           style={[
             styles.deviceSummaryRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
           <View
@@ -296,7 +296,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                 key={device.sessionId}
                 style={[
                   styles.deviceRow,
-                  !isLast && { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+                  !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
                 ]}
               >
                 <View
@@ -354,8 +354,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                     style={({ pressed }) => [
                       styles.signOutDeviceBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(229, 72, 77, 0.12)' : '#FDE8E8',
-                        borderColor: isDark ? 'rgba(229, 72, 77, 0.25)' : '#FCA5A5',
+                        backgroundColor: isDark ? 'rgba(229, 72, 77, 0.14)' : '#FDE8E8',
                         opacity: pressed ? 0.75 : 1,
                       },
                     ]}
@@ -385,7 +384,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
         <View
           style={[
             styles.actionRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
           <View style={{ flex: 1, gap: 2 }}>
@@ -400,8 +399,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             style={({ pressed }) => [
               styles.resetBtn,
               {
-                backgroundColor: isDark ? '#252230' : '#F0EEF8',
-                borderColor: palette.border,
+                backgroundColor: isDark ? '#252230' : '#F4F1FA',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -430,15 +428,15 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: 0,
   },
   hardwareBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 9999,
   },
   hardwareBadgeText: {
     fontSize: 10.5,
@@ -447,9 +445,10 @@ const styles = StyleSheet.create({
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     gap: 12,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   iconBox: {
     width: 36,
@@ -481,16 +480,17 @@ const styles = StyleSheet.create({
   timeoutSegment: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
-    borderRadius: 10,
+    padding: 4,
+    borderRadius: 9999,
     marginTop: 4,
+    gap: 4,
   },
   timeoutBtn: {
     flex: 1,
     paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: 9999,
   },
   timeoutBtnActive: {},
   timeoutBtnText: {
@@ -510,14 +510,15 @@ const styles = StyleSheet.create({
   deviceSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     gap: 12,
   },
   deviceRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 13,
     gap: 12,
   },
   deviceNameText: {
@@ -539,8 +540,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   signOutDeviceBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
+    borderWidth: 0,
+    paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 9999,
   },
@@ -559,12 +560,13 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     gap: 12,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0,
   },
   resetBtn: {
-    borderWidth: 1,
+    borderWidth: 0,
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 9999,

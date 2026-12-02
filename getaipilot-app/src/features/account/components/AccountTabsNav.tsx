@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Platform,
+  Animated,
+  LayoutChangeEvent,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import { getAccountPalette, safeHaptic } from './AccountUIComponents';
-import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
+import { safeHaptic } from './AccountUIComponents';
+import { HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 
@@ -19,7 +20,7 @@ interface TabItem {
   icon: keyof typeof Ionicons.glyphMap;
 }
 
-const TABS: TabItem[] = [
+export const ACCOUNT_TABS: TabItem[] = [
   { id: 'overview', label: 'Profile', icon: 'person-outline' },
   { id: 'security', label: 'Security', icon: 'shield-checkmark-outline' },
   { id: 'billing', label: 'Billing', icon: 'card-outline' },
@@ -37,10 +38,49 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   onChangeTab,
   isDark,
 }) => {
-  const palette = getAccountPalette(isDark);
   const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
+  const reducedMotion = useReducedMotion();
+  const [trackWidth, setTrackWidth] = useState(0);
+
+  const activeIndex = Math.max(
+    0,
+    ACCOUNT_TABS.findIndex((t) => t.id === activeTab),
+  );
+
+  const slideAnim = useRef(new Animated.Value(activeIndex)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      slideAnim.setValue(activeIndex);
+      return;
+    }
+    Animated.spring(slideAnim, {
+      toValue: activeIndex,
+      tension: 210,
+      friction: 22,
+      useNativeDriver: true,
+    }).start();
+  }, [activeIndex, reducedMotion, slideAnim]);
+
+  const handleTrackLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && w !== trackWidth) {
+      setTrackWidth(w);
+    }
+  };
+
+  const trackPadding = 4;
+  const tabWidth = trackWidth > trackPadding * 2
+    ? (trackWidth - trackPadding * 2) / ACCOUNT_TABS.length
+    : 0;
+
+  const pillTranslateX = slideAnim.interpolate({
+    inputRange: ACCOUNT_TABS.map((_, i) => i),
+    outputRange: ACCOUNT_TABS.map((_, i) => i * tabWidth),
+  });
 
   const handleSelectTab = (tabId: AccountTab) => {
+    if (tabId === activeTab) return;
     safeHaptic.impact();
     onChangeTab(tabId);
   };
@@ -48,17 +88,36 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   return (
     <View style={styles.outerContainer}>
       <View
+        onLayout={handleTrackLayout}
         style={[
           styles.tabsTrack,
           {
-            backgroundColor: isDark ? 'rgba(22, 17, 44, 0.85)' : 'rgba(255, 255, 255, 0.9)',
-            borderColor: contrast.cardBorder,
-            shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-            shadowOpacity: isDark ? 0.2 : 0.05,
+            backgroundColor: isDark ? '#16112C' : '#FFFFFF',
+            borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+            borderColor: 'rgba(255, 255, 255, 0.06)',
+            shadowColor: isDark ? '#000000' : '#6D28D9',
+            shadowOpacity: isDark ? 0.2 : 0.045,
           },
         ]}
       >
-        {TABS.map((tab) => {
+        {/* Sliding Animated Pill Highlight */}
+        {tabWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.slidingPill,
+              {
+                width: tabWidth,
+                backgroundColor: isDark
+                  ? 'rgba(168, 85, 247, 0.24)'
+                  : '#F3E8FF',
+                transform: [{ translateX: pillTranslateX }],
+              },
+            ]}
+          />
+        )}
+
+        {ACCOUNT_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <Pressable
@@ -70,19 +129,7 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
               accessibilityState={{ selected: isActive }}
               style={({ pressed }) => [
                 styles.tabItem,
-                {
-                  backgroundColor: isActive
-                    ? isDark
-                      ? 'rgba(168, 85, 247, 0.22)'
-                      : '#F3E8FF'
-                    : 'transparent',
-                  borderColor: isActive
-                    ? isDark
-                      ? 'rgba(192, 132, 252, 0.38)'
-                      : 'rgba(124, 58, 237, 0.25)'
-                    : 'transparent',
-                  opacity: pressed ? 0.75 : 1,
-                },
+                { opacity: pressed ? 0.75 : 1 },
               ]}
             >
               <Ionicons
@@ -115,7 +162,7 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     width: '100%',
-    marginBottom: HOME_SPACING.md,
+    marginBottom: 14,
   },
   tabsTrack: {
     flexDirection: 'row',
@@ -123,11 +170,17 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 4,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
-    gap: 4,
+    position: 'relative',
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 10,
     elevation: 2,
+  },
+  slidingPill: {
+    position: 'absolute',
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: HOME_RADIUS.pill,
   },
   tabItem: {
     flex: 1,
@@ -139,7 +192,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: HOME_RADIUS.pill,
     minHeight: 38,
-    borderWidth: 1,
+    zIndex: 1,
   },
   tabLabel: {
     fontSize: 12,

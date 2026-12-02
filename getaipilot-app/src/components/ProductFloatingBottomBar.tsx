@@ -1,21 +1,24 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   LayoutAnimation,
+  LayoutChangeEvent,
   Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTheme, getColors } from '@/theme';
-import { TabMotion } from './TabMotion';
+import { TabMotion, TabTransitionView } from './TabMotion';
+
+export { TabTransitionView };
 
 export type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -72,6 +75,9 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
   const reducedMotion = useReducedMotion();
 
   const [isMoreModalVisible, setIsMoreModalVisible] = useState(false);
+  const [slotsRowWidth, setSlotsRowWidth] = useState(0);
+  const pillTranslateX = useRef(new Animated.Value(0)).current;
+  const pillInitializedRef = useRef(false);
 
   // Bottom floating offset based on safe area
   const bottomOffset = Math.max(insets.bottom, 12);
@@ -124,6 +130,42 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
 
   const isOverflowActive = overflowItems.some((item) => item.key === activeKey);
 
+  const activeVisibleIndex = visibleItems.findIndex((item) =>
+    item.key === '__more__' ? isOverflowActive : item.key === activeKey
+  );
+  const hasActiveMatch = activeVisibleIndex >= 0;
+  const slotGap = 4;
+  const slotCount = visibleItems.length;
+  const slotWidth =
+    slotsRowWidth > 0 && slotCount > 0
+      ? (slotsRowWidth - slotGap * (slotCount - 1)) / slotCount
+      : 0;
+
+  useEffect(() => {
+    if (slotWidth <= 0 || !hasActiveMatch) return;
+    const targetX = activeVisibleIndex * (slotWidth + slotGap);
+
+    if (!pillInitializedRef.current || reducedMotion) {
+      pillTranslateX.setValue(targetX);
+      pillInitializedRef.current = true;
+      return;
+    }
+
+    Animated.spring(pillTranslateX, {
+      toValue: targetX,
+      tension: 220,
+      friction: 24,
+      useNativeDriver: true,
+    }).start();
+  }, [activeVisibleIndex, hasActiveMatch, slotWidth, reducedMotion, pillTranslateX]);
+
+  const handleSlotsRowLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && Math.abs(w - slotsRowWidth) >= 0.5) {
+      setSlotsRowWidth(w);
+    }
+  };
+
   const handleSelectOverflowItem = (key: string) => {
     if (Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -144,7 +186,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
               backgroundColor: isDark
                 ? 'rgba(20, 19, 28, 0.94)'
                 : 'rgba(255, 255, 255, 0.96)',
-              borderWidth: 1,
+              borderWidth: StyleSheet.hairlineWidth,
               borderColor: isDark
                 ? 'rgba(255, 255, 255, 0.12)'
                 : 'rgba(15, 23, 42, 0.08)',
@@ -156,94 +198,111 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
             },
           ]}
         >
-          {visibleItems.map((item) => {
-            const isMoreTab = item.key === '__more__';
-            const isFocused = isMoreTab ? isOverflowActive : activeKey === item.key;
-            const iconName = isFocused ? item.activeIcon : item.inactiveIcon;
-            const displayLabel =
-              isMoreTab && isOverflowActive
-                ? overflowItems.find((o) => o.key === activeKey)?.label || item.label
-                : item.label;
+          <View style={styles.slotsRow} onLayout={handleSlotsRowLayout}>
+            {slotWidth > 0 && hasActiveMatch && (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.slidingPill,
+                  {
+                    width: slotWidth,
+                    backgroundColor: activePillBg,
+                    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+                    borderColor: activePillBorder,
+                    transform: [{ translateX: pillTranslateX }],
+                  },
+                ]}
+              />
+            )}
+            {visibleItems.map((item) => {
+              const isMoreTab = item.key === '__more__';
+              const isFocused = isMoreTab ? isOverflowActive : activeKey === item.key;
+              const iconName = isFocused ? item.activeIcon : item.inactiveIcon;
+              const displayLabel =
+                isMoreTab && isOverflowActive
+                  ? overflowItems.find((o) => o.key === activeKey)?.label || item.label
+                  : item.label;
 
-            const onPress = () => {
-              if (Platform.OS !== 'web') {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              }
+              const onPress = () => {
+                if (Platform.OS !== 'web') {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
 
-              if (isMoreTab) {
-                setIsMoreModalVisible(true);
-              } else {
-                if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
-                onChangeTab(item.key);
-              }
-            };
+                if (isMoreTab) {
+                  setIsMoreModalVisible(true);
+                } else {
+                  if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
+                  onChangeTab(item.key);
+                }
+              };
 
-            return (
-              <View key={item.key} style={styles.tabSlot}>
-                <TabMotion active={isFocused}>
-                  <Pressable
-                    cssInterop={false}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isFocused }}
-                    accessibilityLabel={item.label}
-                    onPress={onPress}
-                    style={({ pressed }) => [
-                      styles.tabButton,
-                      isFocused
-                        ? [
-                            styles.tabButtonActive,
-                            {
-                              backgroundColor: activePillBg,
-                              borderColor: activePillBorder,
-                            },
-                          ]
-                        : styles.tabButtonInactive,
-                      pressed && { opacity: 0.78, transform: [{ scale: 0.96 }] },
-                    ]}
-                  >
-                    <View style={styles.iconWrap}>
-                      <Ionicons
-                        name={iconName}
-                        size={19}
-                        color={isFocused ? activeColor : colors.textMuted}
-                      />
-                      {'badge' in item && item.badge ? (
-                        <View
-                          style={[
-                            styles.badgeDot,
-                            { backgroundColor: activeColor },
-                          ]}
-                        >
-                          <Text style={styles.badgeDotText}>
-                            {item.badge}
-                          </Text>
-                        </View>
-                      ) : isMoreTab && isOverflowActive ? (
-                        <View
-                          style={[
-                            styles.moreActiveDot,
-                            { backgroundColor: activeColor },
-                          ]}
-                        />
-                      ) : null}
-                    </View>
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        {
-                          color: isFocused ? activeColor : colors.textMuted,
-                          fontWeight: isFocused ? '700' : '500',
-                        },
+              return (
+                <View key={item.key} style={styles.tabSlot}>
+                  <TabMotion active={isFocused} style={styles.tabMotionFill}>
+                    <Pressable
+                      cssInterop={false}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isFocused }}
+                      accessibilityLabel={item.label}
+                      onPress={onPress}
+                      style={({ pressed }) => [
+                        styles.tabButton,
+                        isFocused && slotWidth <= 0
+                          ? [
+                              styles.tabButtonActive,
+                              {
+                                backgroundColor: activePillBg,
+                                borderColor: activePillBorder,
+                              },
+                            ]
+                          : styles.tabButtonInactive,
+                        pressed && { opacity: 0.78, transform: [{ scale: 0.96 }] },
                       ]}
-                      numberOfLines={1}
                     >
-                      {displayLabel}
-                    </Text>
-                  </Pressable>
-                </TabMotion>
-              </View>
-            );
-          })}
+                      <View style={styles.iconWrap}>
+                        <Ionicons
+                          name={iconName}
+                          size={19}
+                          color={isFocused ? activeColor : colors.textMuted}
+                        />
+                        {'badge' in item && item.badge ? (
+                          <View
+                            style={[
+                              styles.badgeDot,
+                              { backgroundColor: activeColor },
+                            ]}
+                          >
+                            <Text style={styles.badgeDotText}>
+                              {item.badge}
+                            </Text>
+                          </View>
+                        ) : isMoreTab && isOverflowActive ? (
+                          <View
+                            style={[
+                              styles.moreActiveDot,
+                              { backgroundColor: activeColor },
+                            ]}
+                          />
+                        ) : null}
+                      </View>
+                      <Text
+                        style={[
+                          styles.tabLabel,
+                          {
+                            color: isFocused ? activeColor : colors.textMuted,
+                            fontWeight: isFocused ? '700' : '500',
+                          },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {displayLabel}
+                      </Text>
+                    </Pressable>
+                  </TabMotion>
+                </View>
+              );
+            })}
+          </View>
         </View>
       </View>
 
@@ -255,18 +314,22 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
           animationType={reducedMotion ? "none" : "fade"}
           onRequestClose={() => setIsMoreModalVisible(false)}
         >
-          <TouchableWithoutFeedback onPress={() => setIsMoreModalVisible(false)}>
-            <View style={styles.modalOverlay}>
-              <TouchableWithoutFeedback>
-                <View
-                  style={[
-                    styles.modalContainer,
-                    {
-                      bottom: bottomOffset + 68,
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
-                    },
-                  ]}
-                >
+          <Pressable
+            cssInterop={false}
+            style={styles.modalOverlay}
+            onPress={() => setIsMoreModalVisible(false)}
+          >
+            <Pressable
+              cssInterop={false}
+              onPress={(e) => e.stopPropagation()}
+              style={[
+                styles.modalContainer,
+                {
+                  bottom: bottomOffset + 68,
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+                },
+              ]}
+            >
                   <View
                     style={[
                       StyleSheet.absoluteFill,
@@ -305,9 +368,12 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       </Text>
                     </View>
                     <Pressable
+                      cssInterop={false}
                       onPress={() => setIsMoreModalVisible(false)}
                       style={styles.modalCloseButton}
-                      hitSlop={8}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel="Close menu"
                     >
                       <Ionicons
                         name="close"
@@ -399,10 +465,8 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       );
                     })}
                   </ScrollView>
-                </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </TouchableWithoutFeedback>
+            </Pressable>
+          </Pressable>
         </Modal>
       )}
     </View>
@@ -436,18 +500,36 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     alignSelf: 'center',
     height: 62,
     borderRadius: 31,
     paddingHorizontal: 6,
     paddingVertical: 5,
     overflow: 'hidden',
+  },
+  slotsRow: {
+    flex: 1,
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    position: 'relative',
     gap: 4,
+  },
+  slidingPill: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 25,
   },
   tabSlot: {
     flex: 1,
     minWidth: 0,
+    zIndex: 1,
+  },
+  tabMotionFill: {
+    width: '100%',
   },
   tabButton: {
     width: '100%',
@@ -459,7 +541,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   tabButtonActive: {
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   tabButtonInactive: {
     backgroundColor: 'transparent',

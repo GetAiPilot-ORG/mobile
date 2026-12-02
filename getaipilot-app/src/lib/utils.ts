@@ -22,6 +22,9 @@ export function formatPlanLabel(
         }
         const formattedList = parsed.map((item) => {
           const itemVal = String(item).toLowerCase();
+          if (itemVal.includes("gap_core") || itemVal.includes("all_in_one_bundle")) return "GAP Core";
+          if (itemVal.includes("gap_pro") || itemVal.includes("all_in_one_pro")) return "GAP Pro";
+          if (itemVal.includes("gap_max")) return "GAP Max";
           if (itemVal.includes("pro_semi") || itemVal === "platinum")
             return "Platinum";
           if (itemVal === "premium") return "Premium";
@@ -80,6 +83,9 @@ export function formatPlanLabel(
   }
 
   const val = rawVal.toLowerCase();
+  if (val.includes("gap_core") || val.includes("all_in_one_bundle")) return "GAP Core";
+  if (val.includes("gap_pro") || val.includes("all_in_one_pro")) return "GAP Pro";
+  if (val.includes("gap_max")) return "GAP Max";
   if (val.includes("pro_semi") || val === "platinum") return "Platinum";
   if (val === "premium") return "Premium";
   if (val === "pro") return "Pro";
