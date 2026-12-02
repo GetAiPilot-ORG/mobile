@@ -69,7 +69,11 @@ export const BillingTab: React.FC<BillingTabProps> = ({
   const palette = getAccountPalette(isDark);
 
   const displayPlanName = isActive
-    ? (subData?.plan_label || planLabel || 'Active Plan')
+    ? (planLabel && planLabel.toLowerCase() !== 'free'
+        ? planLabel
+        : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
+            ? subData.plan_label
+            : 'Active Plan'))
     : 'No subscription active';
 
   const priceFormatted = isActive

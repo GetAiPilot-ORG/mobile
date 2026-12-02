@@ -306,30 +306,36 @@ export default function OverallPricingScreen() {
     isActive: isSubActive,
     plan: activePlanId,
     planLabel,
+    activePlans = [],
     subscriptionStatus,
     expiresAt,
     refresh: refreshSub,
   } = usePlatformSubscription();
 
   const isThisPlanActive = useMemo(() => {
-    return (plan: PricingPlan): boolean => {
-      if (!isSubActive) return false;
+    const normalize = (s?: string | null) =>
+      (s || '')
+        .toLowerCase()
+        .replace(/getaipilot\s*-\s*/gi, '')
+        .trim();
 
-      const activePlanLower = (activePlanId || '').toLowerCase().trim();
+    const activeEntries =
+      activePlans.length > 0
+        ? activePlans
+        : activePlanId || planLabel
+          ? [{ planId: activePlanId || '', planLabel: planLabel || '', expiresAt: null }]
+          : [];
+
+    return (plan: PricingPlan): boolean => {
+      if (!isSubActive || activeEntries.length === 0) return false;
+
       const planIdLower = (plan.id || '').toLowerCase().trim();
       const planNameLower = (plan.plan_name || '').toLowerCase().trim();
       const planLabelLower = (plan.plan_label || '').toLowerCase().trim();
-      const currentLabelLower = (planLabel || '').toLowerCase().trim();
+      const normCardId = normalize(plan.id);
+      const normCardName = normalize(plan.plan_name);
+      const normCardLabel = normalize(plan.plan_label);
 
-      // 1. Direct match on plan_id, plan_name or label
-      if (
-        (activePlanLower && (planIdLower === activePlanLower || planNameLower === activePlanLower)) ||
-        (currentLabelLower && planLabelLower === currentLabelLower)
-      ) {
-        return true;
-      }
-
-      // 2. Both are GAP Pro / All-in-One plans
       const isCardPro =
         planIdLower.includes('all_in_one') ||
         planIdLower.includes('gap_') ||
@@ -338,28 +344,49 @@ export default function OverallPricingScreen() {
         planLabelLower.includes('all-in-one') ||
         planLabelLower.includes('gap pro');
 
-      const isSubPro =
-        activePlanLower.includes('all_in_one') ||
-        activePlanLower.includes('gap_') ||
-        activePlanLower.includes('pro') ||
-        currentLabelLower.includes('gap') ||
-        currentLabelLower.includes('all-in-one');
+      return activeEntries.some((entry) => {
+        const entryIdLower = (entry.planId || '').toLowerCase().trim();
+        const entryLabelLower = (entry.planLabel || '').toLowerCase().trim();
+        const normEntryId = normalize(entry.planId);
+        const normEntryLabel = normalize(entry.planLabel);
 
-      if (isCardPro && isSubPro) {
-        return true;
-      }
+        // 1. Direct match on plan_id, plan_name or label
+        if (
+          (entryIdLower && (planIdLower === entryIdLower || planNameLower === entryIdLower)) ||
+          (entryLabelLower && (planLabelLower === entryLabelLower || planNameLower === entryLabelLower)) ||
+          (normEntryId && (normCardId === normEntryId || normCardName === normEntryId || normCardLabel === normEntryId)) ||
+          (normEntryLabel && (normCardLabel === normEntryLabel || normCardName === normEntryLabel))
+        ) {
+          return true;
+        }
 
-      // 3. Substring match for engine plans
-      if (
-        activePlanLower.length >= 5 &&
-        (planIdLower.includes(activePlanLower) || activePlanLower.includes(planIdLower))
-      ) {
-        return true;
-      }
+        // 2. Both are GAP Pro / All-in-One / Core plans
+        const isEntryPro =
+          entryIdLower.includes('all_in_one') ||
+          entryIdLower.includes('gap_') ||
+          entryIdLower.includes('gap core') ||
+          entryIdLower.includes('pro') ||
+          entryLabelLower.includes('gap') ||
+          entryLabelLower.includes('all-in-one');
 
-      return false;
+        if (isCardPro && isEntryPro) {
+          return true;
+        }
+
+        // 3. Substring match for modular engine plans
+        if (
+          normEntryId.length >= 4 &&
+          (normCardId.includes(normEntryId) ||
+            normEntryId.includes(normCardId) ||
+            (normCardName.length >= 4 && (normCardName.includes(normEntryId) || normEntryId.includes(normCardName))))
+        ) {
+          return true;
+        }
+
+        return false;
+      });
     };
-  }, [isSubActive, activePlanId, planLabel]);
+  }, [isSubActive, activePlans, activePlanId, planLabel]);
 
   const { user } = useAuth();
 
@@ -908,7 +935,11 @@ export default function OverallPricingScreen() {
                   ]}
                 />
                 <Text style={[styles.heroCurrentTierText, { color: contrast.textPrimary }]}>
-                  {isSubActive ? `${planLabel || 'GAP Pro'} Active` : 'Currently on Free Plan'}
+                  {isSubActive
+                    ? activePlans.length > 1
+                      ? `${activePlans.length} Plans Active`
+                      : `${planLabel || 'GAP Pro'} Active`
+                    : 'Currently on Free Plan'}
                 </Text>
               </View>
             </View>
@@ -975,12 +1006,18 @@ export default function OverallPricingScreen() {
                   <Ionicons name="shield-checkmark" size={20} color="#10B981" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.activeBannerEyebrow}>CURRENT ACTIVE PLAN</Text>
+                  <Text style={styles.activeBannerEyebrow}>
+                    {activePlans.length > 1
+                      ? `CURRENT ACTIVE PLANS (${activePlans.length})`
+                      : 'CURRENT ACTIVE PLAN'}
+                  </Text>
                   <Text
                     style={[styles.activeBannerTitle, { color: contrast.textPrimary }]}
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
-                    {planLabel || 'GAP Pro'}
+                    {activePlans.length > 1
+                      ? activePlans.map((p) => p.planLabel || p.planId).join(' · ')
+                      : planLabel || 'GAP Pro'}
                   </Text>
                 </View>
               </View>
