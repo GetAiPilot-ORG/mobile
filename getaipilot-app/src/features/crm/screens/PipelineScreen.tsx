@@ -25,8 +25,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const COLUMN_WIDTH = Math.min(SCREEN_WIDTH * 0.82, 320);
 
 const KANBAN_STAGES: Array<{ key: DealStage; label: string; color: string; bg: string }> = [
-  { key: 'lead', label: 'Lead', color: '#6B7280', bg: 'rgba(107, 114, 128, 0.12)' },
-  { key: 'qualified', label: 'Qualified', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.12)' },
+  { key: 'lead', label: 'Lead', color: '#696575', bg: 'rgba(107, 114, 128, 0.12)' },
+  { key: 'qualified', label: 'Qualified', color: '#6C55C5', bg: 'rgba(108, 85, 197, 0.12)' },
   { key: 'proposal', label: 'Proposal', color: '#D97706', bg: 'rgba(217, 119, 6, 0.12)' },
   { key: 'negotiation', label: 'Negotiation', color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.12)' },
   { key: 'closed_won', label: 'Closed Won', color: '#10B981', bg: 'rgba(16, 185, 129, 0.12)' },
@@ -43,11 +43,11 @@ const NEXT_STAGE_MAP: Record<DealStage, DealStage | null> = {
 };
 
 function formatCurrency(val: number): string {
-  if (!val || isNaN(val)) return '₹0';
-  if (val >= 10000000) return `₹${(val / 10000000).toFixed(1)}Cr`;
-  if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
-  if (val >= 1000) return `₹${(val / 1000).toFixed(0)}k`;
-  return `₹${val.toLocaleString()}`;
+  if (!val || isNaN(val)) return '?0';
+  if (val >= 10000000) return `?${(val / 10000000).toFixed(1)}Cr`;
+  if (val >= 100000) return `?${(val / 100000).toFixed(1)}L`;
+  if (val >= 1000) return `?${(val / 1000).toFixed(0)}k`;
+  return `?${val.toLocaleString()}`;
 }
 
 interface PipelineScreenProps {
@@ -163,7 +163,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
           <View>
             <Text style={[styles.title, { color: colors.text }]}>Your pipeline</Text>
             <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              {allDeals.length} active deals • {formatCurrency(totalPipelineValue)}
+              {allDeals.length} active deals � {formatCurrency(totalPipelineValue)}
             </Text>
           </View>
         </View>
@@ -234,7 +234,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
         <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
         <View style={styles.kpiCol}>
           <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>Win Ratio</Text>
-          <Text style={[styles.kpiValue, { color: '#3B82F6' }]}>
+          <Text style={[styles.kpiValue, { color: '#6C55C5' }]}>
             {allDeals.length > 0 ? `${Math.round((wonCount / allDeals.length) * 100)}%` : '0%'}
           </Text>
         </View>
@@ -276,9 +276,9 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor="#3B82F6"
-              colors={['#3B82F6']}
+              onRefresh={() => { void refetch(); }}
+              tintColor="#6C55C5"
+              colors={['#6C55C5']}
             />
           }
         >
@@ -359,7 +359,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
                               onPress={() => handleAdvanceStage(deal)}
                             >
                               <Text style={styles.advanceStageText}>Move to {nextStageKey.replace('_', ' ')}</Text>
-                              <Ionicons name="arrow-forward" size={12} color="#3B82F6" />
+                              <Ionicons name="arrow-forward" size={12} color="#6C55C5" />
                             </Pressable>
                           ) : null}
                         </View>
@@ -381,7 +381,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
             style={styles.stageScroll}
             contentContainerStyle={styles.stageScrollContent}
           >
-            {[{ key: 'all', label: 'All Stages', color: '#6B7280' }, ...KANBAN_STAGES].map((s) => {
+            {[{ key: 'all', label: 'All Stages', color: '#696575' }, ...KANBAN_STAGES].map((s) => {
               const isSelected = selectedStageFilter === s.key;
               return (
                 <Pressable
@@ -426,9 +426,9 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={refetch}
-                tintColor="#3B82F6"
-                colors={['#3B82F6']}
+                onRefresh={() => { void refetch(); }}
+                tintColor="#6C55C5"
+                colors={['#6C55C5']}
               />
             }
           />
@@ -508,13 +508,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   toggleBtnActive: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#6C55C5',
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   advanceStageText: {
-    color: '#3B82F6',
+    color: '#6C55C5',
     fontSize: 11,
     fontWeight: '600',
     textTransform: 'capitalize',
@@ -678,12 +678,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   stageChipSelectedDark: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderColor: '#3B82F6',
+    backgroundColor: 'rgba(108, 85, 197, 0.15)',
+    borderColor: '#6C55C5',
   },
   stageChipSelectedLight: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
+    backgroundColor: '#EDE9FE',
+    borderColor: '#6C55C5',
   },
   stageText: {
     fontSize: 12,

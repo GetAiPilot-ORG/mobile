@@ -106,7 +106,7 @@ export const telegramSupabase = {
         : Promise.resolve({ data: null, error: null }),
     ]);
 
-    const tgPhone = tgAccountRes.data?.phone || profileRes.data?.mobile_number || profileRes.data?.phone || null;
+    const tgPhone = tgAccountRes.data?.is_active !== false ? (tgAccountRes.data?.phone || null) : null;
     const isTgAccountActive = tgAccountRes.data?.is_active !== false && Boolean(tgAccountRes.data?.phone);
 
     let numericTgUserId: number | null = null;
@@ -243,17 +243,25 @@ export const telegramSupabase = {
     // 5. Aggregate User Joins (lightweight and efficient)
     const channelMapById = new Map<string, string>();
     loadedMappings.forEach((m: any) => {
-      if (m.id && m.channel_name) channelMapById.set(m.id, m.channel_name);
-      if (m.channel_id && m.channel_name) channelMapById.set(m.channel_id, m.channel_name);
+      if (m.id && m.channel_name) channelMapById.set(String(m.id), m.channel_name);
+      if (m.channel_id && m.channel_name) channelMapById.set(String(m.channel_id), m.channel_name);
     });
     loadedLinks.forEach((l: any) => {
-      const name = l.channel_mapping?.channel_name || l.name || l.channel_name;
-      if (l.id && name) channelMapById.set(l.id, name);
+      const name =
+        l.channel_mapping?.channel_name ||
+        (l.channel_mapping_id ? channelMapById.get(String(l.channel_mapping_id)) : undefined) ||
+        l.channel_name;
+      if (l.id && name) channelMapById.set(String(l.id), name);
     });
 
     const loadedJoins = (directJoinsData.data || []).map((j: any) => ({
       ...j,
-      channel_name: j.channel_name || channelMapById.get(j.link_id) || channelMapById.get(j.channel_id) || 'Tracked Channel',
+      channel_name:
+        j.channel_name ||
+        (j.channel_mapping_id ? channelMapById.get(String(j.channel_mapping_id)) : undefined) ||
+        (j.channel_id ? channelMapById.get(String(j.channel_id)) : undefined) ||
+        (j.link_id ? channelMapById.get(String(j.link_id)) : undefined) ||
+        'Tracked Channel',
       joined_at: j.joined_at || j.created_at,
     }));
 
@@ -336,15 +344,33 @@ export const telegramSupabase = {
       members: subsCountByPage.get(p.id) || p.members || 0,
     }));
 
+    const llmBotIds = new Set(
+      (loadedChatbots || []).map((c: any) => c.bot_id).filter(Boolean)
+    );
+    const isExcludedTrackerBot = (b: any) => {
+      if (!b) return false;
+      if (llmBotIds.has(b.id)) return true;
+      const u = (b.bot_username || '').toLowerCase();
+      const n = (b.bot_name || '').toLowerCase();
+      return (
+        u.includes('researchreport233_bot') ||
+        u.includes('gapsubmanagerbot') ||
+        u.includes('getaipilot_bot') ||
+        n.includes('report bot') ||
+        n.includes('sebi')
+      );
+    };
+    const filteredTrackerBots = loadedBots.filter((b: any) => !isExcludedTrackerBot(b));
+
     const activeForwardsCount = loadedForwards.filter((f: any) => f.is_active !== false).length;
-    const trackerBotsCount = loadedBots.length;
+    const trackerBotsCount = filteredTrackerBots.length;
     const channelsCount = loadedMappings.length;
     const deepLinksCount = loadedLinks.length;
     const forwardsCount = activeForwardsCount;
     const teleSubPagesCount = loadedPages.length;
 
     return {
-      trackerBots: loadedBots,
+      trackerBots: filteredTrackerBots,
       trackerBotsCount,
       channelsCount,
       deepLinksCount,
@@ -371,7 +397,7 @@ export const telegramSupabase = {
       telegramUserId: numericTgUserId,
       telegramPhone: tgPhone,
       telegramUsername: (profileRes.data as any)?.username || currentUserMetadata?.telegram_username || null,
-      isTelegramConnected: Boolean(numericTgUserId || isTgAccountActive),
+      isTelegramConnected: Boolean(isTgAccountActive),
     };
   }
 };

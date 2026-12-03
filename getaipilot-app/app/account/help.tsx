@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
+import { getColors, useTheme } from '@/theme';
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Pressable,
   Alert,
   Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors } from '@/theme';
-import { Ionicons } from '@expo/vector-icons';
 
 interface FaqItem {
   category: 'general' | 'whatsapp' | 'telegram' | 'voice' | 'security';
@@ -84,16 +84,21 @@ export default function HelpCenterScreen() {
     setExpandedFaq(expandedFaq === idx ? null : idx);
   };
 
+  const handleOpenPhone = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Linking.openURL('tel:7777891004');
+  };
+
   const handleOpenWhatsApp = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Linking.openURL(
-      'https://wa.me/919876543210?text=Hello%20GetAIPilot%20Support%20Team%2C%20I%20need%20assistance.'
+      'https://wa.me/917777891004?text=Hello%20GetAIPilot%20Support%20Team%2C%20I%20need%20assistance.'
     );
   };
 
   const handleOpenEmail = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Linking.openURL('mailto:support@getaipilot.in?subject=GetAIPilot%20Support%20Inquiry');
+    Linking.openURL('mailto:support@getaipilot.com?subject=GetAIPilot%20Support%20Inquiry');
   };
 
   const handleOpenDocs = () => {
@@ -124,9 +129,9 @@ export default function HelpCenterScreen() {
 
   return (
     <AppScreen safeArea={false} backgroundColor={isDark ? '#000000' : '#F5F3FB'}>
-      <AppTopBar title="Help & Support" 
-      // subtitle="Documentation, FAQs & Dedicated Engineering"
-      showBack={true} />
+      <AppTopBar title="Help & Support"
+        // subtitle="Documentation, FAQs & Dedicated Engineering"
+        showBack={true} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Quick Connect Inset Group */}
@@ -184,7 +189,7 @@ export default function HelpCenterScreen() {
                 Email Support
               </Text>
               <Text style={[styles.contactCardSub, { color: isDark ? '#777383' : '#3B82F6' }]}>
-                support@getaipilot.in
+                support@getaipilot.com
               </Text>
             </Pressable>
           </View>
@@ -241,14 +246,14 @@ export default function HelpCenterScreen() {
                       selectedCategory === cat.key
                         ? '#10B981'
                         : isDark
-                        ? '#12151A'
-                        : '#FFFFFF',
+                          ? '#12151A'
+                          : '#FFFFFF',
                     borderColor:
                       selectedCategory === cat.key
                         ? '#10B981'
                         : isDark
-                        ? '#1F242F'
-                        : '#CBD5E1',
+                          ? '#1F242F'
+                          : '#CBD5E1',
                   },
                 ]}
                 onPress={() => handleCategorySelect(cat.key)}
@@ -261,8 +266,8 @@ export default function HelpCenterScreen() {
                         selectedCategory === cat.key
                           ? '#000000'
                           : isDark
-                          ? '#777383'
-                          : '#64748B',
+                            ? '#777383'
+                            : '#64748B',
                       fontWeight: selectedCategory === cat.key ? '800' : '600',
                     },
                   ]}
@@ -288,15 +293,15 @@ export default function HelpCenterScreen() {
                           ? '#0B1416'
                           : '#F0FDF4'
                         : isDark
-                        ? '#0D1117'
-                        : '#FFFFFF',
+                          ? '#0D1117'
+                          : '#FFFFFF',
                       borderColor: isExpanded
                         ? isDark
                           ? '#10B98166'
                           : '#10B981'
                         : isDark
-                        ? '#1F242F'
-                        : '#E9E6F2',
+                          ? '#1F242F'
+                          : '#E9E6F2',
                     },
                   ]}
                   onPress={() => handleToggleFaq(idx)}
@@ -314,8 +319,8 @@ export default function HelpCenterScreen() {
                               ? '#10B98133'
                               : '#D1FAE5'
                             : isDark
-                            ? '#161B22'
-                            : '#F0EEF8',
+                              ? '#161B22'
+                              : '#F0EEF8',
                         },
                       ]}
                     >
@@ -372,13 +377,13 @@ export default function HelpCenterScreen() {
                             ? '#10B98122'
                             : '#D1FAE5'
                           : isDark
-                          ? '#161B22'
-                          : '#F5F3FB',
+                            ? '#161B22'
+                            : '#F5F3FB',
                         borderColor: isSelected
                           ? '#10B981'
                           : isDark
-                          ? '#21262D'
-                          : '#CBD5E1',
+                            ? '#21262D'
+                            : '#CBD5E1',
                       },
                     ]}
                     onPress={() => {
@@ -393,8 +398,8 @@ export default function HelpCenterScreen() {
                           color: isSelected
                             ? '#10B981'
                             : isDark
-                            ? '#777383'
-                            : '#64748B',
+                              ? '#777383'
+                              : '#64748B',
                           fontWeight: isSelected ? '700' : '600',
                         },
                       ]}

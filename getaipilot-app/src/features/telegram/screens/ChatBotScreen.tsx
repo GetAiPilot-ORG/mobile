@@ -9,6 +9,7 @@ import {
   FlatList,
   Linking,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -32,10 +33,13 @@ interface ChatMessage {
   isError?: boolean;
 }
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getColors, useTheme } from '@/theme';
 import { useQuery } from '@tanstack/react-query';
 import { telegramSupabase } from '../api/telegramSupabase';
 import { ProductHeading, ProductMetrics } from "@/components/ProductUI";
+import { AppScreen } from "@/components/AppScreen";
+import { AppTopBar } from "@/components/AppTopBar";
 import { ConnectBotTokenModal } from '../components/ConnectBotTokenModal';
 import { usePlatformSubscription } from '@/hooks/usePlatformSubscription';
 import { FeaturePlanModal } from '@/components/FeaturePlanModal';
@@ -50,6 +54,7 @@ interface ChatUser {
 export const ChatBotScreen: React.FC<Props> = () => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
 
   const card = { backgroundColor: colors.card, borderColor: colors.border };
   const txt = { color: colors.text };
@@ -239,7 +244,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
       title: 'ACTIVE BOTS',
       value: `${bots.length} Connected`,
       icon: 'hardware-chip-outline' as const,
-      color: '#0284C7',
+      color: '#6C55C5',
       subtext: 'Configured agents',
     },
     {
@@ -318,12 +323,12 @@ export const ChatBotScreen: React.FC<Props> = () => {
       {/* Bot Cards list from Supabase */}
       {isLoading ? (
         <View style={{ padding: 20, alignItems: 'center' }}>
-          <ActivityIndicator size="small" color="#0284C7" />
+          <ActivityIndicator size="small" color="#6C55C5" />
         </View>
       ) : bots.length === 0 ? (
         <View style={[styles.emptyContainer, card]}>
           <View style={styles.emptyIconCircle}>
-            <Ionicons name="chatbubbles-outline" size={28} color="#0284C7" />
+            <Ionicons name="chatbubbles-outline" size={28} color="#6C55C5" />
           </View>
           <Text style={[styles.mainTitle, txt, { fontSize: 17, marginBottom: 4 }]}>No ChatBots Connected</Text>
           <Text style={[styles.mainSub, { textAlign: 'center', marginBottom: 16 }]}>
@@ -356,8 +361,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
               {/* 1. Card Header */}
               <View style={styles.botCardHeader}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
-                  <View style={[styles.botIconWrapper, { backgroundColor: isDark ? 'rgba(2, 132, 199, 0.15)' : '#E0F2FE' }]}>
-                    <Ionicons name="hardware-chip" size={22} color="#0284C7" />
+                  <View style={[styles.botIconWrapper, { backgroundColor: isDark ? 'rgba(108, 85, 197, 0.15)' : '#EDE9FE' }]}>
+                    <Ionicons name="hardware-chip" size={22} color="#6C55C5" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.botName, txt]} numberOfLines={1}>
@@ -379,7 +384,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
               </View>
 
               {/* 2. Sleek Specs Strip */}
-              <View style={[styles.specsStrip, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : '#E2E8F0' }]}>
+              <View style={[styles.specsStrip, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F5F3FB', borderColor: isDark ? 'rgba(255, 255, 255, 0.07)' : '#E2E8F0' }]}>
                 <View style={styles.specCol}>
                   <Text style={styles.specColLabel}>SUPPORT</Text>
                   <Text style={[styles.specColValue, txt]} numberOfLines={1}>
@@ -396,7 +401,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                 <View style={[styles.specDivider, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0' }]} />
                 <View style={styles.specCol}>
                   <Text style={styles.specColLabel}>KNOWLEDGE</Text>
-                  <Text style={[styles.specColValue, { color: '#0284C7' }]} numberOfLines={1}>
+                  <Text style={[styles.specColValue, { color: '#6C55C5' }]} numberOfLines={1}>
                     {bot.knowledge_base_name || 'General KB'}
                   </Text>
                 </View>
@@ -417,7 +422,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                     setIsChatsDrawerOpen(true);
                   }}
                 >
-                  <Ionicons name="chatbubbles" size={15} color="#0284C7" />
+                  <Ionicons name="chatbubbles" size={15} color="#6C55C5" />
                   <Text style={styles.chatsBtnText}>Live Chats</Text>
                 </TouchableOpacity>
 
@@ -432,9 +437,9 @@ export const ChatBotScreen: React.FC<Props> = () => {
                     Linking.openURL(`https://t.me/${bot.bot_username || ''}`);
                   }}
                 >
-                  <Ionicons name="paper-plane-outline" size={14} color="#0284C7" />
+                  <Ionicons name="paper-plane-outline" size={14} color="#6C55C5" />
                   <Text style={styles.openLinkText}>Open Bot</Text>
-                  <Ionicons name="open-outline" size={12} color="#0284C7" />
+                  <Ionicons name="open-outline" size={12} color="#6C55C5" />
                 </TouchableOpacity>
               </View>
 
@@ -529,25 +534,15 @@ export const ChatBotScreen: React.FC<Props> = () => {
       <Modal
         visible={isChatsDrawerOpen}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
         onRequestClose={() => setIsChatsDrawerOpen(false)}
       >
-        <View style={[styles.modalContainer, { backgroundColor: colors.card }]}>
-          {/* Top Modal Header */}
-          <View style={[styles.modalTopHeader, { borderColor: colors.border }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={styles.botIconMini}>
-                <Ionicons name="hardware-chip" size={18} color="#0284C7" />
-              </View>
-              <View>
-                <Text style={[styles.modalHeaderTitle, txt]}>{supportBotName}</Text>
-                <Text style={styles.modalHeaderSub}>Review live chats to refine and train your bot</Text>
-              </View>
-            </View>
-            <TouchableOpacity activeOpacity={0.7} style={styles.closeBtn} onPress={() => setIsChatsDrawerOpen(false)}>
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
+        <AppScreen safeArea={false} backgroundColor={colors.background}>
+          <AppTopBar
+            title={supportBotName || 'Live Chats'}
+            onBackPress={() => setIsChatsDrawerOpen(false)}
+          />
 
           {/* Active Users Horizontal Switcher */}
           <View style={[styles.activeUsersSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -578,7 +573,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                       <Text style={styles.userAvatarText}>{(u.name || 'User').charAt(0).toUpperCase()}</Text>
                     </View>
                     <View>
-                      <Text style={[styles.userPillName, txt, isSelected && { color: '#0284C7' }]}>{u.name || 'User'}</Text>
+                      <Text style={[styles.userPillName, txt, isSelected && { color: '#6C55C5' }]}>{u.name || 'User'}</Text>
                       <Text style={styles.userPillId}>ID: {u.telegramUserId}</Text>
                     </View>
                   </TouchableOpacity>
@@ -607,12 +602,12 @@ export const ChatBotScreen: React.FC<Props> = () => {
 
           {isLoadingChats ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <ActivityIndicator size="large" color="#0284C7" />
+              <ActivityIndicator size="large" color="#6C55C5" />
               <Text style={[styles.modalHeaderSub, { marginTop: 10 }]}>Loading live chats...</Text>
             </View>
           ) : (
             <FlatList
-              style={[styles.chatStream, { backgroundColor: isDark ? '#090D16' : '#F8FAFC' }]}
+              style={[styles.chatStream, { backgroundColor: isDark ? '#14131B' : '#F5F3FB' }]}
               contentContainerStyle={{ padding: 16 }}
               ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
               data={activeUser ? (chatMessages[activeUser.telegramUserId] || []) : []}
@@ -647,7 +642,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                           styles.msgText,
                           isUser
                             ? styles.msgTextUser
-                            : [styles.msgTextBot, { color: isDark ? '#F8FAFC' : '#0F172A' }],
+                            : [styles.msgTextBot, { color: isDark ? '#F5F3FB' : '#202027' }],
                         ]}
                       >
                         {msg.text || '[Empty message]'}
@@ -694,7 +689,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
               <Text style={styles.goToPromptText}>Go to Prompt</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </AppScreen>
       </Modal>
 
       {/* ────────────────────────────────────────────────────────────────────────
@@ -703,35 +698,31 @@ export const ChatBotScreen: React.FC<Props> = () => {
       <Modal
         visible={isConfigModalOpen}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
         onRequestClose={() => setIsConfigModalOpen(false)}
       >
-        <View style={[styles.modalContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {/* Header */}
-          <View style={[styles.modalTopHeader, { borderColor: colors.border }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={styles.botIconMini}>
-                <Ionicons name="hardware-chip" size={18} color="#0284C7" />
-              </View>
-              <View>
-                <Text style={[styles.modalHeaderTitle, txt]}>{supportBotName || 'Configure Bot'}</Text>
-                <Text style={styles.modalHeaderSub}>{botUsername || '@bot'}</Text>
-              </View>
-              <View style={styles.connectedBadge}>
+        <AppScreen safeArea={false} backgroundColor={colors.background}>
+          <AppTopBar
+            title={supportBotName || 'Configure Bot'}
+            onBackPress={() => setIsConfigModalOpen(false)}
+            rightElement={
+              <View style={[styles.connectedBadge, { flexShrink: 0 }]}>
                 <Text style={styles.connectedBadgeText}>CONNECTED</Text>
               </View>
-            </View>
-            <TouchableOpacity activeOpacity={0.7} style={styles.closeBtn} onPress={() => setIsConfigModalOpen(false)}>
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
+            }
+          />
 
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 18, gap: 18 }}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ padding: 18, paddingBottom: Math.max(insets.bottom + 24, 32), gap: 18 }}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* SUPPORT BOT NAME */}
             <View>
               <Text style={[styles.fieldLabel, txt]}>SUPPORT BOT NAME</Text>
               <TextInput
-                style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+                style={[styles.input, { color: colors.text, backgroundColor: isDark ? '#14131B' : '#F5F3FB', borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0' }]}
                 value={supportBotName}
                 onChangeText={setSupportBotName}
                 placeholder="Enter support bot name"
@@ -748,7 +739,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                 </View>
               </View>
               <TextInput
-                style={[styles.inputMulti, inputStyle]}
+                style={[styles.inputMulti, { color: colors.text, backgroundColor: isDark ? '#14131B' : '#F5F3FB', borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0' }]}
                 multiline
                 numberOfLines={4}
                 value={systemPrompt}
@@ -763,9 +754,9 @@ export const ChatBotScreen: React.FC<Props> = () => {
 
             {/* KNOWLEDGE BASE */}
             <View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <Text style={[styles.fieldLabel, txt, { marginBottom: 0 }]}>KNOWLEDGE BASE</Text>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                   <TouchableOpacity activeOpacity={0.7} onPress={() => setKnowledgeTab('text')}>
                     <Text style={[styles.tabLink, knowledgeTab === 'text' && styles.tabLinkActive]}>
                       ✦ BOT KNOWLEDGE
@@ -773,7 +764,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                   </TouchableOpacity>
                   <TouchableOpacity activeOpacity={0.7} onPress={() => setKnowledgeTab('images')}>
                     <Text style={[styles.tabLink, knowledgeTab === 'images' && styles.tabLinkActive]}>
-                      MULTIMEDIA KNOWLEDGE (IMAGES)
+                      IMAGES (RAG)
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -782,7 +773,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
               {knowledgeTab === 'text' ? (
                 <>
                   <TextInput
-                    style={[styles.inputMultiLarge, inputStyle]}
+                    style={[styles.inputMultiLarge, { color: colors.text, backgroundColor: isDark ? '#14131B' : '#F5F3FB', borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0' }]}
                     multiline
                     numberOfLines={6}
                     value={knowledgeBaseText}
@@ -791,7 +782,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
                     placeholderTextColor="#94A3B8"
                   />
                   <View style={styles.knowledgeNote}>
-                    <Ionicons name="hardware-chip-outline" size={13} color="#0284C7" />
+                    <Ionicons name="hardware-chip-outline" size={13} color="#6C55C5" />
                     <Text style={styles.knowledgeNoteText}>
                       The bot answers ONLY based on this knowledge base. Keep it detailed and accurate.
                     </Text>
@@ -816,7 +807,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
               </Text>
               <TouchableOpacity
                 activeOpacity={0.7}
-                style={styles.pdfUploadBox}
+                style={[styles.pdfUploadBox, isDark ? styles.pdfUploadBoxDark : styles.pdfUploadBoxLight]}
                 onPress={handlePickPdf}
               >
                 <Ionicons name="cloud-upload-outline" size={24} color="#64748B" />
@@ -856,10 +847,10 @@ export const ChatBotScreen: React.FC<Props> = () => {
             {/* OPENAI OR GEMINI API KEY */}
             <View>
               <Text style={[styles.fieldLabel, txt]}>OPENAI OR GEMINI API KEY</Text>
-              <View style={[styles.apiKeyRow, inputStyle]}>
+              <View style={[styles.apiKeyRow, { backgroundColor: isDark ? '#14131B' : '#F5F3FB', borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0' }]}>
                 <Ionicons name="key-outline" size={16} color="#94A3B8" />
                 <TextInput
-                  style={[styles.apiKeyInput, txt]}
+                  style={[styles.apiKeyInput, { color: colors.text }]}
                   secureTextEntry={!isApiKeyVisible}
                   value={apiKey}
                   onChangeText={setApiKey}
@@ -870,18 +861,20 @@ export const ChatBotScreen: React.FC<Props> = () => {
                   <Ionicons name={isApiKeyVisible ? 'eye-off-outline' : 'eye-outline'} size={18} color="#94A3B8" />
                 </TouchableOpacity>
               </View>
-              <View style={styles.validKeyBadge}>
-                <Ionicons name="checkmark-circle" size={14} color="#0284C7" />
-                <Text style={styles.validKeyText}>Valid OpenAI API Key Connected</Text>
-              </View>
+              {Boolean(apiKey.trim()) && (
+                <View style={styles.validKeyBadge}>
+                  <Ionicons name="checkmark-circle" size={14} color="#6C55C5" />
+                  <Text style={styles.validKeyText}>API Key Connected</Text>
+                </View>
+              )}
             </View>
 
             {/* Save Button */}
-            <TouchableOpacity activeOpacity={0.8} style={styles.saveSettingsBtn} onPress={handleSaveConfig}>
+            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.primary }]} onPress={handleSaveConfig}>
               <Text style={styles.saveSettingsBtnText}>Save Bot Configuration</Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </AppScreen>
       </Modal>
 
       {/* ────────────────────────────────────────────────────────────────────────
@@ -947,7 +940,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
@@ -956,7 +949,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,
@@ -1086,21 +1079,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chatsBtn: {
-    backgroundColor: 'rgba(2, 132, 199, 0.12)',
-    borderColor: 'rgba(2, 132, 199, 0.25)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
+    borderColor: 'rgba(108, 85, 197, 0.25)',
   },
   chatsBtnText: {
-    color: '#0284C7',
+    color: '#6C55C5',
     fontSize: 13,
     fontWeight: '700',
   },
   openLinkBtn: {
-    backgroundColor: 'rgba(2, 132, 199, 0.05)',
-    borderColor: 'rgba(2, 132, 199, 0.18)',
+    backgroundColor: 'rgba(108, 85, 197, 0.05)',
+    borderColor: 'rgba(108, 85, 197, 0.18)',
   },
   openLinkText: {
     fontSize: 13,
-    color: '#0284C7',
+    color: '#6C55C5',
     fontWeight: '600',
   },
 
@@ -1138,7 +1131,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1175,8 +1168,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   userPillLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
-  userPillDark: { backgroundColor: '#161C28', borderColor: '#27272A' },
-  userPillActive: { borderColor: '#0284C7', backgroundColor: 'rgba(2, 132, 199, 0.08)' },
+  userPillDark: { backgroundColor: '#252230', borderColor: '#27272A' },
+  userPillActive: { borderColor: '#6C55C5', backgroundColor: 'rgba(108, 85, 197, 0.08)' },
   userAvatarMini: {
     width: 24,
     height: 24,
@@ -1236,7 +1229,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   msgBubbleUser: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     borderBottomRightRadius: 2,
   },
   msgBubbleBotLight: {
@@ -1304,12 +1297,12 @@ const styles = StyleSheet.create({
 
   // Config Form styles
   connectedBadge: {
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  connectedBadgeText: { fontSize: 9.5, fontWeight: '800', color: '#0284C7' },
+  connectedBadgeText: { fontSize: 9.5, fontWeight: '800', color: '#6C55C5' },
   fieldLabel: { fontSize: 11, fontWeight: '800', marginBottom: 6, letterSpacing: 0.3 },
   fieldHelper: { fontSize: 13.5, color: '#716B7C', marginTop: 4 },
   behaviorBadge: {
@@ -1321,15 +1314,16 @@ const styles = StyleSheet.create({
   behaviorBadgeText: { fontSize: 9, fontWeight: '800', color: '#8B5CF6' },
 
   input: {
-    borderWidth: 0,
-    borderRadius: 22,
+    borderWidth: 1,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 13, minHeight: 48
+    fontSize: 13,
+    minHeight: 46,
   },
   inputMulti: {
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1338,7 +1332,7 @@ const styles = StyleSheet.create({
   },
   inputMultiLarge: {
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1346,7 +1340,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   inputLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1', color: '#1C1A25' },
-  inputDark: { backgroundColor: '#161C28', borderColor: '#27272A', color: '#F5F3FB' },
+  inputDark: { backgroundColor: '#252230', borderColor: '#27272A', color: '#F5F3FB' },
 
   tabLink: { fontSize: 10, fontWeight: '700', color: '#64748B' },
   tabLinkActive: { color: '#8B5CF6' },
@@ -1354,12 +1348,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(2, 132, 199, 0.06)',
+    backgroundColor: 'rgba(108, 85, 197, 0.06)',
     padding: 8,
     borderRadius: 8,
     marginTop: 6,
   },
-  knowledgeNoteText: { fontSize: 10.5, color: '#0284C7', fontWeight: '500' },
+  knowledgeNoteText: { fontSize: 10.5, color: '#6C55C5', fontWeight: '500' },
 
   imageRagBox: {
     height: 100,
@@ -1371,7 +1365,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   imageRagBoxLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1' },
-  imageRagBoxDark: { backgroundColor: '#161C28', borderColor: '#334155' },
+  imageRagBoxDark: { backgroundColor: '#252230', borderColor: '#2E2B3F' },
   imageRagText: { fontSize: 11, fontWeight: '700', color: '#64748B' },
 
   pdfUploadBox: {
@@ -1385,7 +1379,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   pdfUploadBoxLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1' },
-  pdfUploadBoxDark: { backgroundColor: '#161C28', borderColor: '#334155' },
+  pdfUploadBoxDark: { backgroundColor: '#252230', borderColor: '#2E2B3F' },
   pdfUploadText: { fontSize: 11, fontWeight: '700', color: '#64748B' },
 
   pdfDocItem: {
@@ -1397,7 +1391,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   pdfDocItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
-  pdfDocItemDark: { backgroundColor: '#161C28', borderColor: '#27272A' },
+  pdfDocItemDark: { backgroundColor: '#252230', borderColor: '#27272A' },
   pdfDocName: { fontSize: 12, fontWeight: '700' },
   trainedBadge: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -1422,7 +1416,7 @@ const styles = StyleSheet.create({
     gap: 5,
     marginTop: 6,
   },
-  validKeyText: { fontSize: 11, fontWeight: '600', color: '#0284C7' },
+  validKeyText: { fontSize: 11, fontWeight: '600', color: '#6C55C5' },
 
   saveSettingsBtn: {
     backgroundColor: '#024AD8',

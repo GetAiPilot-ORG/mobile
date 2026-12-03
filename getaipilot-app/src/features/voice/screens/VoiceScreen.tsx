@@ -15,6 +15,7 @@ import { AppScreen } from "../../../components/AppScreen";
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { useTheme, getColors } from "../../../theme";
 import { voiceApi } from "../api/voiceApi";
@@ -75,6 +76,9 @@ export const VoiceScreen: React.FC = () => {
     useState(false);
   const [isOverviewCreateAgentOpen, setIsOverviewCreateAgentOpen] =
     useState(false);
+  const [editingOverviewAgent, setEditingOverviewAgent] = useState<any | null>(
+    null,
+  );
 
   const { data: assistants = [] } = useQuery({
     queryKey: ["voice", "assistants"],
@@ -110,6 +114,16 @@ export const VoiceScreen: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
       queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
       setIsOverviewCreateAgentOpen(false);
+    },
+  });
+
+  const updateAgentMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: any }) =>
+      voiceApi.updateAssistant(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["voice", "assistants"] });
+      queryClient.invalidateQueries({ queryKey: ["voice", "overview"] });
+      setEditingOverviewAgent(null);
     },
   });
 
@@ -251,24 +265,29 @@ export const VoiceScreen: React.FC = () => {
         style={{ backgroundColor: colors.background }}
       >
         <View className="flex-1 w-full max-w-[1100px] self-center">
-          {activeTab === "overview" && (
-            <VoiceOverviewScreen
-              onNavigateTab={(tab) => setActiveTab(tab)}
-              onOpenTriggerCall={(assistantId) => {
-                setSelectedAssistantForCall(assistantId || "");
-                setIsOverviewTriggerModalOpen(true);
-              }}
-              onOpenCreateCampaign={() =>
-                setIsOverviewCreateCampaignOpen(true)
-              }
-              onOpenCreateAssistant={() =>
-                setIsOverviewCreateAgentOpen(true)
-              }
-            />
-          )}
-          {activeTab === "calls" && <CallsScreen />}
-          {activeTab === "campaigns" && <CampaignsScreen />}
-          {activeTab === "contacts" && <ContactsScreen />}
+          <TabTransitionView activeKey={activeTab} items={VOICE_TABS} style={{ flex: 1 }}>
+            {activeTab === "overview" && (
+              <VoiceOverviewScreen
+                onNavigateTab={(tab) => setActiveTab(tab)}
+                onOpenTriggerCall={(assistantId) => {
+                  setSelectedAssistantForCall(assistantId || "");
+                  setIsOverviewTriggerModalOpen(true);
+                }}
+                onOpenCreateCampaign={() =>
+                  setIsOverviewCreateCampaignOpen(true)
+                }
+                onOpenCreateAssistant={() =>
+                  setIsOverviewCreateAgentOpen(true)
+                }
+                onEditAssistant={(assistant) =>
+                  setEditingOverviewAgent(assistant)
+                }
+              />
+            )}
+            {activeTab === "calls" && <CallsScreen />}
+            {activeTab === "campaigns" && <CampaignsScreen />}
+            {activeTab === "contacts" && <ContactsScreen />}
+          </TabTransitionView>
         </View>
 
         {/* 3. BOTTOM FLOATING TAB BAR */}
@@ -308,12 +327,23 @@ export const VoiceScreen: React.FC = () => {
       />
 
       <CreateAgentModal
-        visible={isOverviewCreateAgentOpen}
-        onClose={() => setIsOverviewCreateAgentOpen(false)}
-        onSubmit={async (payload) => {
-          await createAgentMutation.mutateAsync(payload);
+        visible={isOverviewCreateAgentOpen || Boolean(editingOverviewAgent)}
+        initialAgent={editingOverviewAgent}
+        onClose={() => {
+          setIsOverviewCreateAgentOpen(false);
+          setEditingOverviewAgent(null);
         }}
-        isLoading={createAgentMutation.isPending}
+        onSubmit={async (payload) => {
+          if (editingOverviewAgent?.id) {
+            await updateAgentMutation.mutateAsync({
+              id: editingOverviewAgent.id,
+              payload,
+            });
+          } else {
+            await createAgentMutation.mutateAsync(payload);
+          }
+        }}
+        isLoading={createAgentMutation.isPending || updateAgentMutation.isPending}
       />
     </AppScreen>
   );

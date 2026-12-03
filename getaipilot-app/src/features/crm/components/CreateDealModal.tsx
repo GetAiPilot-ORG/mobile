@@ -29,7 +29,7 @@ interface CreateDealModalProps {
 }
 
 const STAGES: Array<{ key: DealStage; label: string; color: string }> = [
-  { key: 'lead', label: 'Lead', color: '#6B7280' },
+  { key: 'lead', label: 'Lead', color: '#696575' },
   { key: 'qualified', label: 'Qualified', color: '#647D8C' },
   { key: 'proposal', label: 'Proposal', color: '#B8863B' },
   { key: 'negotiation', label: 'Negotiation', color: '#8B5CF6' },

@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useMemo,
   useEffect,
+  useRef,
 } from 'react';
 import { Alert } from 'react-native';
 import {
@@ -115,6 +116,7 @@ export interface ThemedDialogContextType {
   showReferral: (options: ReferralDialogOptions) => void;
   showAlert: (options: SimpleAlertOptions) => void;
   confirm: (options: ConfirmDialogOptions) => void;
+  confirmDialog: (options: ConfirmDialogOptions) => void;
   prompt: (
     optionsOrTitle: PromptDialogOptions | string,
     messageOrOnConfirm?: string | ((value: string) => void | Promise<void>),
@@ -426,15 +428,24 @@ const ThemedDialogContext = createContext<ThemedDialogContextType | undefined>(u
 export const ThemedDialogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [dialogState, setDialogState] = useState<ShowDialogOptions | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hideDialog = useCallback(() => {
     setIsVisible(false);
-    setTimeout(() => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+    }
+    hideTimerRef.current = setTimeout(() => {
       setDialogState(null);
+      hideTimerRef.current = null;
     }, 200);
   }, []);
 
   const showDialog = useCallback((options: ShowDialogOptions) => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
     setDialogState(options);
     setIsVisible(true);
   }, []);
@@ -514,8 +525,8 @@ export const ThemedDialogProvider: React.FC<{ children: React.ReactNode }> = ({ 
       referralCode,
       referralLink,
       referralReward,
-      title = 'Invite & Earn Rewards',
-      description = 'Share your referral code with your colleagues and earn recurring credits.',
+      title = 'Invite & Earn ₹100 Cash',
+      description = 'Share your referral code with friends and earn ₹100 cash for every referral.',
       backgroundColor,
       borderColor,
       onShare,
@@ -763,6 +774,7 @@ export const ThemedDialogProvider: React.FC<{ children: React.ReactNode }> = ({ 
       showReferral,
       showAlert,
       confirm,
+      confirmDialog: confirm,
       prompt,
     }),
     [showDialog, hideDialog, confirmLogout, showReferral, showAlert, confirm, prompt]
@@ -773,12 +785,12 @@ export const ThemedDialogProvider: React.FC<{ children: React.ReactNode }> = ({ 
       {children}
       {dialogState && (
         <ThemedDialog
+          {...dialogState}
           visible={isVisible}
           onClose={() => {
             dialogState.onClose?.();
             hideDialog();
           }}
-          {...dialogState}
         />
       )}
     </ThemedDialogContext.Provider>

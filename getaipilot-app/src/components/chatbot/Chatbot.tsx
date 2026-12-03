@@ -1,145 +1,147 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  Pressable,
+  Animated,
+  PanResponder,
   StyleSheet,
   Platform,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  useWindowDimensions,
 } from 'react-native';
 import { useSegments } from 'expo-router';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 
 import { ChatBotLogo } from './ChatBotLogo';
 import { ChatWindow } from './ChatWindow';
 import { useTheme } from '@/theme';
 
+const BUTTON_SIZE = 48;
+const EDGE_MARGIN = 14;
+
+/** Global setter (kept as no-op for compatibility; chatbot now stays visible and still). */
+export const setChatbotVisible = (_visible: boolean) => {};
+
+/**
+ * Kept for backwards compatibility with screens that pass scroll props.
+ * Chatbot now remains completely still when scrolling.
+ */
+export const useChatbotScroll = () => {
+  const onScroll = useCallback((_event: NativeSyntheticEvent<NativeScrollEvent>) => {}, []);
+  return { onScroll, scrollEventThrottle: 16 };
+};
+
 export const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const { isDark } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
-  // Vertical drag position for convenience on mobile screens
-  const translateY = useSharedValue(0);
-  const contextY = useSharedValue(0);
-  const pressScale = useSharedValue(1);
+  const minX = EDGE_MARGIN;
+  const maxX = Math.max(EDGE_MARGIN, width - BUTTON_SIZE - EDGE_MARGIN);
+  const minY = Math.max(insets.top + 16, 48);
+  const maxY = Math.max(minY, height - Math.max(insets.bottom, 16) - 96 - BUTTON_SIZE);
 
-  // Interactive gaze shared values steered by touch/pan
-  const gazeX = useSharedValue(0);
-  const gazeY = useSharedValue(0);
+  // Start at bottom-right above the floating nav bar
+  const pan = useRef(new Animated.ValueXY({ x: maxX, y: maxY })).current;
+  const posRef = useRef({ x: maxX, y: maxY });
+  const dragStartRef = useRef({ x: maxX, y: maxY });
+  const hasInitializedRef = useRef(false);
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
-      contextY.value = translateY.value;
-    })
-    .onUpdate((event) => {
-      // Allow moving up and down within screen bounds (-260 to 180)
-      const nextY = contextY.value + event.translationY;
-      if (nextY >= -260 && nextY <= 180) {
-        translateY.value = nextY;
-      }
+  useEffect(() => {
+    if (!hasInitializedRef.current && width > 0 && height > 0) {
+      hasInitializedRef.current = true;
+      posRef.current = { x: maxX, y: maxY };
+      pan.setValue({ x: maxX, y: maxY });
+    } else if (width > 0 && height > 0) {
+      const clampedX = Math.min(Math.max(posRef.current.x, minX), maxX);
+      const clampedY = Math.min(Math.max(posRef.current.y, minY), maxY);
+      posRef.current = { x: clampedX, y: clampedY };
+      pan.setValue({ x: clampedX, y: clampedY });
+    }
+  }, [width, height, minX, maxX, minY, maxY, pan]);
 
-      // Steer LiveOrb gaze in the direction of the drag
-      gazeY.value = Math.max(-2, Math.min(2, event.translationY * 0.05));
-      gazeX.value = Math.max(-2, Math.min(2, event.translationX * 0.05));
-    })
-    .onEnd(() => {
-      translateY.value = withSpring(translateY.value, { damping: 20 });
-      // Reset steered gaze back smoothly so autonomous glancing resumes
-      gazeX.value = withSpring(0, { damping: 15 });
-      gazeY.value = withSpring(0, { damping: 15 });
-    });
+  const handlePress = useCallback(() => {
+    if (Platform.OS !== 'web') {
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } catch {}
+    }
+    setIsOpen(true);
+  }, []);
 
-  const animatedTabStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: translateY.value },
-      { scale: pressScale.value },
-    ],
-  }));
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          dragStartRef.current = { ...posRef.current };
+        },
+        onPanResponderMove: (_evt, gestureState) => {
+          const nextX = Math.min(Math.max(dragStartRef.current.x + gestureState.dx, minX), maxX);
+          const nextY = Math.min(Math.max(dragStartRef.current.y + gestureState.dy, minY), maxY);
+          posRef.current = { x: nextX, y: nextY };
+          pan.setValue({ x: nextX, y: nextY });
+        },
+        onPanResponderRelease: (_evt, gestureState) => {
+          const movedDistance = Math.hypot(gestureState.dx, gestureState.dy);
+          if (movedDistance < 6) {
+            handlePress();
+            return;
+          }
 
-  // Hide on auth & onboarding routes
+          // Snap to nearest horizontal edge (left or right) while keeping user's chosen vertical Y
+          const centerX = posRef.current.x + BUTTON_SIZE / 2;
+          const snapX = centerX < width / 2 ? minX : maxX;
+          const clampedY = Math.min(Math.max(posRef.current.y, minY), maxY);
+          posRef.current = { x: snapX, y: clampedY };
+
+          Animated.spring(pan, {
+            toValue: { x: snapX, y: clampedY },
+            useNativeDriver: false,
+            friction: 7,
+            tension: 80,
+          }).start();
+        },
+      }),
+    [handlePress, maxX, maxY, minX, minY, pan, width],
+  );
+
+  // Hide on auth, onboarding & welcome routes
   const segments = useSegments();
-  const currentSegment = segments[0] as string | undefined;
-  const isAuthOrOnboarding =
-    currentSegment === '(auth)' ||
-    currentSegment === 'onboarding';
+  const isExcludedRoute =
+    segments.some((s) => s === '(auth)' || s === 'onboarding' || s === 'welcome');
 
-  if (isAuthOrOnboarding) {
+  if (isExcludedRoute) {
     return null;
   }
 
-  const handlePress = () => {
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setIsOpen(true);
-  };
-
-  const handlePressIn = () => {
-    pressScale.value = withSpring(0.96, { damping: 15 });
-  };
-
-  const handlePressOut = () => {
-    pressScale.value = withSpring(1, { damping: 15 });
-  };
-
   return (
     <>
-      {/* Website Signature Vertical Edge Tab */}
-      <GestureDetector gesture={panGesture}>
-        <Animated.View
-          style={[
-            styles.verticalTab,
-            animatedTabStyle,
-            {
-              backgroundColor: isDark ? '#18181B' : '#F8F8F7',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.08)',
-              shadowColor: isDark ? '#000000' : 'rgba(15, 23, 42, 0.16)',
-            },
-          ]}
-        >
-          <Pressable
-            onPress={handlePress}
-            onPressIn={handlePressIn}
-            onPressOut={handlePressOut}
-            accessibilityRole="button"
-            accessibilityLabel="Open Chatbot"
-            hitSlop={{ top: 10, bottom: 10, left: 14, right: 0 }}
-            style={styles.touchableArea}
-          >
-            {/* Signature Interactive LiveOrb Character */}
-            <ChatBotLogo
-              size={24}
-              variant="black"
-              isAnimated={true}
-              interactive={true}
-              gazeX={gazeX}
-              gazeY={gazeY}
-            />
-
-            {/* Rotated Vertical CHATBOT Label matching getaipilot.in */}
-            <View style={styles.labelContainer}>
-              <Text
-                style={[
-                  styles.labelText,
-                  {
-                    color: isDark ? '#F4F4F5' : '#0F172A',
-                  },
-                ]}
-                numberOfLines={1}
-                ellipsizeMode="clip"
-              >
-                CHATBOT
-              </Text>
-            </View>
-          </Pressable>
-        </Animated.View>
-      </GestureDetector>
+      {/* Draggable Floating Chat Button (stays completely still during page scroll) */}
+      <Animated.View
+        {...panResponder.panHandlers}
+        accessibilityRole="button"
+        accessibilityLabel="Open Chatbot AI Assistant"
+        style={[
+          styles.floatingButtonContainer,
+          {
+            transform: pan.getTranslateTransform(),
+            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(185, 168, 255, 0.28)' : 'rgba(112, 85, 232, 0.20)',
+            shadowColor: isDark ? '#000000' : 'rgba(112, 85, 232, 0.32)',
+          },
+        ]}
+      >
+        <ChatBotLogo
+          size={28}
+          variant="black"
+          isAnimated={true}
+          interactive={true}
+        />
+      </Animated.View>
 
       {/* Chat Window Dialog / Sheet */}
       {isOpen && (
@@ -154,51 +156,21 @@ export const Chatbot: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  verticalTab: {
+  floatingButtonContainer: {
     position: 'absolute',
-    right: 0,
-    top: '52%',
-    zIndex: 9999,
-    width: 32,
-    height: 110,
-    borderTopLeftRadius: 12,
-    borderBottomLeftRadius: 12,
-    borderWidth: 1,
-    borderRightWidth: 0,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    shadowOffset: { width: -4, height: 2 },
-    shadowOpacity: 0.16,
-    shadowRadius: 16,
-    elevation: 10,
-  },
-  touchableArea: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    paddingTop: 8,
-    paddingBottom: 6,
-    gap: 6,
-  },
-  labelContainer: {
-    width: 32,
-    height: 64,
+    top: 0,
+    left: 0,
+    zIndex: 9998,
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  labelText: {
-    width: 68,
-    height: 18,
-    textAlign: 'center',
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    opacity: 0.85,
-    transform: [{ rotate: '-90deg' }],
-    includeFontPadding: false,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    elevation: 8,
   },
 });
 

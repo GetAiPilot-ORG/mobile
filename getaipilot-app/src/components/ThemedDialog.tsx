@@ -272,13 +272,16 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
     onClose();
   };
 
+  const handleDismissRef = useRef(handleDismiss);
+  handleDismissRef.current = handleDismiss;
+
   // Listen for hardware back press on Android when dialog is visible
   useEffect(() => {
     if (!visible) return;
 
     const onBackPress = () => {
       if (dismissable) {
-        handleDismiss();
+        handleDismissRef.current();
         return true;
       }
       return true;
@@ -733,10 +736,11 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
                 styles.closeButton,
                 {
                   backgroundColor: palette.surfaceGrouped || 'rgba(0, 0, 0, 0.04)',
-
                 },
               ]}
               onPress={handleDismiss}
+              hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
+              accessibilityRole="button"
               accessibilityLabel="Close dialog"
             >
               <X size={16} color={palette.mutedForeground || colors.mutedText} strokeWidth={2.4} />
@@ -881,7 +885,7 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
               >
                 <Sparkles size={15} color={typeConfig.accentColor} strokeWidth={2} />
                 <Text style={[styles.rewardText, { color: colors.text }]}>
-                  {referralReward || 'Earn 20% recurring commission on every friend who subscribes.'}
+                  {referralReward || 'Earn flat ₹100 cash reward on every friend who joins.'}
                 </Text>
               </View>
             </View>

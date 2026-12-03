@@ -1,23 +1,36 @@
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { FloatingTabBar } from "../../src/components/FloatingTabBar";
 import { useTheme, getColors } from "@/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useAuthStore } from "../../src/core/store/authStore";
 export const unstable_settings = {
-  initialRouteName: "index",
+  anchor: "index",
 };
 
 export default function TabLayout() {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const reducedMotion = useReducedMotion();
+  const authStatus = useAuthStore((s) => s.authStatus);
+  const onboardingCompleted = useAuthStore((s) => s.onboardingCompleted);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (authStatus === "unauthenticated") {
+      router.replace("/(auth)/login" as any);
+    } else if (authStatus === "authenticated" && onboardingCompleted === false) {
+      router.replace("/onboarding" as any);
+    }
+  }, [authStatus, onboardingCompleted]);
 
   return (
     <Tabs
-      backBehavior="history"
+      backBehavior="initialRoute"
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        animation: "none",
+        animation: reducedMotion ? "none" : "shift",
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           position: "absolute",
@@ -36,7 +49,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="products"
         options={{
-          href: null, // Hidden from bottom bar
+          title: "Products",
         }}
       />
       <Tabs.Screen
@@ -60,13 +73,13 @@ export default function TabLayout() {
       <Tabs.Screen
         name="account"
         options={{
-          href: null, // Hidden from bottom bar
+          title: "Account",
         }}
       />
       <Tabs.Screen
         name="fleet"
         options={{
-          href: null, // Hidden from bottom bar
+          title: "Fleet",
         }}
       />
     </Tabs>

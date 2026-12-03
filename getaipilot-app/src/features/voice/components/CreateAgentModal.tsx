@@ -1,7 +1,7 @@
 import { getColors, useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -15,6 +15,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiClient } from "../../../core/api/client";
 
 export interface CreateAgentModalProps {
@@ -22,6 +23,7 @@ export interface CreateAgentModalProps {
   onClose: () => void;
   onSubmit: (payload: any) => Promise<void>;
   isLoading: boolean;
+  initialAgent?: any;
 }
 
 type TabType = "model" | "speech" | "voice" | "telephony";
@@ -83,7 +85,7 @@ const FEATURED_VOICES = [
     provider: "Azure",
     language: "Hindi",
     tag: "Professional Sales",
-    color: "#3B82F6",
+    color: "#8B5CF6",
   },
   {
     id: "en-IN-AartiNeural",
@@ -146,9 +148,11 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
   onClose,
   onSubmit,
   isLoading,
+  initialAgent = null,
 }) => {
   const { isDark } = useTheme();
   const themeColors = getColors(isDark);
+  const insets = useSafeAreaInsets();
 
   // Tab
   const [activeTab, setActiveTab] = useState<TabType>("model");
@@ -188,6 +192,67 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
   const [webhookUrl, setWebhookUrl] = useState("");
 
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    setError(null);
+    setActiveTab("model");
+    if (initialAgent) {
+      const snap = initialAgent.config_snapshot || {};
+      const llm = snap.llm || {};
+      const stt = snap.stt || {};
+      const voice = snap.voice || {};
+      const tel = snap.telephony || {};
+      setName(initialAgent.name || "");
+      setPrompt(initialAgent.prompt || snap.prompt || llm.systemPrompt || "");
+      setFirstMessage(
+        initialAgent.first_message ||
+          snap.first_message ||
+          "Hello! I am calling from GetAiPilot. How can I assist you today?"
+      );
+      setDynamicWelcomeMessage(
+        initialAgent.dynamic_welcome_message ||
+          snap.dynamic_welcome_message ||
+          "Hello {{name}}, this is your AI advisor calling from GetAiPilot."
+      );
+      setDynamicWelcomeEnabled(
+        initialAgent.dynamic_welcome_enabled ?? snap.dynamic_welcome_enabled ?? true
+      );
+      setAiProvider(llm.provider || initialAgent.ai_provider || "openai");
+      setModel(llm.model || initialAgent.model || "gpt-4.1-mini");
+      setTemperature(Number(llm.temperature ?? initialAgent.temperature ?? 0.3));
+      setMaxTokens(Number(llm.maxTokens ?? initialAgent.max_tokens ?? 256));
+      setLanguage(stt.language || initialAgent.language || "hi-IN");
+      setSttProvider(stt.provider || "deepgram");
+      setNoiseSuppression(stt.noiseSuppression ?? true);
+      setSelectedVoice(voice.voiceId || voice.name || initialAgent.voice_id || "hi-IN-AartiNeural");
+      setVoiceSpeed(Number(voice.speed ?? 1.0));
+      setTtsProvider(voice.provider || "azure");
+      setSilenceTimeout(Number(tel.silenceTimeout ?? 5));
+      setMaxDurationSeconds(Number(tel.maxDurationSeconds ?? 600));
+      setTransferNumber(tel.transferNumber || "");
+      setWebhookUrl(tel.webhookUrl || "");
+    } else {
+      setName("Priya - Sales Executive");
+      setAiProvider("openai");
+      setModel("gpt-4.1-mini");
+      setTemperature(0.3);
+      setMaxTokens(256);
+      setFirstMessage("Hello! I am calling from GetAiPilot. How can I assist you today?");
+      setDynamicWelcomeMessage("Hello {{name}}, this is your AI advisor calling from GetAiPilot.");
+      setDynamicWelcomeEnabled(true);
+      setLanguage("hi-IN");
+      setSttProvider("deepgram");
+      setNoiseSuppression(true);
+      setSelectedVoice("hi-IN-AartiNeural");
+      setVoiceSpeed(1.0);
+      setTtsProvider("azure");
+      setSilenceTimeout(5);
+      setMaxDurationSeconds(600);
+      setTransferNumber("");
+      setWebhookUrl("");
+    }
+  }, [visible, initialAgent]);
 
   const colors = {
     ...themeColors,
@@ -291,21 +356,30 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
         style={[styles.container, { backgroundColor: colors.bg }]}
       >
         {/* Header */}
-        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <View style={styles.headerTitleWrap}>
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: colors.surface,
+              borderBottomColor: colors.border,
+              paddingTop: Platform.OS === "android" ? Math.max(insets.top + 8, 24) : 16,
+            },
+          ]}
+        >
+          <View style={[styles.headerTitleWrap, { flex: 1, minWidth: 0, marginRight: 8 }]}>
             <View style={[styles.iconWrap, { backgroundColor: "transparent" }]}>
               <Image
-                source={require("../../../../assets/images/logobag.png")}
+                source={require("../../../../assets/images/logobag.webp")}
                 style={{ width: 34, height: 34, borderRadius: 8 }}
                 resizeMode="contain"
               />
             </View>
-            <View>
-              <Text style={[styles.headerTitle, { color: colors.text }]}>
-                Voice AI Agent Studio
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.headerTitle, { color: colors.text, fontSize: 20, lineHeight: 26 }]} numberOfLines={1}>
+                {initialAgent ? "Edit Voice AI Agent" : "Voice AI Agent Studio"}
               </Text>
-              <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
-                Full Configuration Parity â€¢ VoicePilot Engine
+              <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
+                Full Configuration Parity • VoicePilot Engine
               </Text>
             </View>
           </View>
@@ -639,7 +713,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                           <View style={{ flex: 1 }}>
                             <Text style={[styles.voiceName, { color: colors.text }]}>{v.name}</Text>
                             <Text style={[styles.voiceSub, { color: colors.textSecondary }]}>
-                              {v.provider} â€¢ {v.gender}
+                              {v.provider} • {v.gender}
                             </Text>
                           </View>
                           {isSelected && <Ionicons name="checkmark-circle" size={18} color={colors.primary} />}
@@ -777,7 +851,9 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
             ) : (
               <>
                 <Ionicons name="cloud-upload" size={18} color="#FFFFFF" />
-                <Text style={styles.saveBtnText}>Save & Deploy Assistant</Text>
+                <Text style={styles.saveBtnText}>
+                  {initialAgent ? "Update Assistant" : "Save & Deploy Assistant"}
+                </Text>
               </>
             )}
           </Pressable>
@@ -1053,7 +1129,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: '#17171C',
+    backgroundColor: '#6D3CF5',
     paddingVertical: 14,
     borderRadius: 28,
     shadowColor: "#6366F1",

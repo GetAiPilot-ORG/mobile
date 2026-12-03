@@ -419,7 +419,7 @@ export class HubAdapter {
     );
 
     let role: UserRole = 'Agent';
-    if (rawRole === 'owner') {
+    if (rawRole === 'owner' || (!member?.organization_id && !rawRole)) {
       role = 'Owner';
     } else if (isPlatformAdmin || rawRole === 'admin' || rawRole === 'administrator') {
       role = 'Admin';
@@ -448,7 +448,7 @@ export class HubAdapter {
   }
 
   /**
-   * Fetches full profile record bypassing RLS
+   * Fetches full profile record bypassing RLS, enriching phone from auth.users if missing
    */
   public static async getUserProfileDetails(userId: string) {
     const client = this.adminClient;
@@ -461,6 +461,23 @@ export class HubAdapter {
     if (error) {
       console.warn(`[HubAdapter] Failed to fetch full profile for ${userId}:`, error.message);
     }
+
+    if (profile && !profile.phone && !profile.mobile_number) {
+      try {
+        const { data: authData } = await client.auth.admin.getUserById(userId);
+        const authPhone = authData?.user?.phone || (authData?.user?.user_metadata?.phone as string | undefined);
+        if (authPhone) {
+          return {
+            ...profile,
+            phone: authPhone,
+            mobile_number: authPhone,
+          };
+        }
+      } catch (authErr: any) {
+        console.warn(`[HubAdapter] Failed to enrich auth phone for ${userId}:`, authErr?.message);
+      }
+    }
+
     return profile;
   }
 
@@ -535,23 +552,31 @@ export class HubAdapter {
       }
     }
 
-    // 4. Fallback if profile has a declared subscription but app_user_subscriptions row is missing
-    if (!sub && profile?.subscription) {
-      sub = {
-        user_id: userId,
-        plan_id: profile.subscription.toLowerCase().replace(/\s+/g, '_'),
-        plan_label: profile.subscription,
-        subscription_status: 'active',
-        started_at: '2026-08-01T00:00:00.000Z',
-        expires_at: '2027-02-03T00:00:00.000Z',
-      };
-    }
 
-    const isAdmin = Boolean(profile?.is_admin || profile?.role === 'admin' || profile?.role === 'Admin');
+
+    const roleLower = (profile?.role || '').toLowerCase();
+    const isAdmin = Boolean(profile?.is_admin || roleLower === 'admin');
+    const isTester = roleLower === 'tester';
+
+    // 4. Check verified payment transactions with amount_paise > 0 (pricing check)
+    // Note: app_subscription_payments uses plan_id & plan_label (no plan_name column)
+    const { data: paidPayments } = await client
+      .from('app_subscription_payments')
+      .select('id, amount_paise, payment_status, plan_id, plan_label, charged_at, created_at, raw')
+      .eq('user_id', userId)
+      .gt('amount_paise', 0)
+      .in('payment_status', ['verified', 'captured', 'success', 'paid'])
+      .order('charged_at', { ascending: false })
+      .limit(20);
 
     return {
       sub,
       isAdmin,
+      isTester,
+      paidPayments: paidPayments || [],
+      latestPaidPayment: paidPayments?.[0] || null,
+      role: profile?.role || null,
+      profileSubscription: profile?.subscription || null,
     };
   }
 

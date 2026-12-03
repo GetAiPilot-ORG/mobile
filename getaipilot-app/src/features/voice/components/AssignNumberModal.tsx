@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 48,
-    borderRadius: 28, backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,

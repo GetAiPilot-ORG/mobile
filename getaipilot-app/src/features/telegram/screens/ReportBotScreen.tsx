@@ -35,7 +35,7 @@ const LOGO_PRESETS = [
     name: 'GAP Pilot Pro',
     url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=80',
     icon: 'shield-checkmark',
-    color: '#0284C7',
+    color: '#6C55C5',
   },
   {
     name: 'Bull Market AI',
@@ -314,7 +314,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
       title: 'MAPPED CHANNELS',
       value: `${dashboard?.channelsCount ?? 0} Channels`,
       icon: 'paper-plane-outline' as const,
-      color: '#0284C7',
+      color: '#6C55C5',
       subtext: 'Auto-PDF listener',
     },
     {
@@ -458,7 +458,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
       <View style={styles.bodyContent}>
         {isLoading && !activeData ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color="#0284C7" />
+            <ActivityIndicator size="large" color="#6C55C5" />
             <Text style={[styles.loadingText, { color: colors.text }]}>
               Loading SEBI Report Bot Suite...
             </Text>
@@ -490,8 +490,10 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                   </View>
 
                   {/* SECTION 1: IDENTITY (REQUIRED) */}
-                  <Text style={styles.groupHeading}>Identity</Text>
-                  <Text style={styles.groupDesc}>Required information for the report header and Hub completion</Text>
+                  <Text style={[styles.groupHeading, { color: colors.text }]}>Identity</Text>
+                  <Text style={[styles.groupDesc, { color: colors.textSecondary }]}>
+                    Required information for the report header and Hub completion
+                  </Text>
 
                   <View style={styles.row}>
                     <View style={[styles.field, { flex: 1, marginRight: 6 }]}>
@@ -669,7 +671,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                     </View>
                     <View style={styles.completedBadge}>
                       <View style={styles.dotGreen} />
-
+                      <Text style={{ fontSize: 10, fontWeight: '700', color: '#10B981' }}>Live</Text>
                     </View>
                   </View>
 
@@ -768,7 +770,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                   renderItem={({ item: ch }) => (
                     <View style={[styles.channelItem, { borderColor: colors.border, backgroundColor: colors.card }]}>
                       <View style={styles.channelIcon}>
-                        <Ionicons name="megaphone" size={16} color="#0284C7" />
+                        <Ionicons name="megaphone" size={16} color="#6C55C5" />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.channelName, { color: colors.text }]}>
@@ -781,7 +783,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                   )}
                   ListEmptyComponent={
                     <View style={styles.emptyBox}>
-                      <Ionicons name="radio-outline" size={32} color="#0284C7" style={{ marginBottom: 6 }} />
+                      <Ionicons name="radio-outline" size={32} color="#6C55C5" style={{ marginBottom: 6 }} />
                       <Text style={[styles.emptyTitle, { color: colors.text }]}>
                         No Channels Connected Yet
                       </Text>
@@ -841,13 +843,13 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                           }
                         }}
                       >
-                        <Ionicons name={rep.pdfUrl ? "download-outline" : "eye-outline"} size={16} color="#0284C7" />
+                        <Ionicons name={rep.pdfUrl ? "download-outline" : "eye-outline"} size={16} color="#6C55C5" />
                       </Pressable>
                     </View>
                   )}
                   ListEmptyComponent={
                     <View style={styles.emptyBox}>
-                      <Ionicons name="document-text-outline" size={32} color="#0284C7" style={{ marginBottom: 6 }} />
+                      <Ionicons name="document-text-outline" size={32} color="#6C55C5" style={{ marginBottom: 6 }} />
                       <Text style={[styles.emptyTitle, { color: colors.text }]}>
                         No Reports Generated Yet
                       </Text>
@@ -902,7 +904,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                 onPress={handleTakeCameraPhoto}
                 disabled={isPickingImage}
               >
-                <Ionicons name="camera" size={20} color="#0284C7" />
+                <Ionicons name="camera" size={20} color="#6C55C5" />
                 <View>
                   <Text style={[styles.nativeUploadBtnTitle, { color: colors.text }]}>Take Photo</Text>
                   <Text style={styles.nativeUploadBtnSub}>Snap logo with camera</Text>
@@ -916,7 +918,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
               <View style={styles.urlInputRow}>
                 <TextInput
                   style={[styles.input, { borderColor: colors.border, backgroundColor: colors.card }, { flex: 1 }]}
-                  placeholder="https://example.com/logobag.png"
+                  placeholder="https://example.com/logobag.webp"
                   placeholderTextColor="#94A3B8"
                   value={customLogoInput}
                   onChangeText={setCustomLogoInput}
@@ -987,7 +989,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable style={styles.viewerActionBtn} onPress={handleShareReport}>
-                <Ionicons name="share-outline" size={18} color="#0284C7" />
+                <Ionicons name="share-outline" size={18} color="#6C55C5" />
               </Pressable>
               <Pressable
                 style={styles.viewerActionBtnPrimary}
@@ -1162,7 +1164,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   startBotBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -1193,7 +1195,7 @@ const styles = StyleSheet.create({
   },
   tabsRow: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(2, 132, 199, 0.08)',
+    backgroundColor: 'rgba(108, 85, 197, 0.08)',
     padding: 3,
     borderRadius: 10,
     gap: 4,
@@ -1205,7 +1207,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabPillActive: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
   },
   tabPillText: {
     fontSize: 11,
@@ -1263,7 +1265,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 17, fontWeight: '700', lineHeight: 22 },
   sectionSubtitle: { color: '#716B7C', fontSize: 12, marginTop: 1 },
   saveBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -1306,19 +1308,19 @@ const styles = StyleSheet.create({
   },
   logoUploadBoxLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1' },
   logoUploadBoxDark: { backgroundColor: '#252230', borderColor: '#3A3549' },
-  logoUploadBoxActive: { borderStyle: 'solid', borderColor: '#0284C7' },
+  logoUploadBoxActive: { borderStyle: 'solid', borderColor: '#6C55C5' },
   logoUploadLabel: { fontSize: 10, fontWeight: '700', color: '#64748B', marginTop: 4 },
   uploadBtnMini: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
     marginTop: 6,
   },
-  uploadBtnMiniText: { color: '#0284C7', fontSize: 9, fontWeight: '700' },
+  uploadBtnMiniText: { color: '#6C55C5', fontSize: 9, fontWeight: '700' },
   logoPreviewWrapper: {
     width: '100%',
     height: '100%',
@@ -1334,7 +1336,7 @@ const styles = StyleSheet.create({
   changeBadge: {
     position: 'absolute',
     bottom: -2,
-    backgroundColor: 'rgba(2, 132, 199, 0.9)',
+    backgroundColor: 'rgba(108, 85, 197, 0.9)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
@@ -1357,7 +1359,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   nativeUploadBtnPrimary: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
   },
   nativeUploadBtnLight: {
     backgroundColor: '#F0EEF8',
@@ -1444,7 +1446,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 6,
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1493,10 +1495,10 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   pdfPagesCount: { fontSize: 10, color: '#777383', fontWeight: '600' },
-  pdfPoweredBy: { fontSize: 10, color: '#0284C7', fontWeight: '700' },
+  pdfPoweredBy: { fontSize: 10, color: '#6C55C5', fontWeight: '700' },
 
   previewBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1541,7 +1543,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1561,7 +1563,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+    backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1604,7 +1606,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   applyUrlBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -1630,7 +1632,7 @@ const styles = StyleSheet.create({
   },
   presetItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   presetItemDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
-  presetItemActive: { borderColor: '#0284C7', backgroundColor: 'rgba(2, 132, 199, 0.12)' },
+  presetItemActive: { borderColor: '#6C55C5', backgroundColor: 'rgba(108, 85, 197, 0.12)' },
   presetImage: {
     width: 32,
     height: 32,
@@ -1674,13 +1676,13 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
   },
   viewerActionBtnPrimary: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -1729,12 +1731,12 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#0284C7',
+    backgroundColor: '#6C55C5',
     justifyContent: 'center',
     alignItems: 'center',
   },
   fullPdfAvatarText: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
-  fullPdfFirmTitle: { fontSize: 17, fontWeight: '800', color: '#0284C7', marginBottom: 2 },
+  fullPdfFirmTitle: { fontSize: 17, fontWeight: '800', color: '#6C55C5', marginBottom: 2 },
   fullPdfMetaText: { fontSize: 13, color: '#716B7C', lineHeight: 14 },
   pdfDivider: {
     height: 1,
@@ -1769,7 +1771,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     alignItems: 'center',
-    backgroundColor: 'rgba(2, 132, 199, 0.04)',
+    backgroundColor: 'rgba(108, 85, 197, 0.04)',
   },
   matrixBorder: {
     borderLeftWidth: 1,
@@ -1784,7 +1786,7 @@ const styles = StyleSheet.create({
   pdfSectionHeading: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0284C7',
+    color: '#6C55C5',
     marginBottom: 4,
     letterSpacing: -0.1,
   },
@@ -1821,5 +1823,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerAddressText: { fontSize: 9, color: '#777383' },
-  footerEngineText: { fontSize: 9, fontWeight: '700', color: '#0284C7' },
+  footerEngineText: { fontSize: 9, fontWeight: '700', color: '#6C55C5' },
 });

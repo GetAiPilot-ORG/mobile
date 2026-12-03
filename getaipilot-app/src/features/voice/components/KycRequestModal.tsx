@@ -8,6 +8,7 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { useTheme, getColors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -112,7 +113,7 @@ export const KycRequestModal: React.FC<KycRequestModalProps> = ({
             <Ionicons
               name="close"
               size={20}
-              color={isDark ? "#FFFFFF" : "#000000"}
+              color={isDark ? "#F0EEF8" : "#202027"}
             />
           </Pressable>
         </View>
@@ -136,7 +137,7 @@ export const KycRequestModal: React.FC<KycRequestModalProps> = ({
               isDark ? styles.noticeCardDark : styles.noticeCardLight,
             ]}
           >
-            <Ionicons name="shield-checkmark" size={20} color="#0A84FF" />
+            <Ionicons name="shield-checkmark" size={20} color="#8B5CF6" />
             <Text style={[styles.noticeText, isDark && styles.textDark]}>
               As per DoT & TRAI regulations, all dedicated telecalling lines
               require enterprise identity verification before active outbound
@@ -259,22 +260,22 @@ export const KycRequestModal: React.FC<KycRequestModalProps> = ({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  containerLight: { backgroundColor: "#F7F7F8" },
-  containerDark: { backgroundColor: "#000000" },
+  containerLight: { backgroundColor: "#F5F3FB" },
+  containerDark: { backgroundColor: "#14131B" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: Platform.OS === 'android' ? 38 : 16,
     paddingBottom: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E5E5EA" },
-  headerDark: { backgroundColor: "#252230", borderBottomColor: "#3A3549" },
-  headerTitle: { fontSize: 28, fontWeight: '500', color: "#000000" , lineHeight: 36 , letterSpacing: -0.5 },
+  headerLight: { backgroundColor: "#FFFFFF", borderBottomColor: "#E9E6F2" },
+  headerDark: { backgroundColor: "#252230", borderBottomColor: "#2E2B3F" },
+  headerTitle: { fontSize: 20, fontWeight: '700', lineHeight: 26, letterSpacing: -0.3 },
   headerSubtitle: { fontSize: 13, color: "#65656B", marginTop: 2 },
-  textDark: { color: "#F7F7F8" },
+  textDark: { color: "#F0EEF8" },
   closeBtn: {
     width: 32,
     height: 32,
@@ -282,8 +283,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  closeBtnLight: { backgroundColor: "#E5E5EA" },
-  closeBtnDark: { backgroundColor: "#3A3549" },
+  closeBtnLight: { backgroundColor: "#E9E6F2" },
+  closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 16, paddingBottom: 40 },
   errorBanner: {
@@ -301,10 +302,10 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 24,
     borderWidth: 0, shadowOpacity: 0 },
-  noticeCardLight: { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" },
+  noticeCardLight: { backgroundColor: "#F3EFFE", borderColor: "#DDD6FE" },
   noticeCardDark: {
-    backgroundColor: "rgba(10, 132, 255, 0.1)",
-    borderColor: "rgba(10, 132, 255, 0.2)",
+    backgroundColor: "rgba(139, 92, 246, 0.1)",
+    borderColor: "rgba(139, 92, 246, 0.2)",
   },
   noticeText: { fontSize: 12, color: "#1E40AF", lineHeight: 17, flex: 1 },
   fieldGroup: { gap: 6 },
@@ -322,13 +323,13 @@ const styles = StyleSheet.create({
     borderWidth: 0, minHeight: 48 },
   inputLight: {
     backgroundColor: "#FFFFFF",
-    borderColor: "#E5E5EA",
-    color: "#000000",
+    borderColor: "#E9E6F2",
+    color: "#202027",
   },
   inputDark: {
     backgroundColor: "#252230",
-    borderColor: "#3A3549",
-    color: "#F7F7F8",
+    borderColor: "#2E2B3F",
+    color: "#F0EEF8",
   },
   textArea: { height: 80, paddingTop: 12, textAlignVertical: "top" },
   docOptionsGrid: { gap: 8 },
@@ -340,8 +341,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
   },
-  docChipLight: { backgroundColor: "#FFFFFF", borderColor: "#E5E5EA" },
-  docChipDark: { backgroundColor: "#252230", borderColor: "#3A3549" },
+  docChipLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
+  docChipDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   docChipSelected: {
     borderColor: "#6D3CF5",
     backgroundColor: "rgba(109, 60, 245, 0.08)",

@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -15,6 +17,7 @@ import { AppTopBar } from '../../../components/AppTopBar';
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from '../../../components/ProductFloatingBottomBar';
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
 import { useTheme, getColors } from '../../../theme';
@@ -84,8 +87,30 @@ export const SocialScreen: React.FC = () => {
   const [showAccountsModal, setShowAccountsModal] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [initialCaptionForCreate, setInitialCaptionForCreate] = useState<string | undefined>(undefined);
+  const [initialMediaForCreate, setInitialMediaForCreate] = useState<
+    Array<{ url: string; type?: 'image' | 'video'; localUri?: string; fileName?: string }> | undefined
+  >(undefined);
   const [planModalVisible, setPlanModalVisible] = useState(false);
   const [lockedFeatureName, setLockedFeatureName] = useState("Social Pilot");
+  const trendsLoadMoreRef = useRef<(() => void) | null>(null);
+
+  const registerTrendsLoadMore = useCallback((fn: (() => void) | null) => {
+    trendsLoadMoreRef.current = fn;
+  }, []);
+
+  const handleMainScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (activeTab !== 'trends') return;
+      const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+      if (!contentSize?.height || !layoutMeasurement?.height) return;
+      const distanceFromBottom =
+        contentSize.height - (contentOffset.y + layoutMeasurement.height);
+      if (distanceFromBottom < 420) {
+        trendsLoadMoreRef.current?.();
+      }
+    },
+    [activeTab]
+  );
 
   const openLockModal = (name: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -105,6 +130,8 @@ export const SocialScreen: React.FC = () => {
     }
     if (showCreateModal) {
       setShowCreateModal(false);
+      setInitialCaptionForCreate(undefined);
+      setInitialMediaForCreate(undefined);
       return true;
     }
     if (showAccountsModal) {
@@ -475,6 +502,8 @@ export const SocialScreen: React.FC = () => {
       <ScrollView
         style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.scrollContent}
+        onScroll={handleMainScroll}
+        scrollEventThrottle={150}
         refreshControl={
           <RefreshControl
             refreshing={isOverviewRefetching || isPostsRefetching}
@@ -483,6 +512,7 @@ export const SocialScreen: React.FC = () => {
           />
         }
       >
+        <TabTransitionView activeKey={activeTab} items={SOCIAL_TABS}>
         {/* TAB 1: OVERVIEW WITH CONNECTED SOCIAL MEDIA APPS */}
         {activeTab === 'overview' && (
           <SocialOverviewTab
@@ -514,6 +544,7 @@ export const SocialScreen: React.FC = () => {
                 return;
               }
               setInitialCaptionForCreate(undefined);
+              setInitialMediaForCreate(undefined);
               setShowCreateModal(true);
             }}
             onOpenAccountsModal={() => setShowAccountsModal(true)}
@@ -529,12 +560,33 @@ export const SocialScreen: React.FC = () => {
             trendsLoading={trendsLoading}
             trendsList={trendsList}
             onRefreshTrends={refetchTrends}
+            onRegisterLoadMore={registerTrendsLoadMore}
             onUseTrendInPost={(trend) => {
               if (!hasSocial) {
                 openLockModal("AI Trend-to-Post Creation");
                 return;
               }
               setInitialCaptionForCreate(trend.title || trend.caption || '');
+
+              const isVideo =
+                (trend.video_url && (trend.content_type === 'reel_video' || trend.content_type === 'video')) ||
+                trend.content_type === 'reel_video' ||
+                trend.content_type === 'video';
+              const mediaUrl = isVideo
+                ? (trend.video_url || trend.full_image_url || trend.thumbnail_url)
+                : (trend.full_image_url || trend.thumbnail_url || trend.video_url);
+
+              if (mediaUrl) {
+                setInitialMediaForCreate([
+                  {
+                    url: mediaUrl,
+                    type: isVideo ? 'video' : 'image',
+                  },
+                ]);
+              } else {
+                setInitialMediaForCreate(undefined);
+              }
+
               setShowCreateModal(true);
             }}
           />
@@ -579,17 +631,20 @@ export const SocialScreen: React.FC = () => {
             onRefreshYoutubeAccounts={refetchYoutubeAccounts}
           />
         )}
+        </TabTransitionView>
       </ScrollView>
 
       {/* Modals */}
       <CreatePostModal
-        key={showCreateModal ? (initialCaptionForCreate || 'modal_open') : 'modal_closed'}
+        key={showCreateModal ? `${initialCaptionForCreate || ''}_${initialMediaForCreate?.[0]?.url || 'modal_open'}` : 'modal_closed'}
         visible={showCreateModal}
         connectedAccounts={connectedList}
         initialCaption={initialCaptionForCreate}
+        initialMedia={initialMediaForCreate}
         onClose={() => {
           setShowCreateModal(false);
           setInitialCaptionForCreate(undefined);
+          setInitialMediaForCreate(undefined);
         }}
         onOpenConnectModal={() => setShowConnectModal(true)}
         onSubmit={async (payload) => {
@@ -670,7 +725,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 8,
-    paddingBottom: 130,
+    paddingBottom: 170,
     width: '100%',
     maxWidth: 1100,
     alignSelf: 'center',

@@ -94,4 +94,9 @@ config.resolver.blockList = [
   new RegExp(`^${escapeRegex(path.resolve(__dirname, 'Getaipilot-bff'))}([\\\\/].*)?$`),
 ];
 
-module.exports = withNativeWind(config, { input: './src/global.css' });
+const finalConfig = withNativeWind(config, { input: './src/global.css' });
+
+// Use 2-4 workers so Metro bundles fast without overwhelming Windows file handles
+finalConfig.maxWorkers = Math.max(2, Math.min(4, Math.floor(os.cpus().length / 2)));
+
+module.exports = finalConfig;

@@ -1,4 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import GiftIcon from '@hugeicons/core-free-icons/GiftIcon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef } from 'react';
 import {
   Animated,
   Easing,
@@ -8,10 +12,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import { GiftIcon } from '@hugeicons/core-free-icons';
 
 interface AnimatedReferralCardProps {
   isDark: boolean;
@@ -34,9 +34,9 @@ export function AnimatedReferralCard({
   onCopyCode,
   onCopyLink,
   onShare,
-  headline = 'Invite friends & get discount',
-  badgeText = 'Special Discount Unlocked',
-  subtitle = 'Share your referral link with friends and unlock instant plan discounts',
+  headline = 'Invite Friends & Earn ₹100',
+  badgeText = '₹100 Cash Every Referral',
+  subtitle = 'Share your referral code with friends and get ₹100 cash for every referral',
   buttonText = 'Share Referral Link',
   style,
 }: AnimatedReferralCardProps) {
@@ -189,7 +189,7 @@ export function AnimatedReferralCard({
         >
           {/* Transparent PNG Illustration */}
           <Image
-            source={require('../../../assets/images/referral-invite.png')}
+            source={require('../../../assets/images/referral-invite.webp')}
             style={styles.illustrationImage}
             resizeMode="contain"
           />
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   illustrationImage: {
-    width: '90%',
+    width: '100%',
     height: '100%',
   },
   planeGlider: {

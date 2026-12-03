@@ -21,6 +21,8 @@ import {
 } from 'react-native';
 
 import { getColors, useTheme } from '@/theme';
+import { supabase } from '@/lib/supabase';
+import { authStorage } from '@/core/storage/authStorage';
 import { telegramApi } from '../api/telegramApi';
 import { telegramSupabase } from '../api/telegramSupabase';
 import { ProductButton, ProductHeading, ProductMetrics } from "@/components/ProductUI";
@@ -93,11 +95,31 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   // Mutations
   const { mutateAsync: toggleRule } = useMutation({
     mutationFn: telegramApi.toggleAutopilotRule,
+    onMutate: async ({ ruleId, isActive }) => {
+      await queryClient.cancelQueries({ queryKey: ['telegram_reactions_dashboard'] });
+      const prevDash = queryClient.getQueryData(['telegram_reactions_dashboard']);
+      queryClient.setQueryData(['telegram_reactions_dashboard'], (old: any) => {
+        if (!old) return old;
+        const updateRules = (list: any[]) =>
+          Array.isArray(list)
+            ? list.map((r) => (r.id === ruleId ? { ...r, is_active: isActive, isActive } : r))
+            : list;
+        return {
+          ...old,
+          autopilotRules: updateRules(old.autopilotRules),
+          rules: updateRules(old.rules),
+        };
+      });
+      return { prevDash };
+    },
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
     },
-    onError: (err: any) => {
+    onError: (err: any, _vars, context: any) => {
+      if (context?.prevDash) {
+        queryClient.setQueryData(['telegram_reactions_dashboard'], context.prevDash);
+      }
       Alert.alert('Error', err.message || 'Failed to update channel rule');
     },
   });
@@ -105,7 +127,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const { mutateAsync: createRule, isPending: isCreatingRule } = useMutation({
     mutationFn: telegramApi.createAutopilotRule,
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       setIsAddRuleOpen(false);
       setNewChannel('');
       setNewPostsLimit('');
@@ -119,7 +141,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const { mutateAsync: deleteRule } = useMutation({
     mutationFn: telegramApi.deleteAutopilotRule,
     onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
     },
     onError: (err: any) => {
@@ -128,12 +150,47 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   });
 
   const { mutateAsync: placeOrder, isPending: isPlacingOrder } = useMutation({
-    mutationFn: telegramApi.createReactionOrder,
-    onSuccess: () => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert('Order Placed', 'Your reaction boost order has been submitted successfully.');
+    mutationFn: async (payload: {
+      link: string;
+      quantity: number;
+      reactions: string[];
+      campaignType?: string;
+    }) => {
+      // Ensure Supabase client has active session JWT
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        const { accessToken, refreshToken } = await authStorage.getSession();
+        if (accessToken && refreshToken) {
+          await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+        }
+      }
+
+      const { data, error } = await supabase.functions.invoke('telegram-reactions', {
+        body: {
+          action: 'create',
+          campaignType: payload.campaignType || 'reactions',
+          link: payload.link,
+          quantity: payload.quantity,
+          reactions: payload.reactions,
+        },
+      });
+
+      if (error) throw new Error(error.message || 'Failed to place boost order');
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (data: any) => {
+      if (Platform.OS !== 'web') Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+      const orderMsg = data?.orderId
+        ? `Order #${data.orderId} placed! Charged: ₹${data.cost_charged ?? orderCost}`
+        : 'Your reaction boost order has been submitted successfully.';
+      Alert.alert('Order Placed', orderMsg);
       setPostLink('');
       queryClient.invalidateQueries({ queryKey: ['telegram_reactions_dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['telegram_all_data'] });
       setActiveTab('orders');
     },
     onError: (err: any) => {
@@ -153,7 +210,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   const balanceAfter = Number((walletBalance - orderCost).toFixed(2));
 
   const toggleEmojiSelection = (emoji: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     if (selectedEmojis.includes(emoji)) {
       if (selectedEmojis.length === 1) return;
       setSelectedEmojis(selectedEmojis.filter((e) => e !== emoji));
@@ -163,7 +220,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const toggleRuleEmoji = (emoji: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     if (newRuleEmojis.includes(emoji)) {
       if (newRuleEmojis.length === 1) return;
       setNewRuleEmojis(newRuleEmojis.filter((e) => e !== emoji));
@@ -173,7 +230,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const handleOpenBot = () => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
     const cleanUsername = botUsername.replace('@', '');
     Linking.openURL(`https://t.me/${cleanUsername}`);
   };
@@ -197,7 +254,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const handleDeleteRuleConfirm = (ruleId: string, channelName: string) => {
-    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)).catch(() => {});
     Alert.alert(
       'Delete Rule',
       `Are you sure you want to stop autopilot reactions for ${channelName}?`,
@@ -249,7 +306,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
       title: 'WALLET BALANCE',
       value: `₹${walletBalance.toFixed(2)}`,
       icon: 'wallet-outline' as const,
-      color: '#0284C7',
+      color: '#6C55C5',
       subtext: 'Available credit',
       hasTopUp: true,
     },
@@ -310,7 +367,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               </Text>
               <Pressable
                 onPress={() => {
-                  if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                   refetch();
                 }}
                 hitSlop={8}
@@ -337,7 +394,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           <ProductButton
             label="Top Up"
             onPress={() => {
-              if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
               setIsTopUpOpen(true);
             }}
           />
@@ -368,7 +425,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             <Pressable
               key={tab.key}
               onPress={() => {
-                if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setActiveTab(tab.key);
               }}
               style={{
@@ -457,7 +514,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             <Pressable
               style={[styles.addChannelBtn, { backgroundColor: colors.primary, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 }]}
               onPress={() => {
-                if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setIsAddRuleOpen(true);
               }}
             >
@@ -473,7 +530,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
             renderItem={({ item: rule }) => {
               const chName = rule.channel_username || (rule as any).channelUsername || 'Channel';
-              const isActive = rule.is_active ?? (rule as any).isActive ?? true;
+              const isActive = Boolean(rule.is_active ?? (rule as any).isActive ?? false);
               const minQ = rule.min_quantity ?? (rule as any).minQuantity ?? 10;
               const maxQ = rule.max_quantity ?? (rule as any).maxQuantity ?? 20;
               const limit = rule.posts_limit ?? (rule as any).postsLimit;
@@ -526,7 +583,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 <Pressable
                   style={[styles.registerBtn, { backgroundColor: colors.primary, borderRadius: 9999 }]}
                   onPress={() => {
-                    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                     setIsAddRuleOpen(true);
                   }}
                 >
@@ -561,7 +618,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                   style={[styles.campaignChip, campaignType === c.id && styles.campaignChipActive]}
                   onPress={() => setCampaignType(c.id)}
                 >
-                  <Ionicons name={c.icon as any} size={14} color={campaignType === c.id ? '#FFFFFF' : '#0284C7'} />
+                  <Ionicons name={c.icon as any} size={14} color={campaignType === c.id ? '#FFFFFF' : '#6C55C5'} />
                   <Text style={[styles.campaignChipText, campaignType === c.id && styles.campaignChipTextActive]}>
                     {c.label}
                   </Text>
@@ -573,7 +630,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           {/* Post URL Input */}
           <Text style={styles.inputLabel}>TELEGRAM POST LINK *</Text>
           <TextInput
-            style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
+            style={[styles.input, { color: colors.text, backgroundColor: colors.card, borderColor: colors.border }]}
             value={postLink}
             onChangeText={setPostLink}
             placeholder="https://t.me/channel_name/123"
@@ -620,7 +677,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           <View style={styles.priceSummaryBox}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
               <Text style={{ fontSize: 12, color: '#94A3B8' }}>Total Cost:</Text>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: '#0284C7' }}>₹{orderCost.toFixed(2)}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#6C55C5' }}>₹{orderCost.toFixed(2)}</Text>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 11, color: '#64748B' }}>Balance After Order:</Text>
@@ -688,7 +745,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             )}
             ListEmptyComponent={
               <View style={styles.emptyBox}>
-                <Ionicons name="cube-outline" size={32} color="#0284C7" style={{ marginBottom: 6 }} />
+                <Ionicons name="cube-outline" size={32} color="#6C55C5" style={{ marginBottom: 6 }} />
                 <Text style={[styles.emptyTitle, txt]}>No Orders Found</Text>
                 <Text style={styles.emptyDesc}>Submit a boost order or register an autopilot channel to start.</Text>
               </View>
@@ -710,7 +767,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
 
             <Text style={styles.inputLabel}>CHANNEL USERNAME OR ID *</Text>
             <TextInput
-              style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.card, borderColor: colors.border }]}
               value={newChannel}
               onChangeText={setNewChannel}
               placeholder="@my_trading_channel"
@@ -722,7 +779,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               <View style={{ flex: 1 }}>
                 <Text style={styles.inputLabel}>MIN REACTION</Text>
                 <TextInput
-                  style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  style={[styles.input, { color: colors.text, backgroundColor: colors.card, borderColor: colors.border }]}
                   value={newMinQty}
                   onChangeText={setNewMinQty}
                   keyboardType="numeric"
@@ -731,7 +788,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               <View style={{ flex: 1 }}>
                 <Text style={styles.inputLabel}>MAX REACTION</Text>
                 <TextInput
-                  style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  style={[styles.input, { color: colors.text, backgroundColor: colors.card, borderColor: colors.border }]}
                   value={newMaxQty}
                   onChangeText={setNewMaxQty}
                   keyboardType="numeric"
@@ -801,7 +858,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 Linking.openURL('https://getaipilot.in/pricing');
               }}
             >
-              <Text style={{ fontSize: 13, color: '#0284C7', fontWeight: '600' }}>Or Open Web Billing Portal</Text>
+              <Text style={{ fontSize: 13, color: '#6C55C5', fontWeight: '600' }}>Or Open Web Billing Portal</Text>
             </Pressable>
           </View>
         </View>
@@ -829,23 +886,23 @@ const styles = StyleSheet.create({
   balanceCardDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 0, borderColor: '#27272A' },
   balanceCardLight: { backgroundColor: '#F5F3FB', borderWidth: 0, borderColor: '#E9E6F2' },
   balanceLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  walletIconCircle: { width: 32, height: 32, borderRadius: 8, backgroundColor: 'rgba(2,132,199,0.12)', alignItems: 'center', justifyContent: 'center' },
+  walletIconCircle: { width: 32, height: 32, borderRadius: 8, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
   balanceLabel: { fontSize: 10, color: '#64748B', fontWeight: '600' },
   balanceAmount: { fontSize: 16, fontWeight: '800' },
   balanceRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   refreshIconBtn: { width: 30, height: 30, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0284C7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
   topUpBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   navBar: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 3, gap: 4 },
   navTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: 8 },
   navTabActive: { backgroundColor: '#27272A' },
   navTabText: { fontSize: 11, fontWeight: '600', color: '#777383' },
   navTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  badgePill: { backgroundColor: '#0284C7', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 8 },
+  badgePill: { backgroundColor: '#6C55C5', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 8 },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
-  bannerCard: { backgroundColor: 'rgba(2,132,199,0.08)', borderRadius: 24, borderWidth: 0, borderColor: 'rgba(2,132,199,0.25)', padding: 12, marginBottom: 12 , shadowOpacity: 0 },
+  bannerCard: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: 24, borderWidth: 0, borderColor: 'rgba(108, 85, 197,0.25)', padding: 12, marginBottom: 12 , shadowOpacity: 0 },
   bannerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  botIconBox: { width: 34, height: 34, borderRadius: 8, backgroundColor: 'rgba(2,132,199,0.15)', alignItems: 'center', justifyContent: 'center' },
+  botIconBox: { width: 34, height: 34, borderRadius: 8, backgroundColor: 'rgba(108, 85, 197,0.15)', alignItems: 'center', justifyContent: 'center' },
   bannerTitle: { fontSize: 12, fontWeight: '700', color: '#F5F3FB' },
   bannerDesc: { fontSize: 11, color: '#777383', marginTop: 2, lineHeight: 15 },
   linkText: { color: '#38BDF8', fontWeight: '700' },
@@ -853,12 +910,12 @@ const styles = StyleSheet.create({
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '500', lineHeight: 24 },
   sectionSub: { fontSize: 13, color: '#716B7C', marginTop: 1 },
-  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0284C7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
   addChannelBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 24, borderWidth: 1, borderStyle: 'dashed', borderColor: '#27272A', borderRadius: 14, marginVertical: 8 },
   emptyTitle: { fontSize: 14, fontWeight: '800', marginBottom: 4 },
   emptyDesc: { fontSize: 11, color: '#64748B', textAlign: 'center', lineHeight: 16, marginBottom: 12, maxWidth: 280 },
-  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#0284C7', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   registerBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   ruleCard: { padding: 12, borderRadius: 24, borderWidth: 0, marginBottom: 8 , shadowOpacity: 0 },
   itemDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A' },
@@ -882,22 +939,22 @@ const styles = StyleSheet.create({
   inputDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A', color: '#F5F3FB' },
   inputLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2', color: '#1C1A25' },
   campaignChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
-  campaignChipActive: { backgroundColor: '#0284C7', borderColor: '#0284C7' },
+  campaignChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   campaignChipText: { fontSize: 11, color: '#777383', fontWeight: '600' },
   campaignChipTextActive: { color: '#FFFFFF', fontWeight: '700' },
   presetRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   presetChip: { flex: 1, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#27272A', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
-  presetChipActive: { backgroundColor: '#0284C7', borderColor: '#0284C7' },
+  presetChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   presetChipText: { fontSize: 12, fontWeight: '700', color: '#777383' },
   presetChipTextActive: { color: '#FFFFFF' },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   emojiItem: { width: 38, height: 38, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#27272A' },
-  emojiItemActive: { backgroundColor: 'rgba(2,132,199,0.2)', borderColor: '#0284C7' },
-  priceSummaryBox: { backgroundColor: 'rgba(2,132,199,0.08)', borderRadius: 10, padding: 12, marginVertical: 12, borderWidth: 1, borderColor: 'rgba(2,132,199,0.2)' },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#17171C', borderRadius: 28, paddingVertical: 12 , minHeight: 44 , shadowOpacity: 0 },
+  emojiItemActive: { backgroundColor: 'rgba(108, 85, 197,0.2)', borderColor: '#6C55C5' },
+  priceSummaryBox: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: 10, padding: 12, marginVertical: 12, borderWidth: 1, borderColor: 'rgba(108, 85, 197,0.2)' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 28, paddingVertical: 12 , minHeight: 44 , shadowOpacity: 0 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   filterPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
-  filterPillActive: { backgroundColor: '#0284C7', borderColor: '#0284C7' },
+  filterPillActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   filterPillText: { fontSize: 11, color: '#777383', fontWeight: '600' },
   filterPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
   orderItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
@@ -910,6 +967,6 @@ const styles = StyleSheet.create({
   modalTitle: { fontSize: 16, fontWeight: '800' },
   modalCancelBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
   modalCancelBtnText: { fontSize: 12, fontWeight: '700' },
-  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#0284C7', paddingVertical: 10, borderRadius: 10 },
+  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', paddingVertical: 10, borderRadius: 10 },
   modalSubmitBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

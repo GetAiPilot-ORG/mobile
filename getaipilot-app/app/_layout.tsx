@@ -1,6 +1,7 @@
 // CRITICAL: Must be first import — registers background/kill-mode notification task
 // with expo-task-manager and setNotificationHandler before any React component mounts.
 import "../src/services/backgroundNotificationHandler";
+import "../src/services/enableGlobalButtonSounds";
 import "../src/global.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
@@ -20,16 +21,32 @@ import { NotificationProvider } from "../src/contexts/NotificationContext";
 import { NetworkProvider, useNetwork } from "../src/contexts/NetworkContext";
 import { RazorpayProvider } from "../src/contexts/RazorpayContext";
 import { ThemeProvider, useTheme, getColors } from "@/theme";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuthStore } from "../src/core/store/authStore";
+import { HAS_SEEN_TOUR_KEY } from "./welcome";
+import { supabase } from "@/lib/supabase";
 import { captureReferralParam, handlePendingReferral } from "../src/services/referralService";
 import { ThemedDialogProvider } from "../src/contexts/ThemedDialogContext";
 import { Chatbot } from "../src/components/chatbot";
+import { HeadlessAudioBridge } from "../src/services/HeadlessAudioBridge";
 
 // Suppress all warning popups and known deprecation noise
 LogBox.ignoreAllLogs(true);
 
+// CRITICAL FIX: React Native Android crashes with NullPointerException in setColorScheme
+// when NativeAppearance.setColorScheme is invoked asynchronously.
+// Stub it on Android so that NativeWind/react-native-css-interop or any subcomponent never crashes.
+if (Platform.OS === 'android') {
+  try {
+    const { Appearance } = require('react-native');
+    if (Appearance) {
+      Appearance.setColorScheme = () => {};
+    }
+  } catch {}
+}
+
 export const unstable_settings = {
-  initialRouteName: "(tabs)",
+  anchor: "(tabs)",
 };
 LogBox.ignoreLogs([
   '"shadow*" style props are deprecated. Use "boxShadow".',
@@ -99,8 +116,11 @@ function ReferralLinkListener() {
       try {
         const capturedCode = await captureReferralParam(rawUrl);
         if (capturedCode) {
-          // If a user session is active, attempt linking immediately
-          await handlePendingReferral(capturedCode);
+          // If already authenticated on phone, link immediately
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            await handlePendingReferral(capturedCode);
+          }
         }
       } catch (e) {
         console.warn("[ReferralLinkListener] Link capture error:", e);
@@ -122,11 +142,12 @@ function ReferralLinkListener() {
 
 /**
  * Authoritative, single-point auth route guard.
- * Listens exclusively to [authStatus, segments] and performs redirects
+ * Listens exclusively to [authStatus, onboardingCompleted, segments] and performs redirects
  * ONLY after session hydration has resolved.
  */
 function AuthRouteGuard() {
   const authStatus = useAuthStore((s) => s.authStatus);
+  const onboardingCompleted = useAuthStore((s) => s.onboardingCompleted);
   const segments = useSegments();
   const router = useRouter();
 
@@ -134,12 +155,32 @@ function AuthRouteGuard() {
     // 1. NEVER navigate during hydration
     if (authStatus === "hydrating") return;
 
-    // 2. Identify active route group
-    const segment0 = segments[0] as string | undefined;
-    const inAuthGroup = segment0 === "(auth)";
+    // 2. Identify active route group robustly across Expo Router segment formats
+    const inAuthGroup = segments.some(
+      (s) =>
+        s === "(auth)" ||
+        s === "login" ||
+        s === "signup" ||
+        s === "verify-email" ||
+        s === "forgot-password" ||
+        s === "reset-password" ||
+        s === "callback",
+    );
+    const isPendingAuthScreen = segments.some(
+      (s) => s === "verify-email" || s === "callback" || s === "reset-password",
+    );
+    const inOnboarding = segments.some((s) => s === "onboarding");
+    const inWelcome = segments.some((s) => s === "welcome");
 
-    const timer = setTimeout(() => {
-      if (authStatus === "unauthenticated" && !inAuthGroup) {
+    const timer = setTimeout(async () => {
+      if (authStatus === "unauthenticated" && !inAuthGroup && !inWelcome) {
+        // First-time app visitors explore the welcome onboarding tour
+        const hasSeenTour = await AsyncStorage.getItem(HAS_SEEN_TOUR_KEY).catch(() => null);
+        if (!hasSeenTour) {
+          router.replace("/welcome" as any);
+          return;
+        }
+
         if (__DEV__) {
           console.log(
             "[AuthGuard] Unauthenticated user on protected route -> navigating to login",
@@ -147,19 +188,39 @@ function AuthRouteGuard() {
         }
         router.replace("/(auth)/login" as any);
       } else if (authStatus === "authenticated") {
-        if (inAuthGroup) {
-          if (__DEV__) {
-            console.log(
-              "[AuthGuard] Authenticated user on auth route -> navigating to tabs (Home)",
-            );
+        // If user is currently on an in-progress verification screen, do not interrupt
+        if (isPendingAuthScreen) return;
+
+        // Wait until onboarding check has resolved (not null)
+        if (onboardingCompleted === null) return;
+
+        if (onboardingCompleted === false) {
+          // User is authenticated but hasn't completed onboarding: MUST complete onboarding!
+          if (!inOnboarding) {
+            if (__DEV__) {
+              console.log(
+                "[AuthGuard] Authenticated user needs onboarding -> navigating to /onboarding",
+              );
+            }
+            router.replace("/onboarding" as any);
           }
-          router.replace("/(tabs)" as any);
+        } else if (onboardingCompleted === true) {
+          // Logged in user with onboarding completed:
+          // If they land on auth or onboarding screen, navigate directly to Home tabs
+          if (inAuthGroup || inOnboarding) {
+            if (__DEV__) {
+              console.log(
+                "[AuthGuard] Authenticated user on auth/onboarding -> navigating to tabs (Home)",
+              );
+            }
+            router.replace("/(tabs)" as any);
+          }
         }
       }
-    }, 1);
+    }, 50);
 
     return () => clearTimeout(timer);
-  }, [authStatus, segments]);
+  }, [authStatus, onboardingCompleted, segments]);
 
   return null;
 }
@@ -197,7 +258,7 @@ function RootThemedContainer({ children }: { children: React.ReactNode }) {
   return (
     <View style={[styles.rootContainer, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? "light" : "dark"} />
-      {Platform.OS === "android" && <NavigationBar style={isDark ? "dark" : "light"} />}
+      {Platform.OS === "android" && <NavigationBar style={isDark ? "light" : "dark"} />}
       {children}
     </View>
   );
@@ -233,6 +294,21 @@ function ThemedNavigationStack() {
       <Stack.Screen
         name="(auth)/forgot-password"
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(auth)/verify-email"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(auth)/callback"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="welcome"
+        options={{
+          headerShown: false,
+          gestureEnabled: false,
+        }}
       />
       <Stack.Screen
         name="onboarding"
@@ -279,12 +355,6 @@ function ThemedNavigationStack() {
           gestureEnabled: true,
         }}
       />
-      <Stack.Screen
-        name="+not-found"
-        options={{
-          headerShown: false,
-        }}
-      />
     </Stack>
   );
 }
@@ -310,6 +380,7 @@ export default function RootLayout() {
                           <Chatbot />
                           <OfflineNotice />
                           <SplashOverlay />
+                          <HeadlessAudioBridge />
                         </ThemedDialogProvider>
                       </RazorpayProvider>
                     </NotificationProvider>

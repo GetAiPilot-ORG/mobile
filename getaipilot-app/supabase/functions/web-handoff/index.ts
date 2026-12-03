@@ -14,6 +14,7 @@ type TargetTool =
   | "landing-dashboard"
   | "my-designs"
   | "quick-forms"
+  | "telegram-conversions"
   | "web"
   | "web-app"
   | "social-post"
@@ -204,6 +205,10 @@ function buildRedirectPath(
 
     case "my-designs": {
       return "/free-tools/dashboard";
+    }
+
+    case "telegram-conversions": {
+      return "/free-tools/telegram-conversions";
     }
 
     case "web":

@@ -7,7 +7,7 @@ import type {
 import * as Device from 'expo-device';
 import { useRouter } from 'expo-router';
 import { AppState, Platform } from 'react-native';
-import { NotificationService, PUSH_TOKEN_STORAGE_KEY } from '../services/notificationService';
+import { NotificationService, PUSH_TOKEN_STORAGE_KEY, isExpoGo } from '../services/notificationService';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -107,7 +107,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const canUseNotifications = Boolean(Notifications);
 
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, onboardingComplete } = useAuth();
 
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
@@ -251,7 +251,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (type === 'message' || type === 'chat' || type === 'handover' || data.conversationId) {
       return data.conversationId ? `/inbox/${data.conversationId}` : '/inbox';
     }
-    if (type === 'team' || type === 'team_member') return '/crm';
+    if (type === 'team' || type === 'team_member') return '/products/crm';
     if (type === 'social' || type === 'social_connected') return '/tools';
     if (type === 'whatsapp' || type === 'whatsapp_connected') return '/(tabs)';
     if (type === 'template' || type === 'template_verified') return '/(tabs)';
@@ -418,11 +418,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const refreshNotifications = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([fetchSupabaseNotifications(), syncPageClickNotifications()]);
+      await fetchSupabaseNotifications();
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchSupabaseNotifications, syncPageClickNotifications]);
+  }, [fetchSupabaseNotifications]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -439,8 +439,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     });
 
     fetchSupabaseNotifications(user.id);
-    syncPageClickNotifications(user.id);
-  }, [user?.id, fetchSupabaseNotifications, syncPageClickNotifications, getStorageKey]);
+  }, [user?.id, fetchSupabaseNotifications, getStorageKey]);
 
   // ------------------------------------------------------------------
   // Realtime: INSERT → update list only (NO scheduleLocalNotification).
@@ -495,8 +494,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           if (updatedRow.user_id && updatedRow.user_id !== uid) return;
 
           setNotificationsList((prev) => {
+            const targetId = String(updatedRow.id);
             const next = prev.map((n) =>
-              n.id === updatedRow.id
+              n.id === targetId
                 ? {
                   ...n,
                   isRead: Boolean(updatedRow.is_read),
@@ -516,8 +516,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         (payload) => {
           const oldRow = payload.old as any;
           if (!oldRow?.id) return;
+          const targetId = String(oldRow.id);
           setNotificationsList((prev) => {
-            const next = prev.filter((n) => n.id !== oldRow.id);
+            const next = prev.filter((n) => n.id !== targetId);
             AsyncStorage.setItem(getStorageKey(uid), JSON.stringify(next)).catch(() => { });
             return next;
           });
@@ -783,7 +784,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const forceRefreshToken = async (): Promise<string | null> => {
     setIsRegistering(true);
     try {
-      const token = await NotificationService.forceRefreshToken(user?.id);
+      const token = await NotificationService.forceRefreshToken(onboardingComplete ? user?.id : undefined);
       if (token) setExpoPushToken(token);
       return token;
     } finally {
@@ -826,7 +827,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (Platform.OS === 'web') return;
 
     NotificationService.setupChannels().catch((err) => {
-      console.warn('[NotificationContext] Channel setup error:', err);
+      const msg = err?.message || String(err);
+      if (!msg.includes('NullPointerException') && !msg.includes('Expo Go')) {
+        console.warn('[NotificationContext] Channel setup error:', msg);
+      }
     });
 
     Notifications.getPermissionsAsync()
@@ -840,6 +844,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       if (retryTimer) clearTimeout(retryTimer);
       const token = await requestPermissions();
       if (!token && !stopped) {
+        if (isExpoGo && Platform.OS === 'android') {
+          return;
+        }
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = setTimeout(register, 30_000);
       }

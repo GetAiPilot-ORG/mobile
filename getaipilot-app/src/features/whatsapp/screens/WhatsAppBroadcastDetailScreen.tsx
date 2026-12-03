@@ -56,7 +56,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
         <View className="flex-1 justify-center items-center p-6">
           <ActivityIndicator
             size="large"
-            color={isDark ? "#F5F3FB" : "#0A84FF"}
+            color={isDark ? "#34D399" : "#10B981"}
           />
           <Text
             className={`text-sm mt-3 ${
@@ -65,6 +65,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           >
             Loading broadcast analytics...
           </Text>
+          <Pressable
+            onPress={handleBack}
+            className="mt-4 px-4 py-2 rounded-full bg-[#1C1A25] border border-white/10"
+          >
+            <Text className="text-xs font-semibold text-[#F5F3FB]">Go back</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -140,7 +146,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       : "#075E54"
     : isQueued
       ? isDark
-        ? "#0A84FF"
+        ? "#10B981"
         : "#007AFF"
       : isScheduled
         ? isDark
@@ -171,7 +177,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       label: "Dispatched / Sent",
       value: broadcast.sent_count.toLocaleString(),
       icon: "paper-plane-outline" as const,
-      iconColor: "#0A84FF",
+      iconColor: "#10B981",
       bgColor: isDark ? "rgba(10, 132, 255, 0.12)" : "rgba(0, 122, 255, 0.08)",
     },
     {
@@ -185,7 +191,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       label: `Read / Opened (${readRate}%)`,
       value: broadcast.read_count.toLocaleString(),
       icon: "mail-open-outline" as const,
-      iconColor: isDark ? "#38BDF8" : "#0284C7",
+      iconColor: isDark ? "#34D399" : "#059669",
       bgColor: isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(2, 132, 199, 0.08)",
     },
     ...(broadcast.failed_count > 0
@@ -211,32 +217,23 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
     >
       {/* Header */}
       <View
-        className={`flex-row items-center px-4 py-3  ${
-          isDark
-            ? "bg-black border-white/[0.08]"
-            : "bg-white border-black/[0.06]"
-        }`}
+        className="flex-row items-center px-4 py-3"
         style={{
-          borderBottomWidth: 0,
-          elevation: 4,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.15,
-          shadowRadius: 4,
+          backgroundColor: color.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
         }}
       >
         <View className="flex-row items-center flex-1">
           <Pressable
-            className={`w-10 h-10 rounded-full justify-center items-center mr-3 border active:opacity-70 active:scale-95 shadow-sm ${
-              isDark
-                ? "bg-[#252230] border-[#3A3549]"
-                : "bg-white border-transparent"
-            }`}
+            className="w-10 h-10 rounded-full justify-center items-center mr-3 active:opacity-70"
+            style={{
+              backgroundColor: isDark ? "#252230" : "#F0EEF8",
+            }}
             onPress={handleBack}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="Back"
-            style={{ borderWidth: 0 }}
           >
             <Ionicons
               name="chevron-back"
@@ -337,16 +334,16 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
                 >
                   <Ionicons name={step.icon} size={18} color={step.iconColor} />
                 </View>
-                <View className="flex-1">
+                <View className="flex-1 flex-row items-center justify-between gap-3">
                   <Text
-                    className={`text-xs ${
-                      isDark ? "text-[#8E8E93]" : "text-[#64748B]"
+                    className={`text-xs font-medium flex-1 ${
+                      isDark ? "text-[#ACA6BB]" : "text-[#64748B]"
                     }`}
                   >
                     {step.label}
                   </Text>
                   <Text
-                    className={`text-sm font-semibold ${
+                    className={`text-base font-bold ${
                       isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
                     }`}
                   >

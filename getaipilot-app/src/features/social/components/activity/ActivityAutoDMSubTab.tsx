@@ -433,13 +433,13 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
           <Text style={[styles.subTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
             Gap AutoDM
           </Text>
-          <Text style={[styles.subDesc, { color: isDark ? '#777383' : '#64748b' }]}>
+          <Text style={[styles.subDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
             Automated Instagram comment-to-DM triggers & lead captures
           </Text>
         </View>
         <Pressable
           onPress={handleNewAutomationPress}
-          style={[styles.primaryActionBtn, { backgroundColor: '#3b82f6' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
         >
           <Ionicons name="add" size={16} color="#ffffff" />
           <Text style={styles.primaryActionBtnText}>New Automation</Text>
@@ -454,8 +454,8 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
             {
               backgroundColor: isAutomationsFull
                 ? isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2'
-                : isDark ? 'rgba(59, 130, 246, 0.1)' : '#eff6ff',
-              borderColor: isAutomationsFull ? '#ef4444' : isDark ? '#1e3a8a' : '#bfdbfe',
+                : isDark ? 'rgba(108, 85, 197, 0.1)' : '#F5F3FB',
+              borderColor: isAutomationsFull ? '#ef4444' : isDark ? '#55419F' : '#E9E3FA',
             },
           ]}
         >
@@ -463,23 +463,23 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
             <Ionicons
               name={isAutomationsFull ? 'alert-circle' : 'information-circle'}
               size={18}
-              color={isAutomationsFull ? '#ef4444' : '#3b82f6'}
+              color={isAutomationsFull ? '#ef4444' : '#6C55C5'}
             />
             <View style={{ flex: 1 }}>
               <Text
                 style={[
                   styles.autodmQuotaTitle,
-                  { color: isAutomationsFull ? '#ef4444' : isDark ? '#93c5fd' : '#1d4ed8' },
+                  { color: isAutomationsFull ? '#ef4444' : isDark ? '#B9A8FF' : '#6C55C5' },
                 ]}
               >
                 {isAutomationsFull
                   ? `Automations Limit Reached (${automationsCount}/${automationLimit})`
-                  : `Plan Quota: ${automationsCount}/${automationLimit} rule Â· ${repliesUsed}/${isUnlimitedReplies ? 'âˆž' : repliesLimit} monthly replies`}
+                  : `Plan Quota: ${automationsCount}/${automationLimit} rule · ${repliesUsed}/${isUnlimitedReplies ? '8' : repliesLimit} monthly replies`}
               </Text>
               <Text
                 style={[
                   styles.autodmQuotaSub,
-                  { color: isAutomationsFull ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#cbd5e1' : '#475569') },
+                  { color: isAutomationsFull ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#E9E6F2' : '#696575') },
                 ]}
               >
                 {isAutomationsFull
@@ -537,7 +537,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                   styles.accountCardItem,
                   {
                     backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                    borderColor: isSelected ? '#e1306c' : isDark ? '#252230' : '#E9E6F2',
+                    borderColor: isSelected ? '#6C55C5' : isDark ? '#252230' : '#E9E6F2',
                   },
                   isSelected && styles.accountCardItemSelected,
                 ]}
@@ -547,7 +547,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                     {avatarUrl ? (
                       <Image source={{ uri: avatarUrl }} style={styles.accountAvatarImg} />
                     ) : (
-                      <View style={[styles.accountAvatarFallback, { backgroundColor: 'rgba(225, 48, 108, 0.15)' }]}>
+                      <View style={[styles.accountAvatarFallback, { backgroundColor: 'rgba(108, 85, 197, 0.15)' }]}>
                         <Ionicons name="logo-instagram" size={18} color="#e1306c" />
                       </View>
                     )}
@@ -574,21 +574,21 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
 
                   {isSelected && (
                     <View style={styles.selectedCheckBadge}>
-                      <Ionicons name="checkmark-circle" size={18} color="#e1306c" />
+                      <Ionicons name="checkmark-circle" size={18} color="#6C55C5" />
                     </View>
                   )}
                 </View>
 
                 <View style={styles.accountCardStatsRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Ionicons name="people-outline" size={13} color={isDark ? '#777383' : '#64748b'} />
-                    <Text style={[styles.accountCardStatText, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Ionicons name="people-outline" size={13} color={isDark ? '#ACA6BB' : '#696575'} />
+                    <Text style={[styles.accountCardStatText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {followers} followers
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Ionicons name="images-outline" size={13} color={isDark ? '#777383' : '#64748b'} />
-                    <Text style={[styles.accountCardStatText, { color: isDark ? '#777383' : '#64748b' }]}>
+                    <Ionicons name="images-outline" size={13} color={isDark ? '#ACA6BB' : '#696575'} />
+                    <Text style={[styles.accountCardStatText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                       {posts} posts
                     </Text>
                   </View>
@@ -629,7 +629,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                 style={styles.autodmAvatarImg}
               />
             ) : (
-              <View style={[styles.autodmAvatarFallback, { backgroundColor: 'rgba(225, 48, 108, 0.15)' }]}>
+              <View style={[styles.autodmAvatarFallback, { backgroundColor: 'rgba(108, 85, 197, 0.15)' }]}>
                 <Ionicons name="logo-instagram" size={20} color="#e1306c" />
               </View>
             )}
@@ -648,7 +648,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
               </View>
 
               <Text style={styles.autodmAccountHandle}>
-                @{activeAutoDMAccount?.username || '--'} â€¢ {activeAutoDMAccount?.followers_count ?? 0} followers â€¢ {activeAutoDMAccount?.media_count ?? 0} posts
+                @{activeAutoDMAccount?.username || '--'} • {activeAutoDMAccount?.followers_count ?? 0} followers • {activeAutoDMAccount?.media_count ?? 0} posts
               </Text>
             </View>
 
@@ -666,7 +666,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
               <Ionicons
                 name={autodmStatusLoading || autodmMetricsLoading || autodmMediaLoading ? 'sync' : 'refresh'}
                 size={15}
-                color={isDark ? '#cbd5e1' : '#475569'}
+                color={isDark ? '#E9E6F2' : '#696575'}
               />
             </Pressable>
           </View>
@@ -685,19 +685,19 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons name="analytics" size={15} color="#3b82f6" />
+            <Ionicons name="analytics" size={15} color="#6C55C5" />
             <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? '#F5F3FB' : '#1C1A25' }}>
               AutoDM Telemetry (Last 7 Days)
             </Text>
           </View>
           {autodmMetricsLoading && (
-            <Ionicons name="sync" size={13} color="#3b82f6" />
+            <Ionicons name="sync" size={13} color="#6C55C5" />
           )}
         </View>
 
         <View style={styles.igMetricsGrid}>
           <View style={styles.igMetricBox}>
-            <Text style={[styles.igMetricNum, { color: '#3b82f6' }]}>
+            <Text style={[styles.igMetricNum, { color: '#6C55C5' }]}>
               {computedAutoDMMetrics.sent}
             </Text>
             <Text style={styles.igMetricLabel}>DMs Sent</Text>
@@ -717,7 +717,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
             <Text style={styles.igMetricLabel}>Leads Captured</Text>
           </View>
           <View style={styles.igMetricBox}>
-            <Text style={[styles.igMetricNum, { color: '#ec4899' }]}>
+            <Text style={[styles.igMetricNum, { color: '#6C55C5' }]}>
               {computedAutoDMMetrics.clicks}
             </Text>
             <Text style={styles.igMetricLabel}>Total Clicks</Text>
@@ -748,19 +748,19 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
               style={[
                 styles.autodmCategoryTab,
                 isSelected
-                  ? [styles.autodmCategoryTabActive, { backgroundColor: '#3b82f6' }]
+                  ? [styles.autodmCategoryTabActive, { backgroundColor: '#6C55C5' }]
                   : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
               ]}
             >
               <Ionicons
                 name={iconName as any}
                 size={14}
-                color={isSelected ? '#ffffff' : isDark ? '#777383' : '#64748b'}
+                color={isSelected ? '#ffffff' : isDark ? '#ACA6BB' : '#696575'}
               />
               <Text
                 style={[
                   styles.autodmCategoryTabText,
-                  { color: isSelected ? '#ffffff' : isDark ? '#cbd5e1' : '#64748b' },
+                  { color: isSelected ? '#ffffff' : isDark ? '#E9E6F2' : '#696575' },
                 ]}
               >
                 {label}
@@ -774,14 +774,14 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                         ? 'rgba(255, 255, 255, 0.25)'
                         : isDark
                           ? 'rgba(148, 163, 184, 0.2)'
-                          : 'rgba(59, 130, 246, 0.12)',
+                          : 'rgba(108, 85, 197, 0.12)',
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.autodmCategoryCountText,
-                      { color: isSelected ? '#ffffff' : '#3b82f6' },
+                      { color: isSelected ? '#ffffff' : '#6C55C5' },
                     ]}
                   >
                     {badgeCount}
@@ -871,7 +871,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
-    alignSelf: 'center', backgroundColor: '#17171C' , minHeight: 44 , shadowOpacity: 0 },
+    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -897,7 +897,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   autodmUpgradeBtn: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 2,
-    borderColor: '#e1306c',
+    borderColor: '#6C55C5',
   },
   autodmAvatarFallback: {
     width: 44,
@@ -962,7 +962,7 @@ const styles = StyleSheet.create({
   },
   autodmAccountHandle: {
     fontSize: 12,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
     fontWeight: '500',
   },
@@ -1000,7 +1000,7 @@ const styles = StyleSheet.create({
   },
   igMetricLabel: {
     fontSize: 11,
-    color: '#777383',
+    color: '#ACA6BB',
     marginTop: 2,
     textAlign: 'center',
   },
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   autodmCategoryTabActive: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#6C55C5',
   },
   autodmCategoryTabText: {
     fontSize: 12,
@@ -1057,7 +1057,7 @@ const styles = StyleSheet.create({
   manageAccountsBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#3b82f6',
+    color: '#6C55C5',
   },
   topAccountsScroll: {
     gap: 12,
@@ -1078,7 +1078,7 @@ const styles = StyleSheet.create({
   },
   accountCardItemSelected: {
     borderWidth: 2,
-    borderColor: '#e1306c',
+    borderColor: '#6C55C5',
   },
   accountCardHeader: {
     flexDirection: 'row',
@@ -1091,7 +1091,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: '#e1306c',
+    borderColor: '#6C55C5',
   },
   accountAvatarFallback: {
     width: 40,
@@ -1116,7 +1116,7 @@ const styles = StyleSheet.create({
     fontWeight: '600', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
   accountCardHandle: {
     fontSize: 11,
-    color: '#e1306c',
+    color: '#6C55C5',
     fontWeight: '600',
     marginTop: 1, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
   selectedCheckBadge: {
@@ -1159,7 +1159,7 @@ const styles = StyleSheet.create({
   activeViewingLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#e1306c',
+    color: '#6C55C5',
     textTransform: 'uppercase',
   },
   addAccountCard: {
@@ -1175,7 +1175,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(108, 85, 197, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },

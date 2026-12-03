@@ -31,11 +31,11 @@ type StatusStyle = {
 const STATUS_COLOR: Record<QuotationStatus, StatusStyle> = {
   DRAFT: {
     bg: '#F0EEF8',
-    text: '#64748B',
+    text: '#696575',
   },
   SENT: {
-    bg: '#EFF6FF',
-    text: '#3B82F6',
+    bg: '#F3EFFE',
+    text: '#6C55C5',
   },
   ACCEPTED: {
     bg: '#ECFDF5',
@@ -113,7 +113,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
   // Theme
   // ---------------------------------------------
 
-  const bg = colors.surface;
+  const bg = colors.background;
   const card = colors.surface;
   const text = colors.text;
   const sub = colors.textMuted;
@@ -240,7 +240,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
                 styles.documentIcon,
                 {
                   backgroundColor: isDark
-                    ? '#241D3A'
+                    ? '#252230'
                     : '#F5F3FF',
                 },
               ]}
@@ -477,7 +477,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
               styles.emptyIconContainer,
               {
                 backgroundColor: isDark
-                  ? '#241D3A'
+                  ? '#252230'
                   : '#F5F3FF',
               },
             ]}
@@ -545,7 +545,9 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => {
+                void refetch();
+              }}
               tintColor={PRIMARY}
               colors={[PRIMARY]}
             />

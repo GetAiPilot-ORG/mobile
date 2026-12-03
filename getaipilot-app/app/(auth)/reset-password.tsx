@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,8 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -22,6 +23,16 @@ import { useTheme, getColors } from '@/theme';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    access_token?: string;
+    refresh_token?: string;
+    code?: string;
+    token_hash?: string;
+    token?: string;
+    type?: string;
+    error_description?: string;
+    error?: string;
+  }>();
   const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
@@ -31,7 +42,140 @@ export default function ResetPasswordScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [verifyingSession, setVerifyingSession] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null);
+  const sessionReadyRef = useRef(false);
+
+  const parseUrlParams = (rawUrl: string | null | undefined) => {
+    const extracted = new URLSearchParams();
+    if (!rawUrl) return extracted;
+    const qIdx = rawUrl.indexOf('?');
+    const hIdx = rawUrl.indexOf('#');
+    if (qIdx !== -1) {
+      const qEnd = hIdx > qIdx ? hIdx : rawUrl.length;
+      new URLSearchParams(rawUrl.slice(qIdx + 1, qEnd)).forEach((v, k) => extracted.set(k, v));
+    }
+    if (hIdx !== -1) {
+      new URLSearchParams(rawUrl.slice(hIdx + 1)).forEach((v, k) => extracted.set(k, v));
+    }
+    return extracted;
+  };
+
+  const ensureRecoverySession = useCallback(
+    async (urlOverride?: string): Promise<boolean> => {
+      try {
+        const rawUrl =
+          urlOverride ??
+          (Platform.OS === 'web' && typeof window !== 'undefined'
+            ? window.location.href
+            : await Linking.getInitialURL().catch(() => null));
+        const urlParams = parseUrlParams(rawUrl);
+
+        const errDesc =
+          params.error_description ||
+          params.error ||
+          urlParams.get('error_description') ||
+          urlParams.get('error');
+        if (errDesc) {
+          setFeedback({
+            type: 'error',
+            message: decodeURIComponent(String(errDesc).replace(/\+/g, ' ')),
+          });
+          return false;
+        }
+
+        const accessToken = params.access_token || urlParams.get('access_token');
+        const refreshToken = params.refresh_token || urlParams.get('refresh_token') || '';
+        const code = params.code || urlParams.get('code');
+        const tokenHash =
+          params.token_hash ||
+          params.token ||
+          urlParams.get('token_hash') ||
+          urlParams.get('token');
+        const otpType = (params.type || urlParams.get('type') || 'recovery') as any;
+
+        if (accessToken) {
+          const { data, error } = await supabase.auth.setSession({
+            access_token: String(accessToken),
+            refresh_token: String(refreshToken),
+          });
+          if (error) throw error;
+          if (data?.session) {
+            sessionReadyRef.current = true;
+            setFeedback(null);
+            return true;
+          }
+        }
+
+        if (code) {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(String(code));
+          if (error) throw error;
+          if (data?.session) {
+            sessionReadyRef.current = true;
+            setFeedback(null);
+            return true;
+          }
+        }
+
+        if (tokenHash) {
+          const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: String(tokenHash),
+            type: otpType,
+          });
+          if (error) throw error;
+          if (data?.session) {
+            sessionReadyRef.current = true;
+            setFeedback(null);
+            return true;
+          }
+        }
+
+        const { data: existing } = await supabase.auth.getSession();
+        if (existing?.session) {
+          sessionReadyRef.current = true;
+          return true;
+        }
+
+        return false;
+      } catch (err: any) {
+        setFeedback({
+          type: 'error',
+          message:
+            err?.message ||
+            'Your reset link has expired or is invalid. Please request a new reset email.',
+        });
+        return false;
+      }
+    },
+    [
+      params.access_token,
+      params.refresh_token,
+      params.code,
+      params.token_hash,
+      params.token,
+      params.type,
+      params.error_description,
+      params.error,
+    ]
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      setVerifyingSession(true);
+      await ensureRecoverySession();
+      if (mounted) setVerifyingSession(false);
+    })();
+
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      void ensureRecoverySession(url);
+    });
+
+    return () => {
+      mounted = false;
+      sub.remove();
+    };
+  }, [ensureRecoverySession]);
 
   const triggerHaptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     if (Platform.OS !== 'web') {
@@ -61,6 +205,13 @@ export default function ResetPasswordScreen() {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
 
     try {
+      const hasSession = sessionReadyRef.current || (await ensureRecoverySession());
+      if (!hasSession) {
+        throw new Error(
+          'Your password reset session is missing or expired. Please request a new reset link.'
+        );
+      }
+
       const { data, error } = await supabase.auth.updateUser({
         password,
       });
@@ -202,16 +353,25 @@ export default function ResetPasswordScreen() {
             <Pressable
               style={[
                 styles.primaryBtn,
-                (!isFormValid || loading) && styles.disabledBtn,
+                (!isFormValid || loading || verifyingSession) && styles.disabledBtn,
               ]}
               onPress={handleUpdatePassword}
-              disabled={!isFormValid || loading}
+              disabled={!isFormValid || loading || verifyingSession}
             >
-              {loading ? (
+              {loading || verifyingSession ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
                 <Text style={styles.primaryBtnText}>Update Password & Sign In</Text>
               )}
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.replace('/(auth)/forgot-password' as any)}
+              style={styles.backLink}
+            >
+              <Text style={[styles.backLinkText, { color: colors.textSecondary }]}>
+                Request a new reset link
+              </Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -357,6 +517,14 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
+    fontWeight: '600',
+  },
+  backLink: {
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  backLinkText: {
+    fontSize: 13.5,
     fontWeight: '600',
   },
 });

@@ -1,14 +1,21 @@
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { ProductHeading, ProductButton, ProductEmpty, useProductPalette } from "@/components/ProductUI";
+import { ProductEmpty, useProductPalette } from "@/components/ProductUI";
 import { useTheme } from '@/theme';
+import { HOME_CONTRAST_COLORS, HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Clipboard from 'expo-clipboard';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  Easing,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -36,10 +43,18 @@ import {
 import { usePlatformSubscription } from '../../src/hooks/usePlatformSubscription';
 import {
   ReferralDiscountInfo,
+  captureReferralParam,
   checkAndCompleteReferralReward,
   getActiveReferralDiscount,
   isGapProPlan,
+  savePendingReferralCode,
+  linkReferrerManually,
+  getPendingReferralCode,
+  STORAGE_KEY_REFERRER_CODE,
+  STORAGE_KEY_PENDING_REFERRAL,
 } from '../../src/services/referralService';
+import { ThemedAlert } from '../../src/contexts/ThemedDialogContext';
+import { supabase } from '../../src/lib/supabase';
 
 type MainTab = 'pro' | 'modular';
 
@@ -61,14 +76,19 @@ const MODULAR_ENGINES: EngineMeta[] = [
 ];
 
 /**
- * Returns dynamic theme color for any given plan
+ * Returns dynamic theme color and gradient tokens for any given plan
  */
 function getPlanTheme(plan: PricingPlan) {
   if (isGapProPlan(plan)) {
     return {
-      color: '#6C55C5',
-      lightBg: '#E7DEFA',
-      darkBg: '#231548',
+      color: '#7C3AED',
+      darkAccent: '#C084FC',
+      lightBg: '#F3E8FF',
+      darkBg: '#1E1236',
+      gradientLight: ['#FAF5FF', '#F1E7FE', '#E7D8FD'] as const,
+      gradientDark: ['#28164C', '#1A0E33', '#100822'] as const,
+      borderLight: 'rgba(124, 58, 237, 0.36)',
+      borderDark: 'rgba(192, 132, 252, 0.45)',
       badge: 'ALL-IN-ONE VIP',
       icon: 'diamond' as keyof typeof Ionicons.glyphMap,
     };
@@ -80,27 +100,42 @@ function getPlanTheme(plan: PricingPlan) {
 
   if (cat === 'crm' || name.includes('crm') || label.includes('crm') || name.includes('extra_user') || label.includes('extra seat')) {
     return {
-      color: '#F59E0B',
+      color: '#D97706',
+      darkAccent: '#FBBF24',
       lightBg: '#FFFBEB',
-      darkBg: '#451A03',
+      darkBg: '#2B1806',
+      gradientLight: ['#FFFBEB', '#FEF3C7', '#FDE68A'] as const,
+      gradientDark: ['#3A2209', '#241404', '#160B02'] as const,
+      borderLight: 'rgba(245, 158, 11, 0.38)',
+      borderDark: 'rgba(251, 191, 36, 0.42)',
       badge: 'SMART CRM',
       icon: 'people' as keyof typeof Ionicons.glyphMap,
     };
   }
   if (cat === 'calling' || cat === 'voice' || (isAddonPlan(plan) && !name.includes('crm') && !label.includes('crm'))) {
     return {
-      color: '#A855F7',
+      color: '#7C3AED',
+      darkAccent: '#C084FC',
       lightBg: '#FAF5FF',
-      darkBg: '#2E1065',
+      darkBg: '#20113B',
+      gradientLight: ['#F5F3FF', '#EDE9FE', '#DDD6FE'] as const,
+      gradientDark: ['#28164C', '#180B32', '#100622'] as const,
+      borderLight: 'rgba(139, 92, 246, 0.36)',
+      borderDark: 'rgba(167, 139, 250, 0.42)',
       badge: 'VOICE AGENTS',
       icon: 'call' as keyof typeof Ionicons.glyphMap,
     };
   }
   if (cat === 'whatsapp') {
     return {
-      color: '#10B981',
-      lightBg: '#F0FDF4',
-      darkBg: '#064E3B',
+      color: '#059669',
+      darkAccent: '#34D399',
+      lightBg: '#ECFDF5',
+      darkBg: '#062619',
+      gradientLight: ['#EDFDF5', '#D1FAE5', '#A7F3D0'] as const,
+      gradientDark: ['#062E1F', '#031C13', '#01100B'] as const,
+      borderLight: 'rgba(16, 185, 129, 0.38)',
+      borderDark: 'rgba(52, 211, 153, 0.42)',
       badge: 'META CLOUD API',
       icon: 'logo-whatsapp' as keyof typeof Ionicons.glyphMap,
     };
@@ -108,17 +143,27 @@ function getPlanTheme(plan: PricingPlan) {
   if (cat === 'telegram') {
     return {
       color: '#0284C7',
-      lightBg: '#F0F9FF',
-      darkBg: '#0C4A6E',
+      darkAccent: '#38BDF8',
+      lightBg: '#E0F2FE',
+      darkBg: '#08212E',
+      gradientLight: ['#E7F7FC', '#CEF0FA', '#BAE6FD'] as const,
+      gradientDark: ['#0E2A38', '#071A24', '#041017'] as const,
+      borderLight: 'rgba(2, 132, 199, 0.36)',
+      borderDark: 'rgba(56, 189, 248, 0.42)',
       badge: 'TELEGRAM HUB',
       icon: 'paper-plane' as keyof typeof Ionicons.glyphMap,
     };
   }
   if (cat === 'social') {
     return {
-      color: '#EC4899',
+      color: '#DB2777',
+      darkAccent: '#F472B6',
       lightBg: '#FDF2F8',
-      darkBg: '#500724',
+      darkBg: '#2F0D21',
+      gradientLight: ['#FDF2F8', '#FCE7F3', '#FBCFE8'] as const,
+      gradientDark: ['#381128', '#230818', '#15040E'] as const,
+      borderLight: 'rgba(236, 72, 153, 0.36)',
+      borderDark: 'rgba(244, 114, 182, 0.42)',
       badge: 'OMNICHANNEL',
       icon: 'share-social' as keyof typeof Ionicons.glyphMap,
     };
@@ -126,11 +171,32 @@ function getPlanTheme(plan: PricingPlan) {
 
   return {
     color: '#0284C7',
+    darkAccent: '#38BDF8',
     lightBg: '#F0F9FF',
-    darkBg: '#0C4A6E',
+    darkBg: '#08212E',
+    gradientLight: ['#E7F7FC', '#CEF0FA', '#BAE6FD'] as const,
+    gradientDark: ['#0E2A38', '#071A24', '#041017'] as const,
+    borderLight: 'rgba(2, 132, 199, 0.36)',
+    borderDark: 'rgba(56, 189, 248, 0.42)',
     badge: 'ECOSYSTEM',
     icon: 'shield-checkmark' as keyof typeof Ionicons.glyphMap,
   };
+}
+
+const REFERRAL_DISCOUNT_PERCENT = 5;
+
+function applyReferralDiscount(
+  amountInRupees: number,
+  hasDiscount: boolean,
+): number {
+  if (!hasDiscount) return amountInRupees;
+
+  return Math.max(
+    1,
+    Math.round(
+      amountInRupees * (1 - REFERRAL_DISCOUNT_PERCENT / 100),
+    ),
+  );
 }
 
 export default function OverallPricingScreen() {
@@ -138,11 +204,59 @@ export default function OverallPricingScreen() {
   const { isDark } = useTheme();
   const reducedMotion = useReducedMotion();
   const colors = useProductPalette();
+  const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const queryClient = useQueryClient();
   const { openRazorpayCheckout } = useRazorpay();
-  const params = useLocalSearchParams<{ category?: string }>();
+  const params = useLocalSearchParams<{ category?: string; ref?: string; referral?: string }>();
+
+  // Subtle floating animation for the 3D Crown artwork (matches Home & Profile)
+  const crownFloatAnim = useRef(new Animated.Value(0)).current;
+  const crownTiltAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(crownFloatAnim, {
+            toValue: -6,
+            duration: 2400,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(crownTiltAnim, {
+            toValue: 1,
+            duration: 2400,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.timing(crownFloatAnim, {
+            toValue: 2,
+            duration: 2400,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(crownTiltAnim, {
+            toValue: -1,
+            duration: 2400,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [crownFloatAnim, crownTiltAnim, reducedMotion]);
+
+  const crownRotateDeg = crownTiltAnim.interpolate({
+    inputRange: [-1, 1],
+    outputRange: ['-3deg', '3deg'],
+  });
 
   // Main Segmented Tab: GAP Pro vs Modular Engines
   const [activeTab, setActiveTab] = useState<MainTab>(
@@ -192,30 +306,36 @@ export default function OverallPricingScreen() {
     isActive: isSubActive,
     plan: activePlanId,
     planLabel,
+    activePlans = [],
     subscriptionStatus,
     expiresAt,
     refresh: refreshSub,
   } = usePlatformSubscription();
 
   const isThisPlanActive = useMemo(() => {
-    return (plan: PricingPlan): boolean => {
-      if (!isSubActive) return false;
+    const normalize = (s?: string | null) =>
+      (s || '')
+        .toLowerCase()
+        .replace(/getaipilot\s*-\s*/gi, '')
+        .trim();
 
-      const activePlanLower = (activePlanId || '').toLowerCase().trim();
+    const activeEntries =
+      activePlans.length > 0
+        ? activePlans
+        : activePlanId || planLabel
+          ? [{ planId: activePlanId || '', planLabel: planLabel || '', expiresAt: null }]
+          : [];
+
+    return (plan: PricingPlan): boolean => {
+      if (!isSubActive || activeEntries.length === 0) return false;
+
       const planIdLower = (plan.id || '').toLowerCase().trim();
       const planNameLower = (plan.plan_name || '').toLowerCase().trim();
       const planLabelLower = (plan.plan_label || '').toLowerCase().trim();
-      const currentLabelLower = (planLabel || '').toLowerCase().trim();
+      const normCardId = normalize(plan.id);
+      const normCardName = normalize(plan.plan_name);
+      const normCardLabel = normalize(plan.plan_label);
 
-      // 1. Direct match on plan_id, plan_name or label
-      if (
-        (activePlanLower && (planIdLower === activePlanLower || planNameLower === activePlanLower)) ||
-        (currentLabelLower && planLabelLower === currentLabelLower)
-      ) {
-        return true;
-      }
-
-      // 2. Both are GAP Pro / All-in-One plans
       const isCardPro =
         planIdLower.includes('all_in_one') ||
         planIdLower.includes('gap_') ||
@@ -224,41 +344,196 @@ export default function OverallPricingScreen() {
         planLabelLower.includes('all-in-one') ||
         planLabelLower.includes('gap pro');
 
-      const isSubPro =
-        activePlanLower.includes('all_in_one') ||
-        activePlanLower.includes('gap_') ||
-        activePlanLower.includes('pro') ||
-        currentLabelLower.includes('gap') ||
-        currentLabelLower.includes('all-in-one');
+      return activeEntries.some((entry) => {
+        const entryIdLower = (entry.planId || '').toLowerCase().trim();
+        const entryLabelLower = (entry.planLabel || '').toLowerCase().trim();
+        const normEntryId = normalize(entry.planId);
+        const normEntryLabel = normalize(entry.planLabel);
 
-      if (isCardPro && isSubPro) {
-        return true;
-      }
+        // 1. Direct match on plan_id, plan_name or label
+        if (
+          (entryIdLower && (planIdLower === entryIdLower || planNameLower === entryIdLower)) ||
+          (entryLabelLower && (planLabelLower === entryLabelLower || planNameLower === entryLabelLower)) ||
+          (normEntryId && (normCardId === normEntryId || normCardName === normEntryId || normCardLabel === normEntryId)) ||
+          (normEntryLabel && (normCardLabel === normEntryLabel || normCardName === normEntryLabel))
+        ) {
+          return true;
+        }
 
-      // 3. Substring match for engine plans
-      if (
-        activePlanLower.length >= 5 &&
-        (planIdLower.includes(activePlanLower) || activePlanLower.includes(planIdLower))
-      ) {
-        return true;
-      }
+        // 2. Both are GAP Pro / All-in-One / Core plans
+        const isEntryPro =
+          entryIdLower.includes('all_in_one') ||
+          entryIdLower.includes('gap_') ||
+          entryIdLower.includes('gap core') ||
+          entryIdLower.includes('pro') ||
+          entryLabelLower.includes('gap') ||
+          entryLabelLower.includes('all-in-one');
 
-      return false;
+        if (isCardPro && isEntryPro) {
+          return true;
+        }
+
+        // 3. Substring match for modular engine plans
+        if (
+          normEntryId.length >= 4 &&
+          (normCardId.includes(normEntryId) ||
+            normEntryId.includes(normCardId) ||
+            (normCardName.length >= 4 && (normCardName.includes(normEntryId) || normEntryId.includes(normCardName))))
+        ) {
+          return true;
+        }
+
+        return false;
+      });
     };
-  }, [isSubActive, activePlanId, planLabel]);
+  }, [isSubActive, activePlans, activePlanId, planLabel]);
 
   const { user } = useAuth();
+
+  const [referralCodeInput, setReferralCodeInput] = useState<string>('');
+  const [isDiscountApplied, setIsDiscountApplied] = useState<boolean>(false);
+  const [appliedReferralCode, setAppliedReferralCode] = useState<string>('');
+  const [isApplyingReferral, setIsApplyingReferral] = useState<boolean>(false);
+  const [referralApplyError, setReferralApplyError] = useState<string | null>(null);
+
+  const urlRefParam = (params.ref || params.referral || '').trim();
+  const hasUrlReferralParam = Boolean(urlRefParam && urlRefParam.length >= 3);
 
   const { data: referralDiscount, refetch: refetchDiscount } = useQuery<ReferralDiscountInfo>({
     queryKey: ['active-referral-discount', user?.id],
     queryFn: () => getActiveReferralDiscount(user?.id),
-    staleTime: 60 * 1000,
+    staleTime: 0,
   });
 
-  const hasReferralDiscount = Boolean(
-    referralDiscount?.hasDiscount && (referralDiscount.discountPercent || 0) > 0
-  );
-  const discountPercent = referralDiscount?.discountPercent || 0;
+  // Initialize and auto-detect referral code from URL param or storage
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const initReferral = async () => {
+      try {
+        const storageCode = await getPendingReferralCode();
+        const savedCode = await AsyncStorage.getItem(
+          STORAGE_KEY_REFERRER_CODE,
+        );
+        const discountActiveFlag = await AsyncStorage.getItem(
+          '@referral_discount_active',
+        );
+
+        const detected = (
+          urlRefParam ||
+          storageCode ||
+          savedCode ||
+          ''
+        )
+          .trim()
+          .toUpperCase();
+
+        // If arrived via URL, preserve pending code and referrer code
+        if (hasUrlReferralParam) {
+          await savePendingReferralCode(urlRefParam);
+          await AsyncStorage.setItem(
+            STORAGE_KEY_REFERRER_CODE,
+            detected,
+          );
+        }
+
+        // Only mark applied if the user has activated it via Apply button or stored flag
+        const shouldBeApplied = Boolean(discountActiveFlag === 'true');
+
+        if (!isMounted) return;
+
+        if (detected) {
+          setReferralCodeInput(detected);
+        }
+
+        if (shouldBeApplied) {
+          setIsDiscountApplied(true);
+          setAppliedReferralCode(detected);
+        }
+      } catch (error) {
+        console.warn('[Pricing] initReferral error:', error);
+      }
+    };
+
+    void initReferral();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [
+    hasUrlReferralParam,
+    urlRefParam,
+    referralDiscount?.hasDiscount,
+    referralDiscount?.discountPercent,
+  ]);
+
+  // Active referral discount is true if applied locally
+  const hasReferralDiscount = isDiscountApplied;
+  const discountPercent = hasReferralDiscount ? 5 : 0;
+
+  const handleApplyReferralDiscount = async () => {
+    const code = referralCodeInput.trim().toUpperCase();
+    if (!code || code.length < 3) {
+      setReferralApplyError('Please enter a valid referral code.');
+      return;
+    }
+    setReferralApplyError(null);
+    setIsApplyingReferral(true);
+    try {
+      await savePendingReferralCode(code);
+      await AsyncStorage.setItem('@referral_discount_active', 'true');
+      await AsyncStorage.setItem(STORAGE_KEY_REFERRER_CODE, code);
+      setAppliedReferralCode(code);
+      setIsDiscountApplied(true);
+
+      if (user?.id) {
+        try {
+          await linkReferrerManually(user.id, code);
+        } catch (e) {
+          console.warn('[Pricing] Manual link error:', e);
+        }
+      }
+
+      await refetchDiscount();
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      Alert.alert('5% Discount Applied!', `Referral code "${code}" applied. You save 5% on all GAP Pro plans!`);
+    } catch (e) {
+      console.warn('[Pricing] Error applying referral code:', e);
+      // Still apply the 5% discount locally for immediate user feedback
+      setIsDiscountApplied(true);
+      setAppliedReferralCode(code);
+    } finally {
+      setIsApplyingReferral(false);
+    }
+  };
+
+  const handleRemoveReferralDiscount = async () => {
+    setIsDiscountApplied(false);
+    setAppliedReferralCode('');
+    try {
+      await AsyncStorage.removeItem('@referral_discount_active');
+      await AsyncStorage.removeItem(STORAGE_KEY_PENDING_REFERRAL);
+      await refetchDiscount();
+    } catch (e) {
+      console.warn('[Pricing] Error removing referral discount:', e);
+    }
+  };
+
+  const copyReferralCode = async (codeToCopy: string) => {
+    if (!codeToCopy) return;
+    try {
+      await Clipboard.setStringAsync(codeToCopy);
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      Alert.alert('Code Copied!', `Referral code "${codeToCopy}" has been copied to your clipboard.`);
+    } catch (e) {
+      console.warn('[Pricing] Error copying code:', e);
+    }
+  };
 
   // Query all active plans from DB / BFF
   const {
@@ -373,6 +648,11 @@ export default function OverallPricingScreen() {
         billingInterval: gapProInterval,
         description: `${planDisplayName} Subscription · ${proPricing.option.days} Days Quotas`,
         themeColor: theme.color,
+        notes: {
+          referral_code: hasReferralDiscount ? (appliedReferralCode || referralCodeInput || '') : '',
+          discount_percent: hasReferralDiscount ? '5' : '0',
+          discount_amount: hasReferralDiscount ? String(Math.round(proPricing.originalPeriodRupees * 0.05)) : '0',
+        },
         onSuccess: async () => {
           if (Platform.OS !== 'web') {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -380,9 +660,38 @@ export default function OverallPricingScreen() {
 
           if (user?.id) {
             try {
+              // 1. Reward flat ₹100 cash to referrer
               await checkAndCompleteReferralReward(user.id, plan.id, amountInRupees);
+
+              // 2. If referral discount was applied, record in both tables:
+              if (hasReferralDiscount) {
+                const codeToSave = (appliedReferralCode || referralCodeInput || '').trim().toUpperCase();
+                const savedRupees = Math.round(proPricing.originalPeriodRupees * 0.05);
+
+                // Table 1: app_user_subscriptions (active user subscription profile)
+                await supabase
+                  .from('app_user_subscriptions')
+                  .update({
+                    referral_code: codeToSave,
+                    discount_percent: 5,
+                    has_referral_discount: true,
+                  })
+                  .eq('user_id', user.id);
+
+                // Table 2: app_subscription_payments (latest payment transaction record)
+                await supabase
+                  .from('app_subscription_payments')
+                  .update({
+                    referral_code: codeToSave,
+                    discount_percent: 5,
+                    discount_amount: savedRupees,
+                  })
+                  .eq('user_id', user.id)
+                  .order('charged_at', { ascending: false })
+                  .limit(1);
+              }
             } catch (refErr) {
-              console.warn('[Pricing] Referral reward completion notice:', refErr);
+              console.warn('[Pricing] Referral reward and table update notice:', refErr);
             }
           }
 
@@ -406,10 +715,22 @@ export default function OverallPricingScreen() {
       return;
     }
 
-    // Standard modular plan checkout
     const baseAmountInRupees = Math.round(plan.amount / 100);
-    const amountInRupees = baseAmountInRupees;
+
+    const amountInRupees = applyReferralDiscount(
+      baseAmountInRupees,
+      hasReferralDiscount,
+    );
+
     const planDisplayName = plan.plan_label || plan.plan_name;
+
+
+
+    // Standard modular plan checkout=
+
+    // const amountInRupees = baseAmountInRupees;
+    // const planDisplayName = plan.plan_label || plan.plan_name;
+
 
     const dur = (plan.duration || '').toLowerCase();
     const billingInterval: 'month' | 'quarterly' | 'six_months' | 'year' =
@@ -430,9 +751,45 @@ export default function OverallPricingScreen() {
       billingInterval,
       description: plan.description || `${planDisplayName} Subscription`,
       themeColor: theme.color,
+      notes: {
+        referral_code: hasReferralDiscount ? (appliedReferralCode || referralCodeInput || '') : '',
+        discount_percent: hasReferralDiscount ? '5' : '0',
+        discount_amount: hasReferralDiscount ? String(Math.round(baseAmountInRupees * 0.05)) : '0',
+      },
       onSuccess: async () => {
         if (Platform.OS !== 'web') {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+
+        if (user?.id && hasReferralDiscount) {
+          try {
+            const codeToSave = (appliedReferralCode || referralCodeInput || '').trim().toUpperCase();
+            const savedRupees = Math.round(baseAmountInRupees * 0.05);
+
+            // Table 1: app_user_subscriptions (active user subscription profile)
+            await supabase
+              .from('app_user_subscriptions')
+              .update({
+                referral_code: codeToSave,
+                discount_percent: 5,
+                has_referral_discount: true,
+              })
+              .eq('user_id', user.id);
+
+            // Table 2: app_subscription_payments (latest payment transaction record)
+            await supabase
+              .from('app_subscription_payments')
+              .update({
+                referral_code: codeToSave,
+                discount_percent: 5,
+                discount_amount: savedRupees,
+              })
+              .eq('user_id', user.id)
+              .order('charged_at', { ascending: false })
+              .limit(1);
+          } catch (refErr) {
+            console.warn('[Pricing] Modular subscription referral update notice:', refErr);
+          }
         }
 
         Alert.alert(
@@ -454,8 +811,13 @@ export default function OverallPricingScreen() {
     });
   };
 
+  const pageBg = isDark ? '#0C0716' : '#FAF5FF';
+  const cardSurface = isDark ? '#16112C' : '#FFFFFF';
+  const primaryBtnBg = isDark ? '#7C3AED' : '#1A1726';
+  const accentViolet = isDark ? '#C084FC' : '#7C3AED';
+
   return (
-    <AppScreen safeArea={false} backgroundColor={isDark ? '#0F172A' : '#F8FAFC'}>
+    <AppScreen safeArea={false} backgroundColor={pageBg}>
       <AppTopBar
         title="Plans"
         showBack={true}
@@ -463,6 +825,7 @@ export default function OverallPricingScreen() {
       />
 
       <ScrollView
+        style={{ flex: 1, backgroundColor: pageBg }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -473,166 +836,384 @@ export default function OverallPricingScreen() {
           />
         }
       >
-        {/* Title Header matching ProductUI */}
-        <ProductHeading
-          title={"Simple, transparent\npricing."}
-          description="Choose the perfect plan for your business. Upgrade or switch engines anytime."
-        />
+        {/* ─── 1. 3D HERO BANNER (Matches Home & Profile Aesthetics) ─────────── */}
+        <View
+          style={[
+            styles.heroCard,
+            {
+              borderColor: isDark
+                ? 'rgba(167, 139, 250, 0.35)'
+                : 'rgba(147, 51, 234, 0.24)',
+              shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
+              shadowOpacity: isDark ? 0.36 : 0.12,
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={
+              isDark
+                ? (['#22163E', '#150D27', '#0C0716'] as const)
+                : (['#FAF5FF', '#F1E7FE', '#E2D0F8'] as const)
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
 
-        {/* Active Subscription Banner if user already has an active subscription */}
-        {isSubActive && (
+          {/* Top Specular Glass Reflection */}
+          <LinearGradient
+            colors={
+              isDark
+                ? (['rgba(255, 255, 255, 0.14)', 'transparent'] as const)
+                : (['rgba(255, 255, 255, 0.78)', 'transparent'] as const)
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.7, y: 0.55 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
+          {/* Ambient Violet Aura */}
           <View
-            style={{
-              backgroundColor: colors.mint,
-              borderRadius: 24,
-              padding: 18,
-              marginBottom: 16,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+            style={[
+              styles.heroAmbientGlow,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(168, 85, 247, 0.22)'
+                  : 'rgba(192, 132, 252, 0.22)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
+          <View style={styles.heroContentRow}>
+            <View style={styles.heroTextCol}>
+              {/* Top Pill Tag */}
               <View
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 21,
-                  backgroundColor: colors.card,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                style={[
+                  styles.heroPillTag,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(168, 85, 247, 0.22)'
+                      : 'rgba(124, 58, 237, 0.1)',
+                    borderColor: isDark
+                      ? 'rgba(192, 132, 252, 0.38)'
+                      : 'rgba(124, 58, 237, 0.24)',
+                  },
+                ]}
               >
-                <Ionicons name="shield-checkmark" size={22} color="#10B981" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: '#059669', letterSpacing: 0.5, textTransform: 'uppercase' }}>
-                  Current Plan
+                <Text style={[styles.heroPillTagText, { color: accentViolet }]}>
+                  ✦ GETAIPILOT PLANS
                 </Text>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text, marginTop: 2 }}>
-                  {planLabel || 'GAP Pro'}
+              </View>
+
+              <Text style={[styles.heroTitle, { color: contrast.textPrimary }]}>
+                Simple, transparent{"\n"}pricing.
+              </Text>
+              <Text style={[styles.heroSubtitle, { color: contrast.textSecondary }]}>
+                Choose the perfect plan for your business. Upgrade or switch engines anytime.
+              </Text>
+
+              {/* Compact Current Tier Indicator Pill */}
+              <View
+                style={[
+                  styles.heroCurrentTierPill,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.08)'
+                      : 'rgba(255, 255, 255, 0.78)',
+                    borderColor: isSubActive
+                      ? 'rgba(16, 185, 129, 0.35)'
+                      : contrast.cardBorder,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.statusDot,
+                    { backgroundColor: isSubActive ? '#10B981' : accentViolet },
+                  ]}
+                />
+                <Text style={[styles.heroCurrentTierText, { color: contrast.textPrimary }]}>
+                  {isSubActive
+                    ? activePlans.length > 1
+                      ? `${activePlans.length} Plans Active`
+                      : `${planLabel || 'GAP Pro'} Active`
+                    : 'Currently on Free Plan'}
                 </Text>
               </View>
             </View>
-            <View style={{ backgroundColor: '#10B981', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 }}>
-              <Text style={{ fontSize: 10, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.6 }}>ACTIVE</Text>
+
+            {/* Right 3D Floating Crown Artwork */}
+            <View style={styles.heroArtworkCol}>
+              <Animated.View
+                style={[
+                  styles.floatingCrownWrapper,
+                  {
+                    transform: [
+                      { translateY: crownFloatAnim },
+                      { rotate: crownRotateDeg },
+                    ],
+                  },
+                ]}
+              >
+                <Image
+                  source={require('../../assets/images/plans-crown.png')}
+                  style={styles.crownImage}
+                  resizeMode="contain"
+                />
+              </Animated.View>
+            </View>
+          </View>
+        </View>
+
+        {/* ─── 2. ACTIVE SUBSCRIPTION BANNER (When Active) ─────────────────── */}
+        {isSubActive && (
+          <View
+            style={[
+              styles.activeBannerCard,
+              {
+                borderColor: isDark
+                  ? 'rgba(52, 211, 153, 0.34)'
+                  : 'rgba(16, 185, 129, 0.28)',
+                shadowColor: '#10B981',
+                shadowOpacity: isDark ? 0.24 : 0.08,
+              },
+            ]}
+          >
+            <LinearGradient
+              colors={
+                isDark
+                  ? (['#07281D', '#031A12'] as const)
+                  : (['#F0FDF4', '#DCFCE7'] as const)
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.activeBannerRow}>
+              <View style={styles.activeBannerLeft}>
+                <View
+                  style={[
+                    styles.activeBannerSquircle,
+                    {
+                      backgroundColor: isDark
+                        ? 'rgba(16, 185, 129, 0.22)'
+                        : '#FFFFFF',
+                    },
+                  ]}
+                >
+                  <Ionicons name="shield-checkmark" size={20} color="#10B981" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.activeBannerEyebrow}>
+                    {activePlans.length > 1
+                      ? `CURRENT ACTIVE PLANS (${activePlans.length})`
+                      : 'CURRENT ACTIVE PLAN'}
+                  </Text>
+                  <Text
+                    style={[styles.activeBannerTitle, { color: contrast.textPrimary }]}
+                    numberOfLines={2}
+                  >
+                    {activePlans.length > 1
+                      ? activePlans.map((p) => p.planLabel || p.planId).join(' · ')
+                      : planLabel || 'GAP Pro'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.activeBannerBadge}>
+                <View style={styles.activeBannerBadgeDot} />
+                <Text style={styles.activeBannerBadgeText}>ACTIVE</Text>
+              </View>
             </View>
           </View>
         )}
 
-        {/* Top Segmented Switcher */}
+        {/* ─── 3. FLOATING PILL SEGMENTED SWITCHER ─────────────────────────── */}
         <View
-          style={{
-            flexDirection: 'row',
-            backgroundColor: colors.card,
-            borderRadius: 30,
-            padding: 4,
-            marginBottom: 16,
-          }}
+          style={[
+            styles.tabsTrack,
+            {
+              backgroundColor: isDark
+                ? 'rgba(22, 17, 44, 0.88)'
+                : 'rgba(255, 255, 255, 0.92)',
+              borderColor: contrast.cardBorder,
+              shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
+              shadowOpacity: isDark ? 0.2 : 0.06,
+            },
+          ]}
         >
           <Pressable
+            cssInterop={false}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setActiveTab('pro');
             }}
-            style={{
-              flex: 1,
-              paddingVertical: 10,
-              borderRadius: 26,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: activeTab === 'pro' ? colors.buttonPrimary : 'transparent',
-            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'pro' }}
+            style={({ pressed }) => [
+              styles.tabItem,
+              {
+                backgroundColor:
+                  activeTab === 'pro'
+                    ? isDark
+                      ? 'rgba(168, 85, 247, 0.24)'
+                      : '#F3E8FF'
+                    : 'transparent',
+                borderColor:
+                  activeTab === 'pro'
+                    ? isDark
+                      ? 'rgba(192, 132, 252, 0.4)'
+                      : 'rgba(124, 58, 237, 0.28)'
+                    : 'transparent',
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
           >
+            <Ionicons
+              name="diamond-outline"
+              size={15}
+              color={activeTab === 'pro' ? accentViolet : contrast.textSecondary}
+            />
             <Text
-              style={{
-                fontSize: 13,
-                fontWeight: activeTab === 'pro' ? '600' : '500',
-                color: activeTab === 'pro' ? colors.buttonPrimaryForeground : colors.textSecondary,
-              }}
+              style={[
+                styles.tabLabel,
+                {
+                  color:
+                    activeTab === 'pro'
+                      ? isDark
+                        ? '#FFFFFF'
+                        : '#7C3AED'
+                      : contrast.textSecondary,
+                  fontWeight: activeTab === 'pro' ? '700' : '500',
+                },
+              ]}
             >
               All-in-One Pro
             </Text>
           </Pressable>
 
           <Pressable
+            cssInterop={false}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setActiveTab('modular');
             }}
-            style={{
-              flex: 1,
-              paddingVertical: 10,
-              borderRadius: 26,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: activeTab === 'modular' ? colors.buttonPrimary : 'transparent',
-            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'modular' }}
+            style={({ pressed }) => [
+              styles.tabItem,
+              {
+                backgroundColor:
+                  activeTab === 'modular'
+                    ? isDark
+                      ? 'rgba(168, 85, 247, 0.24)'
+                      : '#F3E8FF'
+                    : 'transparent',
+                borderColor:
+                  activeTab === 'modular'
+                    ? isDark
+                      ? 'rgba(192, 132, 252, 0.4)'
+                      : 'rgba(124, 58, 237, 0.28)'
+                    : 'transparent',
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
           >
+            <Ionicons
+              name="grid-outline"
+              size={15}
+              color={activeTab === 'modular' ? accentViolet : contrast.textSecondary}
+            />
             <Text
-              style={{
-                fontSize: 13,
-                fontWeight: activeTab === 'modular' ? '600' : '500',
-                color: activeTab === 'modular' ? colors.buttonPrimaryForeground : colors.textSecondary,
-              }}
+              style={[
+                styles.tabLabel,
+                {
+                  color:
+                    activeTab === 'modular'
+                      ? isDark
+                        ? '#FFFFFF'
+                        : '#7C3AED'
+                      : contrast.textSecondary,
+                  fontWeight: activeTab === 'modular' ? '700' : '500',
+                },
+              ]}
             >
               Single Engines
             </Text>
           </Pressable>
         </View>
 
-        {/* Sub-Filters: Interval Cadence for Pro, or Engine Chips for Modular */}
+        {/* ─── 4. SUB-FILTERS: BILLING INTERVAL OR MODULAR ENGINE PILLS ────── */}
         {activeTab === 'pro' ? (
-          <View style={{ marginBottom: 16 }}>
+          <View style={styles.subFilterContainer}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8 }}
+              contentContainerStyle={styles.subFilterScroll}
             >
               {GAP_PRO_INTERVALS.map((inv) => {
                 const isSelected = gapProInterval === inv.key;
                 return (
                   <Pressable
                     key={inv.key}
+                    cssInterop={false}
                     onPress={() => {
                       if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       setGapProInterval(inv.key);
                     }}
-                    style={{
-                      paddingHorizontal: 16,
-                      paddingVertical: 9,
-                      borderRadius: 20,
-                      backgroundColor: isSelected ? colors.lavender : colors.card,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
+                    style={({ pressed }) => [
+                      styles.filterChip,
+                      {
+                        backgroundColor: isSelected
+                          ? isDark
+                            ? 'rgba(124, 58, 237, 0.25)'
+                            : '#F3E8FF'
+                          : cardSurface,
+                        borderColor: isSelected
+                          ? isDark
+                            ? 'rgba(192, 132, 252, 0.48)'
+                            : 'rgba(124, 58, 237, 0.35)'
+                          : contrast.cardBorder,
+                        opacity: pressed ? 0.82 : 1,
+                      },
+                    ]}
                   >
                     <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: isSelected ? '600' : '500',
-                        color: isSelected ? colors.accent : colors.textSecondary,
-                      }}
+                      style={[
+                        styles.filterChipText,
+                        {
+                          color: isSelected
+                            ? isDark
+                              ? '#FFFFFF'
+                              : '#7C3AED'
+                            : contrast.textSecondary,
+                          fontWeight: isSelected ? '700' : '500',
+                        },
+                      ]}
                     >
                       {inv.label}
                     </Text>
                     {Boolean(inv.badge) && (
                       <View
-                        style={{
-                          backgroundColor: isSelected ? colors.accent : (isDark ? '#334155' : '#E2E8F0'),
-                          paddingHorizontal: 6,
-                          paddingVertical: 2,
-                          borderRadius: 10,
-                        }}
+                        style={[
+                          styles.filterBadgePill,
+                          {
+                            backgroundColor: isSelected
+                              ? '#7C3AED'
+                              : isDark
+                                ? 'rgba(255,255,255,0.08)'
+                                : '#F1EDF9',
+                          },
+                        ]}
                       >
                         <Text
-                          style={{
-                            fontSize: 9,
-                            fontWeight: '700',
-                            color: isSelected ? '#FFFFFF' : colors.textSecondary,
-                          }}
+                          style={[
+                            styles.filterBadgeText,
+                            {
+                              color: isSelected ? '#FFFFFF' : contrast.textSecondary,
+                            },
+                          ]}
                         >
                           {inv.badge}
                         </Text>
@@ -644,42 +1225,52 @@ export default function OverallPricingScreen() {
             </ScrollView>
           </View>
         ) : (
-          <View style={{ marginBottom: 16 }}>
+          <View style={styles.subFilterContainer}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8 }}
+              contentContainerStyle={styles.subFilterScroll}
             >
               {MODULAR_ENGINES.map((eng) => {
                 const isSelected = selectedEngine === eng.key;
                 return (
                   <Pressable
                     key={eng.key}
+                    cssInterop={false}
                     onPress={() => {
                       if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       setSelectedEngine(eng.key);
                     }}
-                    style={{
-                      paddingHorizontal: 16,
-                      paddingVertical: 9,
-                      borderRadius: 20,
-                      backgroundColor: isSelected ? colors.lavender : colors.card,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 7,
-                    }}
+                    style={({ pressed }) => [
+                      styles.filterChip,
+                      {
+                        backgroundColor: isSelected
+                          ? isDark
+                            ? eng.darkBg
+                            : eng.lightBg
+                          : cardSurface,
+                        borderColor: isSelected ? eng.color : contrast.cardBorder,
+                        opacity: pressed ? 0.82 : 1,
+                      },
+                    ]}
                   >
                     <Ionicons
                       name={eng.icon}
                       size={15}
-                      color={isSelected ? colors.accent : colors.textSecondary}
+                      color={isSelected ? eng.color : contrast.textSecondary}
                     />
                     <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: isSelected ? '600' : '500',
-                        color: isSelected ? colors.accent : colors.textSecondary,
-                      }}
+                      style={[
+                        styles.filterChipText,
+                        {
+                          color: isSelected
+                            ? isDark
+                              ? '#FFFFFF'
+                              : '#1A1726'
+                            : contrast.textSecondary,
+                          fontWeight: isSelected ? '700' : '500',
+                        },
+                      ]}
                     >
                       {eng.label}
                     </Text>
@@ -690,31 +1281,11 @@ export default function OverallPricingScreen() {
           </View>
         )}
 
-        {/* Active Referral Perk Notice */}
-        {hasReferralDiscount && (
-          <View
-            style={{
-              backgroundColor: colors.mint,
-              borderRadius: 20,
-              padding: 14,
-              marginBottom: 16,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-            }}
-          >
-            <Ionicons name="gift-outline" size={18} color="#059669" />
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#065F46', flex: 1 }}>
-              {discountPercent}% Referral Perk applied automatically at checkout!
-            </Text>
-          </View>
-        )}
-
-        {/* LOADING STATE */}
+        {/* ─── 5. LOADING / EMPTY / PLAN CARDS LIST ────────────────────────── */}
         {isLoading ? (
-          <View className="py-16 items-center gap-3">
-            <ActivityIndicator size="large" color={colors.accent} />
-            <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+          <View style={styles.loadingState}>
+            <ActivityIndicator size="large" color={accentViolet} />
+            <Text style={[styles.loadingText, { color: contrast.textSecondary }]}>
               Loading verified packages...
             </Text>
           </View>
@@ -726,45 +1297,53 @@ export default function OverallPricingScreen() {
             onAction={onRefresh}
           />
         ) : (
-          /* PLAN CARDS LIST */
-          <View className="gap-3.5 my-1">
+          <View style={styles.plansList}>
             {displayedPlans.map((plan) => {
               const isSelected = plan.id === selectedPlan?.id;
               const isPro = isGapProPlan(plan);
               const isAddon = isAddonPlan(plan);
               const isPopular = Boolean(plan.is_popular);
               const theme = getPlanTheme(plan);
+              const activeAccent = isDark ? theme.darkAccent : theme.color;
 
               // Pro Interval Calculations
               const proPricing = isPro
                 ? calculateGapProPricing(
                   plan.amount,
                   gapProInterval,
-                  hasReferralDiscount ? discountPercent : 0
+                  hasReferralDiscount ? discountPercent : 0,
                 )
                 : null;
 
               const baseAmountInRupees = Math.round(plan.amount / 100);
               const isEligibleForDiscount = hasReferralDiscount && isPro;
-              const discountedPriceRupees = isEligibleForDiscount
-                ? Math.max(1, Math.round(baseAmountInRupees * (1 - discountPercent / 100)))
-                : baseAmountInRupees;
 
               const formattedPrice =
                 isPro && proPricing
                   ? PricingService.formatPrice(proPricing.baseMonthlyRupees * 100, plan.currency)
-                  : PricingService.formatPrice(plan.amount, plan.currency);
+                  : PricingService.formatPrice(
+                    applyReferralDiscount(
+                      Math.round(plan.amount / 100),
+                      hasReferralDiscount,
+                    ) * 100,
+                    plan.currency,
+                  );
 
               const formattedDiscountedPrice =
                 isPro && proPricing
                   ? PricingService.formatPrice(proPricing.finalMonthlyRupees * 100, plan.currency)
-                  : PricingService.formatPrice(discountedPriceRupees * 100, plan.currency);
+                  : PricingService.formatPrice(
+                    applyReferralDiscount(
+                      Math.round(plan.amount / 100),
+                      hasReferralDiscount,
+                    ) * 100,
+                    plan.currency,
+                  );
 
               const formattedDuration = isPro
                 ? '/mo'
                 : PricingService.formatDuration(plan.duration || 'monthly');
 
-              // Features to display on selected card
               const featuresToShow =
                 Array.isArray(plan.features) && plan.features.length > 0
                   ? plan.features.slice(0, 4)
@@ -779,89 +1358,185 @@ export default function OverallPricingScreen() {
                   ];
 
               /* ----------------------------------------------------------------- */
-              /* STATE 1: SELECTED CARD                                             */
+              /* STATE 1: SELECTED PLAN CARD (3D Gradient + Glass Specular)         */
               /* ----------------------------------------------------------------- */
               if (isSelected) {
                 return (
                   <Pressable
                     key={plan.id}
+                    cssInterop={false}
                     onPress={() => {
                       if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       setSelectedPlanId(plan.id);
                     }}
-                    className="rounded-3xl p-5 border-2 shadow-sm"
-                    style={{
-                      backgroundColor: isDark ? theme.darkBg : theme.lightBg,
-                      borderColor: theme.color,
-                    }}
+                    style={({ pressed }) => [
+                      styles.selectedCard,
+                      {
+                        borderColor: isDark ? theme.borderDark : theme.borderLight,
+                        shadowColor: theme.color,
+                        shadowOpacity: isDark ? 0.32 : 0.14,
+                        opacity: pressed ? 0.96 : 1,
+                      },
+                    ]}
                   >
-                    {/* Top Row: Title + Badge + Arrow + Check */}
-                    <View className="flex-row items-center justify-between mb-3.5">
-                      <View className="flex-row items-center gap-2.5 flex-1 mr-2">
-                        <Text
-                          className="text-[17px] font-medium tracking-tight"
-                          style={{ color: colors.text }}
-                        >
-                          {plan.plan_label || plan.plan_name}
-                        </Text>
+                    <LinearGradient
+                      colors={isDark ? theme.gradientDark : theme.gradientLight}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
 
-                        {isPopular ? (
-                          <View
-                            className="px-2.5 py-0.5 rounded-full"
-                            style={{ backgroundColor: colors.buttonPrimary }}>
-                            <Text className="text-[9px] font-medium text-white">
-                              MOST POPULAR
-                            </Text>
-                          </View>
-                        ) : isPro ? (
-                          <View
-                            className="px-2.5 py-0.5 rounded-full"
-                            style={{ backgroundColor: `${theme.color}25` }}
+                    {/* Specular Glass Highlight */}
+                    <LinearGradient
+                      colors={
+                        isDark
+                          ? (['rgba(255, 255, 255, 0.12)', 'transparent'] as const)
+                          : (['rgba(255, 255, 255, 0.8)', 'transparent'] as const)
+                      }
+                      start={{ x: 0.5, y: 0 }}
+                      end={{ x: 0.5, y: 0.5 }}
+                      style={styles.cardSpecularOverlay}
+                      pointerEvents="none"
+                    />
+
+                    {/* Top Row: Squircle Icon + Title + Badges + Info Button */}
+                    <View style={styles.selectedHeaderRow}>
+                      <View style={styles.selectedTitleCluster}>
+                        <View
+                          style={[
+                            styles.planSquircleIcon,
+                            {
+                              backgroundColor: isDark
+                                ? 'rgba(255, 255, 255, 0.1)'
+                                : '#FFFFFF',
+                              borderColor: isDark
+                                ? 'rgba(255, 255, 255, 0.14)'
+                                : 'rgba(0, 0, 0, 0.05)',
+                            },
+                          ]}
+                        >
+                          <Ionicons name={theme.icon} size={18} color={activeAccent} />
+                        </View>
+
+                        <View style={{ flex: 1, gap: 4 }}>
+                          <Text
+                            style={[styles.selectedPlanName, { color: contrast.textPrimary }]}
+                            numberOfLines={1}
                           >
-                            <Text
-                              className="text-[9px] font-medium"
-                              style={{ color: theme.color }}
-                            >
-                              BEST VALUE
-                            </Text>
+                            {plan.plan_label || plan.plan_name}
+                          </Text>
+                          <View style={styles.badgeInlineRow}>
+                            {isPopular ? (
+                              <View
+                                style={[
+                                  styles.planTagPill,
+                                  { backgroundColor: primaryBtnBg },
+                                ]}
+                              >
+                                <Text style={styles.planTagPillWhiteText}>
+                                  MOST POPULAR
+                                </Text>
+                              </View>
+                            ) : isPro ? (
+                              <View
+                                style={[
+                                  styles.planTagPill,
+                                  {
+                                    backgroundColor: isDark
+                                      ? 'rgba(192, 132, 252, 0.2)'
+                                      : 'rgba(124, 58, 237, 0.12)',
+                                  },
+                                ]}
+                              >
+                                <Text style={[styles.planTagPillAccentText, { color: activeAccent }]}>
+                                  BEST VALUE
+                                </Text>
+                              </View>
+                            ) : (
+                              <View
+                                style={[
+                                  styles.planTagPill,
+                                  {
+                                    backgroundColor: isDark
+                                      ? 'rgba(255, 255, 255, 0.08)'
+                                      : 'rgba(255, 255, 255, 0.72)',
+                                  },
+                                ]}
+                              >
+                                <Text style={[styles.planTagPillAccentText, { color: activeAccent }]}>
+                                  {theme.badge}
+                                </Text>
+                              </View>
+                            )}
                           </View>
-                        ) : null}
+                        </View>
                       </View>
 
-                      <View className="flex-row items-center gap-2">
+                      <View style={styles.selectedRightActions}>
                         <Pressable
+                          cssInterop={false}
                           onPress={(e) => {
                             e.stopPropagation();
                             openDetailModal(plan);
                           }}
-                          className="w-8 h-8 rounded-full items-center justify-center active:scale-95"
-                          style={{ backgroundColor: colors.buttonPrimary }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`View details for ${plan.plan_label || plan.plan_name}`}
+                          style={({ pressed }) => [
+                            styles.infoCircleBtn,
+                            {
+                              backgroundColor: isDark
+                                ? 'rgba(255, 255, 255, 0.12)'
+                                : '#FFFFFF',
+                              borderColor: contrast.cardBorder,
+                              opacity: pressed ? 0.75 : 1,
+                            },
+                          ]}
                         >
-                          <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
+                          <Ionicons name="arrow-forward" size={14} color={contrast.textPrimary} />
                         </Pressable>
+
                         <View
-                          className="w-7 h-7 rounded-full items-center justify-center"
-                          style={{ backgroundColor: theme.color }}
+                          style={[
+                            styles.selectedCheckCircle,
+                            { backgroundColor: theme.color },
+                          ]}
                         >
-                          <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                          <Ionicons name="checkmark" size={14} color="#FFFFFF" />
                         </View>
                       </View>
                     </View>
 
-                    {/* Middle Row: Features on Left, Large Price on Right */}
-                    <View className="flex-row items-center justify-between gap-3">
-                      <View className="flex-1 gap-2">
+                    {/* Divider */}
+                    <View
+                      style={[
+                        styles.cardDivider,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255, 255, 255, 0.1)'
+                            : 'rgba(0, 0, 0, 0.06)',
+                        },
+                      ]}
+                    />
+
+                    {/* Middle Row: Features on Left, Prominent Price on Right */}
+                    <View style={styles.selectedBodyRow}>
+                      <View style={styles.featuresColumn}>
                         {featuresToShow.map((feat, fIdx) => (
-                          <View key={fIdx} className="flex-row items-center gap-2">
+                          <View key={fIdx} style={styles.featureRow}>
                             <View
-                              className="w-4 h-4 rounded-full items-center justify-center"
-                              style={{ backgroundColor: `${theme.color}25` }}
+                              style={[
+                                styles.featureCheckCircle,
+                                {
+                                  backgroundColor: isDark
+                                    ? 'rgba(255, 255, 255, 0.12)'
+                                    : '#FFFFFF',
+                                },
+                              ]}
                             >
-                              <Ionicons name="checkmark" size={10} color={theme.color} />
+                              <Ionicons name="checkmark" size={10} color={activeAccent} />
                             </View>
                             <Text
-                              className="text-xs font-semibold"
-                              style={{ color: colors.text }}
+                              style={[styles.featureText, { color: contrast.textPrimary }]}
                               numberOfLines={1}
                             >
                               {feat}
@@ -870,34 +1545,22 @@ export default function OverallPricingScreen() {
                         ))}
                       </View>
 
-                      <View className="items-end pl-2">
+                      <View style={styles.priceColumn}>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount) ? (
-                          <View className="items-end">
-                            <Text
-                              className="text-2xl font-medium tracking-tight"
-                              style={{ color: colors.text }}
-                            >
+                          <View style={{ alignItems: 'flex-end' }}>
+                            <Text style={[styles.selectedPriceText, { color: contrast.textPrimary }]}>
                               {formattedDiscountedPrice}
                             </Text>
-                            <Text
-                              className="text-xs line-through font-semibold"
-                              style={{ color: colors.textMuted }}
-                            >
+                            <Text style={[styles.strikethroughPrice, { color: contrast.textMuted }]}>
                               {formattedPrice}
                             </Text>
                           </View>
                         ) : (
-                          <Text
-                            className="text-2xl font-medium tracking-tight"
-                            style={{ color: colors.text }}
-                          >
+                          <Text style={[styles.selectedPriceText, { color: contrast.textPrimary }]}>
                             {formattedPrice}
                           </Text>
                         )}
-                        <Text
-                          className="text-[10px] font-bold mt-0.5"
-                          style={{ color: theme.color }}
-                        >
+                        <Text style={[styles.selectedDurationText, { color: activeAccent }]}>
                           {isAddon ? '/30 days' : formattedDuration}
                         </Text>
                       </View>
@@ -906,47 +1569,67 @@ export default function OverallPricingScreen() {
                     {/* Bottom Billing Note if discounted */}
                     {isPro && proPricing && proPricing.option.discountPercent > 0 && (
                       <View
-                        className="mt-3.5 pt-2.5 border-t flex-row items-center justify-between"
-                        style={{ borderTopColor: `${theme.color}30` }}
+                        style={[
+                          styles.savingsBar,
+                          {
+                            backgroundColor: isDark
+                              ? 'rgba(255, 255, 255, 0.06)'
+                              : 'rgba(255, 255, 255, 0.65)',
+                            borderColor: isDark
+                              ? 'rgba(255, 255, 255, 0.1)'
+                              : 'rgba(0, 0, 0, 0.05)',
+                          },
+                        ]}
                       >
-                        <Text className="text-[11px] font-bold" style={{ color: theme.color }}>
-                          Total ₹{proPricing.totalChargedRupees.toLocaleString('en-IN')} for {proPricing.option.months} mos
+                        <Text style={[styles.savingsTotalText, { color: activeAccent }]}>
+                          Total ₹{proPricing.totalChargedRupees.toLocaleString('en-IN')} for{' '}
+                          {proPricing.option.months} mos
                         </Text>
-                        <Text className="text-[10px] font-medium text-emerald-500">
-                          Save ₹{proPricing.totalSavedRupees.toLocaleString('en-IN')}
-                        </Text>
-                      </View>
-                    )}
-
-                    {/* Direct 1-Tap Razorpay Button on Card */}
-                    {isThisPlanActive(plan) ? (
-                      <View
-                        className="mt-3.5 py-3 px-4 rounded-2xl items-center justify-center border"
-                        style={{
-                          backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)',
-                          borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.25)',
-                        }}
-                      >
-                        <View className="flex-row items-center gap-1.5">
-                          <Ionicons name="checkmark-circle" size={15} color="#10B981" />
-                          <Text className="text-emerald-500 text-xs font-black tracking-wider">
-                            ACTIVE CURRENT PLAN
+                        <View style={styles.savingsPill}>
+                          <Text style={styles.savingsPillText}>
+                            Save ₹{proPricing.totalSavedRupees.toLocaleString('en-IN')}
                           </Text>
                         </View>
                       </View>
+                    )}
+
+                    {/* Direct 1-Tap Razorpay Button or Active Status on Card */}
+                    {isThisPlanActive(plan) ? (
+                      <View
+                        style={[
+                          styles.cardActivePillBtn,
+                          {
+                            backgroundColor: isDark
+                              ? 'rgba(16, 185, 129, 0.16)'
+                              : 'rgba(16, 185, 129, 0.12)',
+                            borderColor: isDark
+                              ? 'rgba(52, 211, 153, 0.35)'
+                              : 'rgba(16, 185, 129, 0.3)',
+                          },
+                        ]}
+                      >
+                        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                        <Text style={styles.cardActivePillText}>ACTIVE CURRENT PLAN</Text>
+                      </View>
                     ) : (
                       <Pressable
+                        cssInterop={false}
                         onPress={(e) => {
                           e.stopPropagation();
                           handleCheckout(plan);
                         }}
-                        className="mt-3.5 py-3 rounded-2xl items-center justify-center flex-row gap-2 active:opacity-90 shadow-sm"
-                        style={{ backgroundColor: theme.color }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Pay with Razorpay for ${plan.plan_label || plan.plan_name}`}
+                        style={({ pressed }) => [
+                          styles.cardPayBtn,
+                          {
+                            backgroundColor: theme.color,
+                            opacity: pressed ? 0.88 : 1,
+                          },
+                        ]}
                       >
                         <Ionicons name="card-outline" size={15} color="#FFFFFF" />
-                        <Text className="text-white text-xs font-black tracking-wider">
-                          PAY WITH RAZORPAY
-                        </Text>
+                        <Text style={styles.cardPayBtnText}>PAY WITH RAZORPAY</Text>
                       </Pressable>
                     )}
                   </Pressable>
@@ -954,48 +1637,56 @@ export default function OverallPricingScreen() {
               }
 
               /* ----------------------------------------------------------------- */
-              /* STATE 2: UNSELECTED CARD                                           */
+              /* STATE 2: UNSELECTED CARD (Clean Elevated Surface)                  */
               /* ----------------------------------------------------------------- */
               return (
                 <Pressable
                   key={plan.id}
+                  cssInterop={false}
                   onPress={() => {
                     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setSelectedPlanId(plan.id);
                   }}
-                  className="rounded-2xl p-4 border flex-row items-center justify-between shadow-sm active:opacity-85"
-                  style={{
-                    backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
-                  }}
+                  style={({ pressed }) => [
+                    styles.unselectedCard,
+                    {
+                      backgroundColor: cardSurface,
+                      borderColor: contrast.cardBorder,
+                      shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
+                      shadowOpacity: isDark ? 0.18 : 0.05,
+                      opacity: pressed ? 0.85 : 1,
+                    },
+                  ]}
                 >
-                  {/* Left: Dynamic Colored Ring Indicator + Title & Subtitle */}
-                  <View className="flex-row items-center gap-3.5 flex-1 min-w-0 mr-2">
+                  <View style={styles.unselectedLeft}>
                     <View
-                      className="w-5 h-5 rounded-full border-2 items-center justify-center"
-                      style={{ borderColor: theme.color }}
-                    />
+                      style={[
+                        styles.unselectedIconBox,
+                        {
+                          backgroundColor: isDark ? theme.darkBg : theme.lightBg,
+                          borderColor: isDark ? theme.borderDark : theme.borderLight,
+                        },
+                      ]}
+                    >
+                      <Ionicons name={theme.icon} size={17} color={activeAccent} />
+                    </View>
 
-                    <View className="flex-1 min-w-0">
-                      <View className="flex-row items-center gap-2">
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View style={styles.unselectedNameRow}>
                         <Text
-                          className="text-[15px] font-extrabold tracking-tight"
-                          style={{ color: colors.text }}
+                          style={[styles.unselectedPlanName, { color: contrast.textPrimary }]}
                           numberOfLines={1}
                         >
                           {plan.plan_label || plan.plan_name}
                         </Text>
                         {isThisPlanActive(plan) && (
-                          <View className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
-                            <Text className="text-[9px] font-black text-emerald-500 tracking-wider">
-                              ACTIVE
-                            </Text>
+                          <View style={styles.unselectedActiveBadge}>
+                            <Text style={styles.unselectedActiveBadgeText}>ACTIVE</Text>
                           </View>
                         )}
                       </View>
                       <Text
-                        className="text-[11.5px] mt-0.5"
-                        style={{ color: colors.textMuted }}
+                        style={[styles.unselectedSubtitle, { color: contrast.textMuted }]}
                         numberOfLines={1}
                       >
                         {plan.description || (isPro ? 'All-in-One VIP Suite' : `${theme.badge} Module`)}
@@ -1003,31 +1694,29 @@ export default function OverallPricingScreen() {
                     </View>
                   </View>
 
-                  {/* Right: Price + Chevron Button */}
-                  <View className="flex-row items-center gap-3">
-                    <View className="items-end">
-                      <Text
-                        className="text-lg font-medium tracking-tight"
-                        style={{ color: colors.text }}
-                      >
+                  <View style={styles.unselectedRight}>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Text style={[styles.unselectedPriceText, { color: contrast.textPrimary }]}>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount)
                           ? formattedDiscountedPrice
                           : formattedPrice}
                       </Text>
-                      <Text className="text-[9.5px] font-medium" style={{ color: colors.textMuted }}>
+                      <Text style={[styles.unselectedDurationText, { color: contrast.textMuted }]}>
                         {isAddon ? '/30-day' : formattedDuration}
                       </Text>
                     </View>
 
                     <View
-                      className="w-7 h-7 rounded-full items-center justify-center"
-                      style={{ backgroundColor: `${theme.color}15` }}
+                      style={[
+                        styles.unselectedChevronCircle,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255, 255, 255, 0.06)'
+                            : '#F4F1FA',
+                        },
+                      ]}
                     >
-                      <Ionicons
-                        name="chevron-forward"
-                        size={15}
-                        color={theme.color}
-                      />
+                      <Ionicons name="chevron-forward" size={14} color={activeAccent} />
                     </View>
                   </View>
                 </Pressable>
@@ -1037,63 +1726,73 @@ export default function OverallPricingScreen() {
         )}
       </ScrollView>
 
-      {/* Floating Bottom Sticky CTA Button */}
+      {/* ─── FLOATING BOTTOM STICKY CHECKOUT BAR ───────────────────────────── */}
       <View
-        className="px-5 py-3 border-t"
-        style={{
-          backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-          borderTopColor: isDark ? '#1E293B' : '#E2E8F0',
-        }}
+        style={[
+          styles.bottomCheckoutBar,
+          {
+            backgroundColor: isDark ? '#120C22' : '#FFFFFF',
+            borderTopColor: contrast.cardBorder,
+            paddingBottom: Math.max(insets.bottom + 16, 28),
+          },
+        ]}
       >
         {selectedPlan && isThisPlanActive(selectedPlan) ? (
           <View
-            className="w-full py-3 rounded-2xl items-center justify-center flex-col gap-0.5 border"
-            style={{
-              backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
-              borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : '#A7F3D0',
-            }}
+            style={[
+              styles.bottomActiveBanner,
+              {
+                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
+                borderColor: isDark ? 'rgba(52, 211, 153, 0.35)' : '#A7F3D0',
+              },
+            ]}
           >
-            <View className="flex-row items-center gap-1.5">
-              <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-              <Text className="text-emerald-500 text-[14px] font-black tracking-wide">
-                Current Plan is Active
-              </Text>
-            </View>
+            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
+            <Text style={styles.bottomActiveText}>Current Plan is Active</Text>
           </View>
         ) : (
           <Pressable
+            cssInterop={false}
             onPress={() => handleCheckout()}
             disabled={!selectedPlan}
-            className="w-full py-3.5 rounded-2xl items-center justify-center flex-col gap-0.5 active:opacity-90 shadow-md"
-            style={{
-              backgroundColor: colors.buttonPrimary,
-              shadowColor: selectedTheme.color,
-              shadowOpacity: 0.35,
-              shadowRadius: 8,
-              elevation: 4,
-            }}
+            accessibilityRole="button"
+            accessibilityLabel="Continue to Purchase"
+            style={({ pressed }) => [
+              styles.bottomCheckoutBtn,
+              {
+                backgroundColor: primaryBtnBg,
+                shadowColor: selectedTheme.color,
+                opacity: !selectedPlan ? 0.5 : pressed ? 0.88 : 1,
+              },
+            ]}
           >
-            <View className="flex-row items-center gap-2">
-              <Text className="text-[15px] font-medium" style={{ color: colors.buttonPrimaryForeground }}>
+            <View style={styles.bottomCheckoutTopRow}>
+              <Text style={styles.bottomCheckoutTitle}>
                 {selectedPlan
                   ? `Continue to Purchase · ${isGapProPlan(selectedPlan)
                     ? PricingService.formatPrice(
                       calculateGapProPricing(
                         selectedPlan.amount,
                         gapProInterval,
-                        hasReferralDiscount ? discountPercent : 0
+                        hasReferralDiscount ? discountPercent : 0,
                       ).totalChargedRupees * 100,
-                      selectedPlan.currency
+                      selectedPlan.currency,
                     )
-                    : PricingService.formatPrice(selectedPlan.amount, selectedPlan.currency)
+                    : PricingService.formatPrice(
+                      applyReferralDiscount(
+                        Math.round(selectedPlan.amount / 100),
+                        hasReferralDiscount,
+                      ) * 100,
+                      selectedPlan.currency,
+                    )
                   }`
                   : 'Continue to Purchase'}
               </Text>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
             </View>
-            <View className="flex-row items-center gap-1 opacity-90">
-              <Ionicons name="shield-checkmark" size={10} color="#FFFFFF" />
-              <Text className="text-[10px] font-bold text-white tracking-wider">
+            <View style={styles.bottomCheckoutSubRow}>
+              <Ionicons name="shield-checkmark" size={11} color="rgba(255,255,255,0.85)" />
+              <Text style={styles.bottomCheckoutSubtitle}>
                 RAZORPAY SECURE SDK · UPI & CARDS
               </Text>
             </View>
@@ -1110,27 +1809,41 @@ export default function OverallPricingScreen() {
         transparent={true}
         onRequestClose={() => setDetailModalPlan(null)}
       >
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <View style={styles.modalBackdrop}>
           <View
-            style={{
-              flex: 1,
-              marginTop: 80,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-              paddingHorizontal: 20,
-              paddingTop: 20,
-            }}
+            style={[
+              styles.modalSheet,
+              {
+                backgroundColor: isDark ? '#120C22' : '#FFFFFF',
+                borderColor: contrast.cardBorder,
+                paddingBottom: Math.max(insets.bottom + 14, 26),
+              },
+            ]}
           >
+            {/* Drag Handle Pill */}
+            <View style={styles.modalHandleWrapper}>
+              <View
+                style={[
+                  styles.modalHandle,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.18)'
+                      : 'rgba(0,0,0,0.14)',
+                  },
+                ]}
+              />
+            </View>
+
             {detailModalPlan && (() => {
               const plan = detailModalPlan;
               const theme = getPlanTheme(plan);
+              const activeAccent = isDark ? theme.darkAccent : theme.color;
               const isPro = isGapProPlan(plan);
               const proPricing = isPro
                 ? calculateGapProPricing(
                   plan.amount,
                   gapProInterval,
-                  hasReferralDiscount ? discountPercent : 0
+                  hasReferralDiscount ? discountPercent : 0,
                 )
                 : null;
 
@@ -1150,44 +1863,53 @@ export default function OverallPricingScreen() {
                   ? PricingService.formatPrice(proPricing.finalMonthlyRupees * 100, plan.currency)
                   : PricingService.formatPrice(discountedPriceRupees * 100, plan.currency);
 
-              const finalChargedRupees = isPro && proPricing
-                ? proPricing.totalChargedRupees
-                : discountedPriceRupees;
+              const finalChargedRupees =
+                isPro && proPricing ? proPricing.totalChargedRupees : discountedPriceRupees;
 
               return (
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 32 }}>
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-3 flex-1 mr-2">
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={styles.modalScrollContent}
+                >
+                  {/* Modal Header */}
+                  <View style={styles.modalHeaderRow}>
+                    <View style={styles.modalHeaderLeft}>
                       <View
-                        className="w-12 h-12 rounded-2xl items-center justify-center"
-                        style={{ backgroundColor: `${theme.color}20` }}
+                        style={[
+                          styles.modalSquircleIcon,
+                          {
+                            backgroundColor: isDark ? theme.darkBg : theme.lightBg,
+                            borderColor: isDark ? theme.borderDark : theme.borderLight,
+                          },
+                        ]}
                       >
-                        <Ionicons name={theme.icon} size={24} color={theme.color} />
+                        <Ionicons name={theme.icon} size={22} color={activeAccent} />
                       </View>
-                      <View className="flex-1">
+                      <View style={{ flex: 1 }}>
                         <Text
-                          className="text-lg font-medium tracking-tight"
-                          style={{ color: colors.text }}
+                          style={[styles.modalTitle, { color: contrast.textPrimary }]}
+                          numberOfLines={1}
                         >
                           {plan.plan_label || plan.plan_name}
                         </Text>
-                        <View className="flex-row items-center gap-1.5 mt-0.5">
+                        <View style={styles.modalBadgesRow}>
                           <View
-                            className="px-2 py-0.5 rounded-md"
-                            style={{ backgroundColor: `${theme.color}15` }}
+                            style={[
+                              styles.modalBadgePill,
+                              {
+                                backgroundColor: isDark
+                                  ? 'rgba(255,255,255,0.08)'
+                                  : theme.lightBg,
+                              },
+                            ]}
                           >
-                            <Text
-                              className="text-[10px] font-medium"
-                              style={{ color: theme.color }}
-                            >
+                            <Text style={[styles.modalBadgeText, { color: activeAccent }]}>
                               {theme.badge}
                             </Text>
                           </View>
                           {plan.is_popular && (
-                            <View className="px-2 py-0.5 rounded-md bg-[#F59E0B]">
-                              <Text className="text-[9.5px] font-medium text-white">
-                                POPULAR
-                              </Text>
+                            <View style={styles.modalPopularPill}>
+                              <Text style={styles.modalPopularText}>POPULAR</Text>
                             </View>
                           )}
                         </View>
@@ -1195,61 +1917,66 @@ export default function OverallPricingScreen() {
                     </View>
 
                     <Pressable
+                      cssInterop={false}
                       onPress={() => setDetailModalPlan(null)}
-                      className="w-8 h-8 rounded-full items-center justify-center"
-                      style={{ backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Close plan details"
+                      style={({ pressed }) => [
+                        styles.modalCloseBtn,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255,255,255,0.08)'
+                            : '#F3EFFA',
+                          opacity: pressed ? 0.75 : 1,
+                        },
+                      ]}
                     >
-                      <Ionicons name="close" size={18} color={colors.text} />
+                      <Ionicons name="close" size={18} color={contrast.textPrimary} />
                     </Pressable>
                   </View>
 
-                  {/* Price & Billing Summary Box */}
+                  {/* Gradient Price & Billing Summary Box */}
                   <View
-                    className="p-4 rounded-2xl border"
-                    style={{
-                      backgroundColor: isDark ? theme.darkBg : theme.lightBg,
-                      borderColor: `${theme.color}40`,
-                    }}
+                    style={[
+                      styles.modalSummaryCard,
+                      {
+                        borderColor: isDark ? theme.borderDark : theme.borderLight,
+                      },
+                    ]}
                   >
-                    <View className="flex-row items-baseline justify-between mb-1">
-                      <View className="flex-row items-baseline gap-2">
-                        <Text
-                          className="text-3xl font-medium"
-                          style={{ color: colors.text }}
-                        >
+                    <LinearGradient
+                      colors={isDark ? theme.gradientDark : theme.gradientLight}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View style={styles.modalPriceTopRow}>
+                      <View style={styles.modalPriceCluster}>
+                        <Text style={[styles.modalPriceBig, { color: contrast.textPrimary }]}>
                           {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount)
                             ? formattedDiscountedPrice
                             : formattedPrice}
                         </Text>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount) && (
-                          <Text
-                            className="text-base line-through font-semibold"
-                            style={{ color: colors.textMuted }}
-                          >
+                          <Text style={[styles.modalPriceStrike, { color: contrast.textMuted }]}>
                             {formattedPrice}
                           </Text>
                         )}
-                        <Text
-                          className="text-xs font-bold"
-                          style={{ color: theme.color }}
-                        >
+                        <Text style={[styles.modalDuration, { color: activeAccent }]}>
                           {isPro ? '/month' : `/${plan.duration || 'monthly'}`}
                         </Text>
                       </View>
 
                       {isPro && proPricing && proPricing.option.discountPercent > 0 && (
-                        <View className="px-2.5 py-1 rounded-full bg-emerald-500">
-                          <Text className="text-[10px] font-medium text-white">
+                        <View style={styles.modalSavePill}>
+                          <Text style={styles.modalSaveText}>
                             SAVE {proPricing.option.discountPercent}%
                           </Text>
                         </View>
                       )}
                     </View>
 
-                    <Text
-                      className="text-xs font-semibold mt-1"
-                      style={{ color: colors.textSecondary }}
-                    >
+                    <Text style={[styles.modalBillingNote, { color: contrast.textSecondary }]}>
                       {isPro && proPricing
                         ? gapProInterval === 'month'
                           ? 'Billed monthly • 30-day renewal cycle'
@@ -1262,24 +1989,25 @@ export default function OverallPricingScreen() {
                   {(Boolean(plan.included_call_minutes) ||
                     Boolean(plan.included_numbers) ||
                     Boolean(plan.included_channels)) && (
-                      <View className="gap-2">
-                        <Text
-                          className="text-[11px] font-medium"
-                          style={{ color: colors.textMuted }}
-                        >
+                      <View style={{ gap: 8 }}>
+                        <Text style={[styles.modalSectionEyebrow, { color: contrast.textMuted }]}>
                           RESOURCE QUOTAS
                         </Text>
-                        <View className="flex-row flex-wrap gap-2">
+                        <View style={styles.quotasWrap}>
                           {Boolean(plan.included_call_minutes) && (
                             <View
-                              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border"
-                              style={{
-                                backgroundColor: isDark ? 'rgba(168, 85, 247, 0.15)' : '#FAF5FF',
-                                borderColor: 'rgba(168, 85, 247, 0.3)',
-                              }}
+                              style={[
+                                styles.quotaChip,
+                                {
+                                  backgroundColor: isDark
+                                    ? 'rgba(168, 85, 247, 0.16)'
+                                    : '#FAF5FF',
+                                  borderColor: 'rgba(168, 85, 247, 0.32)',
+                                },
+                              ]}
                             >
                               <Ionicons name="mic" size={13} color="#A855F7" />
-                              <Text className="text-xs font-bold text-[#A855F7]">
+                              <Text style={[styles.quotaChipText, { color: isDark ? '#C084FC' : '#7C3AED' }]}>
                                 {plan.included_call_minutes} AI Calling Minutes
                               </Text>
                             </View>
@@ -1287,14 +2015,18 @@ export default function OverallPricingScreen() {
 
                           {Boolean(plan.included_numbers) && (
                             <View
-                              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border"
-                              style={{
-                                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#F0FDF4',
-                                borderColor: 'rgba(16, 185, 129, 0.3)',
-                              }}
+                              style={[
+                                styles.quotaChip,
+                                {
+                                  backgroundColor: isDark
+                                    ? 'rgba(16, 185, 129, 0.16)'
+                                    : '#ECFDF5',
+                                  borderColor: 'rgba(16, 185, 129, 0.32)',
+                                },
+                              ]}
                             >
                               <Ionicons name="call" size={13} color="#10B981" />
-                              <Text className="text-xs font-bold text-[#10B981]">
+                              <Text style={[styles.quotaChipText, { color: '#10B981' }]}>
                                 {plan.included_numbers} Dedicated Virtual Line
                               </Text>
                             </View>
@@ -1302,14 +2034,18 @@ export default function OverallPricingScreen() {
 
                           {Boolean(plan.included_channels) && (
                             <View
-                              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border"
-                              style={{
-                                backgroundColor: isDark ? 'rgba(236, 72, 153, 0.15)' : '#FDF2F8',
-                                borderColor: 'rgba(236, 72, 153, 0.3)',
-                              }}
+                              style={[
+                                styles.quotaChip,
+                                {
+                                  backgroundColor: isDark
+                                    ? 'rgba(236, 72, 153, 0.16)'
+                                    : '#FDF2F8',
+                                  borderColor: 'rgba(236, 72, 153, 0.32)',
+                                },
+                              ]}
                             >
                               <Ionicons name="share-social" size={13} color="#EC4899" />
-                              <Text className="text-xs font-bold text-[#EC4899]">
+                              <Text style={[styles.quotaChipText, { color: '#EC4899' }]}>
                                 {plan.included_channels} Connected Channels
                               </Text>
                             </View>
@@ -1319,11 +2055,8 @@ export default function OverallPricingScreen() {
                     )}
 
                   {/* Complete Features Checklist */}
-                  <View className="gap-2.5">
-                    <Text
-                      className="text-[11px] font-medium"
-                      style={{ color: colors.textMuted }}
-                    >
+                  <View style={{ gap: 10 }}>
+                    <Text style={[styles.modalSectionEyebrow, { color: contrast.textMuted }]}>
                       ALL INCLUDED CAPABILITIES
                     </Text>
                     {(Array.isArray(plan.features) && plan.features.length > 0
@@ -1335,17 +2068,20 @@ export default function OverallPricingScreen() {
                         'GST invoice delivery via email',
                       ]
                     ).map((feat, idx) => (
-                      <View key={idx} className="flex-row items-start gap-2.5">
+                      <View key={idx} style={styles.modalFeatureRow}>
                         <View
-                          className="w-5 h-5 rounded-full items-center justify-center mt-0.5"
-                          style={{ backgroundColor: `${theme.color}25` }}
+                          style={[
+                            styles.modalFeatureCheck,
+                            {
+                              backgroundColor: isDark
+                                ? 'rgba(255,255,255,0.08)'
+                                : theme.lightBg,
+                            },
+                          ]}
                         >
-                          <Ionicons name="checkmark" size={12} color={theme.color} />
+                          <Ionicons name="checkmark" size={12} color={activeAccent} />
                         </View>
-                        <Text
-                          className="text-[13px] font-semibold leading-5 flex-1"
-                          style={{ color: colors.text }}
-                        >
+                        <Text style={[styles.modalFeatureText, { color: contrast.textPrimary }]}>
                           {feat}
                         </Text>
                       </View>
@@ -1354,30 +2090,31 @@ export default function OverallPricingScreen() {
 
                   {/* Purchase Button Inside Modal */}
                   <Pressable
+                    cssInterop={false}
                     onPress={() => {
                       setDetailModalPlan(null);
                       handleCheckout(plan);
                     }}
-                    className="w-full py-3.5 rounded-2xl items-center justify-center flex-col gap-0.5 active:opacity-90 shadow-lg mt-2"
-                    style={{
-                      backgroundColor: colors.buttonPrimary,
-                      shadowColor: theme.color,
-                      shadowOpacity: 0.4,
-                      shadowRadius: 10,
-                      elevation: 5,
-                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Purchase plan for ₹${finalChargedRupees}`}
+                    style={({ pressed }) => [
+                      styles.modalPurchaseBtn,
+                      {
+                        backgroundColor: primaryBtnBg,
+                        shadowColor: theme.color,
+                        opacity: pressed ? 0.88 : 1,
+                      },
+                    ]}
                   >
-                    <View className="flex-row items-center gap-2">
-                      <Text className="text-[15px] font-medium" style={{ color: colors.buttonPrimaryForeground }}>
+                    <View style={styles.bottomCheckoutTopRow}>
+                      <Text style={styles.bottomCheckoutTitle}>
                         Purchase Plan · ₹{finalChargedRupees.toLocaleString('en-IN')}
                       </Text>
-                      <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                      <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
                     </View>
-                    <View className="flex-row items-center gap-1 opacity-90">
-                      <Ionicons name="shield-checkmark" size={10} color="#FFFFFF" />
-                      <Text className="text-[10px] font-medium" style={{ color: colors.buttonPrimaryForeground }}>
-                        PAY VIA RAZORPAY SDK
-                      </Text>
+                    <View style={styles.bottomCheckoutSubRow}>
+                      <Ionicons name="shield-checkmark" size={11} color="rgba(255,255,255,0.85)" />
+                      <Text style={styles.bottomCheckoutSubtitle}>PAY VIA RAZORPAY SDK</Text>
                     </View>
                   </Pressable>
                 </ScrollView>
@@ -1392,12 +2129,760 @@ export default function OverallPricingScreen() {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 24,
+    paddingHorizontal: HOME_SPACING.md,
+    paddingTop: HOME_SPACING.sm,
+    paddingBottom: 28,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
+    gap: HOME_SPACING.md,
+  },
+
+  /* ─── 1. Hero Card (Matches ModernHeroBanner & AccountHeader) ──────────── */
+  heroCard: {
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 0.1,
+    overflow: 'hidden',
+    padding: HOME_SPACING.md,
+    position: 'relative',
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 20,
+    elevation: 6,
+  },
+  heroAmbientGlow: {
+    position: 'absolute',
+    right: -30,
+    top: -20,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+  },
+  heroContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  heroTextCol: {
+    flex: 1,
+    gap: 8,
+  },
+  heroPillTag: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+  },
+  heroPillTagText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+  },
+  heroTitle: {
+    fontSize: 24,
+    lineHeight: 29,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+  },
+  heroSubtitle: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+  heroCurrentTierPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+    marginTop: 2,
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  heroCurrentTierText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  heroArtworkCol: {
+    width: 92,
+    height: 92,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  floatingCrownWrapper: {
+    width: 88,
+    height: 88,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  crownImage: {
+    width: '100%',
+    height: '100%',
+  },
+
+  /* ─── 2. Active Banner ────────────────────────────────────────────────── */
+  activeBannerCard: {
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 0.1,
+    overflow: 'hidden',
+    padding: 16,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  activeBannerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  activeBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  activeBannerSquircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeBannerEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#059669',
+    letterSpacing: 0.7,
+  },
+  activeBannerTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+    marginTop: 2,
+  },
+  activeBannerBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#10B981',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  activeBannerBadgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
+  },
+  activeBannerBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.6,
+  },
+
+  /* ─── 3. Floating Segmented Switcher (Matches AccountTabsNav) ───────────── */
+  tabsTrack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: HOME_RADIUS.pill,
+    padding: 5,
+    borderWidth: 0.1,
+    gap: 5,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  tabItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+    gap: 6,
+  },
+  tabLabel: {
+    fontSize: 13,
+    letterSpacing: -0.1,
+  },
+
+  /* ─── 4. Sub-Filters ──────────────────────────────────────────────────── */
+  subFilterContainer: {
+    marginVertical: -2,
+  },
+  subFilterScroll: {
+    gap: 8,
+    paddingRight: 12,
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+  },
+  filterChipText: {
+    fontSize: 12.5,
+  },
+  filterBadgePill: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  filterBadgeText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+  },
+
+  /* ─── 5. Loading & Plan List ──────────────────────────────────────────── */
+  loadingState: {
+    paddingVertical: 56,
+    alignItems: 'center',
+    gap: 12,
+  },
+  loadingText: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  plansList: {
+    gap: 14,
+  },
+
+  /* ─── Selected Plan Card ──────────────────────────────────────────────── */
+  selectedCard: {
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 0.1,
+    padding: 18,
+    overflow: 'hidden',
+    position: 'relative',
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 18,
+    elevation: 5,
+  },
+  cardSpecularOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+  },
+  selectedHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 10,
+  },
+  selectedTitleCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  planSquircleIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    borderWidth: 0.1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectedPlanName: {
+    fontSize: 17.5,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  badgeInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  planTagPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  planTagPillWhiteText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  planTagPillAccentText: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  selectedRightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  infoCircleBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 0.1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectedCheckCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardDivider: {
+    height: 1,
+    marginVertical: 14,
+  },
+  selectedBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  featuresColumn: {
+    flex: 1,
+    gap: 8,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  featureCheckCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featureText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    flex: 1,
+  },
+  priceColumn: {
+    alignItems: 'flex-end',
+    paddingLeft: 6,
+  },
+  selectedPriceText: {
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -0.7,
+  },
+  strikethroughPrice: {
+    fontSize: 12,
+    fontWeight: '600',
+    textDecorationLine: 'line-through',
+  },
+  selectedDurationText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  savingsBar: {
+    marginTop: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 0.1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  savingsTotalText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  savingsPill: {
+    backgroundColor: '#10B981',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  savingsPillText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  cardActivePillBtn: {
+    marginTop: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  cardActivePillText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#10B981',
+    letterSpacing: 0.6,
+  },
+  cardPayBtn: {
+    marginTop: 14,
+    paddingVertical: 13,
+    borderRadius: HOME_RADIUS.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  cardPayBtnText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.6,
+  },
+
+  /* ─── Unselected Plan Card ────────────────────────────────────────────── */
+  unselectedCard: {
+    borderRadius: 20,
+    borderWidth: 0.1,
+    padding: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  unselectedLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  unselectedIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    borderWidth: 0.1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unselectedNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  unselectedPlanName: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  unselectedActiveBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 0.1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+  },
+  unselectedActiveBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#10B981',
+    letterSpacing: 0.4,
+  },
+  unselectedSubtitle: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  unselectedRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  unselectedPriceText: {
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  unselectedDurationText: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  unselectedChevronCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* ─── Sticky Bottom Checkout Bar ──────────────────────────────────────── */
+  bottomCheckoutBar: {
+    paddingHorizontal: HOME_SPACING.md,
+    paddingTop: 12,
+    borderTopWidth: 1,
+  },
+  bottomActiveBanner: {
+    width: '100%',
+    paddingVertical: 14,
+    marginBottom: 6,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  bottomActiveText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#10B981',
+    letterSpacing: 0.2,
+  },
+  bottomCheckoutBtn: {
+    width: '100%',
+    paddingVertical: 13,
+    marginBottom: 6,
+    borderRadius: HOME_RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 5,
+  },
+  bottomCheckoutTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  bottomCheckoutTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.2,
+  },
+  bottomCheckoutSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  bottomCheckoutSubtitle: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.85)',
+    letterSpacing: 0.6,
+  },
+
+  /* ─── Detail Modal Sheet ──────────────────────────────────────────────── */
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(8, 4, 18, 0.6)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    maxHeight: '88%',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  modalHandleWrapper: {
+    alignItems: 'center',
+    paddingBottom: 14,
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+  },
+  modalScrollContent: {
+    gap: 16,
+    paddingBottom: 16,
+  },
+  modalHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  modalHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  modalSquircleIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    borderWidth: 0.1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  modalBadgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  modalBadgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  modalBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  modalPopularPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: '#F59E0B',
+  },
+  modalPopularText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  modalCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalSummaryCard: {
+    borderRadius: 20,
+    borderWidth: 0.1,
+    padding: 16,
+    overflow: 'hidden',
+  },
+  modalPriceTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  modalPriceCluster: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+  },
+  modalPriceBig: {
+    fontSize: 30,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  modalPriceStrike: {
+    fontSize: 15,
+    fontWeight: '600',
+    textDecorationLine: 'line-through',
+  },
+  modalDuration: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  modalSavePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: '#10B981',
+  },
+  modalSaveText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  modalBillingNote: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  modalSectionEyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  quotasWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  quotaChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 0.1,
+  },
+  quotaChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  modalFeatureRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  modalFeatureCheck: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  modalFeatureText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    lineHeight: 20,
+    flex: 1,
+  },
+  modalPurchaseBtn: {
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: HOME_RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    marginTop: 6,
+    marginBottom: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 5,
   },
 });

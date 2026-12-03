@@ -33,8 +33,8 @@ export const HubProgressCard: React.FC<HubProgressCardProps> = ({
     >
       <View className="flex-row justify-between items-center gap-2 mb-3">
         <View className="flex-1 flex-row items-center gap-2.5 min-w-0">
-          <View className="w-9 h-9 rounded-[10px] bg-[#0284C7]/10 justify-center items-center flex-shrink-0">
-            <Ionicons name="apps" size={18} color="#0284C7" />
+          <View className="w-9 h-9 rounded-[10px] bg-[#6C55C5]/10 justify-center items-center flex-shrink-0">
+            <Ionicons name="apps" size={18} color="#6C55C5" />
           </View>
           <View className="flex-1 min-w-0">
             <Text
@@ -50,15 +50,15 @@ export const HubProgressCard: React.FC<HubProgressCardProps> = ({
           </View>
         </View>
         <Pressable
-          className={`flex-row items-center gap-1 bg-[#0284C7]/10 px-2 py-1.5 rounded-lg border border-[#0284C7]/20 flex-shrink-0 active:opacity-70 ${
+          className={`flex-row items-center gap-1 bg-[#6C55C5]/10 px-2 py-1.5 rounded-lg border border-[#6C55C5]/20 flex-shrink-0 active:opacity-70 ${
             isRefreshing ? 'opacity-60' : ''
           }`}
           onPress={handleRefresh}
           disabled={isRefreshing}
           hitSlop={6}
         >
-          <Ionicons name="refresh" size={12} color="#0284C7" />
-          <Text className="text-[11px] font-bold text-[#0284C7]">
+          <Ionicons name="refresh" size={12} color="#6C55C5" />
+          <Text className="text-[11px] font-bold text-[#6C55C5]">
             {isRefreshing ? 'Checking...' : 'Refresh'}
           </Text>
         </Pressable>
@@ -74,7 +74,7 @@ export const HubProgressCard: React.FC<HubProgressCardProps> = ({
           </Text>
           <Text
             className="text-[11px] font-bold"
-            style={{ color: percentage === 100 ? '#10B981' : '#0284C7' }}
+            style={{ color: percentage === 100 ? '#10B981' : '#6C55C5' }}
           >
             {completed}/{total} Completed ({percentage}%)
           </Text>
@@ -87,7 +87,7 @@ export const HubProgressCard: React.FC<HubProgressCardProps> = ({
             className="h-full rounded-full"
             style={{
               width: `${percentage}%`,
-              backgroundColor: percentage === 100 ? '#10B981' : '#0284C7',
+              backgroundColor: percentage === 100 ? '#10B981' : '#6C55C5',
             }}
           />
         </View>

@@ -30,7 +30,7 @@ interface AnimatedAiLogoProps {
  * 5. Interactive Touch Haptics: Tactile spring compression on tap.
  */
 export function AnimatedAiLogo({
-  size = 66,
+  size = 6,
   isDark = true,
   onPress,
 }: AnimatedAiLogoProps) {
@@ -272,7 +272,7 @@ export function AnimatedAiLogo({
         ]}
       >
         <Image
-          source={require('../../../assets/images/logo_body.png')}
+          source={require('../../../assets/images/logo_body.webp')}
           style={{ width: logoImageSize, height: logoImageSize }}
           resizeMode="contain"
         />
@@ -294,7 +294,7 @@ export function AnimatedAiLogo({
         pointerEvents="none"
       >
         <Image
-          source={require('../../../assets/images/logo_dot.png')}
+          source={require('../../../assets/images/logo_dot.webp')}
           style={{ width: logoImageSize, height: logoImageSize }}
           resizeMode="contain"
         />
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   synapseRipple: {
     position: 'absolute',
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   ambientCoreGlow: {
     position: 'absolute',
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 3.5,
     borderRadius: 1.75,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#e6850fff',
   },
   bodyLayer: {
     position: 'absolute',
