@@ -11,6 +11,7 @@ import {
   Linking,
   ActivityIndicator,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -24,12 +25,43 @@ import {
   ArrowUpRight01Icon,
   CheckmarkCircle01Icon,
   Rocket01Icon,
+  Delete02Icon,
 } from '@/constants/icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { authStorage } from '../../src/core/storage/authStorage';
 import { supabase } from '../../src/lib/supabase';
 import { useTheme, getColors, AppColors } from '@/theme';
+
+function decodeJwtPayload(token?: string | null): Record<string, any> | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === 'function' ? globalThis.atob(padded) : '';
+    return decoded ? JSON.parse(decoded) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isSupabaseSessionToken(token?: string | null): boolean {
+  const payload = decodeJwtPayload(token);
+  return typeof payload?.iss === 'string' && payload.iss.includes('supabase.co');
+}
+
+function isTokenExpiredSoon(token?: string | null, bufferSec = 30): boolean {
+  const payload = decodeJwtPayload(token);
+  if (!payload || typeof payload.exp !== 'number') return false;
+  return payload.exp <= Math.floor(Date.now() / 1000) + bufferSec;
+}
+
+const SHORT_LINK_BASE_URL = 'https://www.getaipilot.in/s';
+const buildShortUrl = (slug: string) => `${SHORT_LINK_BASE_URL}/${slug}`;
 
 interface SavedShortLink {
   id: string;
@@ -49,6 +81,7 @@ export default function LinkShortenerScreen() {
   const [customAlias, setCustomAlias] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadingLinks, setLoadingLinks] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Active generated link
   const [activeShortUrl, setActiveShortUrl] = useState<string | null>(null);
@@ -58,12 +91,48 @@ export default function LinkShortenerScreen() {
   // User's short links history
   const [recentLinks, setRecentLinks] = useState<SavedShortLink[]>([]);
 
+  const ensureSupabaseAuth = useCallback(async (): Promise<string | null> => {
+    try {
+      const { data: sessionRes } = await supabase.auth.getSession();
+      const sbSession = sessionRes?.session;
+      if (sbSession?.access_token && sbSession?.user?.id) {
+        if (!isTokenExpiredSoon(sbSession.access_token)) {
+          return sbSession.user.id;
+        }
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (refreshed?.session?.user?.id && refreshed?.session?.access_token) {
+          return refreshed.session.user.id;
+        }
+      }
+    } catch {}
+
+    // Re-hydrate Supabase client from authStorage if SecureStore dropped the full session JSON
+    try {
+      const { accessToken, refreshToken } = await authStorage.getSession();
+      if (accessToken && isSupabaseSessionToken(accessToken)) {
+        const { data: hydrated } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken || '',
+        });
+        if (hydrated?.session?.user?.id && hydrated?.session?.access_token) {
+          return hydrated.session.user.id;
+        }
+      }
+    } catch {}
+
+    try {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      if (refreshed?.session?.user?.id && refreshed?.session?.access_token) {
+        return refreshed.session.user.id;
+      }
+    } catch {}
+
+    return null;
+  }, []);
+
   const fetchUserLinks = useCallback(async () => {
-    let uid = user?.id;
-    if (!uid) {
-      const { data: session } = await supabase.auth.getSession();
-      uid = session?.session?.user?.id;
-    }
+    const sbUid = await ensureSupabaseAuth();
+    const uid = sbUid || user?.id;
     if (!uid) return;
 
     try {
@@ -73,25 +142,30 @@ export default function LinkShortenerScreen() {
         .select('*')
         .eq('user_id', uid)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(25);
 
-      if (!error && Array.isArray(data)) {
+      if (error) {
+        console.warn('[LinkShortener] Fetch error:', error.message);
+        return;
+      }
+
+      if (Array.isArray(data)) {
         setRecentLinks(
           data.map((item: any) => ({
             id: item.id || String(Math.random()),
-            slug: item.slug || item.alias || item.short_url || 'link',
-            url: item.url || item.destination_url || item.original_url || '',
+            slug: item.short_slug || item.slug || item.alias || 'link',
+            url: item.original_url || item.url || item.destination_url || '',
             clicks: Number(item.clicks || 0),
             created_at: item.created_at || new Date().toISOString(),
           }))
         );
       }
-    } catch {
-      // Graceful fallback
+    } catch (err) {
+      console.warn('[LinkShortener] Fetch failed:', err);
     } finally {
       setLoadingLinks(false);
     }
-  }, [user?.id]);
+  }, [ensureSupabaseAuth, user?.id]);
 
   useEffect(() => {
     fetchUserLinks();
@@ -106,7 +180,7 @@ export default function LinkShortenerScreen() {
       } else {
         Alert.alert('Notice', 'Clipboard does not contain a valid URL starting with http:// or https://');
       }
-    } catch {}
+    } catch { }
   };
 
   const handleRandomizeSlug = () => {
@@ -126,48 +200,124 @@ export default function LinkShortenerScreen() {
       cleanUrl = `https://${cleanUrl}`;
     }
 
+    try {
+      new URL(cleanUrl);
+    } catch {
+      Alert.alert('Invalid URL', 'Please enter a valid web address (e.g. https://example.com).');
+      return;
+    }
+
     setIsSubmitting(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    const slug = customAlias.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || Math.random().toString(36).substring(2, 7);
-    const shortUrl = `https://gap.to/${slug}`;
+    const slug =
+      customAlias.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') ||
+      Math.random().toString(36).substring(2, 8);
 
     try {
-      let uid = user?.id;
+      const uid = await ensureSupabaseAuth();
       if (!uid) {
-        const { data: session } = await supabase.auth.getSession();
-        uid = session?.session?.user?.id;
+        Alert.alert(
+          'Session Refresh Required',
+          'Your Supabase auth session is missing or expired. Please sign out and sign in again to create short links.'
+        );
+        return;
       }
 
-      if (uid) {
-        await supabase.from('short_links').insert([
+      const { data: inserted, error } = await supabase
+        .from('short_links')
+        .insert([
           {
             user_id: uid,
-            url: cleanUrl,
-            slug: slug,
-            clicks: 0,
+            original_url: cleanUrl,
+            short_slug: slug,
+            title: cleanUrl,
           },
-        ]);
+        ])
+        .select()
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          Alert.alert('Alias Taken', 'This custom alias is already in use. Please try another one.');
+        } else {
+          Alert.alert('Save Failed', error.message || 'Could not save short link.');
+        }
+        return;
       }
-    } catch {
-      // Continue even if database insert encounters column disparity
+
+      const savedSlug = inserted?.short_slug || slug;
+      const newItem: SavedShortLink = {
+        id: inserted?.id || String(Date.now()),
+        slug: savedSlug,
+        url: inserted?.original_url || cleanUrl,
+        clicks: Number(inserted?.clicks || 0),
+        created_at: inserted?.created_at || new Date().toISOString(),
+      };
+
+      setRecentLinks((prev) => [newItem, ...prev.filter((l) => l.id !== newItem.id && l.slug !== savedSlug)]);
+      setActiveShortUrl(buildShortUrl(savedSlug));
+      setShowQr(false);
+      setDestinationUrl('');
+      setCustomAlias('');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Failed to create short link.');
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    // Add to local state list immediately
-    const newItem: SavedShortLink = {
-      id: String(Date.now()),
-      slug,
-      url: cleanUrl,
-      clicks: 0,
-      created_at: new Date().toISOString(),
-    };
+  const confirmDeleteLink = async (item: SavedShortLink) => {
+    try {
+      setDeletingId(item.id);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    setRecentLinks((prev) => [newItem, ...prev.filter((l) => l.slug !== slug)]);
-    setActiveShortUrl(shortUrl);
-    setShowQr(false);
-    setIsSubmitting(false);
+      const uid = await ensureSupabaseAuth();
+      if (!uid) {
+        Alert.alert(
+          'Session Refresh Required',
+          'Your Supabase auth session is missing or expired. Please sign out and sign in again to delete short links.'
+        );
+        return;
+      }
 
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      const { error } = await supabase
+        .from('short_links')
+        .delete()
+        .eq('id', item.id)
+        .eq('user_id', uid);
+
+      if (error) {
+        Alert.alert('Delete Failed', error.message || 'Could not delete short link.');
+        return;
+      }
+
+      setRecentLinks((prev) => prev.filter((l) => l.id !== item.id));
+      if (activeShortUrl === buildShortUrl(item.slug)) {
+        setActiveShortUrl(null);
+      }
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (err: any) {
+      Alert.alert('Delete Failed', err?.message || 'Could not delete short link.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleDeleteLink = (item: SavedShortLink) => {
+    Alert.alert(
+      'Delete Short Link',
+      `Are you sure you want to delete /s/${item.slug}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => confirmDeleteLink(item),
+        },
+      ]
+    );
   };
 
   const handleCopy = async (linkText: string) => {
@@ -184,7 +334,7 @@ export default function LinkShortenerScreen() {
         message: linkText,
         title: 'Shortened Link',
       });
-    } catch {}
+    } catch { }
   };
 
   const totalClicks = useMemo(() => {
@@ -208,7 +358,9 @@ export default function LinkShortenerScreen() {
           </View>
           <View style={styles.metricCard}>
             <Text style={styles.metricLabel}>Domain</Text>
-            <Text style={[styles.metricValue, { fontSize: 15, color: colors.accent }]}>gap.to</Text>
+            <Text style={[styles.metricValue, { fontSize: 13.5, color: colors.accent }]} numberOfLines={1}>
+              getaipilot.in
+            </Text>
           </View>
         </View>
 
@@ -258,7 +410,7 @@ export default function LinkShortenerScreen() {
             </View>
             <View style={styles.inputBox}>
               <View style={styles.domainPrefixPill}>
-                <Text style={styles.domainPrefixText}>gap.to/</Text>
+                <Text style={styles.domainPrefixText}>getaipilot.in/s/</Text>
               </View>
               <TextInput
                 style={styles.textInput}
@@ -272,10 +424,9 @@ export default function LinkShortenerScreen() {
           </View>
 
           {/* Shorten Button */}
-          <Pressable
-            style={({ pressed }) => [
+          <TouchableOpacity
+            style={[
               styles.shortenBtn,
-              { opacity: pressed || isSubmitting ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
             ]}
             onPress={handleShorten}
             disabled={isSubmitting}
@@ -293,7 +444,7 @@ export default function LinkShortenerScreen() {
                 <Text style={styles.shortenBtnText}>Create Short Link</Text>
               </>
             )}
-          </Pressable>
+          </TouchableOpacity>
         </View>
 
         {/* Active Result Card */}
@@ -404,13 +555,16 @@ export default function LinkShortenerScreen() {
           ) : (
             <View style={styles.linksList}>
               {recentLinks.map((item) => {
-                const fullUrl = `https://gap.to/${item.slug}`;
+                const fullUrl = buildShortUrl(item.slug);
                 const isCopied = copiedLink === fullUrl;
+                const isDeleting = deletingId === item.id;
                 return (
                   <View key={item.id} style={styles.linkItem}>
-                    <View style={{ flex: 1, gap: 3 }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Text style={styles.linkItemSlug}>{fullUrl}</Text>
+                        <Text style={[styles.linkItemSlug, { flexShrink: 1 }]} numberOfLines={1}>
+                          {fullUrl}
+                        </Text>
                         <View style={styles.clicksPill}>
                           <Text style={styles.clicksPillText}>{item.clicks} clicks</Text>
                         </View>
@@ -426,6 +580,7 @@ export default function LinkShortenerScreen() {
                       <Pressable
                         style={styles.linkActionBtn}
                         onPress={() => handleCopy(fullUrl)}
+                        accessibilityLabel="Copy short link"
                       >
                         <HugeiconsIcon
                           icon={isCopied ? CheckmarkCircle01Icon : Copy01Icon}
@@ -435,13 +590,30 @@ export default function LinkShortenerScreen() {
                       </Pressable>
                       <Pressable
                         style={styles.linkActionBtn}
-                        onPress={() => Linking.openURL(item.url || fullUrl)}
+                        onPress={() => Linking.openURL(fullUrl)}
+                        accessibilityLabel="Open short link"
                       >
                         <HugeiconsIcon
                           icon={ArrowUpRight01Icon}
                           size={15}
                           color={colors.textSecondary}
                         />
+                      </Pressable>
+                      <Pressable
+                        style={[styles.linkActionBtn, styles.deleteActionBtn]}
+                        onPress={() => handleDeleteLink(item)}
+                        disabled={isDeleting}
+                        accessibilityLabel="Delete short link"
+                      >
+                        {isDeleting ? (
+                          <ActivityIndicator size="small" color="#EF4444" />
+                        ) : (
+                          <HugeiconsIcon
+                            icon={Delete02Icon}
+                            size={15}
+                            color="#EF4444"
+                          />
+                        )}
                       </Pressable>
                     </View>
                   </View>
@@ -801,5 +973,8 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,
+    },
+    deleteActionBtn: {
+      backgroundColor: isDark ? 'rgba(239, 68, 68, 0.14)' : 'rgba(239, 68, 68, 0.10)',
     },
   });
