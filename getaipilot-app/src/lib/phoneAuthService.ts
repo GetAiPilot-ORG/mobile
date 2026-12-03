@@ -191,7 +191,28 @@ export async function sendWhatsAppOtp(
     }
 
     if (options?.mode) {
-      const { exists, error: checkErr } = await checkPhoneExists(normalizedPhone);
+      let exists = false;
+      let checkErr: string | undefined;
+
+      if (options.mode === "login") {
+        // Sync public.profiles phone -> auth.users.phone if missing before signInWithOtp
+        const { data: ensured, error: ensureErr } = await supabase.rpc(
+          "ensure_auth_phone_for_login",
+          { phone_to_check: normalizedPhone }
+        );
+        if (!ensureErr) {
+          exists = Boolean(ensured);
+        } else {
+          const fallback = await checkPhoneExists(normalizedPhone);
+          exists = fallback.exists;
+          checkErr = fallback.error;
+        }
+      } else {
+        const res = await checkPhoneExists(normalizedPhone);
+        exists = res.exists;
+        checkErr = res.error;
+      }
+
       if (checkErr) {
         return {
           success: false,

@@ -14,6 +14,7 @@ import {
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { useAuthStore } from "../../src/core/store/authStore";
+import { authStorage } from "../../src/core/storage/authStorage";
 import { supabase } from "../../src/lib/supabase";
 import { openAuthenticatedTemplate } from "../../src/lib/template-deep-link";
 import { soundService } from "../../src/services/soundFeedbackService";
@@ -234,17 +235,40 @@ export default function MyDesignScreen() {
           style: "destructive",
           onPress: async () => {
             try {
+              // Ensure Supabase client has an active JWT session so RLS DELETE succeeds
+              let { data: sessionData } = await supabase.auth.getSession();
+              if (!sessionData?.session?.access_token) {
+                const { accessToken, refreshToken } = await authStorage.getSession();
+                if (accessToken && refreshToken) {
+                  const { data: hydrated } = await supabase.auth.setSession({
+                    access_token: accessToken,
+                    refresh_token: refreshToken,
+                  });
+                  sessionData = hydrated;
+                }
+              }
+
+              const currentUserId = sessionData?.session?.user?.id || authUser?.id;
+              if (!currentUserId || !sessionData?.session?.access_token) {
+                throw new Error("Your login session expired. Please sign in again.");
+              }
+
               const table =
                 item.type === "bio"
                   ? "free_template_submissions"
                   : "landing_template_submissions";
 
-              const { error } = await supabase
+              const { data: deletedRows, error } = await supabase
                 .from(table)
                 .delete()
-                .eq("id", item.id);
+                .eq("id", item.id)
+                .eq("user_id", currentUserId)
+                .select("id");
 
               if (error) throw error;
+              if (!deletedRows || deletedRows.length === 0) {
+                throw new Error("Design could not be deleted from server. Please refresh and try again.");
+              }
 
               if (item.type === "bio") {
                 setBioPages((prev) => prev.filter((p) => p.id !== item.id));

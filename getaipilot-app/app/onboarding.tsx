@@ -462,10 +462,15 @@ export default function OnboardingScreen() {
         onboarding_completed: true,
       };
 
-      // Sync all onboarding details into auth.users user_metadata
+      // Sync all onboarding details into auth.users user_metadata and auth.users.phone
       try {
         await supabase.auth.updateUser({
           data: onboardingAuthMetadata,
+        });
+        await supabase.rpc('sync_onboarding_auth_user', {
+          p_email: targetEmail || activeUserEmail || null,
+          p_phone: normalizedOnboardingPhone || rawPhone || null,
+          p_metadata: onboardingAuthMetadata,
         });
       } catch (metaErr) {
         console.warn('[Onboarding] Notice updating auth user metadata:', metaErr);
