@@ -69,15 +69,6 @@ interface FormInputsProps {
   onNextStep: () => void;
 }
 
-const COLOR_PRESETS = [
-  { name: 'Classic Black', hex: '#000000' },
-  { name: 'Forest Green', hex: '#0A4737' },
-  { name: 'Royal Blue', hex: '#1D4ED8' },
-  { name: 'Crimson Wine', hex: '#991B1B' },
-  { name: 'Amethyst Violet', hex: '#6D28D9' },
-  { name: 'Warm Amber', hex: '#B45309' },
-];
-
 export const CanvasFormInputs: React.FC<FormInputsProps> = ({
   canvasId,
   config,
@@ -1660,45 +1651,9 @@ export const CanvasFormInputs: React.FC<FormInputsProps> = ({
             </View>
           )}
 
-          {/* QR Code Aesthetics (Color & Center Logo) */}
+          {/* Center Brand Logo Toggle */}
           <View style={cardBoxStyle}>
-            <View style={styles.cardHeaderRow}>
-              <Ionicons name="color-palette-outline" size={18} color="#0A4737" />
-              <Text style={[styles.cardHeaderTitle, { color: colors.foreground }]}>
-                QR Code Styling
-              </Text>
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={[styles.fieldLabel, { color: colors.foreground }]}>
-                QR Code Color
-              </Text>
-              <View style={styles.colorRow}>
-                {COLOR_PRESETS.map((p) => {
-                  const isSelected = (qrStyles.fgColor || '#000000') === p.hex;
-                  return (
-                    <Pressable
-                      key={p.hex}
-                      onPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        onChangeStyles((prev) => ({ ...prev, fgColor: p.hex }));
-                      }}
-                      style={[
-                        styles.colorCircle,
-                        { backgroundColor: p.hex },
-                        isSelected && styles.colorCircleSelected,
-                      ]}
-                    >
-                      {isSelected && (
-                        <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-                      )}
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View style={[styles.switchRow, { borderTopColor: colors.border }]}>
+            <View style={[styles.switchRow, { borderTopWidth: 0, paddingTop: 0 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.switchTitle, { color: colors.foreground }]}>
                   Show Center Brand Logo
@@ -2116,22 +2071,6 @@ const styles = StyleSheet.create({
   selectionChipText: {
     fontSize: 11,
     fontWeight: '700',
-  },
-  colorRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 4,
-  },
-  colorCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorCircleSelected: {
-    borderWidth: 3,
-    borderColor: '#34D399',
   },
   switchRow: {
     flexDirection: 'row',
