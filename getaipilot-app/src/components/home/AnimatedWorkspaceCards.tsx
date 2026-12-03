@@ -1,11 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import Layout01Icon from '@hugeicons/core-free-icons/Layout01Icon';
-import File01Icon from '@hugeicons/core-free-icons/File01Icon';
-import Link01Icon from '@hugeicons/core-free-icons/Link01Icon';
+import { Ionicons } from '@expo/vector-icons';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { HOME_SPACING, HOME_RADIUS } from '@/theme/homeTokens';
 
@@ -39,7 +35,6 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       value: pagesVal,
       subLine: pagesVal > 0 ? `${pagesVal} published` : '0 published',
       route: '/tools/my-designs',
-      icon: Layout01Icon,
       image: require('../../../assets/icons/my-design.webp'),
       gradientLight: ['#F5EFFF', '#E7D8FD'] as const,
       gradientDark: ['#2C1A48', '#1B0F2E'] as const,
@@ -55,7 +50,6 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       // For 0 Forms: "Tap to create your first form" in the accent color
       subLine: formsVal === 0 ? 'Tap to create your first form' : `${formsVal} active`,
       route: '/tools/quick-forms',
-      icon: File01Icon,
       image: require('../../../assets/icons/quick-form.webp'),
       gradientLight: ['#FFF4EB', '#FDE3CE'] as const,
       gradientDark: ['#3D2214', '#24130A'] as const,
@@ -70,7 +64,6 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       value: linksVal,
       subLine: linksVal > 0 ? `${linksVal} live links` : '+1 this week',
       route: '/tools/link-shortener',
-      icon: Link01Icon,
       image: require('../../../assets/icons/link-shortner.webp'),
       gradientLight: ['#E7F7FC', '#CEF0FA'] as const,
       gradientDark: ['#10303D', '#0A1D25'] as const,
@@ -137,42 +130,8 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
 
             {/* 4. Card Content */}
             <View style={styles.cardContent}>
-              {/* Top Row: Elevated Glossy Icon Badge + Action Button */}
+              {/* Top Row: Big Metric + Sleek Diagonal Action Arrow */}
               <View style={styles.topRow}>
-                <View
-                  style={[
-                    styles.iconBadge,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.14)'
-                        : '#FFFFFF',
-                      borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.18)'
-                        : 'rgba(255, 255, 255, 0.9)',
-                    },
-                  ]}
-                >
-                  <HugeiconsIcon icon={item.icon} size={18} color={item.accent} strokeWidth={2.2} />
-                </View>
-                <View
-                  style={[
-                    styles.arrowBadge,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.1)'
-                        : 'rgba(255, 255, 255, 0.75)',
-                      borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.16)'
-                        : 'rgba(255, 255, 255, 0.9)',
-                    },
-                  ]}
-                >
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={11} color={item.accent} strokeWidth={2.4} />
-                </View>
-              </View>
-
-              {/* Bottom: Big Bold Metric, Accented Label & Small Secondary Line */}
-              <View style={styles.bottomBlock}>
                 <Text
                   numberOfLines={1}
                   style={[
@@ -182,6 +141,30 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
                 >
                   {item.value}
                 </Text>
+                <View
+                  style={[
+                    styles.arrowBadge,
+                    {
+                      backgroundColor: isDark
+                        ? `${item.accent}22`
+                        : `${item.accent}18`,
+                      borderColor: isDark
+                        ? `${item.accent}4D`
+                        : `${item.accent}40`,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name="arrow-up"
+                    size={11}
+                    color={item.accent}
+                    style={{ transform: [{ rotate: '45deg' }] }}
+                  />
+                </View>
+              </View>
+
+              {/* Bottom: Accented Label & Small Secondary Line */}
+              <View style={styles.bottomBlock}>
                 <Text
                   numberOfLines={1}
                   style={[
@@ -192,7 +175,6 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
                   {item.label}
                 </Text>
 
-                {/* Secondary line under the label */}
                 <Text
                   numberOfLines={1}
                   style={[
@@ -225,7 +207,7 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    minHeight: 122,
+    minHeight: 76,
     borderRadius: HOME_RADIUS.medium,
     borderWidth: 1.2,
     position: 'relative',
@@ -236,18 +218,18 @@ const styles = StyleSheet.create({
   },
   graphicWatermark: {
     position: 'absolute',
-    right: -8,
-    bottom: -8,
-    opacity: 0.24,
+    right: -6,
+    bottom: -6,
+    opacity: 0.2,
     transform: [{ rotate: '-10deg' }],
   },
   watermarkImage: {
-    width: 62,
-    height: 62,
+    width: 46,
+    height: 46,
   },
   cardContent: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 11,
     justifyContent: 'space-between',
     zIndex: 2,
@@ -257,35 +239,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  iconBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
-  },
   arrowBadge: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.8,
+    borderWidth: 1,
   },
   bottomBlock: {
-    marginTop: 8,
+    marginTop: 6,
   },
   metricText: {
-    fontSize: 24,
-    lineHeight: 28,
+    fontSize: 22,
+    lineHeight: 25,
     fontWeight: '800',
     letterSpacing: -0.6,
+    includeFontPadding: false,
   },
   labelText: {
     fontSize: 12,
