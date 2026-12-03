@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -383,9 +384,31 @@ export default function HomeScreen() {
                 {planLabel || "Free"} plan • Scale without limits
               </Text>
             </View>
-            <View style={{ backgroundColor: color.buttonPrimary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, marginLeft: 8 }}>
-              <Text style={{ fontSize: 12, fontWeight: "700", color: color.buttonPrimaryForeground }}>View plans</Text>
-            </View>
+            <LinearGradient
+              colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7C3AED", "#5B21B6"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 5,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 16,
+                marginLeft: 8,
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.25)",
+                shadowColor: "#7C3AED",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.35,
+                shadowRadius: 8,
+                elevation: 4,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
+                View plans
+              </Text>
+            </LinearGradient>
           </View>
         </Pressable>
 
