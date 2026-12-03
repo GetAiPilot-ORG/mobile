@@ -48,12 +48,12 @@ export default function QRCodeGeneratorScreen() {
 
   // Wizard Step: 1 = Choose Canvas, 2 = Customize Details, 3 = Preview & Export
   const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
-  const [selectedCanvas, setSelectedCanvas] = useState<CanvasTemplateId>('bold-retail-promo');
+  const [selectedCanvas, setSelectedCanvas] = useState<CanvasTemplateId>('classic');
   const [canvasConfig, setCanvasConfig] = useState<CanvasConfig>(DEFAULT_CANVAS_CONFIG);
 
   // Core QR Payload
   const [qrType, setQrType] = useState<QRType>('url');
-  const [title, setTitle] = useState('Bold Retail Promo Standee');
+  const [title, setTitle] = useState('Frameless Minimalist QR');
   const [isTitleCustomized, setIsTitleCustomized] = useState(false);
 
   // Web URL
