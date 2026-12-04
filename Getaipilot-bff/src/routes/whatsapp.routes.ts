@@ -1,5 +1,6 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { authenticateToken } from '../middleware/auth.middleware.js';
 import { WhatsAppService } from '../services/whatsapp.service.js';
 import { JWTPayload } from '../types/index.js';
 
@@ -31,18 +32,7 @@ function handleWhatsAppError(err: any, reply: FastifyReply, defaultCode: string)
 
 export async function whatsappRoutes(fastify: FastifyInstance) {
   // Auth Hook
-  fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
-    try {
-      await request.jwtVerify();
-    } catch {
-      reply.status(401).send({
-        error: {
-          code: 'UNAUTHORIZED',
-          message: 'Invalid or expired authentication token',
-        },
-      });
-    }
-  });
+  fastify.addHook('onRequest', authenticateToken);
 
   /**
    * 1. GET /mobile/v1/whatsapp/status

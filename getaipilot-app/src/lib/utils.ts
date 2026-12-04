@@ -183,3 +183,43 @@ export const generateReferralCode = (length = 8) => {
 
   return code;
 };
+
+const NON_PERSONAL_WA_JIDS = ['@g.us', '@broadcast', '@newsletter'];
+
+/**
+ * Returns true when a WhatsApp contact row represents a group, broadcast list,
+ * or channel rather than an individual person.
+ */
+export function isGroupOrBroadcastContact(contact: {
+  phone?: string | null;
+  wa_id?: string | null;
+  is_group?: boolean | null;
+  custom_fields?: Record<string, any> | null;
+}): boolean {
+  if (contact.is_group === true || contact.custom_fields?.is_group === true) {
+    return true;
+  }
+
+  const candidates = [contact.phone, contact.wa_id]
+    .filter((val): val is string => typeof val === 'string' && val.length > 0)
+    .map((val) => val.toLowerCase());
+
+  return candidates.some((val) =>
+    NON_PERSONAL_WA_JIDS.some((suffix) => val.includes(suffix)),
+  );
+}
+
+/**
+ * Strips WhatsApp user JID suffixes and formats personal phone numbers cleanly.
+ */
+export function formatContactHandle(
+  phone?: string | null,
+  waId?: string | null,
+): string {
+  const raw = (phone || waId || '')
+    .trim()
+    .replace(/@(s\.whatsapp\.net|c\.us)$/i, '');
+  if (!raw) return '';
+  if (raw.startsWith('+') || raw.includes('@')) return raw;
+  return /^\d+$/.test(raw) ? `+${raw}` : raw;
+}

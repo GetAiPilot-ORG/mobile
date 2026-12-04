@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { isGroupOrBroadcastContact } from "@/lib/utils";
 import { useTheme, getColors } from "@/theme";
 import { CrmListSkeleton } from "../../../components/skeletonScreen";
 import { useAuthStore } from "../../../core/store/authStore";
@@ -122,7 +123,10 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
     { id: "MINE", label: "Assigned to Me" },
   ] as const;
 
-  const rawContacts = data?.contacts || [];
+  const rawContacts = useMemo(
+    () => (data?.contacts || []).filter((c) => !isGroupOrBroadcastContact(c)),
+    [data?.contacts],
+  );
 
   const contactTags = useMemo(() => {
     return Array.from(

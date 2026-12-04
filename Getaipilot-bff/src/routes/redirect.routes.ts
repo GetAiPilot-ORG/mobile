@@ -22,6 +22,9 @@ const ALLOWED_REDIRECT_DOMAINS = [
 function isSafeUrl(targetUrl: string): boolean {
   try {
     const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return false;
+    }
     return ALLOWED_REDIRECT_DOMAINS.some(
       (domain) => parsed.hostname === domain || parsed.hostname.endsWith(`.${domain}`)
     );
@@ -85,6 +88,10 @@ export async function redirectRoutes(fastify: FastifyInstance) {
           created_at: new Date().toISOString(),
         })
       ).catch(() => {});
+
+      if (!isSafeUrl(link.destination_url)) {
+        return reply.status(400).send({ error: 'Unsafe redirect destination' });
+      }
 
       return reply.redirect(link.destination_url, 302);
     } catch (err) {

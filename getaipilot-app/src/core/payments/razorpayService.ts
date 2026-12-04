@@ -265,7 +265,7 @@ export class RazorpayApiService {
           },
         });
 
-        if (!edgeError && (edgeVerify?.status === 'success' || !edgeVerify?.status)) {
+        if (!edgeError && edgeVerify?.status === 'success') {
           return {
             orderId: params.orderId,
             paymentId: params.paymentId,

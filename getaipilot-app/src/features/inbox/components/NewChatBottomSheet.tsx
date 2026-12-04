@@ -24,6 +24,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme, getColors } from '@/theme';
 import { ContactItem, InboxChannel, MetaTemplate } from '../types';
+import { formatContactHandle, isGroupOrBroadcastContact } from '@/lib/utils';
 
 interface NewChatBottomSheetProps {
   visible: boolean;
@@ -50,12 +51,16 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
   const [customPhone, setCustomPhone] = useState('');
 
   const filteredContacts = useMemo(() => {
-    if (!searchQuery.trim()) return contacts.slice(0, 30);
+    const personalContacts = contacts.filter(
+      (c) => !isGroupOrBroadcastContact(c)
+    );
+    if (!searchQuery.trim()) return personalContacts.slice(0, 30);
     const q = searchQuery.toLowerCase().trim();
-    return contacts.filter((c) => {
+    return personalContacts.filter((c) => {
       const name = (c.name || c.custom_name || '').toLowerCase();
-      const phone = c.phone || c.wa_id || '';
-      return name.includes(q) || phone.includes(q);
+      const phone = (c.phone || c.wa_id || '').toLowerCase();
+      const formattedPhone = formatContactHandle(c.phone, c.wa_id).toLowerCase();
+      return name.includes(q) || phone.includes(q) || formattedPhone.includes(q);
     });
   }, [contacts, searchQuery]);
 
@@ -295,7 +300,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                           { color: colors.textSecondary },
                         ]}
                       >
-                        +{cnt.phone || cnt.wa_id}
+                        {formatContactHandle(cnt.phone, cnt.wa_id)}
                       </Text>
                     </View>
 

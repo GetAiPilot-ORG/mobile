@@ -1,50 +1,104 @@
+import crypto from 'crypto';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { env } from '../config/env.js';
 import { HubAdapter } from '../adapters/hub.adapter.js';
 import { PermissionService } from '../services/permission.service.js';
+import { TenantService } from '../services/tenant.service.js';
 import { JWTPayload } from '../types/index.js';
+
+const hubAuthClient: SupabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const socialAuthClient: SupabaseClient | null =
+  env.SOCIAL_SUPABASE_URL && (env.SOCIAL_SUPABASE_ANON_KEY || env.SOCIAL_SUPABASE_SERVICE_ROLE_KEY)
+    ? createClient(
+        env.SOCIAL_SUPABASE_URL,
+        (env.SOCIAL_SUPABASE_ANON_KEY || env.SOCIAL_SUPABASE_SERVICE_ROLE_KEY)!,
+        { auth: { autoRefreshToken: false, persistSession: false } }
+      )
+    : null;
+
+const verifiedTokenCache = new Map<string, { payload: JWTPayload & { social_token?: string }; expiresAt: number }>();
+
+async function verifySupabaseBearerToken(rawToken: string): Promise<(JWTPayload & { social_token?: string }) | null> {
+  const parts = rawToken.split('.');
+  if (parts.length !== 3) return null;
+
+  let unverifiedClaims: { iss?: string; exp?: number };
+  try {
+    unverifiedClaims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+
+  if (typeof unverifiedClaims.exp === 'number' && unverifiedClaims.exp * 1000 <= Date.now()) {
+    return null;
+  }
+
+  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const cached = verifiedTokenCache.get(tokenHash);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.payload;
+  }
+
+  const isSocialToken =
+    typeof unverifiedClaims.iss === 'string' && unverifiedClaims.iss.includes('oqaysrnncwbtrujnxsdo');
+
+  const client = isSocialToken && socialAuthClient ? socialAuthClient : hubAuthClient;
+  const { data, error } = await client.auth.getUser(rawToken);
+  if (error || !data?.user?.id) {
+    return null;
+  }
+
+  const userId = data.user.id;
+  const userEmail = data.user.email || `${userId}@getaipilot.com`;
+  const profile = await HubAdapter.getUserProfile(userId, userEmail);
+  const permissions = PermissionService.getPermissionsForRole(profile.role, profile.subscriptionTier);
+  const tenantMapping = await TenantService.resolveTenantMapping(
+    userId,
+    profile.organizationId,
+    profile.telegramUserId
+  );
+
+  const userPayload: JWTPayload & { social_token?: string } = {
+    user_id: userId,
+    email: profile.email || userEmail,
+    organization_id: tenantMapping.hub_org_id,
+    role: profile.role,
+    permissions,
+    subscription_tier: profile.subscriptionTier || 'Free',
+    session_id: `sess_${userId}`,
+    social_token: isSocialToken ? rawToken : undefined,
+  };
+
+  if (verifiedTokenCache.size > 500) {
+    verifiedTokenCache.clear();
+  }
+  const tokenExpMs = typeof unverifiedClaims.exp === 'number' ? unverifiedClaims.exp * 1000 : Date.now() + 60_000;
+  verifiedTokenCache.set(tokenHash, {
+    payload: userPayload,
+    expiresAt: Math.min(Date.now() + 60_000, tokenExpMs),
+  });
+
+  return userPayload;
+}
 
 export async function authenticateToken(request: FastifyRequest, reply: FastifyReply) {
   let token: JWTPayload & { type?: string };
   try {
     await request.jwtVerify();
     token = request.user as JWTPayload & { type?: string };
-  } catch (err) {
-    // Check if the request provided a valid Supabase access token (e.g. from web app or upstream auth)
+  } catch {
     const authHeader = request.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const rawToken = authHeader.slice(7).trim();
-      const parts = rawToken.split('.');
-      if (parts.length === 3) {
-        try {
-          const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-          const isSupabaseToken =
-            (typeof payload.iss === 'string' && payload.iss.includes('supabase.co')) ||
-            payload.aud === 'authenticated';
-          const isNotExpired =
-            typeof payload.exp === 'number' ? payload.exp * 1000 > Date.now() : true;
-
-          if (isSupabaseToken && isNotExpired && (payload.sub || payload.user_id)) {
-            const userId = payload.sub || payload.user_id;
-            const userEmail = payload.email || `${userId}@getaipilot.com`;
-            const isSocialToken =
-              typeof payload.iss === 'string' && payload.iss.includes('oqaysrnncwbtrujnxsdo');
-
-            const userPayload: JWTPayload & { social_token?: string } = {
-              user_id: userId,
-              email: userEmail,
-              organization_id: payload.organization_id || userId,
-              role: 'Owner',
-              permissions: ['*'],
-              subscription_tier: 'GAP Pro',
-              session_id: payload.session_id || `sess_${userId}`,
-              social_token: isSocialToken ? rawToken : undefined,
-            };
-
-            request.user = userPayload;
-            token = userPayload;
-            return;
-          }
-        } catch {}
+      const verifiedSupabaseUser = await verifySupabaseBearerToken(rawToken);
+      if (verifiedSupabaseUser) {
+        request.user = verifiedSupabaseUser;
+        token = verifiedSupabaseUser;
+        return;
       }
     }
 
@@ -106,4 +160,32 @@ export function requirePermission(permission: string) {
       });
     }
   };
+}
+
+export async function requireAdmin(request: FastifyRequest, reply: FastifyReply) {
+  const user = request.user as JWTPayload | undefined;
+  if (!user?.user_id) {
+    return reply.status(401).send({
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: 'Authentication required',
+    });
+  }
+
+  try {
+    const profile = await HubAdapter.getUserProfile(user.user_id, user.email);
+    if (!profile.isAdmin) {
+      return reply.status(403).send({
+        statusCode: 403,
+        error: 'Forbidden',
+        message: 'Platform administrator access required',
+      });
+    }
+  } catch {
+    return reply.status(403).send({
+      statusCode: 403,
+      error: 'Forbidden',
+      message: 'Unable to verify administrator access',
+    });
+  }
 }
