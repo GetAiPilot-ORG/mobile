@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   card: {
     minHeight: 104,
     borderRadius: 18,
-    borderWidth: 1.2,
+    borderWidth: 0.1,
     position: 'relative',
     overflow: 'hidden',
     shadowOffset: { width: 0, height: 4 },

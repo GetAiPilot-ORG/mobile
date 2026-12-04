@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
     borderRadius: Platform.OS === "web" ? 16 : 0,
     borderWidth: Platform.OS === "web" ? 1 : 0,
     overflow: "hidden",
-    shadowcolor: "#202027",
+    shadowColor: "#202027",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 24,

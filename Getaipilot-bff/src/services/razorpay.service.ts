@@ -117,12 +117,15 @@ export class RazorpayService {
       );
 
       if (edgeRes.data?.razorpay_order_id) {
+        if (!edgeRes.data.razorpay_key_id && !env.RAZORPAY_KEY_ID) {
+          throw new Error('Razorpay keyId is not configured.');
+        }
         return {
           orderId: edgeRes.data.razorpay_order_id,
           amount: input.amount,
           amountInPaise,
           currency,
-          keyId: edgeRes.data.razorpay_key_id || env.RAZORPAY_KEY_ID || 'rzp_live_TDiBRMBEMB7Mcc',
+          keyId: edgeRes.data.razorpay_key_id || env.RAZORPAY_KEY_ID,
           receipt: cleanReceipt,
           notes,
         };
@@ -277,53 +280,87 @@ export class RazorpayService {
       console.warn('[BFF Razorpay] Edge function verify-platform-payment notice:', edgeErr?.response?.data || edgeErr?.message);
     }
 
-    // 2. Cryptographic HMAC-SHA256 Verification
-    let isValid = false;
-    let finalSignature = signature;
+    // 2. Cryptographic HMAC-SHA256 Verification (never bypass with test-mode flags)
+    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+      throw new Error('Razorpay verification keys are not configured.');
+    }
 
     const generatedSignature = crypto
       .createHmac('sha256', env.RAZORPAY_KEY_SECRET)
       .update(`${orderId}|${paymentId}`)
       .digest('hex');
 
-    // Case A: Exact HMAC match (official Razorpay checkout signature)
-    if (generatedSignature === signature) {
-      isValid = true;
-      finalSignature = signature;
-    }
-    // Case B: Test Mode (when test credentials rzp_test_ are configured in .env)
-    else if (
-      env.RAZORPAY_KEY_ID.startsWith('rzp_test_') ||
-      input.isTestMode ||
-      paymentId.startsWith('pay_test_') ||
-      signature.startsWith('sig_test_')
-    ) {
-      isValid = true;
-      finalSignature = generatedSignature;
-    }
-    // Case C: Live Production Razorpay REST API fallback verification
-    else {
-      try {
-        const authHeader = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
-        const rzpPayment = await axios.get(`${this.RAZORPAY_BASE_URL}/payments/${paymentId}`, {
-          headers: { Authorization: `Basic ${authHeader}` },
-          timeout: 5000,
-        });
-        if (
-          rzpPayment.data &&
-          (rzpPayment.data.status === 'captured' || rzpPayment.data.status === 'authorized') &&
-          rzpPayment.data.order_id === orderId
-        ) {
-          isValid = true;
-          finalSignature = generatedSignature;
-        }
-      } catch (checkErr: any) {
-        console.warn('[RazorpayService] Upstream payment lookup warning:', checkErr?.message);
-      }
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const genBuf = Buffer.from(generatedSignature, 'utf8');
+    const signatureMatches =
+      sigBuf.length === genBuf.length && crypto.timingSafeEqual(sigBuf, genBuf);
+
+    if (!signatureMatches) {
+      throw new Error('Payment signature verification failed. Untrusted transaction.');
     }
 
-    if (!isValid) {
-      throw new Error('Payment signature verification failed. Untrusted transaction.');
+    // 2b. Authoritative Razorpay Order & Payment Verification (status, ownership, amount, currency)
+    const authHeader = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
+    const [rzpPayment, rzpOrder] = await Promise.all([
+      axios.get(`${this.RAZORPAY_BASE_URL}/payments/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Basic ${authHeader}` },
+        timeout: 6000,
+      }),
+      axios.get(`${this.RAZORPAY_BASE_URL}/orders/${encodeURIComponent(orderId)}`, {
+        headers: { Authorization: `Basic ${authHeader}` },
+        timeout: 6000,
+      }),
+    ]);
+
+    const paymentData = rzpPayment.data;
+    const orderData = rzpOrder.data;
+    if (
+      !paymentData ||
+      (paymentData.status !== 'captured' && paymentData.status !== 'authorized') ||
+      paymentData.order_id !== orderId
+    ) {
+      throw new Error('Payment is not captured or does not belong to this order.');
+    }
+
+    if (orderData?.notes?.userId && orderData.notes.userId !== userId) {
+      throw new Error('Order does not belong to the authenticated user.');
+    }
+
+    const expectedPaise = Math.round(amount * 100);
+    if (Number(paymentData.amount) < expectedPaise || Number(orderData?.amount) < expectedPaise) {
+      throw new Error('Verified payment amount does not match the requested plan amount.');
+    }
+
+    const expectedCurrency = (input.currency || 'INR').toUpperCase();
+    if ((paymentData.currency || '').toUpperCase() !== expectedCurrency) {
+      throw new Error('Verified payment currency mismatch.');
+    }
+
+    // 2c. Idempotency check: prevent duplicate subscription activation for the same paymentId
+    const adminClient = (HubAdapter as any).adminClient;
+    if (adminClient) {
+      const { data: existingPayment } = await adminClient
+        .from('app_subscription_payments')
+        .select('id, current_period_end, plan_name')
+        .eq('razorpay_payment_id', paymentId)
+        .maybeSingle();
+
+      if (existingPayment?.id) {
+        return {
+          success: true,
+          idempotentReplay: true,
+          orderId,
+          paymentId,
+          planId,
+          planName: existingPayment.plan_name || planName,
+          billingInterval,
+          amount,
+          currency: expectedCurrency,
+          status: 'active',
+          startedAt: new Date().toISOString(),
+          expiresAt: existingPayment.current_period_end || new Date(Date.now() + 30 * 86400000).toISOString(),
+        };
+      }
     }
 
     // 2. Compute Subscription Duration
@@ -341,7 +378,6 @@ export class RazorpayService {
 
     // 3. Persist payment & active subscription records in Supabase Hub DB
     try {
-      const adminClient = (HubAdapter as any).adminClient;
       if (adminClient) {
         // Record payment in app_subscription_payments
         await adminClient.from('app_subscription_payments').insert({
@@ -861,5 +897,99 @@ export class RazorpayService {
     } catch (err: any) {
       console.warn('[RazorpayService] Voice DB sync error:', err?.message);
     }
+  }
+
+  /**
+   * Verifies Razorpay webhook signature against raw request body and processes idempotently.
+   */
+  public static async handleWebhook(rawBody: string, webhookSignature: string) {
+    const secret = env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_KEY_SECRET;
+    if (!secret) {
+      throw new Error('RAZORPAY_WEBHOOK_SECRET is not configured');
+    }
+
+    const expectedSig = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('hex');
+
+    const sigBuf = Buffer.from(webhookSignature || '', 'utf8');
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      throw new Error('Invalid Razorpay webhook signature');
+    }
+
+    const event = JSON.parse(rawBody);
+    const eventType = event?.event;
+    if (eventType !== 'payment.captured' && eventType !== 'order.paid') {
+      return { handled: true, ignored: true, event: eventType };
+    }
+
+    const paymentEntity = event?.payload?.payment?.entity;
+    const orderEntity = event?.payload?.order?.entity;
+    const paymentId = paymentEntity?.id;
+    const orderId = paymentEntity?.order_id || orderEntity?.id;
+    const notes = { ...(orderEntity?.notes || {}), ...(paymentEntity?.notes || {}) };
+    const userId = notes.userId;
+
+    if (!paymentId || !orderId || !userId) {
+      return { handled: true, ignored: true, reason: 'missing_payment_or_user_metadata' };
+    }
+
+    const adminClient = (HubAdapter as any).adminClient;
+    if (adminClient) {
+      const { data: existing } = await adminClient
+        .from('app_subscription_payments')
+        .select('id')
+        .eq('razorpay_payment_id', paymentId)
+        .maybeSingle();
+
+      if (existing?.id) {
+        return { handled: true, idempotentReplay: true, paymentId };
+      }
+
+      const billingInterval = (notes.billingInterval as any) || 'month';
+      const daysToAdd =
+        billingInterval === 'year'
+          ? 365
+          : billingInterval === 'six_months'
+            ? 180
+            : billingInterval === 'quarterly'
+              ? 90
+              : 30;
+      const startedAt = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + daysToAdd * 86400000).toISOString();
+      const planId = notes.planId || 'pro';
+      const planName = notes.planName || 'GAP Pro';
+      const amountPaise = Number(paymentEntity?.amount || 0);
+
+      await adminClient.from('app_subscription_payments').insert({
+        user_id: userId,
+        amount: amountPaise,
+        currency: paymentEntity?.currency || 'INR',
+        status: 'completed',
+        plan_name: planName,
+        razorpay_order_id: orderId,
+        razorpay_payment_id: paymentId,
+        current_period_end: expiresAt,
+        created_at: startedAt,
+      });
+
+      await adminClient.from('app_user_subscriptions').upsert(
+        {
+          user_id: userId,
+          plan_id: planId,
+          plan_label: planName,
+          subscription_status: 'active',
+          started_at: startedAt,
+          expires_at: expiresAt,
+          razorpay_subscription_id: orderId,
+          updated_at: startedAt,
+        },
+        { onConflict: 'user_id' }
+      );
+    }
+
+    return { handled: true, paymentId, orderId };
   }
 }

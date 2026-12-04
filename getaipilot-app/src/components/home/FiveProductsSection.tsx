@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   },
   productCard: {
     borderRadius: 16,
-    borderWidth: 1.2,
+    borderWidth: 0.1,
     paddingTop: 8,
     paddingBottom: 7,
     paddingHorizontal: 2,

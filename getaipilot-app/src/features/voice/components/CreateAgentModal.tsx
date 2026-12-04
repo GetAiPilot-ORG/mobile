@@ -379,7 +379,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                 {initialAgent ? "Edit Voice AI Agent" : "Voice AI Agent Studio"}
               </Text>
               <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
-                Full Configuration Parity • VoicePilot Engine
+                Full Configuration Parity Â· VoicePilot Engine
               </Text>
             </View>
           </View>
@@ -713,7 +713,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                           <View style={{ flex: 1 }}>
                             <Text style={[styles.voiceName, { color: colors.text }]}>{v.name}</Text>
                             <Text style={[styles.voiceSub, { color: colors.textSecondary }]}>
-                              {v.provider} • {v.gender}
+                              {v.provider} Â· {v.gender}
                             </Text>
                           </View>
                           {isSelected && <Ionicons name="checkmark-circle" size={18} color={colors.primary} />}

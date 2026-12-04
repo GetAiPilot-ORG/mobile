@@ -474,7 +474,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
               >
                 {isAutomationsFull
                   ? `Automations Limit Reached (${automationsCount}/${automationLimit})`
-                  : `Plan Quota: ${automationsCount}/${automationLimit} rule · ${repliesUsed}/${isUnlimitedReplies ? '8' : repliesLimit} monthly replies`}
+                  : `Plan Quota: ${automationsCount}/${automationLimit} rule Â· ${repliesUsed}/${isUnlimitedReplies ? '8' : repliesLimit} monthly replies`}
               </Text>
               <Text
                 style={[
@@ -648,7 +648,7 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
               </View>
 
               <Text style={styles.autodmAccountHandle}>
-                @{activeAutoDMAccount?.username || '--'} • {activeAutoDMAccount?.followers_count ?? 0} followers • {activeAutoDMAccount?.media_count ?? 0} posts
+                @{activeAutoDMAccount?.username || '--'} Â· {activeAutoDMAccount?.followers_count ?? 0} followers Â· {activeAutoDMAccount?.media_count ?? 0} posts
               </Text>
             </View>
 

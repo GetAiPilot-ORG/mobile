@@ -5,7 +5,10 @@ import { UpstreamSessionService } from '../services/upstream-session.service.js'
 
 function decryptToken(stored: string | null | undefined, key: string = env.TOKEN_ENCRYPTION_KEY || ''): string {
   if (!stored) return '';
-  if (!key || key.length !== 32 || !stored.includes(':')) return stored;
+  if (!stored.includes(':')) return stored;
+  if (!key || key.length !== 32) {
+    throw new Error('TOKEN_ENCRYPTION_KEY is missing or invalid; cannot decrypt token');
+  }
   try {
     const [ivHex, encHex] = stored.split(':');
     const iv = Buffer.from(ivHex, 'hex');
@@ -903,12 +906,29 @@ export class WhatsAppAdapter {
       }
     } catch (_) {}
 
+    // Verify template existence and approval status for this organization
+    const { data: tpl } = await this.supabase
+      .from('w_templates')
+      .select('id, status')
+      .eq('organization_id', orgId)
+      .eq('name', payload.template_name)
+      .maybeSingle();
+
+    if (!tpl || String(tpl.status || '').toUpperCase() !== 'APPROVED') {
+      throw {
+        statusCode: 400,
+        code: 'TEMPLATE_NOT_APPROVED',
+        message: 'Selected WhatsApp template does not exist or is not approved.',
+      };
+    }
+
     let recipientCount = 0;
     try {
       let countQuery = this.supabase
         .from('w_contacts')
         .select('*', { count: 'exact', head: true })
-        .eq('organization_id', orgId);
+        .eq('organization_id', orgId)
+        .neq('opted_out', true);
 
       if (payload.audience_tag) {
         countQuery = countQuery.contains('tags', [payload.audience_tag]);
@@ -919,6 +939,29 @@ export class WhatsAppAdapter {
         recipientCount = count;
       }
     } catch (_) {}
+
+    if (recipientCount <= 0) {
+      throw {
+        statusCode: 400,
+        code: 'NO_ELIGIBLE_RECIPIENTS',
+        message: 'No eligible recipients found for this broadcast audience.',
+      };
+    }
+
+    const estimatedCostPaise = recipientCount * 80;
+    const { data: orgRow } = await this.supabase
+      .from('w_organizations')
+      .select('credits_balance')
+      .eq('id', orgId)
+      .maybeSingle();
+
+    if (orgRow && typeof orgRow.credits_balance === 'number' && orgRow.credits_balance * 100 < estimatedCostPaise) {
+      throw {
+        statusCode: 402,
+        code: 'INSUFFICIENT_CREDITS',
+        message: 'Insufficient WhatsApp credits for this broadcast.',
+      };
+    }
 
     const newBroadcast: WhatsAppBroadcast = {
       id: `bc_${Date.now()}`,

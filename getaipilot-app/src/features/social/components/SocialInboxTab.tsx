@@ -645,7 +645,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     </Text>
                     {conv.accountName && (
                       <Text style={styles.convAccountTag} numberOfLines={1}>
-                        � via {conv.accountName}
+                        · via {conv.accountName}
                       </Text>
                     )}
                   </View>
@@ -770,7 +770,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 >
                   {selectedConversation?.authorHandle ||
                     (selectedConversation?.platform === 'instagram' ? '@instagram' : '@facebook')}
-                  {selectedConversation?.accountName ? ` � via ${selectedConversation.accountName}` : ''}
+                  {selectedConversation?.accountName ? ` · via ${selectedConversation.accountName}` : ''}
                 </Text>
               </View>
             </View>
@@ -817,7 +817,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 }
               />
               <Text style={styles.threadMetaText}>
-                Encrypted social thread �{' '}
+                Encrypted social thread ·{' '}
                 {selectedConversation?.platform === 'instagram' ? 'Instagram Direct' : 'Facebook Messenger'}
               </Text>
             </View>

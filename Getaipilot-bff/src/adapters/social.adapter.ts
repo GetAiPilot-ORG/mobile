@@ -47,7 +47,7 @@ function createInternalBffToken(payload: { user_id: string; email?: string; orga
 
 export class SocialAdapter {
   private static baseUrl = env.SOCIAL_SERVICE_URL || 'https://api.getaipilot.in';
-  private static secret = env.JWT_SECRET || 'getaipilot-super-secure-mobile-bff-jwt-secret-2026';
+  private static secret = env.JWT_SECRET;
   private static hubAdmin: SupabaseClient = createClient(
     env.SUPABASE_URL,
     env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY,

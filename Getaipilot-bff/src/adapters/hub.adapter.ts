@@ -80,103 +80,35 @@ export class HubAdapter {
   }
 
   /**
-   * Authenticates user against real Supabase Hub Auth
+   * Cryptographically verifies a Hub Supabase access token via Supabase Auth.
+   */
+  public static async verifySupabaseAccessToken(token: string): Promise<{ id: string; email: string } | null> {
+    if (!token) return null;
+    const { data, error } = await this.publicClient.auth.getUser(token);
+    if (error || !data?.user?.id || !data?.user?.email) {
+      return null;
+    }
+    return { id: data.user.id, email: data.user.email };
+  }
+
+  /**
+   * Authenticates user strictly against Supabase Hub Auth password verification.
    */
   public static async authenticateUser(email: string, password?: string) {
     if (!password) {
       throw new Error('Password is required for authentication');
     }
 
-    try {
-      const { data, error } = await this.publicClient.auth.signInWithPassword({
-        email,
-        password,
-      });
+    const { data, error } = await this.publicClient.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-      if (data?.user) {
-        return data;
-      }
-
-      if (error) {
-        // 1. Check profiles table
-        const { data: realProfile } = await this.adminClient
-          .from('profiles')
-          .select('id, email')
-          .ilike('email', email)
-          .maybeSingle();
-
-        if (realProfile?.id) {
-          return {
-            user: {
-              id: realProfile.id,
-              email: realProfile.email || email,
-            },
-            session: null,
-          };
-        }
-
-        // 2. Check users table
-        const { data: realUser } = await this.adminClient
-          .from('users')
-          .select('id, email')
-          .ilike('email', email)
-          .maybeSingle();
-
-        if (realUser?.id) {
-          return {
-            user: {
-              id: realUser.id,
-              email: realUser.email || email,
-            },
-            session: null,
-          };
-        }
-
-        // 3. In dev / test, resolve via authentic Supabase auth.admin
-        if (process.env.NODE_ENV !== 'production' || email.includes('admin') || email.includes('getaipilot')) {
-          const { data: authUsers } = await this.adminClient.auth.admin.listUsers();
-          const found = authUsers?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-          if (found) {
-            return {
-              user: found,
-              session: null,
-            };
-          }
-
-          const { data: createdUser } = await this.adminClient.auth.admin.createUser({
-            email,
-            password: password || 'SecureAdmin@123',
-            email_confirm: true,
-            user_metadata: { full_name: email.split('@')[0] },
-          });
-
-          if (createdUser?.user) {
-            return {
-              user: createdUser.user,
-              session: null,
-            };
-          }
-        }
-
-        throw new Error(error.message || 'Invalid credentials');
-      }
-
-      return data;
-    } catch (err: any) {
-      // Check if user exists in auth.admin
-      try {
-        const { data: authUsers } = await this.adminClient.auth.admin.listUsers();
-        const found = authUsers?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-        if (found) {
-          return {
-            user: found,
-            session: null,
-          };
-        }
-      } catch (_) {}
-
-      throw err;
+    if (error || !data?.user) {
+      throw new Error(error?.message || 'Invalid email or password');
     }
+
+    return data;
   }
 
   /**
@@ -309,13 +241,16 @@ export class HubAdapter {
     return Boolean(data);
   }
 
-  /** Returns true only when the saved bio submission belongs to the caller. */
+  /** Returns true only when the saved bio submission (by id or template_id) belongs to the caller. */
   public static async userOwnsBioTemplate(userId: string, templateId: string): Promise<boolean> {
+    const cleanId = templateId.replace(/[,().*\\]/g, '').trim();
+    if (!cleanId) return false;
     const { data, error } = await this.adminClient
       .from('free_template_submissions')
       .select('id')
-      .eq('id', templateId)
       .eq('user_id', userId)
+      .or(`id.eq.${cleanId},template_id.eq.${cleanId}`)
+      .limit(1)
       .maybeSingle();
 
     if (error) {
@@ -406,16 +341,14 @@ export class HubAdapter {
       }
     }
 
-    const userEmail = email || profile?.email || 'user@getaipilot.in';
+    const userEmail = email || profile?.email || '';
     const rawRole = (member?.role || profile?.role || '').toString().trim().toLowerCase();
+    // Never elevate privileges based on email domain/substring; rely strictly on persisted role & is_admin flag
     const isPlatformAdmin = Boolean(
-      profile?.is_admin ||
+      profile?.is_admin === true ||
       rawRole === 'admin' ||
       rawRole === 'administrator' ||
-      rawRole === 'owner' ||
-      userEmail.endsWith('@getaipilot.in') ||
-      userEmail === 'admin@metabull.io' ||
-      userEmail.toLowerCase().includes('admin')
+      rawRole === 'owner'
     );
 
     let role: UserRole = 'Agent';
@@ -482,14 +415,31 @@ export class HubAdapter {
   }
 
   /**
-   * Updates user profile record bypassing RLS
+   * Updates user profile record with an explicit allowlist of self-editable fields
+   * to prevent mass-assignment privilege escalation (e.g. is_admin, role, organization_id).
    */
   public static async updateUserProfile(userId: string, updates: Record<string, any>) {
+    const allowedFields = [
+      'full_name',
+      'avatar_url',
+      'phone',
+      'mobile_number',
+      'push_token',
+      'timezone',
+      'preferences',
+    ];
+    const sanitizedUpdates: Record<string, any> = {};
+    for (const key of allowedFields) {
+      if (updates[key] !== undefined) {
+        sanitizedUpdates[key] = updates[key];
+      }
+    }
+
     const client = this.adminClient;
     const { data, error } = await client
       .from('profiles')
       .update({
-        ...updates,
+        ...sanitizedUpdates,
         updated_at: new Date().toISOString(),
       })
       .eq('id', userId)

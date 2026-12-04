@@ -15,8 +15,11 @@ import { telegramRoutes } from './routes/telegram.routes.js';
 import { voiceRoutes } from './routes/voice.routes.js';
 import { paymentRoutes } from './routes/payment.routes.js';
 import { teamRoutes } from './routes/team.routes.js';
+import { toolsRoutes } from './routes/tools.routes.js';
 import { webviewRoutes } from './routes/webview.routes.js';
 import { whatsappRoutes } from './routes/whatsapp.routes.js';
+import { HubAdapter } from './adapters/hub.adapter.js';
+import { SessionSecurityService } from './services/session-security.service.js';
 import { WebSocketService } from './services/websocket.service.js';
 import { NotificationService } from './services/notification.service.js';
 import { JWTPayload } from './types/index.js';
@@ -47,15 +50,34 @@ async function main() {
     console.warn('⚠️ WARNING: Hub and CRM are configured with the SAME Supabase project reference!');
   }
 
-  // CORS Configuration
+  // CORS Configuration: explicit trusted origins in production
+  const allowedOrigins = env.ALLOWED_CORS_ORIGINS.split(',')
+    .map((o) => o.trim().toLowerCase())
+    .filter(Boolean);
   await app.register(cors, {
-    origin: true,
+    origin: env.NODE_ENV === 'production'
+      ? (origin, cb) => {
+          if (!origin) return cb(null, true); // Native mobile clients omit Origin
+          if (allowedOrigins.includes(origin.toLowerCase())) {
+            return cb(null, true);
+          }
+          return cb(new Error('Origin not allowed by CORS'), false);
+        }
+      : true,
     credentials: true,
   });
 
-  // JWT Configuration
+  // JWT Configuration with issuer & audience enforcement
   await app.register(jwt, {
     secret: env.JWT_SECRET,
+    sign: {
+      iss: env.JWT_ISSUER,
+      aud: env.JWT_AUDIENCE,
+    },
+    verify: {
+      allowedIss: env.JWT_ISSUER,
+      allowedAud: env.JWT_AUDIENCE,
+    },
   });
 
   // WebSocket Plugin
@@ -70,7 +92,7 @@ async function main() {
 
   // WebSocket Realtime Gateway Route
   await app.register(async function (fastify) {
-    fastify.get('/mobile/v1/realtime', { websocket: true }, (socket: any, req) => {
+    fastify.get('/mobile/v1/realtime', { websocket: true }, async (socket: any, req) => {
       const ws = socket?.socket || socket;
       const token = (req.query as { token?: string }).token;
       if (!token) {
@@ -80,6 +102,21 @@ async function main() {
 
       try {
         const decoded = fastify.jwt.verify<JWTPayload>(token);
+        if (decoded.token_type && decoded.token_type !== 'access') {
+          ws.close(1008, 'Invalid token type');
+          return;
+        }
+        if (SessionSecurityService.isSessionRevoked(decoded.session_id)) {
+          ws.close(1008, 'Session revoked');
+          return;
+        }
+        if (decoded.device_session) {
+          const active = await HubAdapter.isDeviceSessionActive(decoded.user_id, decoded.session_id);
+          if (!active) {
+            ws.close(1008, 'Session revoked');
+            return;
+          }
+        }
         WebSocketService.registerConnection(decoded.organization_id, ws);
         ws.send(
           JSON.stringify({
@@ -106,17 +143,19 @@ async function main() {
   await app.register(billingRoutes, { prefix: '/mobile/v1' });
   await app.register(paymentRoutes, { prefix: '/mobile/v1' });
   await app.register(teamRoutes, { prefix: '/mobile/v1' });
+  await app.register(toolsRoutes, { prefix: '/mobile/v1' });
   await app.register(webviewRoutes, { prefix: '/mobile/v1' });
   await app.register(redirectRoutes);
 
-  // Error Handler
+  // Error Handler (sanitize 5xx messages in production)
   app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);
     const statusCode = error.statusCode || 500;
+    const isProd5xx = env.NODE_ENV === 'production' && statusCode >= 500;
     reply.status(statusCode).send({
       statusCode,
-      error: error.name || 'InternalServerError',
-      message: error.message || 'An unexpected error occurred',
+      error: isProd5xx ? 'InternalServerError' : (error.name || 'InternalServerError'),
+      message: isProd5xx ? 'An unexpected error occurred' : (error.message || 'An unexpected error occurred'),
     });
   });
 

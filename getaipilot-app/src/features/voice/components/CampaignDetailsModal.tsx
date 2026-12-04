@@ -100,7 +100,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
               {campaign.name}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {campaign.category || "Outreach"} • Created on{" "}
+              {campaign.category || "Outreach"} Â· Created on{" "}
               {campaign.created_at
                 ? new Date(campaign.created_at).toLocaleDateString()
                 : "Recent"}
@@ -389,7 +389,7 @@ export const CampaignDetailsModal: React.FC<CampaignDetailsModalProps> = ({
                         {rc.customerNumber}
                       </Text>
                       <Text style={styles.recentCallMeta}>
-                        {rc.time || "Recent"} • Duration: {rc.duration || "0s"}
+                        {rc.time || "Recent"} Â· Duration: {rc.duration || "0s"}
                       </Text>
                     </View>
                     <Ionicons

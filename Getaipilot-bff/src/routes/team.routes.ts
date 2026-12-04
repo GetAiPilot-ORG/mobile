@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { authenticateToken } from "../middleware/auth.middleware.js";
+import { authenticateToken, requirePermission } from "../middleware/auth.middleware.js";
 import { CRMRepository } from "../services/crm/crm.repository.js";
 import { WebSocketService } from "../services/websocket.service.js";
 import { JWTPayload } from "../types/index.js";
@@ -14,7 +14,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -30,8 +30,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    "/team/members/:id",
-    { preHandler: [authenticateToken] },
+    "/team/members/:id", { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -52,8 +51,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/team/members",
-    { preHandler: [authenticateToken] },
+    "/team/members", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -72,9 +70,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
   );
 
-  fastify.patch(
-    "/team/members/:id",
-    { preHandler: [authenticateToken] },
+  fastify.patch("/team/members/:id", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -94,9 +90,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
   );
 
-  fastify.delete(
-    "/team/members/:id",
-    { preHandler: [authenticateToken] },
+  fastify.delete("/team/members/:id", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -116,7 +110,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/attendance",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { member_id, date_from, date_to, status, limit } =
@@ -141,7 +135,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.post(
     "/team/attendance",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -161,7 +155,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.patch(
     "/team/attendance/:id",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -183,7 +177,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.delete(
     "/team/attendance/:id",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -203,7 +197,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/leave",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { member_id, status, leave_type, limit } = request.query as any;
@@ -226,7 +220,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.post(
     "/team/leave",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -246,7 +240,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.patch(
     "/team/leave/:id",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -268,7 +262,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.delete(
     "/team/leave/:id",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -288,7 +282,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/presence",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { member_id, limit } = request.query as any;
@@ -311,7 +305,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/birthdays",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -330,7 +324,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/holidays",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -349,7 +343,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/wfh",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -374,7 +368,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/team/activity",
-    { preHandler: [authenticateToken] },
+    { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {

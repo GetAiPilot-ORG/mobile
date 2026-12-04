@@ -108,7 +108,7 @@ export class CRMService {
 
   public static async createContact(user: JWTPayload, data: Partial<CRMContact>): Promise<CRMContact> {
     const ctx = await CRMRepository.resolveCrmContext(user);
-    const targetOrgId = data.org_id || ctx.crmOrgId;
+    const targetOrgId = ctx.crmOrgId;
     return await CRMRepository.createContact(targetOrgId, data);
   }
 

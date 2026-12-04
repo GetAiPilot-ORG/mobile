@@ -297,7 +297,7 @@ export const SocialPlansScreen: React.FC = () => {
                 </Text>
                 <Text style={[styles.activeCardSub, { color: isDark ? '#ACA6BB' : '#696575' }]}>
                   {subscription?.current_period_end
-                    ? `Renews ${new Date(subscription.current_period_end).toLocaleDateString()} · ${subscription.billing_interval?.toUpperCase() || 'QUARTERLY'}`
+                    ? `Renews ${new Date(subscription.current_period_end).toLocaleDateString()} Â· ${subscription.billing_interval?.toUpperCase() || 'QUARTERLY'}`
                     : 'Standard Free Workspace Quotas'}
                 </Text>
               </View>

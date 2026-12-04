@@ -22,6 +22,9 @@ const ALLOWED_REDIRECT_DOMAINS = [
 function isSafeUrl(targetUrl: string): boolean {
   try {
     const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'https:') {
+      return false;
+    }
     return ALLOWED_REDIRECT_DOMAINS.some(
       (domain) => parsed.hostname === domain || parsed.hostname.endsWith(`.${domain}`)
     );
