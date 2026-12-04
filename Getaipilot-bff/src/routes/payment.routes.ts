@@ -4,6 +4,19 @@ import { authenticateToken } from '../middleware/auth.middleware.js';
 import { RazorpayService } from '../services/razorpay.service.js';
 import { JWTPayload } from '../types/index.js';
 
+function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeJsonForScript(value: unknown): string {
+  return JSON.stringify(value ?? '').replace(/</g, '\\u003c');
+}
+
 const createOrderSchema = z.object({
   amount: z
     .number({ required_error: 'Amount is required', invalid_type_error: 'Amount must be a number' })
@@ -182,7 +195,6 @@ export async function paymentRoutes(fastify: FastifyInstance) {
         amount: data.amount,
         currency: data.currency,
         product: data.product,
-        isTestMode: data.isTestMode,
       });
 
       return reply.send({
@@ -303,16 +315,30 @@ export async function paymentRoutes(fastify: FastifyInstance) {
     const q = request.query as Record<string, string>;
     const orderId = q.orderId || '';
     const keyId = q.keyId || RazorpayService.getConfig().keyId;
-    const amount = q.amount || '899';
-    const amountInPaise = Math.round(Number(amount) * 100);
+    const rawAmount = Number(q.amount);
+    const safeAmountNum = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 899;
+    const amount = String(safeAmountNum);
+    const amountInPaise = Math.round(safeAmountNum * 100);
     const planName = q.planName || 'SocialPilot Plan';
     const planId = q.planId || 'pro';
-    const billingInterval = q.billingInterval || 'month';
-    const userId = q.userId || 'subscriber-app-user';
+    const billingInterval = (['month', 'quarterly', 'six_months', 'year'].includes(q.billingInterval || '')
+      ? q.billingInterval
+      : 'month');
+    const userId = q.userId || '';
     const product = q.product || 'social';
     const email = q.email || '';
     const name = q.name || 'Subscriber';
     const phone = q.phone || '';
+    const checkoutToken = fastify.jwt.sign(
+      {
+        purpose: 'razorpay_web_checkout',
+        orderId,
+        userId,
+        planId,
+        amount: safeAmountNum,
+      },
+      { expiresIn: '30m' }
+    );
 
     const html = `<!DOCTYPE html>
 <html lang="en">
@@ -383,11 +409,11 @@ export async function paymentRoutes(fastify: FastifyInstance) {
 <body>
   <div class="card">
     <div class="logo-badge">RAZORPAY SECURE CHECKOUT</div>
-    <h2>${planName}</h2>
+    <h2>${escapeHtml(planName)}</h2>
     <p>Upgrade workspace quotas and multi-channel automation</p>
     <div class="amount-box">
       <div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px;">PAYABLE AMOUNT</div>
-      <div class="amount">₹${amount}</div>
+      <div class="amount">₹${escapeHtml(amount)}</div>
     </div>
     <button id="rzp-button" class="btn" onclick="openRazorpay()">Proceed with Razorpay</button>
     <div id="status" class="status">Click button above if checkout popup does not appear automatically</div>
@@ -395,16 +421,16 @@ export async function paymentRoutes(fastify: FastifyInstance) {
 
   <script>
     var options = {
-      "key": "${keyId}",
-      "amount": "${amountInPaise}",
+      "key": ${safeJsonForScript(keyId)},
+      "amount": ${safeJsonForScript(String(amountInPaise))},
       "currency": "INR",
       "name": "GetAiPilot Ecosystem",
-      "description": "${planName}",
-      "order_id": "${orderId}",
+      "description": ${safeJsonForScript(planName)},
+      "order_id": ${safeJsonForScript(orderId)},
       "prefill": {
-        "name": "${name}",
-        "email": "${email}",
-        "contact": "${phone}"
+        "name": ${safeJsonForScript(name)},
+        "email": ${safeJsonForScript(email)},
+        "contact": ${safeJsonForScript(phone)}
       },
       "theme": {
         "color": "#ec4899"
@@ -415,25 +441,27 @@ export async function paymentRoutes(fastify: FastifyInstance) {
 
         fetch('/mobile/v1/payments/razorpay/verify-web-checkout', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Checkout-Token': ${safeJsonForScript(checkoutToken)}
+          },
           body: JSON.stringify({
             orderId: response.razorpay_order_id,
             paymentId: response.razorpay_payment_id,
             signature: response.razorpay_signature,
-            planId: "${planId}",
-            planName: "${planName}",
-            billingInterval: "${billingInterval}",
-            amount: Number("${amount}"),
+            planId: ${safeJsonForScript(planId)},
+            planName: ${safeJsonForScript(planName)},
+            billingInterval: ${safeJsonForScript(billingInterval)},
+            amount: ${Number(safeAmountNum)},
             currency: "INR",
-            product: "${product}",
-            userId: "${userId}",
-            email: "${email}",
-            isTestMode: ${RazorpayService.getConfig().isTestMode ? 'true' : 'false'}
+            product: ${safeJsonForScript(product)},
+            userId: ${safeJsonForScript(userId)},
+            email: ${safeJsonForScript(email)}
           })
         }).then(function() {
-          window.location.href = '/mobile/v1/payments/razorpay/payment-success?payment_id=' + encodeURIComponent(response.razorpay_payment_id) + '&order_id=' + encodeURIComponent(response.razorpay_order_id) + '&planName=' + encodeURIComponent("${planName}");
+          window.location.href = '/mobile/v1/payments/razorpay/payment-success?payment_id=' + encodeURIComponent(response.razorpay_payment_id) + '&order_id=' + encodeURIComponent(response.razorpay_order_id) + '&planName=' + encodeURIComponent(${safeJsonForScript(planName)});
         }).catch(function() {
-          window.location.href = '/mobile/v1/payments/razorpay/payment-success?payment_id=' + encodeURIComponent(response.razorpay_payment_id) + '&order_id=' + encodeURIComponent(response.razorpay_order_id) + '&planName=' + encodeURIComponent("${planName}");
+          window.location.href = '/mobile/v1/payments/razorpay/payment-success?payment_id=' + encodeURIComponent(response.razorpay_payment_id) + '&order_id=' + encodeURIComponent(response.razorpay_order_id) + '&planName=' + encodeURIComponent(${safeJsonForScript(planName)});
         });
       },
       "modal": {
@@ -477,12 +505,50 @@ export async function paymentRoutes(fastify: FastifyInstance) {
 
     const data = parseResult.data;
     const body = request.body as any;
-    const userId = body.userId || 'subscriber-app-user';
+
+    let verifiedUserId: string | undefined;
+    let verifiedEmail: string | undefined;
+
+    const authHeader = request.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        await authenticateToken(request, reply);
+        if (reply.sent) return;
+        const authUser = request.user as JWTPayload;
+        verifiedUserId = authUser?.user_id;
+        verifiedEmail = authUser?.email;
+      } catch {
+        return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid authorization token' });
+      }
+    } else {
+      const rawCheckoutToken = request.headers['x-checkout-token'];
+      const checkoutToken = Array.isArray(rawCheckoutToken) ? rawCheckoutToken[0] : rawCheckoutToken;
+      if (!checkoutToken) {
+        return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Authentication or valid checkout token is required' });
+      }
+      try {
+        const decoded = fastify.jwt.verify<{
+          purpose?: string;
+          orderId?: string;
+          userId?: string;
+        }>(checkoutToken);
+        if (decoded.purpose !== 'razorpay_web_checkout' || !decoded.userId || (decoded.orderId && decoded.orderId !== data.orderId)) {
+          return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid checkout token' });
+        }
+        verifiedUserId = decoded.userId;
+      } catch {
+        return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid or expired checkout token' });
+      }
+    }
+
+    if (!verifiedUserId) {
+      return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Unable to determine authenticated user' });
+    }
 
     try {
       const verification = await RazorpayService.verifyPayment({
-        userId,
-        userEmail: body.email || '',
+        userId: verifiedUserId,
+        userEmail: verifiedEmail || (typeof body.email === 'string' ? body.email : ''),
         orderId: data.orderId,
         paymentId: data.paymentId,
         signature: data.signature,
@@ -492,7 +558,6 @@ export async function paymentRoutes(fastify: FastifyInstance) {
         amount: data.amount,
         currency: data.currency,
         product: data.product,
-        isTestMode: data.isTestMode ?? RazorpayService.getConfig().isTestMode,
       });
 
       return reply.send({
@@ -531,7 +596,7 @@ export async function paymentRoutes(fastify: FastifyInstance) {
     <div class="icon">✓</div>
     <h2 style="margin:0 0 8px;">Payment Verified!</h2>
     <p style="color:#94a3b8; font-size:13px; margin:0 0 16px;">Your workspace upgrade is now active.</p>
-    <div style="font-size:11px; color:#64748b; word-break:break-all;">Payment ID: ${paymentId}<br>Order ID: ${orderId}</div>
+    <div style="font-size:11px; color:#64748b; word-break:break-all;">Payment ID: ${escapeHtml(paymentId)}<br>Order ID: ${escapeHtml(orderId)}</div>
     <a href="getaipilot://" style="display:inline-block; margin-top:24px; font-size:14px; color:#ffffff; background:#ec4899; padding:12px 24px; border-radius:12px; text-decoration:none; font-weight:800; box-shadow:0 4px 14px rgba(236,72,153,0.4);">Return to GetAiPilot App</a>
   </div>
 </body>

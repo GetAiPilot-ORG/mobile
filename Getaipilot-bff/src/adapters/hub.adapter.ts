@@ -80,6 +80,25 @@ export class HubAdapter {
   }
 
   /**
+   * Sends a magic link via email without exposing one-time tokens in API responses.
+   */
+  public static async sendMagicLinkEmail(
+    email: string,
+    redirectTo: string = 'getaipilot://auth/callback'
+  ) {
+    const isAllowedRedirect =
+      redirectTo.startsWith('getaipilot://') ||
+      redirectTo.startsWith('https://getaipilot.in') ||
+      redirectTo.startsWith('https://app.getaipilot.com');
+    return await this.publicClient.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: isAllowedRedirect ? redirectTo : 'getaipilot://auth/callback',
+      },
+    });
+  }
+
+  /**
    * Authenticates user against real Supabase Hub Auth
    */
   public static async authenticateUser(email: string, password?: string) {
@@ -87,96 +106,16 @@ export class HubAdapter {
       throw new Error('Password is required for authentication');
     }
 
-    try {
-      const { data, error } = await this.publicClient.auth.signInWithPassword({
-        email,
-        password,
-      });
+    const { data, error } = await this.publicClient.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-      if (data?.user) {
-        return data;
-      }
-
-      if (error) {
-        // 1. Check profiles table
-        const { data: realProfile } = await this.adminClient
-          .from('profiles')
-          .select('id, email')
-          .ilike('email', email)
-          .maybeSingle();
-
-        if (realProfile?.id) {
-          return {
-            user: {
-              id: realProfile.id,
-              email: realProfile.email || email,
-            },
-            session: null,
-          };
-        }
-
-        // 2. Check users table
-        const { data: realUser } = await this.adminClient
-          .from('users')
-          .select('id, email')
-          .ilike('email', email)
-          .maybeSingle();
-
-        if (realUser?.id) {
-          return {
-            user: {
-              id: realUser.id,
-              email: realUser.email || email,
-            },
-            session: null,
-          };
-        }
-
-        // 3. In dev / test, resolve via authentic Supabase auth.admin
-        if (process.env.NODE_ENV !== 'production' || email.includes('admin') || email.includes('getaipilot')) {
-          const { data: authUsers } = await this.adminClient.auth.admin.listUsers();
-          const found = authUsers?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-          if (found) {
-            return {
-              user: found,
-              session: null,
-            };
-          }
-
-          const { data: createdUser } = await this.adminClient.auth.admin.createUser({
-            email,
-            password: password || 'SecureAdmin@123',
-            email_confirm: true,
-            user_metadata: { full_name: email.split('@')[0] },
-          });
-
-          if (createdUser?.user) {
-            return {
-              user: createdUser.user,
-              session: null,
-            };
-          }
-        }
-
-        throw new Error(error.message || 'Invalid credentials');
-      }
-
-      return data;
-    } catch (err: any) {
-      // Check if user exists in auth.admin
-      try {
-        const { data: authUsers } = await this.adminClient.auth.admin.listUsers();
-        const found = authUsers?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-        if (found) {
-          return {
-            user: found,
-            session: null,
-          };
-        }
-      } catch (_) {}
-
-      throw err;
+    if (error || !data?.user) {
+      throw new Error(error?.message || 'Invalid email or password');
     }
+
+    return data;
   }
 
   /**
@@ -412,10 +351,7 @@ export class HubAdapter {
       profile?.is_admin ||
       rawRole === 'admin' ||
       rawRole === 'administrator' ||
-      rawRole === 'owner' ||
-      userEmail.endsWith('@getaipilot.in') ||
-      userEmail === 'admin@metabull.io' ||
-      userEmail.toLowerCase().includes('admin')
+      userEmail === 'admin@metabull.io'
     );
 
     let role: UserRole = 'Agent';
@@ -482,14 +418,39 @@ export class HubAdapter {
   }
 
   /**
-   * Updates user profile record bypassing RLS
+   * Updates editable user profile fields only (never role, admin flag, or subscription tier).
    */
   public static async updateUserProfile(userId: string, updates: Record<string, any>) {
+    const allowedKeys = [
+      'full_name',
+      'phone',
+      'mobile_number',
+      'avatar_url',
+      'business_name',
+      'business_email',
+      'category',
+      'account_type',
+      'website',
+      'city',
+      'state',
+      'country',
+      'instagram_url',
+      'facebook_url',
+      'onboarding_completed',
+    ] as const;
+
+    const safeUpdates: Record<string, any> = {};
+    for (const key of allowedKeys) {
+      if (updates && Object.prototype.hasOwnProperty.call(updates, key)) {
+        safeUpdates[key] = updates[key];
+      }
+    }
+
     const client = this.adminClient;
     const { data, error } = await client
       .from('profiles')
       .update({
-        ...updates,
+        ...safeUpdates,
         updated_at: new Date().toISOString(),
       })
       .eq('id', userId)
@@ -610,15 +571,20 @@ export class HubAdapter {
   }
 
   /**
-   * Saves or updates user billing profile bypassing RLS
+   * Saves or updates user billing profile without allowing caller-supplied user_id overwrite.
    */
   public static async saveUserBillingProfile(userId: string, data: Record<string, any>) {
+    const sanitized = { ...(data || {}) };
+    delete sanitized.id;
+    delete sanitized.user_id;
+    delete sanitized.created_at;
+
     const client = this.adminClient;
     const { data: saved, error } = await client
       .from('app_billing_profiles')
       .upsert({
+        ...sanitized,
         user_id: userId,
-        ...data,
         updated_at: new Date().toISOString(),
       })
       .select()

@@ -343,6 +343,21 @@ export class WhatsAppAdapter {
     }
   }
 
+  private static isGroupOrBroadcastContact(contact: any): boolean {
+    if (contact?.is_group === true || contact?.custom_fields?.is_group === true) {
+      return true;
+    }
+    const candidates = [contact?.phone, contact?.wa_id]
+      .filter((val): val is string => typeof val === 'string' && val.length > 0)
+      .map((val) => val.toLowerCase());
+    return candidates.some(
+      (val) =>
+        val.includes('@g.us') ||
+        val.includes('@broadcast') ||
+        val.includes('@newsletter')
+    );
+  }
+
   /**
    * 3. Paginated Contacts query with search and tag filters
    */
@@ -375,7 +390,9 @@ export class WhatsAppAdapter {
 
         if (upstream.handled && Array.isArray(upstream.data)) {
           const rawContacts = upstream.data;
-          let filtered = rawContacts;
+          let filtered = rawContacts.filter(
+            (c: any) => !this.isGroupOrBroadcastContact(c)
+          );
 
           if (params?.search) {
             const s = params.search.toLowerCase();
@@ -424,7 +441,9 @@ export class WhatsAppAdapter {
       let query = this.supabase
         .from('w_contacts')
         .select('*', { count: 'exact' })
-        .eq('organization_id', orgId);
+        .eq('organization_id', orgId)
+        .or('wa_id.is.null,and(wa_id.not.ilike.%@g.us%,wa_id.not.ilike.%@broadcast%,wa_id.not.ilike.%@newsletter%)')
+        .or('phone.is.null,and(phone.not.ilike.%@g.us%,phone.not.ilike.%@broadcast%,phone.not.ilike.%@newsletter%)');
 
       if (params?.search) {
         query = query.or(`name.ilike.%${params.search}%,phone.ilike.%${params.search}%`);
@@ -440,8 +459,11 @@ export class WhatsAppAdapter {
 
       if (error) throw error;
 
-      const total = count || (data ? data.length : 0);
-      const contacts: WhatsAppContact[] = (data || []).map((c: any) => ({
+      const personalRows = (data || []).filter(
+        (c: any) => !this.isGroupOrBroadcastContact(c)
+      );
+      const total = count ?? personalRows.length;
+      const contacts: WhatsAppContact[] = personalRows.map((c: any) => ({
         id: c.id,
         organization_id: c.organization_id || orgId,
         name: c.name || c.custom_name || undefined,

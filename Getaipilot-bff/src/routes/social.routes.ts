@@ -290,22 +290,14 @@ export async function socialRoutes(fastify: FastifyInstance) {
     return reply.send(plans);
   });
 
-  // Helper to extract optional caller credentials
-  const extractDynamicAuth = (req: any) => {
+  // Helper to extract verified caller credentials when present
+  const extractDynamicAuth = async (req: any) => {
     const customKey = (req.headers['apikey'] || req.headers['x-supabase-anon-key'] || req.headers['x-anon-key']) as string | undefined;
     let user: JWTPayload | undefined = req.user as JWTPayload | undefined;
     if (!user && req.headers?.authorization) {
       try {
-        const parts = req.headers.authorization.split(' ');
-        if (parts.length === 2 && parts[0] === 'Bearer') {
-          const decoded = (fastify as any).jwt?.decode(parts[1]) as JWTPayload | null;
-          if (decoded && (decoded.user_id || (decoded as any).sub)) {
-            user = {
-              ...decoded,
-              user_id: decoded.user_id || (decoded as any).sub,
-            };
-          }
-        }
+        await req.jwtVerify();
+        user = req.user as JWTPayload | undefined;
       } catch {}
     }
     return { user, customKey };
@@ -313,14 +305,14 @@ export async function socialRoutes(fastify: FastifyInstance) {
 
   // 7. System Settings & Product Health
   fastify.get('/social/system/settings', async (request, reply) => {
-    const { user, customKey } = extractDynamicAuth(request);
+    const { user, customKey } = await extractDynamicAuth(request);
     const settings = await SocialAdapter.getSystemSettings(user, customKey);
     return reply.send(settings);
   });
 
   fastify.get('/social/system/product', async (request, reply) => {
     const query = request.query as { product_key?: string };
-    const { user, customKey } = extractDynamicAuth(request);
+    const { user, customKey } = await extractDynamicAuth(request);
     const product = await SocialAdapter.getSystemProductStatus(query.product_key || 'social_pilot', user, customKey);
     return reply.send(product);
   });

@@ -1103,7 +1103,8 @@ export const inboxApi = {
         .eq('organization_id', orgId)
         .order('created_at', { ascending: false });
 
-      return data || [];
+      const { isGroupOrBroadcastContact } = await import('@/lib/utils');
+      return (data || []).filter((c) => !isGroupOrBroadcastContact(c));
     } catch {
       return [];
     }

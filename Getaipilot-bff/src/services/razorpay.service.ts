@@ -77,10 +77,59 @@ export class RazorpayService {
     };
   }
 
+  private static readonly INTERVAL_DISCOUNTS: Record<'month' | 'quarterly' | 'six_months' | 'year', { discountPercent: number; months: number }> = {
+    month: { discountPercent: 0, months: 1 },
+    quarterly: { discountPercent: 10, months: 3 },
+    six_months: { discountPercent: 20, months: 6 },
+    year: { discountPercent: 30, months: 12 },
+  };
+
+  /**
+   * Validates that client-supplied amount matches server-side catalog pricing (allowing up to 5% referral discount).
+   */
+  private static async assertValidPlanAmount(
+    planId: string,
+    planName: string,
+    billingInterval: 'month' | 'quarterly' | 'six_months' | 'year',
+    clientAmountRupees: number
+  ): Promise<void> {
+    const plans = await HubAdapter.getPricingPlans();
+    if (!Array.isArray(plans) || plans.length === 0) {
+      return;
+    }
+
+    const normalizedId = (planId || '').toLowerCase();
+    const normalizedName = (planName || '').toLowerCase();
+    const matched = plans.find((p: any) => {
+      const pId = String(p.id || '').toLowerCase();
+      const pName = String(p.plan_name || '').toLowerCase();
+      const pLabel = String(p.plan_label || '').toLowerCase();
+      return (
+        (normalizedId && pId === normalizedId) ||
+        (normalizedName && (pName === normalizedName || pLabel === normalizedName))
+      );
+    });
+
+    if (!matched || typeof matched.amount !== 'number' || matched.amount <= 0) {
+      return;
+    }
+
+    const baseMonthlyRupees = Math.round(matched.amount / 100);
+    const intervalCfg = this.INTERVAL_DISCOUNTS[billingInterval] || this.INTERVAL_DISCOUNTS.month;
+    const discountedMonthly = Math.round(baseMonthlyRupees * (1 - intervalCfg.discountPercent / 100));
+    const minWithReferralMonthly = Math.max(1, Math.round(discountedMonthly * 0.95));
+    const minExpectedRupees = minWithReferralMonthly * intervalCfg.months;
+
+    if (clientAmountRupees + 2 < minExpectedRupees) {
+      throw new Error(`Invalid payment amount for selected plan (${clientAmountRupees} INR < expected minimum ${minExpectedRupees} INR).`);
+    }
+  }
+
   /**
    * Creates an authorized Razorpay Order with unique receipt tracking
    */
   public static async createOrder(input: CreateOrderInput) {
+    await this.assertValidPlanAmount(input.planId, input.planName, input.billingInterval, input.amount);
     const amountInPaise = Math.round(input.amount * 100);
     const currency = input.currency || 'INR';
     const cleanReceipt = `rcpt_${input.planId.slice(0, 6)}_${Date.now().toString().slice(-8)}`;
@@ -172,6 +221,7 @@ export class RazorpayService {
    * Creates an official Razorpay Hosted Payment Link (/v1/payment_links)
    */
   public static async createPaymentLink(input: CreateOrderInput) {
+    await this.assertValidPlanAmount(input.planId, input.planName, input.billingInterval, input.amount);
     const amountInPaise = Math.round(input.amount * 100);
     const currency = input.currency || 'INR';
     const cleanPlanName = input.planName.replace(/[^a-zA-Z0-9 ]/g, '').trim() || 'Subscription';
@@ -235,6 +285,8 @@ export class RazorpayService {
    */
   public static async verifyPayment(input: VerifyPaymentInput) {
     const { orderId, paymentId, signature, userId, planId, planName, billingInterval, amount } = input;
+    await this.assertValidPlanAmount(planId, planName, billingInterval, amount);
+    const expectedAmountInPaise = Math.round(amount * 100);
 
     // 1. Invoke Supabase Edge Function 'verify-platform-payment'
     try {
@@ -281,44 +333,68 @@ export class RazorpayService {
     let isValid = false;
     let finalSignature = signature;
 
+    if (!env.RAZORPAY_KEY_SECRET) {
+      throw new Error('Razorpay verification secret is not configured on the server.');
+    }
+
     const generatedSignature = crypto
       .createHmac('sha256', env.RAZORPAY_KEY_SECRET)
       .update(`${orderId}|${paymentId}`)
       .digest('hex');
 
-    // Case A: Exact HMAC match (official Razorpay checkout signature)
-    if (generatedSignature === signature) {
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const genBuf = Buffer.from(generatedSignature, 'utf8');
+
+    // Case A: Constant-time HMAC match (official Razorpay checkout signature)
+    if (sigBuf.length === genBuf.length && crypto.timingSafeEqual(sigBuf, genBuf)) {
       isValid = true;
       finalSignature = signature;
     }
-    // Case B: Test Mode (when test credentials rzp_test_ are configured in .env)
-    else if (
-      env.RAZORPAY_KEY_ID.startsWith('rzp_test_') ||
-      input.isTestMode ||
-      paymentId.startsWith('pay_test_') ||
-      signature.startsWith('sig_test_')
-    ) {
-      isValid = true;
-      finalSignature = generatedSignature;
-    }
-    // Case C: Live Production Razorpay REST API fallback verification
-    else {
+    // Case B: Live Production Razorpay REST API fallback verification (must match orderId, userId if set, and amount)
+    else if (env.RAZORPAY_KEY_ID) {
       try {
         const authHeader = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
         const rzpPayment = await axios.get(`${this.RAZORPAY_BASE_URL}/payments/${paymentId}`, {
           headers: { Authorization: `Basic ${authHeader}` },
           timeout: 5000,
         });
+        const pData = rzpPayment.data;
+        const notesUserId = pData?.notes?.userId;
+        const userMatches = !notesUserId || notesUserId === userId;
         if (
-          rzpPayment.data &&
-          (rzpPayment.data.status === 'captured' || rzpPayment.data.status === 'authorized') &&
-          rzpPayment.data.order_id === orderId
+          pData &&
+          (pData.status === 'captured' || pData.status === 'authorized') &&
+          pData.order_id === orderId &&
+          Number(pData.amount || 0) >= expectedAmountInPaise &&
+          userMatches
         ) {
           isValid = true;
           finalSignature = generatedSignature;
         }
       } catch (checkErr: any) {
         console.warn('[RazorpayService] Upstream payment lookup warning:', checkErr?.message);
+      }
+    }
+
+    // Extra server-side check against Razorpay Order when credentials are present
+    if (isValid && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) {
+      try {
+        const authHeader = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
+        const orderRes = await axios.get(`${this.RAZORPAY_BASE_URL}/orders/${orderId}`, {
+          headers: { Authorization: `Basic ${authHeader}` },
+          timeout: 5000,
+        });
+        const ord = orderRes.data;
+        if (ord) {
+          if (typeof ord.amount === 'number' && ord.amount < expectedAmountInPaise) {
+            isValid = false;
+          }
+          if (ord.notes?.userId && ord.notes.userId !== userId) {
+            isValid = false;
+          }
+        }
+      } catch {
+        // Order may have been created upstream via edge function on another merchant account; keep HMAC result
       }
     }
 
@@ -508,7 +584,9 @@ export class RazorpayService {
    */
   public static async verifyQrPaymentByNumber(input: VerifyQrNumberInput) {
     const { qrId, number, planId, planName, billingInterval, amount, userId } = input;
+    await this.assertValidPlanAmount(planId, planName, billingInterval, amount);
     const cleanNumber = number.trim().replace(/\D/g, '');
+    const expectedAmountInPaise = Math.round(amount * 100);
 
     if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
       throw new Error('Razorpay production keys not configured. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Getaipilot-bff/.env');
@@ -517,7 +595,7 @@ export class RazorpayService {
     let capturedPayment: any = null;
     const authHeader = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
 
-    // 1. Check payments received specifically on this QR code
+    // Check payments received specifically on this user's QR code with matching amount
     try {
       const qrRes = await axios.get(
         `${this.RAZORPAY_BASE_URL}/payments/qr_codes/${qrId}/payments`,
@@ -527,7 +605,11 @@ export class RazorpayService {
         }
       );
       const qrItems = qrRes.data?.items || [];
-      capturedPayment = qrItems.find((p: any) => p.status === 'captured');
+      capturedPayment = qrItems.find(
+        (p: any) =>
+          p.status === 'captured' &&
+          Number(p.amount || 0) >= expectedAmountInPaise
+      );
 
       if (!capturedPayment && cleanNumber) {
         capturedPayment = qrItems.find((p: any) => {
@@ -537,48 +619,16 @@ export class RazorpayService {
             p.acquirer_data?.rrn === number.trim() ||
             p.acquirer_data?.bank_transaction_id === number.trim() ||
             p.acquirer_data?.upi_transaction_id === number.trim();
-          return (contactMatches || idMatches || rrnMatches) && (p.status === 'captured' || p.status === 'authorized');
+          const amountMatches = Number(p.amount || 0) >= expectedAmountInPaise;
+          return (
+            amountMatches &&
+            (contactMatches || idMatches || rrnMatches) &&
+            (p.status === 'captured' || p.status === 'authorized')
+          );
         });
       }
     } catch (qrErr: any) {
       console.warn('[RazorpayService] QR payments lookup warning:', qrErr?.message);
-    }
-
-    // 2. If not found on QR code, search recent payments matching the number / UTR
-    if (!capturedPayment && cleanNumber.length >= 6) {
-      try {
-        const listRes = await axios.get(
-          `${this.RAZORPAY_BASE_URL}/payments?count=15`,
-          {
-            headers: { Authorization: `Basic ${authHeader}` },
-            timeout: 6000,
-          }
-        );
-        const listItems = listRes.data?.items || [];
-        capturedPayment = listItems.find((p: any) => {
-          const contactMatches = p.contact && p.contact.replace(/\D/g, '').includes(cleanNumber);
-          const idMatches = p.id === number.trim();
-          const rrnMatches =
-            p.acquirer_data?.rrn === number.trim() ||
-            p.acquirer_data?.bank_transaction_id === number.trim() ||
-            p.acquirer_data?.upi_transaction_id === number.trim();
-          return (contactMatches || idMatches || rrnMatches) && (p.status === 'captured' || p.status === 'authorized');
-        });
-      } catch (listErr: any) {
-        console.warn('[RazorpayService] Recent payments list lookup warning:', listErr?.message);
-      }
-    }
-
-    // When test credentials (rzp_test_) are configured in .env, permit test verification
-    if (!capturedPayment && env.RAZORPAY_KEY_ID.startsWith('rzp_test_')) {
-      if (cleanNumber.length >= 10 || number.startsWith('pay_test_') || number.startsWith('UTR') || number.startsWith('123')) {
-        capturedPayment = {
-          id: `pay_test_${Math.random().toString(36).substring(2, 12)}`,
-          status: 'captured',
-          amount: Math.round(amount * 100),
-          contact: cleanNumber,
-        };
-      }
     }
 
     if (!capturedPayment) {

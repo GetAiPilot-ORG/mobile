@@ -623,7 +623,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     const targetRedirect = redirectTo || 'getaipilot://auth/callback';
 
     try {
-      const { data, error } = await HubAdapter.generateMagicLink(email, targetRedirect);
+      const { error } = await HubAdapter.sendMagicLinkEmail(email, targetRedirect);
       if (error) {
         return reply.status(400).send({
           statusCode: 400,
@@ -634,11 +634,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 
       return reply.send({
         success: true,
-        message: 'Magic link generated successfully',
-        action_link: data?.properties?.action_link,
-        hashed_token: data?.properties?.hashed_token,
-        email_otp: data?.properties?.email_otp,
-        redirect_to: data?.properties?.redirect_to,
+        message: 'If an account exists for this email, a magic link has been sent.',
       });
     } catch (err: any) {
       request.log.error(err, '[MAGIC_LINK_ERROR]');

@@ -114,20 +114,24 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
     }
   };
 
-  // Card background & border based on unread state
+  // Card background & border based on unread state.
+  // Use opaque hex colors because styles.cardContainer has Android elevation:
+  // translucent rgba backgrounds let the grey elevation shadow bleed through.
   const cardBg = isUnread
     ? isDark
-      ? 'rgba(112, 85, 232, 0.10)'
-      : 'rgba(112, 85, 232, 0.04)'
+      ? '#242138'
+      : '#F7F5FE'
     : colors.card;
 
   const cardBorder = isUnread
     ? isDark
-      ? 'rgba(129, 140, 248, 0.32)'
-      : 'rgba(112, 85, 232, 0.22)'
+      ? '#49477A'
+      : '#DED7FA'
     : isDark
-    ? 'rgba(255, 255, 255, 0.06)'
-    : 'rgba(0, 0, 0, 0.05)';
+    ? '#2A2736'
+    : '#ECEAF2';
+
+  const selectedBg = isDark ? '#2D2948' : '#EFEAFB';
 
   return (
     <Pressable
@@ -141,16 +145,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
       style={({ pressed }) => [
         styles.cardContainer,
         {
-          backgroundColor: isSelected
-            ? isDark
-              ? 'rgba(129, 140, 248, 0.18)'
-              : 'rgba(112, 85, 232, 0.12)'
-            : cardBg,
-          borderColor: isSelected
-            ? '#7055E8'
-            : cardBorder,
+          backgroundColor: isSelected ? selectedBg : cardBg,
+          borderColor: isSelected ? '#7055E8' : cardBorder,
           transform: [{ scale: pressed ? 0.98 : 1 }],
-          opacity: pressed ? 0.92 : 1,
         },
       ]}
     >

@@ -1,16 +1,14 @@
 import { FastifyInstance } from 'fastify';
 import { HubAdapter } from '../adapters/hub.adapter.js';
 import { NotificationService } from '../services/notification.service.js';
-import { authenticateToken } from '../middleware/auth.middleware.js';
+import { authenticateToken, requireAdmin } from '../middleware/auth.middleware.js';
 import { JWTPayload } from '../types/index.js';
 
 export async function billingRoutes(fastify: FastifyInstance) {
   // POST /mobile/v1/user/push-token - Register device Expo push token
-  fastify.post('/user/push-token', async (request: any, reply: any) => {
-    let userId: string | undefined = (request.user as JWTPayload)?.user_id;
+  fastify.post('/user/push-token', { preHandler: [authenticateToken] }, async (request: any, reply: any) => {
+    const userId = (request.user as JWTPayload).user_id;
     const body = request.body as {
-      user_id?: string;
-      userId?: string;
       push_token: string;
       installation_id?: string;
       installationId?: string;
@@ -19,10 +17,8 @@ export async function billingRoutes(fastify: FastifyInstance) {
       app_version?: string;
     };
 
-    userId = userId || body?.user_id || body?.userId;
-
-    if (!userId || !body?.push_token) {
-      return reply.status(400).send({ error: 'user_id and push_token are required' });
+    if (!body?.push_token) {
+      return reply.status(400).send({ error: 'push_token is required' });
     }
 
     try {
@@ -36,16 +32,10 @@ export async function billingRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // POST /mobile/v1/user/test-push - Send a test push notification to user's device
-  fastify.post('/user/test-push', async (request: any, reply: any) => {
-    let userId: string | undefined = (request.user as JWTPayload)?.user_id;
+  // POST /mobile/v1/user/test-push - Send a test push notification to authenticated user's device
+  fastify.post('/user/test-push', { preHandler: [authenticateToken] }, async (request: any, reply: any) => {
+    const userId = (request.user as JWTPayload).user_id;
     const body = (request.body as any) || {};
-    userId = userId || body.user_id || body.userId;
-    const directToken = body.push_token || body.pushToken;
-
-    if (!userId && !directToken) {
-      return reply.status(400).send({ error: 'userId or push_token is required' });
-    }
 
     const imageUrl = body.imageUrl || body.image || 'https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/landing-page-logos/notification_large_icon.png';
     const notificationPayload = {
@@ -60,13 +50,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
       },
     };
 
-    let result;
-    if (directToken) {
-      result = await NotificationService.sendDirectPush(directToken, notificationPayload);
-    } else if (userId) {
-      result = await NotificationService.sendToUser(userId, notificationPayload);
-    }
-
+    const result = await NotificationService.sendToUser(userId, notificationPayload);
     return reply.send(result);
   });
 
@@ -88,7 +72,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/admin/broadcast-to-users - Admin broadcasts an announcement/update to all mobile users
-  fastify.post('/admin/broadcast-to-users', async (request: any, reply: any) => {
+  fastify.post('/admin/broadcast-to-users', { preHandler: [authenticateToken, requireAdmin] }, async (request: any, reply: any) => {
     const body = (request.body as any) || {};
 
     if (!body.body && !body.message) {
@@ -107,7 +91,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/admin/maintenance-update - Admin notifies all mobile users about platform maintenance
-  fastify.post('/admin/maintenance-update', async (request: any, reply: any) => {
+  fastify.post('/admin/maintenance-update', { preHandler: [authenticateToken, requireAdmin] }, async (request: any, reply: any) => {
     const body = (request.body as any) || {};
     const isEnabled = Boolean(body.enabled);
 
@@ -125,7 +109,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/admin/notify-activity - Dispatch real-time push notification to all platform administrators
-  fastify.post('/admin/notify-activity', async (request: any, reply: any) => {
+  fastify.post('/admin/notify-activity', { preHandler: [authenticateToken, requireAdmin] }, async (request: any, reply: any) => {
     const body = (request.body as any) || {};
     const result = await NotificationService.notifyAdminActivity({
       action: body.action || 'system_alert',
