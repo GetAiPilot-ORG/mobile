@@ -1,5 +1,6 @@
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   FlatList,
@@ -83,6 +84,7 @@ export default function MyDesignScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const authUser = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"all" | "bio" | "landing">("all");
   const [bioPages, setBioPages] = useState<SavedBioPage[]>([]);
   const [landingPages, setLandingPages] = useState<SavedLandingPage[]>([]);
@@ -213,9 +215,9 @@ export default function MyDesignScreen() {
     soundService.play('pop');
     try {
       if (item.type === "bio") {
-        await openAuthenticatedTemplate("bio-builder", item.id || item.template_id);
+        await openAuthenticatedTemplate("bio-builder", item.template_id || "creators-v1", item.id);
       } else {
-        await openAuthenticatedTemplate("landing-templates", item.template_id);
+        await openAuthenticatedTemplate("landing-templates", item.template_id, item.id);
       }
     } catch (error) {
       console.error("[MyDesigns] Failed to open canvas editor:", error);
@@ -235,7 +237,7 @@ export default function MyDesignScreen() {
           style: "destructive",
           onPress: async () => {
             try {
-              // Ensure Supabase client has an active JWT session so RLS DELETE succeeds
+              // Ensure Supabase client has a fresh, active JWT session so RLS DELETE succeeds
               let { data: sessionData } = await supabase.auth.getSession();
               if (!sessionData?.session?.access_token) {
                 const { accessToken, refreshToken } = await authStorage.getSession();
@@ -245,6 +247,15 @@ export default function MyDesignScreen() {
                     refresh_token: refreshToken,
                   });
                   sessionData = hydrated;
+                }
+              }
+
+              // Refresh token if near/past expiry
+              const exp = sessionData?.session?.expires_at;
+              if (sessionData?.session && (!exp || exp * 1000 < Date.now() + 30_000)) {
+                const { data: refreshed } = await supabase.auth.refreshSession();
+                if (refreshed?.session) {
+                  sessionData = refreshed;
                 }
               }
 
@@ -262,12 +273,11 @@ export default function MyDesignScreen() {
                 .from(table)
                 .delete()
                 .eq("id", item.id)
-                .eq("user_id", currentUserId)
                 .select("id");
 
               if (error) throw error;
               if (!deletedRows || deletedRows.length === 0) {
-                throw new Error("Design could not be deleted from server. Please refresh and try again.");
+                throw new Error("Delete blocked by permissions or item already removed. Please sign in again.");
               }
 
               if (item.type === "bio") {
@@ -275,6 +285,7 @@ export default function MyDesignScreen() {
               } else {
                 setLandingPages((prev) => prev.filter((p) => p.id !== item.id));
               }
+              queryClient.invalidateQueries({ queryKey: ["workspace-telemetry-ios"] });
               Alert.alert("Deleted", "Design removed successfully.");
             } catch (err: any) {
               Alert.alert("Delete Failed", err?.message || "Could not delete design.");

@@ -29,23 +29,25 @@ export function getLocalDevBffUrl(): string {
  * Physical LAN device (via Expo Metro host), and Production env.
  */
 export function resolveBffBaseUrl(): string {
-  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
+  if (__DEV__ && Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1') {
       return 'http://localhost:4000';
     }
   }
 
-  // 1. Explicitly configured BFF URL from environment takes top priority
+  // 1. Explicitly configured BFF URL from environment takes top priority (HTTPS required in production)
   const customUrl = process.env.EXPO_PUBLIC_BFF_URL?.trim();
   if (customUrl && !customUrl.includes('bff.getaipilot.in')) {
-    return customUrl.replace(/\/+$/, '');
+    const normalized = customUrl.replace(/\/+$/, '');
+    if (__DEV__ || normalized.startsWith('https://')) {
+      return normalized;
+    }
   }
 
   // 2. In local development without an explicit BFF URL, route to local BFF server
   if (__DEV__) {
-    const devUrl = getLocalDevBffUrl();
-    return devUrl;
+    return getLocalDevBffUrl();
   }
 
   return 'https://app.getaipilot.com';
@@ -123,6 +125,9 @@ function isNetworkFailureMessage(message?: string): boolean {
 }
 
 function getFallbackBaseUrl(currentBase: string): string | null {
+  if (!__DEV__) {
+    return null;
+  }
   const fallbackBase = currentBase.includes('app.getaipilot.com')
     ? getLocalDevBffUrl()
     : 'https://app.getaipilot.com';

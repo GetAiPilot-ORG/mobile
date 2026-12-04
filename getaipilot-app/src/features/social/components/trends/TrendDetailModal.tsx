@@ -160,7 +160,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   </Text>
                   {Boolean(quality) && (
                     <Text style={[styles.qualityText, { color: platform.color }]}>
-                      • {quality?.toUpperCase()}
+                      Â· {quality?.toUpperCase()}
                     </Text>
                   )}
                 </View>
@@ -318,7 +318,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                       { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                     ]}
                   >
-                    {platform.label} • {formatTimeAgo(trend.published_at)}
+                    {platform.label} Â· {formatTimeAgo(trend.published_at)}
                   </Text>
                 </View>
                 {Boolean(trend.source_url) && (
@@ -566,7 +566,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   { color: isDark ? '#ACA6BB' : '#ACA6BB' },
                 ]}
               >
-                Generate 3 viral hooks, a full Reel script, Twitter thread, carousel, and caption — or open directly in Composer.
+                Generate 3 viral hooks, a full Reel script, Twitter thread, carousel, and caption Â· or open directly in Composer.
               </Text>
 
               {onRemix && (

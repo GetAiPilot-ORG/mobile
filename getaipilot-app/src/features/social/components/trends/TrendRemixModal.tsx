@@ -167,7 +167,7 @@ function buildFallbackTrendRemix(post: TrendItem): TrendRemixData {
     reel_script: {
       title: shortTitle,
       estimated_duration: '30-45s',
-      hook: `0-3s (On-screen bold text + fast cut): "${shortTitle}" — here is why this is blowing up right now.`,
+      hook: `0-3s (On-screen bold text + fast cut): "${shortTitle}" Â· here is why this is blowing up right now.`,
       body_points: [
         `The Signal: What triggered this spike in ${topicLabel} (${post.creator ? `spotted via ${post.creator}` : `trending on ${platformLabel}`}).`,
         `The Breakdown: Explain the 1 core reason your audience should pay attention and what mistake to avoid.`,
@@ -188,13 +188,13 @@ function buildFallbackTrendRemix(post: TrendItem): TrendRemixData {
       topic: `${topicLabel}: ${shortTitle}`,
       slides: [
         { slide: 1, heading: 'Hook Slide', text: shortTitle },
-        { slide: 2, heading: 'The Context', text: `Trending on ${platformLabel} — why creators in ${topicLabel} are watching this closely.` },
+        { slide: 2, heading: 'The Context', text: `Trending on ${platformLabel} Â· why creators in ${topicLabel} are watching this closely.` },
         { slide: 3, heading: 'Key Insight', text: 'Break down the core lesson in plain language so viewers can grasp it in 3 seconds.' },
         { slide: 4, heading: 'How to Apply', text: `Use this angle in a Reel, Carousel, or Story tailored to your ${topicLabel} audience.` },
         { slide: 5, heading: 'Save & Share', text: 'Bookmark this blueprint for your weekly content batch.' },
       ],
     },
-    ready_to_post_caption: `${cleanTitle}\n\nWhy this is catching attention in ${topicLabel}:\n• Clear hook in the first 2 seconds\n• Practical takeaway your audience can apply today\n• Built for high saves and shares${sourceRef}\n\n${hashtags}`,
+    ready_to_post_caption: `${cleanTitle}\n\nWhy this is catching attention in ${topicLabel}:\nÂ· Clear hook in the first 2 seconds\nÂ· Practical takeaway your audience can apply today\nÂ· Built for high saves and shares${sourceRef}\n\n${hashtags}`,
   };
 }
 
@@ -265,7 +265,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
           }
         }
       } catch {
-        // Web CORS / network unavailable — use structured trend blueprint below
+        // Web CORS / network unavailable Â· use structured trend blueprint below
       }
 
       setRemixData(buildFallbackTrendRemix(post));

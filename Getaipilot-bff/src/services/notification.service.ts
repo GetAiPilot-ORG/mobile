@@ -1133,19 +1133,28 @@ export class NotificationService {
   static initPageClickMonitor(intervalMs = 30_000) {
     let lastMetrics: Record<string, { clicks: number; views: number }> = {};
     let initialized = false;
+    let isChecking = false;
 
     const checkMetrics = async () => {
+      if (isChecking) return;
+      isChecking = true;
       try {
         const [bioRes, landingRes, tgRes] = await Promise.all([
           this.adminSupabase
             .from('free_template_submissions')
-            .select('id, user_id, page_title, slug, page_views, button_clicks'),
+            .select('id, user_id, page_title, slug, page_views, button_clicks')
+            .order('updated_at', { ascending: false })
+            .limit(500),
           this.adminSupabase
             .from('landing_template_submissions')
-            .select('id, user_id, page_title, slug, page_views, button_clicks'),
+            .select('id, user_id, page_title, slug, page_views, button_clicks')
+            .order('updated_at', { ascending: false })
+            .limit(500),
           this.adminSupabase
             .from('tg_landing_pages')
-            .select('id, user_id, title, slug, view_count'),
+            .select('id, user_id, title, slug, view_count')
+            .order('created_at', { ascending: false })
+            .limit(500),
         ]);
 
         const currentMetrics: Record<
@@ -1292,9 +1301,12 @@ export class NotificationService {
         }
       } catch (err: any) {
         console.warn('[NotificationService] Page click monitor error:', err?.message || err);
+      } finally {
+        isChecking = false;
       }
     };
 
     setTimeout(checkMetrics, 5000);
+    setInterval(checkMetrics, Math.max(15_000, intervalMs));
   }
 }

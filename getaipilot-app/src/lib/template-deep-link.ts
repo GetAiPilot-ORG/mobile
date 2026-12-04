@@ -24,6 +24,7 @@ interface SsoResponse {
 export interface OpenExternalSsoOptions {
   clientId?: SsoClientId;
   templateId?: string;
+  pageId?: string;
   quickFormId?: string;
 }
 
@@ -51,7 +52,12 @@ export function buildRedirectPath(
   clientId?: SsoClientId,
   templateId?: string,
   quickFormId?: string,
+  pageId?: string,
 ): string {
+  const pageSuffix =
+    pageId && pageId.trim().length > 0
+      ? `?pageId=${encodeURIComponent(pageId.trim())}`
+      : "";
   switch (clientId) {
     case "quick-forms":
       return quickFormId && quickFormId !== "new"
@@ -59,14 +65,14 @@ export function buildRedirectPath(
         : `/free-tools/quick-forms/builder/new`;
 
     case "bio-builder":
-      return `/free-tools/builder/${encodeURIComponent(templateId || "creators-v1")}`;
+      return `/free-tools/builder/${encodeURIComponent(templateId || "creators-v1")}${pageSuffix}`;
 
     case "bio-dashboard":
       return `/free-tools/bio-dashboard`;
 
     case "landing-templates":
       return templateId && templateId.trim().length > 0
-        ? `/free-tools/landing-builder/${encodeURIComponent(templateId.trim())}`
+        ? `/free-tools/landing-builder/${encodeURIComponent(templateId.trim())}${pageSuffix}`
         : `/free-tools/landing-templates`;
 
     case "landing-dashboard":
@@ -156,10 +162,11 @@ async function resolveSupabaseSession() {
 export async function openExternalSSO({
   clientId = "web",
   templateId,
+  pageId,
   quickFormId,
 }: OpenExternalSsoOptions = {}): Promise<void> {
   const webAppUrl = getWebAppBaseUrl();
-  const redirectPath = buildRedirectPath(clientId, templateId, quickFormId);
+  const redirectPath = buildRedirectPath(clientId, templateId, quickFormId, pageId);
   const directFallbackUrl = `${webAppUrl}${redirectPath}`;
 
   const [storedToken, supabaseSession] = await Promise.all([
@@ -271,6 +278,7 @@ export function openAuthenticatedTemplate(
     | "my-designs"
     | "telegram-conversions",
   templateId?: string,
+  pageId?: string,
 ): Promise<void>;
 export function openAuthenticatedTemplate(options: {
   targetTool: "quick-forms";
@@ -286,6 +294,7 @@ export async function openAuthenticatedTemplate(
     | "telegram-conversions"
     | { targetTool: "quick-forms"; quickFormId?: string },
   templateId?: string,
+  pageId?: string,
 ): Promise<void> {
   if (typeof targetOrOptions === "object") {
     const quickFormId = targetOrOptions.quickFormId?.trim();
@@ -302,9 +311,11 @@ export async function openAuthenticatedTemplate(
     !normalizedTemplateId && targetOrOptions === "bio-builder"
       ? "creators-v1"
       : normalizedTemplateId;
+  const normalizedPageId = pageId?.trim() ?? "";
 
   await openExternalSSO({
     clientId: targetOrOptions,
     ...(finalTemplateId ? { templateId: finalTemplateId } : {}),
+    ...(normalizedPageId ? { pageId: normalizedPageId } : {}),
   });
 }

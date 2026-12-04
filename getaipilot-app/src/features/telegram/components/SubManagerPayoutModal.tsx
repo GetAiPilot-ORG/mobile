@@ -26,10 +26,10 @@ interface SubManagerPayoutModalProps {
 
 const BUSINESS_TYPES = [
   { key: 'proprietorship', label: 'Proprietorship' },
-  { key: 'individual', label: 'Individual' },
   { key: 'partnership', label: 'Partnership' },
-  { key: 'private_limited', label: 'Private Limited' },
   { key: 'llp', label: 'LLP' },
+  { key: 'private_limited', label: 'Private Limited' },
+  { key: 'public_limited', label: 'Public Limited' },
 ];
 
 export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
@@ -92,6 +92,10 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
   const handleSubmit = async () => {
     if (!businessName.trim() || !email.trim() || !phone.trim() || !accountName.trim() || !accountNumber.trim() || !ifscCode.trim()) {
       Alert.alert('Missing Fields', 'Please fill in all required business and bank details.');
+      return;
+    }
+    if (!linkedAccount && (!street.trim() || !city.trim() || !stateName.trim() || !/^[1-9]\d{5}$/.test(postalCode.trim()))) {
+      Alert.alert('Registered Address Required', 'Please enter your street address, city, state, and valid 6-digit PIN code.');
       return;
     }
     if (!tncAccepted) {
@@ -356,7 +360,7 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
 
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>City</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>City *</Text>
                     <TextInput
                       value={city}
                       onChangeText={setCity}
@@ -366,7 +370,7 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>State</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>State *</Text>
                     <TextInput
                       value={stateName}
                       onChangeText={setStateName}
@@ -379,21 +383,22 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
 
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <View style={{ flex: 2 }}>
-                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Street Address</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Street Address *</Text>
                     <TextInput
                       value={street}
                       onChangeText={setStreet}
-                      placeholder="Optional"
+                      placeholder="Building, Street, Area"
                       placeholderTextColor={colors.textSecondary}
                       style={[styles.input, { color: colors.text, borderColor: colors.cardBorder, backgroundColor: colors.backgroundSecondary }]}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>PIN Code</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>PIN Code *</Text>
                     <TextInput
                       value={postalCode}
                       onChangeText={setPostalCode}
                       keyboardType="number-pad"
+                      maxLength={6}
                       placeholder="400001"
                       placeholderTextColor={colors.textSecondary}
                       style={[styles.input, { color: colors.text, borderColor: colors.cardBorder, backgroundColor: colors.backgroundSecondary }]}

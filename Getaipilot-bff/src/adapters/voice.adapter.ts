@@ -195,8 +195,11 @@ export class VoiceAdapter {
   );
 
   public static getVomyraConfig() {
+    if (!env.VOMYRA_API_KEY) {
+      throw new Error("VOMYRA_API_KEY environment variable is not configured");
+    }
     return {
-      apiKey: env.VOMYRA_API_KEY || "0KBY8fRk1ptydIq20Q8tkoBRGXn2KYhx",
+      apiKey: env.VOMYRA_API_KEY,
       baseUrl: env.VOMYRA_BASE_URL || "https://api.vomyra.com",
     };
   }
@@ -271,26 +274,10 @@ export class VoiceAdapter {
         .map((w: any) => w.id)
         .filter(Boolean);
 
-      // 4. Combine all workspace IDs belonging to this user
+      // 4. Combine all workspace IDs strictly owned by or explicitly shared with this user
       const userWorkspaceIds = Array.from(
         new Set([...memberWsIds, ...ownedWsIds].filter(Boolean)),
       );
-
-      // If hubOrganizationId is a valid UUID, verify if it belongs to user or exists
-      const isOrgUuid =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          hubOrganizationId,
-        );
-      if (isOrgUuid && !userWorkspaceIds.includes(hubOrganizationId)) {
-        const { data: directWs } = await this.voiceSupabase
-          .from("workspaces")
-          .select("id")
-          .eq("id", hubOrganizationId)
-          .maybeSingle();
-        if (directWs?.id) {
-          userWorkspaceIds.push(directWs.id);
-        }
-      }
 
       const resolvedVoiceWorkspaceId = userWorkspaceIds[0] || "";
       if (memberships && memberships.length > 0) {
@@ -1144,10 +1131,9 @@ export class VoiceAdapter {
           if (vNumRes.ok) {
             const vNumData: any = await vNumRes.json();
             const list = vNumData?.data || [];
-            const match =
-              list.find(
-                (n: any) => n.assigned_to?.assistant_id === realVomyraAssistantId
-              ) || list[0];
+            const match = list.find(
+              (n: any) => n.assigned_to?.assistant_id === realVomyraAssistantId
+            );
 
             if (match?.phone_number) {
               const retryInput = { ...callInput };
@@ -1445,8 +1431,7 @@ export class VoiceAdapter {
             .filter(Boolean),
         );
 
-        const vomyraApiKey =
-          env.VOMYRA_API_KEY || "0KBY8fRk1ptydIq20Q8tkoBRGXn2KYhx";
+        const vomyraApiKey = VoiceAdapter.getVomyraConfig().apiKey;
         const vomyraBaseUrl = env.VOICE_SERVICE_URL || env.VOMYRA_BASE_URL || "https://app.getaipilot.com";
 
         const vRes = await fetch(`${vomyraBaseUrl}/v1/calls?limit=100`, {
@@ -1955,6 +1940,53 @@ export class VoiceAdapter {
     const cleanNum = payload.phoneNumber.replace(/[^\d+]/g, "");
     const providerResourceId = `pn_${cleanNum}`;
 
+    // 1. Check availability (prevent duplicate number claims)
+    const { data: existingNum } = await this.voiceSupabase
+      .from("phone_numbers")
+      .select("id, workspace_id")
+      .or(`phone_number.eq.${cleanNum},provider_resource_id.eq.${providerResourceId}`)
+      .maybeSingle();
+
+    if (existingNum?.id) {
+      throw {
+        statusCode: 409,
+        message: "This phone number is already claimed.",
+      };
+    }
+
+    // 2. Enforce workspace credit reservation (server-side price, fail closed if insufficient)
+    const requiredCredits = 100; // Server-authoritative monthly number allocation credit cost
+    const { data: ws } = await this.voiceSupabase
+      .from("workspaces")
+      .select("id, credit_balance")
+      .eq("id", workspaceId)
+      .maybeSingle();
+
+    if (!ws || Number(ws.credit_balance || 0) < requiredCredits) {
+      throw {
+        statusCode: 402,
+        message: "Insufficient workspace credits to claim a dedicated phone number.",
+      };
+    }
+
+    const currentCredits = Number(ws.credit_balance);
+    const nextCredits = currentCredits - requiredCredits;
+    const { data: deductedWs, error: deductErr } = await this.voiceSupabase
+      .from("workspaces")
+      .update({ credit_balance: nextCredits })
+      .eq("id", workspaceId)
+      .eq("credit_balance", ws.credit_balance)
+      .gte("credit_balance", requiredCredits)
+      .select("id")
+      .maybeSingle();
+
+    if (deductErr || !deductedWs) {
+      throw {
+        statusCode: 409,
+        message: "Could not reserve workspace credits for number purchase.",
+      };
+    }
+
     const current_period_start = new Date().toISOString();
     const current_period_end = new Date(
       Date.now() + 30 * 24 * 60 * 60 * 1000,
@@ -1975,8 +2007,19 @@ export class VoiceAdapter {
       .single();
 
     if (error) {
+      // Rollback credit deduction on insert failure
+      await this.voiceSupabase
+        .from("workspaces")
+        .update({ credit_balance: currentCredits })
+        .eq("id", workspaceId);
       throw new Error(`Failed to claim number: ${error.message}`);
     }
+
+    await this.voiceSupabase.from("credit_ledger").insert({
+      workspace_id: workspaceId,
+      amount: -requiredCredits,
+      description: `Dedicated Number Allocation (${payload.phoneNumber})`,
+    });
 
     return {
       success: true,

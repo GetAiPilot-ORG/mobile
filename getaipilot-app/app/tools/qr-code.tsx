@@ -193,11 +193,24 @@ export default function QRCodeGeneratorScreen() {
     }
   }, [viewMode]);
 
+  const resolveSupabaseUser = async () => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user) return sessionData.session.user;
+      const { data: userData } = await supabase.auth.getUser();
+      return userData?.user || null;
+    } catch {
+      return null;
+    }
+  };
+
   const fetchSavedCodes = async () => {
     try {
       setIsLoadingSaved(true);
-      // 1. Try Supabase
-      const { data: { user } } = await supabase.auth.getUser();
+      const localJson = await AsyncStorage.getItem('@saved_qr_codes');
+      const localList: SavedQRCode[] = localJson ? JSON.parse(localJson) : [];
+
+      const user = await resolveSupabaseUser();
       if (user) {
         const { data, error } = await supabase
           .from('qr_codes')
@@ -206,15 +219,18 @@ export default function QRCodeGeneratorScreen() {
           .order('created_at', { ascending: false });
 
         if (!error && data) {
-          setSavedCodes(data);
+          const remoteIds = new Set(data.map((d: any) => d.id));
+          const merged = [
+            ...data,
+            ...localList.filter((l) => !remoteIds.has(l.id)),
+          ];
+          setSavedCodes(merged);
           return;
         }
       }
 
-      // 2. Fallback to AsyncStorage
-      const localJson = await AsyncStorage.getItem('@saved_qr_codes');
-      if (localJson) {
-        setSavedCodes(JSON.parse(localJson));
+      if (localList.length > 0) {
+        setSavedCodes(localList);
       }
     } catch (e) {
       console.warn('[QRCodeGenerator] Error fetching saved QR codes:', e);
@@ -313,10 +329,10 @@ export default function QRCodeGeneratorScreen() {
         vcardUrl,
       };
 
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await resolveSupabaseUser();
 
       if (user) {
-        if (activeQRId) {
+        if (activeQRId && !activeQRId.startsWith('local-')) {
           const updatePayload: any = {
             title: title || canvasConfig.brandName || 'My Business QR Standee',
             style_config: savedStyleConfig,
@@ -343,7 +359,7 @@ export default function QRCodeGeneratorScreen() {
             .insert([
               {
                 user_id: user.id,
-                content: qrType === 'review' ? 'temp' : computedQRContent,
+                content: qrType === 'review' ? computedQRContent : computedQRContent,
                 title: title || canvasConfig.brandName || 'My Business QR Standee',
                 style_config: savedStyleConfig,
               },
@@ -355,11 +371,16 @@ export default function QRCodeGeneratorScreen() {
 
           if (qrType === 'review') {
             const finalUrl = `https://getaipilot.in/r/${data.id}`;
-            await supabase.from('qr_codes').update({ content: finalUrl }).eq('id', data.id);
-            data.content = finalUrl;
+            const { error: updErr } = await supabase
+              .from('qr_codes')
+              .update({ content: finalUrl })
+              .eq('id', data.id);
+            if (!updErr) {
+              data.content = finalUrl;
+            }
           }
 
-          setSavedCodes([data, ...savedCodes]);
+          setSavedCodes((prev) => [data, ...prev.filter((p) => p.id !== activeQRId)]);
           setActiveQRId(data.id);
           Alert.alert('Saved!', 'QR Standee saved to your dashboard.');
         }

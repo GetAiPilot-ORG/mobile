@@ -30,23 +30,28 @@ function createAnimatedQrSvg(
   fgColor: string = '#000000',
   bgColor: string = '#ffffff',
   logoUrl?: string,
-  logoScale: number = 0.19
+  logoScale: number = 0.17
 ): string {
   try {
     const qr = QRCode.create(content || 'https://getaipilot.in', {
       errorCorrectionLevel: 'H',
     });
     const modCount = qr.modules.size;
-    const cellSize = size / modCount;
+    // Always include a 2-module quiet zone so QR scanners reliably detect finder patterns
+    const quietModules = 2;
+    const totalModules = modCount + quietModules * 2;
+    const cellSize = size / totalModules;
 
-    // Calculate center excavation bounds in module coordinates
-    const scale = logoScale || 0.19;
+    // Conservative center excavation so error correction H always decodes reliably
+    const scale = Math.min(0.17, logoScale || 0.17);
     const logoSize = Math.max(14, Math.round(size * scale));
-    const boxSize = Math.round(logoSize + 6);
-    const excHalf = (boxSize / 2 + 1) / cellSize;
+    const boxSize = Math.round(logoSize + 4);
+    const excHalf = (boxSize / 2) / cellSize;
     const centerMod = modCount / 2;
 
-    let rects = '';
+    const bgFill = bgColor === 'transparent' ? '#ffffff' : bgColor;
+    let rects = `<rect x="0" y="0" width="${size}" height="${size}" fill="${bgFill}" />`;
+
     for (let r = 0; r < modCount; r++) {
       for (let c = 0; c < modCount; c++) {
         if (qr.modules.get(r, c)) {
@@ -57,44 +62,46 @@ function createAnimatedQrSvg(
               continue;
             }
           }
-          const x = (c * cellSize).toFixed(2);
-          const y = (r * cellSize).toFixed(2);
-          const s = (cellSize + 0.2).toFixed(2);
+          const x = ((c + quietModules) * cellSize).toFixed(2);
+          const y = ((r + quietModules) * cellSize).toFixed(2);
+          const s = (cellSize + 0.15).toFixed(2);
           rects += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fgColor}" />`;
         }
       }
     }
 
-    const bgFill = bgColor === 'transparent' ? '#ffffff' : bgColor;
-    const logoInnerSize = Math.max(14, Math.round(logoSize * 0.94));
+    const logoInnerSize = Math.max(12, Math.round(logoSize * 0.9));
     let svgCenterLogo = '';
     if (logoUrl) {
       const boxX = ((size - boxSize) / 2).toFixed(2);
       const boxY = ((size - boxSize) / 2).toFixed(2);
-      const logoW = (348 * (logoInnerSize / 353)).toFixed(2);
-      const logoH = logoInnerSize.toFixed(2);
-      const logoX = ((size - Number(logoW)) / 2).toFixed(2);
+      const logoScaleFactor = logoInnerSize / 353;
+      const logoW = 348 * logoScaleFactor;
+      const logoX = ((size - logoW) / 2).toFixed(2);
       const logoY = ((size - logoInnerSize) / 2).toFixed(2);
 
-      // Single centered logo inside the QR SVG (eliminates CSS overlay offset & duplicate stamp)
-      svgCenterLogo = `
-        <g class="qr-svg-center-logo">
-          <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="5" ry="5" fill="${bgFill}" />
-          <svg x="${logoX}" y="${logoY}" width="${logoW}" height="${logoH}" viewBox="0 0 348 353" style="overflow:visible;">
-            <path d="${GETAIPILOT_DOT_PATH}" fill="${fgColor}" />
-            <path d="${GETAIPILOT_BODY_PATH}" fill="${fgColor}" />
-          </svg>
-        </g>
-      `;
+      // Flat transformed <g> instead of nested <svg> so html2canvas renders 100% crisply
+      svgCenterLogo =
+        `<g class="qr-svg-center-logo">` +
+        `<rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="4" ry="4" fill="${bgFill}" />` +
+        `<g transform="translate(${logoX}, ${logoY}) scale(${logoScaleFactor.toFixed(4)})">` +
+        `<path d="${GETAIPILOT_DOT_PATH}" fill="${fgColor}" />` +
+        `<path d="${GETAIPILOT_BODY_PATH}" fill="${fgColor}" />` +
+        `</g>` +
+        `</g>`;
     }
 
-    const svgBg = bgColor === 'transparent' ? 'transparent' : bgColor;
-
-    return `<div class="qr-anim-container" data-show-logo="${logoUrl ? '1' : '0'}" data-logo-box="${boxSize}" data-logo-inner="${logoInnerSize}" data-fg="${fgColor}" data-bg="${bgFill}" style="width:${size}px;height:${size}px;">` +
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="background:${svgBg};display:block;">` +
+    const pureSvg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
       rects +
       svgCenterLogo +
-      `</svg>` +
+      `</svg>`;
+
+    // Encode as data URI <img> so html2canvas captures the exact QR matrix at 300 DPI without SVG-in-DOM distortion
+    const svgDataUri = `data:image/svg+xml;utf8,${encodeURIComponent(pureSvg)}`;
+
+    return `<div class="qr-anim-container" data-show-logo="${logoUrl ? '1' : '0'}" data-logo-box="${boxSize}" data-logo-inner="${logoInnerSize}" data-fg="${fgColor}" data-bg="${bgFill}" style="width:${size}px;height:${size}px;background:${bgFill};">` +
+      `<img src="${svgDataUri}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" alt="QR Code" />` +
       `<div data-html2canvas-ignore="true" class="pointer-events-none absolute inset-1.5 z-20">` +
       `<span class="absolute top-0 left-0 w-4 h-4 border-t-[2.5px] border-l-[2.5px] border-emerald-500 rounded-tl-xs animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)]"></span>` +
       `<span class="absolute top-0 right-0 w-4 h-4 border-t-[2.5px] border-r-[2.5px] border-emerald-500 rounded-tr-xs animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)]"></span>` +

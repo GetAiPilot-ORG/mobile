@@ -163,7 +163,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
           <View>
             <Text style={[styles.title, { color: colors.text }]}>Your pipeline</Text>
             <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              {allDeals.length} active deals • {formatCurrency(totalPipelineValue)}
+              {allDeals.length} active deals Â· {formatCurrency(totalPipelineValue)}
             </Text>
           </View>
         </View>

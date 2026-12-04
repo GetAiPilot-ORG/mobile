@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 76,
     borderRadius: HOME_RADIUS.medium,
-    borderWidth: 1.2,
+    borderWidth: 0.1,
     position: 'relative',
     overflow: 'hidden',
     shadowOffset: { width: 0, height: 4 },
