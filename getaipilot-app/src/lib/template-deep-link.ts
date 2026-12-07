@@ -13,7 +13,8 @@ export type SsoClientId =
   | "landing-dashboard"
   | "my-designs"
   | "quick-forms"
-  | "telegram-conversions";
+  | "telegram-conversions"
+  | "whatsapp-launch";
 
 interface SsoResponse {
   targetUrl: string;
@@ -84,6 +85,9 @@ export function buildRedirectPath(
     case "telegram-conversions":
       return `/free-tools/telegram-conversions`;
 
+    case "whatsapp-launch":
+      return `/launch/whatsapp`;
+
     case "web":
       return `/dashboard`;
 
@@ -106,16 +110,30 @@ export function buildDirectWebUrl(
   return `${base}${path}`;
 }
 
-async function openUrlSafely(url: string): Promise<void> {
+async function openUrlSafely(
+  url: string,
+  preOpenedWindow?: Window | null,
+): Promise<void> {
   if (Platform.OS === "web" && typeof window !== "undefined") {
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
-    if (!opened) {
-      window.location.assign(url);
+    if (preOpenedWindow && !preOpenedWindow.closed) {
+      preOpenedWindow.opener = null;
+      preOpenedWindow.location.replace(url);
+      return;
     }
+    const opened = window.open(url, "_blank");
+    if (opened) {
+      opened.opener = null;
+      return;
+    }
+    window.location.assign(url);
     return;
   }
 
-  await Linking.openURL(url);
+  try {
+    await Linking.openURL(url);
+  } catch (err: any) {
+    Alert.alert("Unable to open link", err?.message || "Please try again.");
+  }
 }
 
 async function resolveSupabaseSession() {
@@ -165,13 +183,21 @@ export async function openExternalSSO({
   pageId,
   quickFormId,
 }: OpenExternalSsoOptions = {}): Promise<void> {
+  const preOpenedWindow =
+    Platform.OS === "web" && typeof window !== "undefined"
+      ? window.open("about:blank", "_blank")
+      : null;
+
   const webAppUrl = getWebAppBaseUrl();
   const redirectPath = buildRedirectPath(clientId, templateId, quickFormId, pageId);
   const directFallbackUrl = `${webAppUrl}${redirectPath}`;
 
   const [storedToken, supabaseSession] = await Promise.all([
     authStorage.getAccessToken().catch(() => null),
-    resolveSupabaseSession(),
+    Promise.race([
+      resolveSupabaseSession(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]),
   ]);
   const supabaseToken = supabaseSession?.access_token || null;
 
@@ -187,7 +213,7 @@ export async function openExternalSSO({
       supabaseSession.refresh_token,
     )}&token_type=bearer`;
 
-    await openUrlSafely(ssoUrl);
+    await openUrlSafely(ssoUrl, preOpenedWindow);
     return;
   }
 
@@ -203,7 +229,7 @@ export async function openExternalSSO({
       );
 
       if (response?.ssoUrl && !isLoopbackUrl(response.ssoUrl)) {
-        await openUrlSafely(response.ssoUrl);
+        await openUrlSafely(response.ssoUrl, preOpenedWindow);
         return;
       }
     } catch (bffErr) {
@@ -222,7 +248,7 @@ export async function openExternalSSO({
       supabaseToken,
     )}&refresh_token=&token_type=bearer`;
 
-    await openUrlSafely(ssoUrl);
+    await openUrlSafely(ssoUrl, preOpenedWindow);
     return;
   }
 
@@ -230,7 +256,7 @@ export async function openExternalSSO({
   // page, so let the user choose to open the web login page or retry.
   if (useAuthStore.getState().isAuthenticated) {
     if (Platform.OS === "web") {
-      await openUrlSafely(directFallbackUrl);
+      await openUrlSafely(directFallbackUrl, preOpenedWindow);
       return;
     }
 
@@ -251,12 +277,20 @@ export async function openExternalSSO({
   }
 
   // 4. Guest fallback. This opens the requested tool without a session.
-  await openUrlSafely(directFallbackUrl);
+  await openUrlSafely(directFallbackUrl, preOpenedWindow);
 }
 
 /** Opens the full web application dashboard with a one-time Supabase SSO handoff. */
 export async function openAuthenticatedWebApp(): Promise<void> {
   await openExternalSSO({ clientId: "web" });
+}
+
+/**
+ * Opens GetAiPilot (/launch/whatsapp) via authenticated SSO, which then
+ * automatically redirects to GAP WhatsApp (https://wb.getaipilot.in).
+ */
+export async function openWhatsAppSso(): Promise<void> {
+  await openExternalSSO({ clientId: "whatsapp-launch" });
 }
 
 /** Opens specific web dashboards (Bio, Landing, or My Designs) with seamless SSO. */

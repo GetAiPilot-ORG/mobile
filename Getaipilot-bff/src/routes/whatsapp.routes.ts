@@ -1,6 +1,8 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { WhatsAppService } from '../services/whatsapp.service.js';
+import { WhatsAppAdapter } from '../adapters/whatsapp.adapter.js';
+import { authenticateToken } from '../middleware/auth.middleware.js';
 import { JWTPayload } from '../types/index.js';
 
 // Validation Schemas
@@ -31,18 +33,7 @@ function handleWhatsAppError(err: any, reply: FastifyReply, defaultCode: string)
 
 export async function whatsappRoutes(fastify: FastifyInstance) {
   // Auth Hook
-  fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
-    try {
-      await request.jwtVerify();
-    } catch {
-      reply.status(401).send({
-        error: {
-          code: 'UNAUTHORIZED',
-          message: 'Invalid or expired authentication token',
-        },
-      });
-    }
-  });
+  fastify.addHook('onRequest', authenticateToken);
 
   /**
    * 1. GET /mobile/v1/whatsapp/status
@@ -202,6 +193,63 @@ export async function whatsappRoutes(fastify: FastifyInstance) {
       return reply.status(200).send(usage);
     } catch (err: any) {
       return handleWhatsAppError(err, reply, 'WHATSAPP_USAGE_ERROR');
+    }
+  });
+
+  /**
+   * 10. GET /mobile/v1/whatsapp/connect/start
+   */
+  fastify.get('/whatsapp/connect/start', async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const user = request.user as JWTPayload;
+      const config = await WhatsAppAdapter.getConnectStartConfig({
+        userId: user.user_id,
+        sessionId: user.session_id,
+        organizationId: user.organization_id,
+        role: user.role,
+      });
+      return reply.status(200).send(config);
+    } catch (err: any) {
+      return handleWhatsAppError(err, reply, 'WHATSAPP_CONNECT_START_ERROR');
+    }
+  });
+
+  /**
+   * 11. POST /mobile/v1/whatsapp/connect/callback
+   */
+  fastify.post('/whatsapp/connect/callback', async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const user = request.user as JWTPayload;
+      const body = (request.body || {}) as {
+        code?: string;
+        phone_number_id?: string;
+        waba_id?: string;
+        redirect_uri?: string;
+      };
+      const code = String(body.code || '').trim();
+      if (!code) {
+        return reply.status(400).send({
+          error: { code: 'MISSING_CODE', message: 'Authorization code is required.' },
+        });
+      }
+
+      const result = await WhatsAppAdapter.completeConnectCallback(
+        {
+          userId: user.user_id,
+          sessionId: user.session_id,
+          organizationId: user.organization_id,
+          role: user.role,
+        },
+        {
+          code,
+          phone_number_id: body.phone_number_id,
+          waba_id: body.waba_id,
+          redirect_uri: body.redirect_uri,
+        }
+      );
+      return reply.status(200).send(result);
+    } catch (err: any) {
+      return handleWhatsAppError(err, reply, 'WHATSAPP_CONNECT_CALLBACK_ERROR');
     }
   });
 }

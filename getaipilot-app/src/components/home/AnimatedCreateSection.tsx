@@ -117,6 +117,25 @@ const TOOLS_CONFIG: ToolItem[] = [
     badgeBgDark: 'rgba(52, 211, 153, 0.22)',
     shadowColor: '#10B981',
   },
+  {
+    id: 'file-linker',
+    name: 'File Linker',
+    desc: 'Instant shareable links for PDFs, docs & media',
+    category: 'SHARING',
+    badge: 'FREE',
+    icon: 'folder-open',
+    image: require('../../../assets/icons/file-linker.webp'),
+    route: '/tools/file-linker',
+    gradientLight: ['#FEF3C7', '#FDE68A'] as const,
+    gradientDark: ['#3B2305', '#211303'] as const,
+    borderColorLight: 'rgba(217, 119, 6, 0.25)',
+    borderColorDark: 'rgba(251, 191, 36, 0.32)',
+    accentLight: '#D97706',
+    accentDark: '#FBBF24',
+    badgeBgLight: 'rgba(217, 119, 6, 0.12)',
+    badgeBgDark: 'rgba(251, 191, 36, 0.22)',
+    shadowColor: '#F59E0B',
+  },
 ];
 
 const CARD_GAP = HOME_SPACING.sm; // 12px
@@ -138,10 +157,28 @@ export function AnimatedCreateSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const isUserDragging = useRef(false);
   const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerWidthRef = useRef(windowWidth);
+  const contentWidthRef = useRef(0);
 
   // Compact card width so ~2 cards are visible in the carousel
   const cardWidth = Math.min(220, Math.max(185, Math.round(windowWidth * 0.56)));
   const snapInterval = cardWidth + CARD_GAP;
+
+  const getMaxScrollX = () => {
+    const fallbackContentWidth =
+      TOOLS_CONFIG.length * cardWidth +
+      (TOOLS_CONFIG.length - 1) * CARD_GAP +
+      HOME_SPACING.md * 2;
+    const cw = contentWidthRef.current > 0 ? contentWidthRef.current : fallbackContentWidth;
+    const vw = containerWidthRef.current > 0 ? containerWidthRef.current : windowWidth;
+    return Math.max(1, cw - vw);
+  };
+
+  const getTargetX = (index: number) => {
+    const maxScrollX = getMaxScrollX();
+    if (index >= TOOLS_CONFIG.length - 1) return maxScrollX;
+    return Math.min(maxScrollX, Math.max(0, Math.round((index / Math.max(1, TOOLS_CONFIG.length - 1)) * maxScrollX)));
+  };
 
   // Subtle auto-sliding timer (every 4.5 seconds)
   useEffect(() => {
@@ -151,7 +188,7 @@ export function AnimatedCreateSection({
       setActiveIndex((prev) => {
         const next = (prev + 1) % TOOLS_CONFIG.length;
         scrollViewRef.current?.scrollTo({
-          x: next * snapInterval,
+          x: getTargetX(next),
           animated: true,
         });
         return next;
@@ -159,11 +196,18 @@ export function AnimatedCreateSection({
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [snapInterval]);
+  }, [snapInterval, windowWidth, cardWidth]);
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = e.nativeEvent.contentOffset.x;
-    const index = Math.round(offsetX / snapInterval);
+    const layoutW = e.nativeEvent.layoutMeasurement?.width;
+    const contentW = e.nativeEvent.contentSize?.width;
+    if (layoutW) containerWidthRef.current = layoutW;
+    if (contentW) contentWidthRef.current = contentW;
+
+    const maxScrollX = getMaxScrollX();
+    const ratio = Math.min(1, Math.max(0, offsetX / maxScrollX));
+    const index = Math.round(ratio * (TOOLS_CONFIG.length - 1));
     if (index >= 0 && index < TOOLS_CONFIG.length && index !== activeIndex) {
       setActiveIndex(index);
     }
@@ -185,7 +229,7 @@ export function AnimatedCreateSection({
     isUserDragging.current = true;
     setActiveIndex(index);
     scrollViewRef.current?.scrollTo({
-      x: index * snapInterval,
+      x: getTargetX(index),
       animated: true,
     });
     if (pauseTimeoutRef.current) clearTimeout(pauseTimeoutRef.current);
@@ -209,6 +253,12 @@ export function AnimatedCreateSection({
         snapToInterval={snapInterval}
         decelerationRate="fast"
         snapToAlignment="start"
+        onLayout={(e) => {
+          containerWidthRef.current = e.nativeEvent.layout.width;
+        }}
+        onContentSizeChange={(w) => {
+          contentWidthRef.current = w;
+        }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         onScrollBeginDrag={handleScrollBeginDrag}

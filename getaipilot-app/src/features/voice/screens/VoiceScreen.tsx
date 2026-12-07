@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   BackHandler,
+  Image,
   Platform,
   Pressable,
   Text,
@@ -212,14 +213,11 @@ export const VoiceScreen: React.FC = () => {
             </Pressable>
 
             <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-              <View
-                className="w-8 h-8 rounded-full items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: isDark ? "rgba(168, 85, 247, 0.2)" : "#EDE9FE",
-                }}
-              >
-                <Ionicons name="call" size={16} color="#7C3AED" />
-              </View>
+              <Image
+                source={require("../../../../assets/images/products/voice.webp")}
+                style={{ width: 30, height: 30 }}
+                resizeMode="contain"
+              />
               <View className="flex-1 min-w-0">
                 <Text
                   className="text-lg font-bold tracking-tight"

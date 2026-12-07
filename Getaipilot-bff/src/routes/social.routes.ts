@@ -391,4 +391,39 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const connectUrl = await SocialAdapter.getConnectUrl(user, provider);
     return reply.send({ success: true, connectUrl, platform: provider });
   });
+
+  // 12. Direct Bluesky Connect (Handle + App Password)
+  fastify.post('/social/bluesky/connect', { preHandler: [authenticateToken] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    const body = (request.body || {}) as { handle?: string; appPassword?: string };
+    const handle = String(body.handle || '').trim();
+    const appPassword = String(body.appPassword || '').trim();
+
+    if (!handle || !appPassword) {
+      return reply.status(400).send({
+        success: false,
+        message: 'Bluesky handle and app password are required.',
+      });
+    }
+
+    const res: any = await SocialAdapter.connectBluesky(user, { handle, appPassword });
+    return reply.send(res);
+  });
+
+  // 13. Direct Mastodon OAuth Init (Instance URL -> Direct OAuth authUrl)
+  fastify.post('/social/mastodon/init', { preHandler: [authenticateToken] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    const body = (request.body || {}) as { instanceUrl?: string };
+    const instanceUrl = String(body.instanceUrl || '').trim();
+
+    if (!instanceUrl) {
+      return reply.status(400).send({
+        success: false,
+        message: 'Mastodon server URL is required.',
+      });
+    }
+
+    const res: any = await SocialAdapter.initMastodonConnect(user, { instanceUrl });
+    return reply.send(res);
+  });
 }

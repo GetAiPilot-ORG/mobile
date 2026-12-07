@@ -5,8 +5,11 @@ import { QueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../core/api/client';
 import { supabase } from '../../../lib/supabase';
 
-export const VOICE_WEB_BASE_URL = 'https://voice.getaipilot.online';
-export const VOICE_PHONE_NUMBERS_URL = 'https://voice.getaipilot.online/dashboard/phone-numbers';
+const configuredVoiceWebUrl = process.env.EXPO_PUBLIC_VOICE_WEB_URL?.trim();
+export const VOICE_WEB_BASE_URL = configuredVoiceWebUrl
+  ? configuredVoiceWebUrl.replace(/\/+$/, '')
+  : 'https://voice.getaipilot.online';
+export const VOICE_PHONE_NUMBERS_URL = `${VOICE_WEB_BASE_URL}/dashboard/phone-numbers`;
 
 export interface OpenVoiceHandoffOptions {
   external?: boolean;

@@ -1686,4 +1686,54 @@ export class WhatsAppAdapter {
     if (error) throw error;
     return created;
   }
+
+  public static async getConnectStartConfig(context: UserSessionContext) {
+    const fallback = {
+      appId: '1459710399100167',
+      configId: '1108075894853600',
+      redirectUri: 'https://wb.getaipilot.in/wa-callback',
+      scope: 'whatsapp_business_management,whatsapp_business_messaging',
+      version: 'v4',
+      sessionInfoVersion: '3',
+    };
+
+    try {
+      const upstream = await this.executeUpstreamRequest<any>('/api/wa/connect/start', {
+        method: 'GET',
+        context,
+      });
+      if (upstream.handled && upstream.data?.appId && upstream.data?.configId) {
+        return {
+          ...fallback,
+          ...upstream.data,
+        };
+      }
+    } catch (err: any) {
+      console.warn('[WhatsAppAdapter] getConnectStartConfig upstream warning:', err?.message);
+    }
+
+    return fallback;
+  }
+
+  public static async completeConnectCallback(
+    context: UserSessionContext,
+    payload: {
+      code: string;
+      phone_number_id?: string;
+      waba_id?: string;
+      redirect_uri?: string;
+    }
+  ) {
+    const upstream = await this.executeUpstreamRequest<any>('/api/wa/connect/callback', {
+      method: 'POST',
+      body: payload,
+      context,
+    });
+
+    if (!upstream.handled) {
+      throw new Error('WhatsApp session is not initialized. Please sign out and sign back in.');
+    }
+
+    return upstream.data;
+  }
 }

@@ -538,19 +538,30 @@ export const useAuthStore = create<AuthState>((set, get) => {
             errMsg.includes("jwt expired");
 
           if (isAuthError) {
-            // Truly invalid/expired token: clear storage
-            await authStorage.clear();
-            await AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
-            await AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
-            set({
-              user: null,
-              tenantMapping: null,
-              isAuthenticated: false,
-              isLoading: false,
-              authStatus: "unauthenticated",
-              onboardingCompleted: null,
-            });
-            return;
+            const currentToken = await authStorage.getAccessToken().catch(() => null);
+            let hasValidSupabaseSession = false;
+            if (isSupabaseJwt(currentToken)) {
+              const { data: sbValid } = await supabase.auth
+                .getSession()
+                .catch(() => ({ data: { session: null } }));
+              hasValidSupabaseSession = Boolean(sbValid?.session?.access_token);
+            }
+
+            if (!hasValidSupabaseSession) {
+              // Truly invalid/expired token: clear storage
+              await authStorage.clear();
+              await AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
+              await AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
+              set({
+                user: null,
+                tenantMapping: null,
+                isAuthenticated: false,
+                isLoading: false,
+                authStatus: "unauthenticated",
+                onboardingCompleted: null,
+              });
+              return;
+            }
           }
 
           // Network failure or offline: attempt to restore cached user or Supabase session

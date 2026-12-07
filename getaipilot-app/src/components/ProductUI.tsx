@@ -156,20 +156,50 @@ export function ProductRow({ title, detail, icon, trailing, onPress, tone = 'min
   };
 
   return (
-    <Pressable cssInterop={false} disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={title}
-      style={({ pressed }) => ({ backgroundColor: colors.card, borderRadius: 22, padding: 16, minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10, opacity: pressed ? 0.72 : 1, transform: [{ scale: pressed ? 0.992 : 1 }] })}>
-      {icon ? <View style={{ width: 44, height: 44, borderRadius: 16, backgroundColor: colors[tone], alignItems: 'center', justifyContent: 'center' }}>{renderRowIcon()}</View> : null}
-      <View style={{ flex: 1, gap: 5 }}>
-        <Text numberOfLines={2} style={{ fontSize: 15, lineHeight: 21, fontWeight: '500', color: colors.text }}>{title}</Text>
-        {Boolean(detail) ? <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 18, color: colors.textSecondary }}>{detail}</Text> : null}
-      </View>
+    <View
+      style={{
+        backgroundColor: colors.card,
+        borderRadius: 22,
+        padding: 16,
+        minHeight: 76,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        marginBottom: 10,
+      }}
+    >
+      <Pressable
+        cssInterop={false}
+        disabled={!onPress}
+        onPress={onPress}
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={title}
+        style={({ pressed }) => ({
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 14,
+          opacity: pressed ? 0.72 : 1,
+          transform: [{ scale: pressed ? 0.992 : 1 }],
+        })}
+      >
+        {icon ? <View style={{ width: 44, height: 44, borderRadius: 16, backgroundColor: colors[tone], alignItems: 'center', justifyContent: 'center' }}>{renderRowIcon()}</View> : null}
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text numberOfLines={2} style={{ fontSize: 15, lineHeight: 21, fontWeight: '500', color: colors.text }}>{title}</Text>
+          {Boolean(detail) ? <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 18, color: colors.textSecondary }}>{detail}</Text> : null}
+        </View>
+      </Pressable>
       {trailing != null ? trailing : isLocked ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(245, 158, 11, 0.12)', paddingHorizontal: 8, paddingVertical: 4.5, borderRadius: 12 }}>
           <Ionicons name="lock-closed" size={12} color="#D97706" />
           <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#D97706', letterSpacing: 0.3 }}>PLAN</Text>
         </View>
-      ) : (onPress ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} color={colors.iconSecondary} strokeWidth={2} /> : null)}
-    </Pressable>
+      ) : (onPress ? (
+        <Pressable cssInterop={false} onPress={onPress} hitSlop={8}>
+          <HugeiconsIcon icon={ArrowRight01Icon} size={17} color={colors.iconSecondary} strokeWidth={2} />
+        </Pressable>
+      ) : null)}
+    </View>
   );
 }
 

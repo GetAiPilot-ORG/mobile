@@ -2,6 +2,7 @@ import { AppTopBar } from "@/components/AppTopBar";
 import { FeaturePlanModal } from "@/components/FeaturePlanModal";
 import { ProductActions, ProductEmpty, ProductHeading, ProductMetrics, ProductRow, ProductSection } from "@/components/ProductUI";
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
+import { MetaWhatsAppConnectModal } from "../components/MetaWhatsAppConnectModal";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -72,6 +73,8 @@ export const WhatsAppHomeScreen: React.FC = () => {
   const color = getColors(isDark);
   const [activeTab, setActiveTab] = useState<WhatsAppTab>("home");
   const [showAccountSwitcher, setShowAccountSwitcher] =
+    useState<boolean>(false);
+  const [showMetaConnectModal, setShowMetaConnectModal] =
     useState<boolean>(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(
     null,
@@ -218,7 +221,9 @@ export const WhatsAppHomeScreen: React.FC = () => {
                 onConnectPress={() => {
                   if (!hasWhatsApp) {
                     openLockModal("WhatsApp Business Connection");
+                    return;
                   }
+                  setShowMetaConnectModal(true);
                 }}
               />
               <ProductSection title="Your audience">
@@ -447,6 +452,17 @@ export const WhatsAppHomeScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+
+      <MetaWhatsAppConnectModal
+        visible={showMetaConnectModal}
+        onClose={() => setShowMetaConnectModal(false)}
+        onConnected={async () => {
+          await Promise.all([
+            refetchStatus(),
+            refetchAccounts(),
+          ]);
+        }}
+      />
     </View>
   );
 };

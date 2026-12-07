@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import {
+  Calendar03Icon,
   Cancel01Icon,
   File01Icon,
   Folder01Icon,
@@ -192,6 +193,20 @@ const ALL_10_FREE_TOOLS: ToolItem[] = [
     badgeBgDark: "rgba(129, 140, 248, 0.22)",
     badgeColorLight: "#4338CA",
     badgeColorDark: "#A5B4FC",
+  },
+  {
+    id: "event-links",
+    title: "Event Links",
+    category: "UTILITIES",
+    description: "Create shareable event pages with calendar RSVP & QR.",
+    icon: Calendar03Icon,
+    image: require("../../assets/icons/event-links.webp"),
+    badge: "FREE",
+    route: "/tools/event-links",
+    iconBgLight: "#D1FAE5",
+    iconBgDark: "rgba(16, 185, 129, 0.16)",
+    iconColorLight: "#059669",
+    iconColorDark: "#34D399",
   },
 ];
 
