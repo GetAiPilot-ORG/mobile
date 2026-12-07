@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import { env } from '../config/env.js';
+import { HubAdapter } from './hub.adapter.js';
 import { UpstreamSessionService } from '../services/upstream-session.service.js';
 import { JWTPayload } from '../types/index.js';
 
@@ -350,6 +351,12 @@ export class SocialAdapter {
       p === 'googlebusiness' || p === 'google' ? 'googleBusiness' :
       p === 'pinterest' ? 'pinterest' : p;
 
+    // Bluesky & Mastodon use credential/instance-based connection in the web Channels settings UI
+    // rather than a direct /api/auth/<provider> OAuth route.
+    if (normalized === 'bluesky' || normalized === 'mastodon') {
+      return await this.getSocialHandoffUrl(user, `connect-${normalized}`);
+    }
+
     const email = user.email;
     const userId = user.user_id || (user as any).sub;
     const token = await this.getSocialSupabaseToken(email, userId);
@@ -359,6 +366,33 @@ export class SocialAdapter {
     }
 
     return await this.getSocialHandoffUrl(user, `connect-${normalized}`);
+  }
+
+  public static async connectBluesky(
+    user: JWTPayload,
+    payload: { handle: string; appPassword: string }
+  ) {
+    return await this.requestUpstream('/api/auth/bluesky/connect', {
+      method: 'POST',
+      user,
+      body: {
+        handle: payload.handle,
+        appPassword: payload.appPassword,
+      },
+    });
+  }
+
+  public static async initMastodonConnect(
+    user: JWTPayload,
+    payload: { instanceUrl: string }
+  ) {
+    return await this.requestUpstream('/api/auth/mastodon/init', {
+      method: 'POST',
+      user,
+      body: {
+        instanceUrl: payload.instanceUrl,
+      },
+    });
   }
 
   /**
@@ -429,6 +463,18 @@ export class SocialAdapter {
         break;
       case 'connect-pinterest':
         path = '/dashboard/settings?tab=channels&connect=pinterest';
+        break;
+      case 'connect-bluesky':
+        path = '/dashboard/settings?tab=channels&connect=bluesky';
+        break;
+      case 'connect-mastodon':
+        path = '/dashboard/settings?tab=channels&connect=mastodon';
+        break;
+      case 'connect-reddit':
+        path = '/dashboard/settings?tab=channels&connect=reddit';
+        break;
+      case 'connect-googleBusiness':
+        path = '/dashboard/settings?tab=channels&connect=googleBusiness';
         break;
       default:
         path = target.startsWith('/') ? target : `/${target}`;
@@ -1213,8 +1259,116 @@ export class SocialAdapter {
 
   // --- 7. Entitlements & Billing ---
   public static async getEntitlements(user: JWTPayload) {
-    const res: any = await this.requestUpstream('/api/billing/entitlements', { user });
-    return res.entitlements || res.data || res;
+    const [upstreamRes, hubSub] = await Promise.all([
+      this.requestUpstream('/api/billing/entitlements', { user }).catch(() => ({})),
+      HubAdapter.getUserSubscriptionDetails(user.user_id).catch(() => null),
+    ]);
+
+    const rawEntitlements =
+      (upstreamRes as any)?.entitlements ||
+      (upstreamRes as any)?.data ||
+      upstreamRes ||
+      {};
+
+    const now = Date.now();
+    const sub = hubSub?.sub || null;
+    const subExp = sub?.expires_at ? new Date(sub.expires_at).getTime() : null;
+    const subActive = Boolean(
+      sub &&
+        (sub.subscription_status === 'active' ||
+          sub.subscription_status === 'authenticated' ||
+          sub.subscription_status === 'created' ||
+          sub.status === 'active') &&
+        (!subExp || subExp > now)
+    );
+
+    const paidPayments: any[] = Array.isArray(hubSub?.paidPayments) ? hubSub.paidPayments : [];
+    const activePayment = paidPayments.find((p) => {
+      if (!p || Number(p.amount_paise || 0) <= 0) return false;
+      const ap = Array.isArray(p.raw?.active_plans) ? p.raw.active_plans[0] : null;
+      const exp = ap?.expires_at || (p.charged_at ? new Date(new Date(p.charged_at).getTime() + 30 * 86400000).toISOString() : null);
+      const expTs = exp ? new Date(exp).getTime() : null;
+      return !expTs || expTs > now;
+    });
+
+    const isPrivileged = Boolean(hubSub?.isAdmin || hubSub?.isTester);
+    const activePlanId = subActive
+      ? String(sub?.plan_id || '')
+      : activePayment
+        ? String(activePayment.plan_id || '')
+        : '';
+    const activePlanLabel = subActive
+      ? String(sub?.plan_label || sub?.plan_id || '')
+      : activePayment
+        ? String(activePayment.plan_label || activePayment.plan_id || '')
+        : isPrivileged
+          ? hubSub?.isAdmin
+            ? 'Admin'
+            : 'Tester'
+          : '';
+    const planText = `${activePlanId} ${activePlanLabel}`.toLowerCase();
+
+    const hubCoversSocial =
+      isPrivileged ||
+      ((subActive || Boolean(activePayment)) &&
+        (planText.includes('gap_core') ||
+          planText.includes('gap core') ||
+          planText.includes('gap_pro') ||
+          planText.includes('gap_max') ||
+          planText.includes('gap_scale') ||
+          planText.includes('gap_enterprice') ||
+          planText.includes('enterprise') ||
+          planText.includes('all_in_one') ||
+          planText.includes('bundle') ||
+          planText.includes('platinum') ||
+          planText.includes('social') ||
+          planText.includes('spstarter') ||
+          planText.includes('spgrowth') ||
+          planText.includes('slite')));
+
+    const upstreamPlanId = String(rawEntitlements?.plan?.id || '').toLowerCase();
+    const upstreamLimit = Number(
+      rawEntitlements?.limits?.social_accounts ?? rawEntitlements?.maxChannels ?? 3
+    );
+
+    if (hubCoversSocial && (!upstreamPlanId || upstreamPlanId === 'free' || upstreamLimit <= 3)) {
+      const isHighTier =
+        isPrivileged ||
+        planText.includes('gap_pro') ||
+        planText.includes('gap_max') ||
+        planText.includes('gap_scale') ||
+        planText.includes('enterprise') ||
+        planText.includes('spgrowth') ||
+        planText.includes('growth');
+      const resolvedAccountsLimit = Math.max(upstreamLimit, isHighTier ? 30 : 10);
+      const displayName =
+        activePlanLabel && !activePlanLabel.startsWith('[')
+          ? activePlanLabel
+          : isHighTier
+            ? 'GAP Pro'
+            : 'GAP Core';
+
+      return {
+        ...rawEntitlements,
+        plan: {
+          ...(rawEntitlements?.plan || {}),
+          id: activePlanId || (isHighTier ? 'gap_pro' : 'gap_core'),
+          name: displayName,
+        },
+        maxChannels: resolvedAccountsLimit,
+        limits: {
+          ...(rawEntitlements?.limits || {}),
+          social_accounts: resolvedAccountsLimit,
+          autodm_accounts: Math.max(
+            Number(rawEntitlements?.limits?.autodm_accounts ?? 0),
+            resolvedAccountsLimit
+          ),
+          scheduled_posts: -1,
+        },
+      };
+    }
+
+    return rawEntitlements;
   }
 
   public static async getPlans(user?: JWTPayload) {

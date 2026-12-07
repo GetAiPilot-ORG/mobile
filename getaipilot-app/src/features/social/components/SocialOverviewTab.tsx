@@ -201,7 +201,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
   overviewLoading, overviewError, onRetryOverview, overviewData, entitlementsData,
   connectedList, postsList, queueList, totalSentCount, totalScheduledCount,
   computedSuccessRate, selectedRange, onChangeRange, onOpenCreateModal,
-  onOpenAccountsModal, onNavigateToTab, onSelectPost, isLocked = false,
+  onOpenAccountsModal, onOpenConnectModal, onNavigateToTab, onSelectPost, isLocked = false,
 }) => {
   const { isDark } = useTheme();
   const colors = useProductPalette();
@@ -227,7 +227,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
       ]);
       return;
     }
-    // onOpenConnectModal();
+    onOpenConnectModal();
   };
   if (overviewLoading && !overviewData) return <SocialScreenSkeleton />;
   const hasPartialWorkspaceData = connectedList.length > 0 || postsList.length > 0 || queueList.length > 0;

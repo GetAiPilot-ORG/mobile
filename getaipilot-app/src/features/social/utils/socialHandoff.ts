@@ -67,10 +67,23 @@ export const SOCIAL_TOOL_KEYS: Record<string, string> = {
  * Opens a URL in an In-App Safari View Controller (iOS) or Chrome Custom Tab (Android).
  * On Web, opens a new tab.
  */
-export async function openUrlInAppBrowser(url: string): Promise<boolean> {
+export async function openUrlInAppBrowser(
+  url: string,
+  preOpenedWindow?: Window | null,
+): Promise<boolean> {
   if (Platform.OS === 'web') {
     if (typeof window !== 'undefined') {
-      window.open(url, '_blank');
+      if (preOpenedWindow && !preOpenedWindow.closed) {
+        preOpenedWindow.opener = null;
+        preOpenedWindow.location.replace(url);
+        return true;
+      }
+      const opened = window.open(url, '_blank');
+      if (opened) {
+        opened.opener = null;
+        return true;
+      }
+      window.location.assign(url);
       return true;
     }
   }
@@ -179,6 +192,11 @@ export async function openSocialHandoff(
  * Uses openAuthSessionAsync so the in-app browser automatically dismisses once Meta/Google OAuth finishes.
  */
 export async function openDirectSocialConnect(platform: string): Promise<{ completed: boolean; username?: string }> {
+  const preOpenedWindow =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.open('about:blank', '_blank')
+      : null;
+
   try {
     if (Platform.OS !== 'web') {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -196,10 +214,8 @@ export async function openDirectSocialConnect(platform: string): Promise<{ compl
       console.log(`[SocialConnect] Launching OAuth session for ${platform}:`, res.connectUrl);
 
       if (Platform.OS === 'web') {
-        if (typeof window !== 'undefined') {
-          window.open(res.connectUrl, '_blank');
-          return { completed: true };
-        }
+        await openUrlInAppBrowser(res.connectUrl, preOpenedWindow);
+        return { completed: true };
       }
 
       try {
@@ -238,6 +254,9 @@ export async function openDirectSocialConnect(platform: string): Promise<{ compl
   }
 
   // Fallback to handoff
+  if (preOpenedWindow && !preOpenedWindow.closed) {
+    preOpenedWindow.close();
+  }
   const handoffTarget = (`connect-${platform}` as SocialHandoffTarget);
   await openSocialHandoff(handoffTarget);
   return { completed: true };

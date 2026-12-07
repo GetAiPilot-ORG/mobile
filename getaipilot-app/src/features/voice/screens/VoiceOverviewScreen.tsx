@@ -305,6 +305,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                 trailing={
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Pressable
+                      cssInterop={false}
                       hitSlop={8}
                       accessibilityRole="button"
                       accessibilityLabel={`Edit ${assistant.name}`}

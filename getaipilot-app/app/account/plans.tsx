@@ -326,6 +326,15 @@ export default function OverallPricingScreen() {
           ? [{ planId: activePlanId || '', planLabel: planLabel || '', expiresAt: null }]
           : [];
 
+    const getGapTier = (s: string): 'core' | 'pro' | 'max' | 'enterprise' | 'scale' | null => {
+      if (/\bgap[_\s-]*max\b|\ball[_\s-]*in[_\s-]*one[_\s-]*max\b/.test(s)) return 'max';
+      if (/\bgap[_\s-]*pro\b|\ball[_\s-]*in[_\s-]*one[_\s-]*pro\b/.test(s)) return 'pro';
+      if (/\bgap[_\s-]*core\b|\ball[_\s-]*in[_\s-]*one[_\s-]*bundle\b/.test(s)) return 'core';
+      if (/\bgap[_\s-]*enterprise\b/.test(s)) return 'enterprise';
+      if (/\bgap[_\s-]*scale\b/.test(s)) return 'scale';
+      return null;
+    };
+
     return (plan: PricingPlan): boolean => {
       if (!isSubActive || activeEntries.length === 0) return false;
 
@@ -335,20 +344,35 @@ export default function OverallPricingScreen() {
       const normCardId = normalize(plan.id);
       const normCardName = normalize(plan.plan_name);
       const normCardLabel = normalize(plan.plan_label);
+      const cardCombined = `${planIdLower} ${planNameLower} ${planLabelLower}`;
+      const cardTier = getGapTier(cardCombined);
 
       const isCardPro =
+        Boolean(cardTier) ||
         planIdLower.includes('all_in_one') ||
-        planIdLower.includes('gap_') ||
         planNameLower.includes('all_in_one') ||
-        planNameLower.includes('gap_pro') ||
-        planLabelLower.includes('all-in-one') ||
-        planLabelLower.includes('gap pro');
+        planLabelLower.includes('all-in-one');
 
       return activeEntries.some((entry) => {
         const entryIdLower = (entry.planId || '').toLowerCase().trim();
         const entryLabelLower = (entry.planLabel || '').toLowerCase().trim();
         const normEntryId = normalize(entry.planId);
         const normEntryLabel = normalize(entry.planLabel);
+        const entryCombined = `${entryIdLower} ${entryLabelLower}`;
+        const entryTier = getGapTier(entryCombined);
+
+        // If either side specifies a concrete GAP tier (Core, Pro, Max, Scale, Enterprise),
+        // they must match that exact tier — never treat GAP Core as GAP Max.
+        if (cardTier && entryTier) {
+          return cardTier === entryTier;
+        }
+        if ((cardTier && !entryTier) || (!cardTier && entryTier)) {
+          // Only allow exact ID match if one side has an explicit tier and the other doesn't
+          return Boolean(
+            (entryIdLower && (planIdLower === entryIdLower || planNameLower === entryIdLower)) ||
+            (entryLabelLower && (planLabelLower === entryLabelLower || planNameLower === entryLabelLower))
+          );
+        }
 
         // 1. Direct match on plan_id, plan_name or label
         if (
@@ -360,16 +384,12 @@ export default function OverallPricingScreen() {
           return true;
         }
 
-        // 2. Both are GAP Pro / All-in-One / Core plans
-        const isEntryPro =
+        // 2. Legacy untiered All-in-One plans
+        const isEntryLegacyAllInOne =
           entryIdLower.includes('all_in_one') ||
-          entryIdLower.includes('gap_') ||
-          entryIdLower.includes('gap core') ||
-          entryIdLower.includes('pro') ||
-          entryLabelLower.includes('gap') ||
           entryLabelLower.includes('all-in-one');
 
-        if (isCardPro && isEntryPro) {
+        if (isCardPro && isEntryLegacyAllInOne) {
           return true;
         }
 
@@ -590,8 +610,13 @@ export default function OverallPricingScreen() {
   }, [activeTab, gapProPlans, currentModularPlans]);
 
   const selectedPlan = useMemo(() => {
-    return displayedPlans.find((p) => p.id === selectedPlanId) || displayedPlans.find((p) => p.is_popular) || displayedPlans[0];
-  }, [displayedPlans, selectedPlanId]);
+    return (
+      displayedPlans.find((p) => p.id === selectedPlanId) ||
+      displayedPlans.find((p) => isThisPlanActive(p)) ||
+      displayedPlans.find((p) => p.is_popular) ||
+      displayedPlans[0]
+    );
+  }, [displayedPlans, selectedPlanId, isThisPlanActive]);
 
   const selectedTheme = useMemo(() => {
     return selectedPlan ? getPlanTheme(selectedPlan) : { color: '#6C55C5' };

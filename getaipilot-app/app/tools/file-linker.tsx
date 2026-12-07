@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../src/lib/supabase";
+import { useAuth } from "../../src/contexts/AuthContext";
+import { authStorage } from "../../src/core/storage/authStorage";
 import {
   ActivityIndicator,
   Alert,
@@ -49,11 +51,43 @@ type SelectedFile = {
 type GeneratedLink = {
   id: string;
   url: string;
+  shortSlug?: string;
+  storagePath?: string | null;
   fileName: string;
   fileSize?: number;
   mimeType?: string;
   createdAt: string;
 };
+
+const SHORT_FILE_BASE_URL = "https://getaipilot.in/s";
+const MAX_STORAGE_BYTES = 50 * 1024 * 1024;
+const buildShortFileUrl = (slug: string) => `${SHORT_FILE_BASE_URL}/${slug}`;
+
+function decodeJwtPayload(token?: string | null): Record<string, any> | null {
+  if (!token) return null;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === "function" ? globalThis.atob(padded) : "";
+    return decoded ? JSON.parse(decoded) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isSupabaseSessionToken(token?: string | null): boolean {
+  const payload = decodeJwtPayload(token);
+  return typeof payload?.iss === "string" && payload.iss.includes("supabase.co");
+}
+
+function isTokenExpiredSoon(token?: string | null, bufferSec = 30): boolean {
+  const payload = decodeJwtPayload(token);
+  if (!payload || typeof payload.exp !== "number") return false;
+  return payload.exp <= Math.floor(Date.now() / 1000) + bufferSec;
+}
 
 export default function FileLinkerScreen() {
   /*
@@ -63,6 +97,7 @@ export default function FileLinkerScreen() {
    */
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { user } = useAuth();
 
   /*
    * =========================================================
@@ -74,8 +109,96 @@ export default function FileLinkerScreen() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [generatedLinks, setGeneratedLinks] = useState<GeneratedLink[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [loadingLinks, setLoadingLinks] = useState(false);
   const [uploadProgressText, setUploadProgressText] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const ensureSupabaseAuth = useCallback(async (): Promise<string | null> => {
+    try {
+      const { data: sessionRes } = await supabase.auth.getSession();
+      const sbSession = sessionRes?.session;
+      if (sbSession?.access_token && sbSession?.user?.id) {
+        if (!isTokenExpiredSoon(sbSession.access_token)) {
+          return sbSession.user.id;
+        }
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (refreshed?.session?.user?.id && refreshed?.session?.access_token) {
+          return refreshed.session.user.id;
+        }
+      }
+    } catch {}
+
+    try {
+      const { accessToken, refreshToken } = await authStorage.getSession();
+      if (accessToken && isSupabaseSessionToken(accessToken)) {
+        const { data: hydrated } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken || "",
+        });
+        if (hydrated?.session?.user?.id && hydrated?.session?.access_token) {
+          return hydrated.session.user.id;
+        }
+      }
+    } catch {}
+
+    try {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      if (refreshed?.session?.user?.id && refreshed?.session?.access_token) {
+        return refreshed.session.user.id;
+      }
+    } catch {}
+
+    return user?.id || null;
+  }, [user?.id]);
+
+  const mapRowToGeneratedLink = (row: any): GeneratedLink => ({
+    id: String(row.id),
+    url: row.short_slug ? buildShortFileUrl(row.short_slug) : row.original_url,
+    shortSlug: row.short_slug || undefined,
+    storagePath: row.storage_path || null,
+    fileName: row.title || "Shared File",
+    fileSize: typeof row.file_size === "number" ? row.file_size : undefined,
+    mimeType: row.file_type || undefined,
+    createdAt: row.created_at
+      ? new Date(row.created_at).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "",
+  });
+
+  const fetchSavedFileLinks = useCallback(async () => {
+    const uid = await ensureSupabaseAuth();
+    if (!uid) {
+      setGeneratedLinks([]);
+      return;
+    }
+    try {
+      setLoadingLinks(true);
+      const { data, error } = await supabase
+        .from("short_links")
+        .select(
+          "id, original_url, short_slug, title, created_at, is_file, file_size, file_type, storage_path"
+        )
+        .eq("is_file", true)
+        .eq("user_id", uid)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.warn("[FileLinker] Failed to fetch saved file links:", error.message);
+        return;
+      }
+      setGeneratedLinks((data || []).map(mapRowToGeneratedLink));
+    } catch (err: any) {
+      console.warn("[FileLinker] Error fetching file links:", err?.message);
+    } finally {
+      setLoadingLinks(false);
+    }
+  }, [ensureSupabaseAuth]);
+
+  useEffect(() => {
+    void fetchSavedFileLinks();
+  }, [fetchSavedFileLinks]);
 
   /*
    * =========================================================
@@ -263,22 +386,70 @@ export default function FileLinkerScreen() {
           return;
         }
 
-        const newLink: GeneratedLink = {
-          id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          url: trimmed,
-          fileName: trimmed.length > 35 ? `${trimmed.substring(0, 32)}...` : trimmed,
-          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        };
+        const uid = await ensureSupabaseAuth();
+        if (!uid) {
+          Alert.alert("Sign in required", "Please sign in to save and shorten links.");
+          setUploading(false);
+          return;
+        }
 
+        const slug = Math.random().toString(36).substring(2, 8);
+        const title = trimmed.length > 45 ? `${trimmed.substring(0, 42)}...` : trimmed;
+        const { data: inserted, error: dbError } = await supabase
+          .from("short_links")
+          .insert([
+            {
+              user_id: uid,
+              original_url: trimmed,
+              short_slug: slug,
+              title,
+              is_file: true,
+              storage_path: null,
+            },
+          ])
+          .select()
+          .single();
+
+        if (dbError) {
+          throw new Error(dbError.message || "Failed to save short link.");
+        }
+
+        const newLink = mapRowToGeneratedLink(inserted);
         setGeneratedLinks((prev) => [newLink, ...prev]);
         setSourceUrl("");
-        Alert.alert("Link ready", "Your shareable link has been generated!");
+        Alert.alert("Link ready", "Your short shareable link has been saved!");
         return;
       }
 
-      // ── Branch 2: Local files selected → upload to Supabase Storage ────
-      const { data: authData } = await supabase.auth.getUser();
-      const userId = authData?.user?.id || "anonymous";
+      // ── Branch 2: Local files selected → upload to Supabase Storage & save to short_links ────
+      const userId = await ensureSupabaseAuth();
+      if (!userId) {
+        Alert.alert("Sign in required", "Please sign in to upload files and create links.");
+        setUploading(false);
+        return;
+      }
+
+      // Check 50MB quota across user's existing file links
+      const { data: existingFiles } = await supabase
+        .from("short_links")
+        .select("file_size")
+        .eq("is_file", true)
+        .eq("user_id", userId);
+
+      const usedBytes = (existingFiles || []).reduce(
+        (sum: number, f: any) => sum + (Number(f?.file_size) || 0),
+        0
+      );
+      const pendingBytes = selectedFiles.reduce((sum, f) => sum + (f.size || 0), 0);
+      if (usedBytes + pendingBytes > MAX_STORAGE_BYTES) {
+        const remaining = Math.max(0, MAX_STORAGE_BYTES - usedBytes);
+        Alert.alert(
+          "Storage limit exceeded",
+          `You have used ${formatFileSize(usedBytes)} of your 50 MB quota (${formatFileSize(remaining)} remaining). Delete older files to free up space.`
+        );
+        setUploading(false);
+        return;
+      }
 
       const newlyGenerated: GeneratedLink[] = [];
 
@@ -318,17 +489,51 @@ export default function FileLinkerScreen() {
           .getPublicUrl(storagePath);
 
         if (!publicUrlData?.publicUrl) {
+          await supabase.storage.from("shared_files").remove([storagePath]);
           throw new Error(`Could not retrieve public URL for ${file.name}`);
         }
 
-        newlyGenerated.push({
-          id: `${Date.now()}_${i}_${randomPrefix}`,
-          url: publicUrlData.publicUrl,
-          fileName: file.name,
-          fileSize: file.size,
-          mimeType: file.mimeType,
-          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        });
+        // Insert into short_links so mobile & web share the same saved files and short URL (/s/<slug>)
+        let insertedRow: any = null;
+        let lastDbError: any = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const slug = Math.random().toString(36).substring(2, 8);
+          const { data: row, error: dbError } = await supabase
+            .from("short_links")
+            .insert([
+              {
+                user_id: userId,
+                original_url: publicUrlData.publicUrl,
+                short_slug: slug,
+                title: file.name,
+                is_file: true,
+                file_size: file.size ?? null,
+                file_type: file.mimeType || "application/octet-stream",
+                storage_path: storagePath,
+              },
+            ])
+            .select()
+            .single();
+
+          if (!dbError && row) {
+            insertedRow = row;
+            lastDbError = null;
+            break;
+          }
+          lastDbError = dbError;
+          if (dbError?.code !== "23505") {
+            break;
+          }
+        }
+
+        if (!insertedRow) {
+          await supabase.storage.from("shared_files").remove([storagePath]);
+          throw new Error(
+            lastDbError?.message || `Failed to save link record for ${file.name}`
+          );
+        }
+
+        newlyGenerated.push(mapRowToGeneratedLink(insertedRow));
       }
 
       setGeneratedLinks((prev) => [...newlyGenerated, ...prev]);
@@ -402,20 +607,59 @@ export default function FileLinkerScreen() {
     }
   };
 
-  const handleDeleteLink = (id: string) => {
-    setGeneratedLinks((prev) => prev.filter((item) => item.id !== id));
+  const handleDeleteLink = async (id: string) => {
+    const target = generatedLinks.find((item) => item.id === id);
+    try {
+      const uid = await ensureSupabaseAuth();
+      if (target?.storagePath) {
+        await supabase.storage.from("shared_files").remove([target.storagePath]);
+      }
+      if (uid) {
+        const { error } = await supabase
+          .from("short_links")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", uid);
+        if (error) {
+          throw error;
+        }
+      }
+      setGeneratedLinks((prev) => prev.filter((item) => item.id !== id));
+    } catch (error: any) {
+      Alert.alert("Delete failed", error?.message || "Could not delete this file link.");
+    }
   };
 
   const handleClearAllLinks = () => {
     Alert.alert(
       "Clear all generated links?",
-      "Are you sure you want to clear all links from this list?",
+      "This will permanently delete all saved file links for your account.",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Clear All",
           style: "destructive",
-          onPress: () => setGeneratedLinks([]),
+          onPress: async () => {
+            try {
+              const uid = await ensureSupabaseAuth();
+              const paths = generatedLinks
+                .map((item) => item.storagePath)
+                .filter((p): p is string => Boolean(p));
+              if (paths.length > 0) {
+                await supabase.storage.from("shared_files").remove(paths);
+              }
+              if (uid) {
+                await supabase
+                  .from("short_links")
+                  .delete()
+                  .eq("is_file", true)
+                  .eq("user_id", uid);
+              }
+              setGeneratedLinks([]);
+            } catch (error: any) {
+              Alert.alert("Delete failed", error?.message || "Could not clear file links.");
+            }
+          },
         },
       ]
     );

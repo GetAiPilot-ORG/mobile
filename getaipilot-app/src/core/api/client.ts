@@ -67,6 +67,23 @@ let skipLocalBffUntil = 0;
 let supabaseOverrideUntil = 0;
 let supabaseTokenPromise: Promise<string | null> | null = null;
 
+function isSupabaseJwt(token?: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === 'function' ? globalThis.atob(padded) : '';
+    if (!decoded) return false;
+    const payload = JSON.parse(decoded);
+    return typeof payload?.iss === 'string' && payload.iss.includes('supabase.co');
+  } catch {
+    return false;
+  }
+}
+
 function isJwtValidSoon(token: string, minRemainingSeconds = 30): boolean {
   try {
     const parts = token.split('.');
@@ -343,7 +360,27 @@ class ApiClient {
 
     this.refreshPromise = (async () => {
       try {
-        const refreshToken = await authStorage.getRefreshToken();
+        const [accessToken, refreshToken] = await Promise.all([
+          authStorage.getAccessToken(),
+          authStorage.getRefreshToken(),
+        ]);
+
+        // WhatsApp OTP / Magic Link / OAuth sessions use Supabase JWTs and Supabase refresh tokens
+        if (isSupabaseJwt(accessToken)) {
+          const { data, error } = await supabase.auth.refreshSession(
+            refreshToken ? { refresh_token: refreshToken } : undefined
+          );
+          if (!error && data?.session?.access_token) {
+            await authStorage.setTokens(
+              data.session.access_token,
+              data.session.refresh_token
+            );
+            if (__DEV__) console.log('[ApiClient] Supabase session refresh succeeded');
+            return true;
+          }
+          return false;
+        }
+
         if (!refreshToken) {
           return false;
         }

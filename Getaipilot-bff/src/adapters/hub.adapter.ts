@@ -82,13 +82,17 @@ export class HubAdapter {
   /**
    * Cryptographically verifies a Hub Supabase access token via Supabase Auth.
    */
-  public static async verifySupabaseAccessToken(token: string): Promise<{ id: string; email: string } | null> {
+  public static async verifySupabaseAccessToken(token: string): Promise<{ id: string; email: string; phone?: string } | null> {
     if (!token) return null;
     const { data, error } = await this.publicClient.auth.getUser(token);
-    if (error || !data?.user?.id || !data?.user?.email) {
+    if (error || !data?.user?.id) {
       return null;
     }
-    return { id: data.user.id, email: data.user.email };
+    return {
+      id: data.user.id,
+      email: data.user.email || '',
+      phone: data.user.phone || undefined,
+    };
   }
 
   /**

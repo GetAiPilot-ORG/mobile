@@ -375,11 +375,11 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
               />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.headerTitle, { color: colors.text, fontSize: 20, lineHeight: 26 }]} numberOfLines={1}>
-                {initialAgent ? "Edit Voice AI Agent" : "Voice AI Agent Studio"}
+              <Text style={[styles.headerTitle, { color: colors.text, fontSize: 18, lineHeight: 24 }]} numberOfLines={1}>
+                {initialAgent ? "Edit Voice AI Agent" : "Create Voice AI Agent"}
               </Text>
               <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
-                Full Configuration Parity · VoicePilot Engine
+                {initialAgent ? "Update persona, voice & call flow" : "Configure persona, voice & call flow"}
               </Text>
             </View>
           </View>
@@ -391,19 +391,20 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
           </Pressable>
         </View>
 
-        {/* Tab Navigation Pill Bar */}
+        {/* Tab Navigation Bar — all 4 steps fit cleanly */}
         <View style={[styles.tabBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabScroll}>
+          <View style={styles.tabRow}>
             {[
-              { key: "model", label: "1. Model & Prompt", icon: "hardware-chip-outline" },
-              { key: "speech", label: "2. Speech (STT)", icon: "mic-outline" },
-              { key: "voice", label: "3. Voice (TTS)", icon: "volume-high-outline" },
-              { key: "telephony", label: "4. Telephony Flow", icon: "call-outline" },
+              { key: "model", label: "Model", icon: "hardware-chip-outline" },
+              { key: "speech", label: "Speech", icon: "mic-outline" },
+              { key: "voice", label: "Voice", icon: "volume-high-outline" },
+              { key: "telephony", label: "Flow", icon: "call-outline" },
             ].map((tab) => {
               const isActive = activeTab === tab.key;
               return (
                 <Pressable
                   key={tab.key}
+                  cssInterop={false}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setActiveTab(tab.key as TabType);
@@ -412,6 +413,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                     styles.tabItem,
                     {
                       backgroundColor: isActive ? colors.primary : colors.surfaceAlt,
+                      borderColor: isActive ? colors.primary : colors.border,
                     },
                   ]}
                 >
@@ -421,6 +423,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                     color={isActive ? "#FFFFFF" : colors.textSecondary}
                   />
                   <Text
+                    numberOfLines={1}
                     style={[
                       styles.tabItemText,
                       { color: isActive ? "#FFFFFF" : colors.textSecondary, fontWeight: isActive ? "700" : "600" },
@@ -431,7 +434,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
         {/* Form Body Scroll */}
@@ -893,31 +896,37 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: -0.5, lineHeight: 36 },
   headerSubtitle: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: "500",
+    marginTop: 1,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
   },
   tabBar: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 8,
-  },
-  tabScroll: {
+    paddingVertical: 10,
     paddingHorizontal: 16,
+  },
+  tabRow: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   tabItem: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
+    justifyContent: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
   },
   tabItemText: {
     fontSize: 12,
@@ -927,57 +936,63 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    gap: 16,
+    gap: 14,
     paddingBottom: 40,
   },
   sectionWrap: {
     gap: 14,
   },
   card: {
-    borderRadius: 24,
-    borderWidth: 0,
+    borderRadius: 18,
+    borderWidth: 1,
     padding: 16,
-    gap: 6, shadowOpacity: 0 },
+    gap: 6,
+    shadowOpacity: 0,
+  },
   sectionHeading: {
-    fontSize: 14,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "700",
     letterSpacing: -0.2,
     marginBottom: 8,
   },
   inputLabel: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 0.2,
+    letterSpacing: 0.4,
+    marginBottom: 2,
   },
   textInput: {
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 13,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    fontSize: 14,
   },
   pillRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    justifyContent: "space-between",
+    rowGap: 8,
   },
   providerPill: {
+    width: "48.5%",
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingVertical: 10,
+    borderRadius: 12,
     borderWidth: 1,
   },
   providerPillText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: "700",
   },
   miniBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
   },
   miniBadgeText: {
     color: "#FFFFFF",
@@ -991,18 +1006,21 @@ const styles = StyleSheet.create({
   modelSelectCard: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 12,
-    borderRadius: 24,
-    borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 10,
+    shadowOpacity: 0,
+  },
   modelSelectTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
   },
   modelSelectDesc: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: "500",
-    marginTop: 1,
+    marginTop: 2,
   },
   tempRow: {
     flexDirection: "row",
@@ -1012,8 +1030,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 10,
+    borderRadius: 11,
     borderWidth: 1,
   },
   generatorRow: {
@@ -1062,9 +1080,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    borderRadius: 24,
-    borderWidth: 0,
-    gap: 8, shadowOpacity: 0 },
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 8,
+    shadowOpacity: 0,
+  },
   langLabel: {
     flex: 1,
     fontSize: 12,
@@ -1074,10 +1094,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   voiceCard: {
-    borderRadius: 24,
-    borderWidth: 0,
-    padding: 12,
-    gap: 6, shadowOpacity: 0 },
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 13,
+    gap: 6,
+    shadowOpacity: 0,
+  },
   voiceHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1131,12 +1153,9 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#6D3CF5',
     paddingVertical: 14,
-    borderRadius: 28,
-    shadowColor: "#6366F1",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0,
-    shadowRadius: 8,
-    elevation: 4, minHeight: 44 },
+    borderRadius: 16,
+    minHeight: 50,
+  },
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,

@@ -17,15 +17,18 @@ export async function authenticateToken(request: FastifyRequest, reply: FastifyR
       if (rawToken) {
         try {
           const verifiedUser = await HubAdapter.verifySupabaseAccessToken(rawToken);
-          if (verifiedUser?.id && verifiedUser?.email) {
-            const profile = await HubAdapter.getUserProfile(verifiedUser.id, verifiedUser.email);
+          if (verifiedUser?.id) {
+            const profile = await HubAdapter.getUserProfile(
+              verifiedUser.id,
+              verifiedUser.email || undefined
+            );
             const permissions = PermissionService.getPermissionsForRole(
               profile.role,
               profile.subscriptionTier
             );
             const userPayload: JWTPayload = {
               user_id: verifiedUser.id,
-              email: verifiedUser.email,
+              email: profile.email || verifiedUser.email || '',
               organization_id: profile.organizationId,
               role: profile.role,
               permissions,

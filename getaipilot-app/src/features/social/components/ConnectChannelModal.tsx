@@ -14,11 +14,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
-import { useProductPalette, ProductTone, ProductRow } from '@/components/ProductUI';
+import { useProductPalette, ProductTone, ProductRow, ProductButton } from '@/components/ProductUI';
 import { useTheme } from '@/theme';
-import { openDirectSocialConnect } from '../utils/socialHandoff';
+import { apiClient } from '../../../core/api/client';
+import { openDirectSocialConnect, openUrlInAppBrowser } from '../utils/socialHandoff';
 
 export interface ConnectChannelModalProps {
   visible: boolean;
@@ -136,6 +138,20 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
   const colors = useProductPalette();
   const router = useRouter();
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
+  const [inlineConnector, setInlineConnector] = useState<'bluesky' | 'mastodon' | null>(null);
+  const [blueskyHandle, setBlueskyHandle] = useState('');
+  const [blueskyAppPassword, setBlueskyAppPassword] = useState('');
+  const [mastodonInstanceUrl, setMastodonInstanceUrl] = useState('https://mastodon.social');
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [submittingInline, setSubmittingInline] = useState(false);
+
+  const resetInlineConnector = () => {
+    setInlineConnector(null);
+    setInlineError(null);
+    setSubmittingInline(false);
+    setBlueskyHandle('');
+    setBlueskyAppPassword('');
+  };
 
   // Auto-refresh and dismiss browser when user returns to app from browser
   useEffect(() => {
@@ -204,6 +220,12 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
       return;
     }
 
+    if (p.id === 'bluesky' || p.id === 'mastodon') {
+      setInlineError(null);
+      setInlineConnector(p.id);
+      return;
+    }
+
     try {
       setConnectingPlatform(p.id);
       if (Platform.OS !== 'web') {
@@ -235,26 +257,146 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
     }
   };
 
+  const handleConnectBluesky = async () => {
+    const handle = blueskyHandle.trim();
+    const appPassword = blueskyAppPassword.trim();
+    if (!handle || !appPassword) {
+      setInlineError('Please enter both your Bluesky handle and app password.');
+      return;
+    }
+
+    setInlineError(null);
+    setSubmittingInline(true);
+    try {
+      const res = await apiClient.post<{ success?: boolean; handle?: string; error?: string; message?: string }>(
+        '/mobile/v1/social/bluesky/connect',
+        { handle, appPassword }
+      );
+      if (res?.success === false) {
+        throw new Error(res.error || res.message || 'Failed to connect Bluesky');
+      }
+      if (onChannelConnected) {
+        await onChannelConnected();
+      }
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      resetInlineConnector();
+      onClose();
+      Alert.alert(
+        'Bluesky Connected',
+        `Your Bluesky account (${res?.handle || handle}) is now connected to GetAiPilot.`
+      );
+    } catch (err: any) {
+      setInlineError(err?.message || 'Failed to connect Bluesky account.');
+    } finally {
+      setSubmittingInline(false);
+    }
+  };
+
+  const handleConnectMastodon = async () => {
+    const instanceUrl = mastodonInstanceUrl.trim();
+    if (!instanceUrl) {
+      setInlineError('Please enter your Mastodon server URL (e.g. mastodon.social).');
+      return;
+    }
+
+    const preOpenedWindow =
+      Platform.OS === 'web' && typeof window !== 'undefined'
+        ? window.open('about:blank', '_blank')
+        : null;
+
+    setInlineError(null);
+    setSubmittingInline(true);
+    try {
+      const res = await apiClient.post<{ success?: boolean; authUrl?: string; error?: string; message?: string }>(
+        '/mobile/v1/social/mastodon/init',
+        { instanceUrl }
+      );
+      if (!res?.authUrl) {
+        if (preOpenedWindow && !preOpenedWindow.closed) preOpenedWindow.close();
+        throw new Error(res?.error || res?.message || 'Could not initialize Mastodon authorization.');
+      }
+
+      if (Platform.OS === 'web') {
+        await openUrlInAppBrowser(res.authUrl, preOpenedWindow);
+        resetInlineConnector();
+        onClose();
+        return;
+      }
+
+      setConnectingPlatform('mastodon');
+      try {
+        const authResult = await WebBrowser.openAuthSessionAsync(
+          res.authUrl,
+          'https://social.getaipilot.in'
+        );
+        if (onChannelConnected) {
+          await onChannelConnected();
+        }
+        resetInlineConnector();
+        onClose();
+        if (authResult.type === 'success') {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          Alert.alert('Mastodon Connected', 'Your Mastodon account has been connected.');
+        }
+      } catch {
+        await openUrlInAppBrowser(res.authUrl);
+      } finally {
+        setConnectingPlatform(null);
+      }
+    } catch (err: any) {
+      if (preOpenedWindow && !preOpenedWindow.closed) preOpenedWindow.close();
+      setInlineError(err?.message || 'Failed to connect Mastodon server.');
+    } finally {
+      setSubmittingInline(false);
+    }
+  };
+
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={() => { resetInlineConnector(); onClose(); }}>
       <View style={styles.overlay}>
         <View style={[styles.modalCard, { backgroundColor: colors.background }]}>
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.headerTextCol}>
-              <Text style={[styles.title, { color: colors.text }]}>
-                Connect channel
-              </Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                {connectedCount} of {channelLimit} active
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+              {inlineConnector && (
+                <Pressable
+                  cssInterop={false}
+                  onPress={resetInlineConnector}
+                  style={[styles.closeBtn, { backgroundColor: colors.card }]}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back to platforms"
+                >
+                  <Ionicons name="arrow-back" size={18} color={colors.text} />
+                </Pressable>
+              )}
+              <View style={styles.headerTextCol}>
+                <Text style={[styles.title, { color: colors.text }]}>
+                  {inlineConnector === 'bluesky'
+                    ? 'Connect Bluesky'
+                    : inlineConnector === 'mastodon'
+                      ? 'Connect Mastodon'
+                      : 'Connect channel'}
+                </Text>
+                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+                  {inlineConnector === 'bluesky'
+                    ? 'Sign in with your handle & app password'
+                    : inlineConnector === 'mastodon'
+                      ? 'Enter your Mastodon server to authorize'
+                      : `${connectedCount} of ${channelLimit} active`}
+                </Text>
+              </View>
             </View>
 
             <Pressable
+              cssInterop={false}
               onPress={() => {
                 if (Platform.OS !== 'web') {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 }
+                resetInlineConnector();
                 onClose();
               }}
               style={[styles.closeBtn, { backgroundColor: colors.card }]}
@@ -266,7 +408,102 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
             </Pressable>
           </View>
 
-          {/* Platform List in Project Style */}
+          {inlineConnector === 'bluesky' ? (
+            <ScrollView style={styles.scrollBody} contentContainerStyle={styles.inlineFormBody} keyboardShouldPersistTaps="handled">
+              {inlineError && (
+                <View style={styles.inlineErrorBox}>
+                  <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                  <Text style={styles.inlineErrorText}>{inlineError}</Text>
+                </View>
+              )}
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.text }]}>Bluesky Handle</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: colors.card, color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}
+                  placeholder="yourname.bsky.social"
+                  placeholderTextColor={colors.textSecondary}
+                  value={blueskyHandle}
+                  onChangeText={setBlueskyHandle}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.text }]}>App Password</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: colors.card, color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}
+                  placeholder="xxxx-xxxx-xxxx-xxxx"
+                  placeholderTextColor={colors.textSecondary}
+                  value={blueskyAppPassword}
+                  onChangeText={setBlueskyAppPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <Text style={[styles.fieldHint, { color: colors.textSecondary }]}>
+                  Generate an App Password in Bluesky → Settings → Privacy and Security → App Passwords.
+                </Text>
+              </View>
+              <ProductButton
+                label={submittingInline ? 'Connecting...' : 'Connect Bluesky'}
+                fullWidth
+                disabled={submittingInline}
+                onPress={handleConnectBluesky}
+              />
+            </ScrollView>
+          ) : inlineConnector === 'mastodon' ? (
+            <ScrollView style={styles.scrollBody} contentContainerStyle={styles.inlineFormBody} keyboardShouldPersistTaps="handled">
+              {inlineError && (
+                <View style={styles.inlineErrorBox}>
+                  <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                  <Text style={styles.inlineErrorText}>{inlineError}</Text>
+                </View>
+              )}
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.text }]}>Mastodon Server URL</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: colors.card, color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}
+                  placeholder="https://mastodon.social"
+                  placeholderTextColor={colors.textSecondary}
+                  value={mastodonInstanceUrl}
+                  onChangeText={setMastodonInstanceUrl}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
+                />
+              </View>
+              <View style={styles.presetRow}>
+                {['https://mastodon.social', 'https://mas.to', 'https://fosstodon.org'].map((srv) => {
+                  const active = mastodonInstanceUrl.trim().toLowerCase() === srv;
+                  return (
+                    <Pressable
+                      key={srv}
+                      cssInterop={false}
+                      onPress={() => setMastodonInstanceUrl(srv)}
+                      style={[
+                        styles.presetChip,
+                        {
+                          backgroundColor: active ? (colors.accent || '#6C55C5') : colors.card,
+                          borderColor: active ? (colors.accent || '#6C55C5') : (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'),
+                        },
+                      ]}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '600', color: active ? '#FFFFFF' : colors.textSecondary }}>
+                        {srv.replace('https://', '')}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <ProductButton
+                label={submittingInline ? 'Opening Authorization...' : 'Authorize Mastodon'}
+                fullWidth
+                disabled={submittingInline}
+                onPress={handleConnectMastodon}
+              />
+            </ScrollView>
+          ) : (
+          /* Platform List in Project Style */
           <ScrollView
             style={styles.scrollBody}
             contentContainerStyle={styles.scrollContent}
@@ -303,6 +540,7 @@ export const ConnectChannelModal: React.FC<ConnectChannelModalProps> = ({
               );
             })}
           </ScrollView>
+          )}
         </View>
       </View>
     </Modal>
@@ -372,5 +610,52 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: -0.2,
     textTransform: 'uppercase',
+  },
+  inlineFormBody: {
+    gap: 14,
+    paddingBottom: 16,
+  },
+  inlineErrorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    padding: 12,
+    borderRadius: 12,
+  },
+  inlineErrorText: {
+    flex: 1,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#EF4444',
+  },
+  fieldGroup: {
+    gap: 6,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  textInput: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 14,
+  },
+  fieldHint: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  presetChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
   },
 });
