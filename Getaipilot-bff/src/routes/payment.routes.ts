@@ -464,8 +464,9 @@ export async function paymentRoutes(fastify: FastifyInstance) {
     reply.type('text/html').send(html);
   });
 
-  // 5. POST /mobile/v1/payments/razorpay/verify-web-checkout (Callback for standard checkout.js)
-  fastify.post('/payments/razorpay/verify-web-checkout', async (request, reply) => {
+  // 5. POST /mobile/v1/payments/razorpay/verify-web-checkout (Authenticated callback)
+  fastify.post('/payments/razorpay/verify-web-checkout', { preHandler: [authenticateToken] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
     const parseResult = verifyPaymentSchema.safeParse(request.body);
     if (!parseResult.success) {
       return reply.status(400).send({
@@ -476,13 +477,11 @@ export async function paymentRoutes(fastify: FastifyInstance) {
     }
 
     const data = parseResult.data;
-    const body = request.body as any;
-    const userId = body.userId || 'subscriber-app-user';
 
     try {
       const verification = await RazorpayService.verifyPayment({
-        userId,
-        userEmail: body.email || '',
+        userId: user.user_id,
+        userEmail: user.email,
         orderId: data.orderId,
         paymentId: data.paymentId,
         signature: data.signature,
@@ -492,7 +491,6 @@ export async function paymentRoutes(fastify: FastifyInstance) {
         amount: data.amount,
         currency: data.currency,
         product: data.product,
-        isTestMode: data.isTestMode ?? RazorpayService.getConfig().isTestMode,
       });
 
       return reply.send({
@@ -507,6 +505,32 @@ export async function paymentRoutes(fastify: FastifyInstance) {
         message: err?.message || 'Signature verification failed',
       });
     }
+  });
+
+  // 6. POST /mobile/v1/payments/razorpay/webhook (Raw body HMAC verification)
+  fastify.register(async function webhookScope(scope) {
+    scope.addContentTypeParser(
+      'application/json',
+      { parseAs: 'string' },
+      (_req, body, done) => {
+        done(null, body);
+      }
+    );
+
+    scope.post('/payments/razorpay/webhook', async (request, reply) => {
+      const signature = String(request.headers['x-razorpay-signature'] || '');
+      const rawBody = typeof request.body === 'string' ? request.body : JSON.stringify(request.body || {});
+      if (!signature) {
+        return reply.status(400).send({ statusCode: 400, error: 'MissingSignature', message: 'Missing x-razorpay-signature' });
+      }
+      try {
+        const result = await RazorpayService.handleWebhook(rawBody, signature);
+        return reply.send({ success: true, ...result });
+      } catch (err: any) {
+        request.log.warn({ err: err?.message }, '[Razorpay Webhook] Verification failed');
+        return reply.status(400).send({ statusCode: 400, error: 'InvalidWebhookSignature', message: 'Invalid webhook signature' });
+      }
+    });
   });
 
   // 5. GET /mobile/v1/payments/razorpay/payment-success (Callback display)

@@ -948,67 +948,10 @@ export const checkAndCompleteReferralReward = async (
       console.warn("[Referral] RPC error, falling back to direct table update:", rpcErr);
     }
 
-    // 2. Direct fallback
-    const { data: pendingRef, error: fetchError } = await supabase
-      .from("referrals")
-      .select("id, referrer_id, referral_code, status")
-      .eq("referred_user_id", buyerUserId)
-      .eq("status", "pending")
-      .maybeSingle();
-
-    if (fetchError || !pendingRef) {
-      return { success: false, message: "No pending referral found for buyer" };
-    }
-
-    const now = new Date().toISOString();
-    const rewardAmount = 100; // Flat ₹100 for every referral
-
-    const { error: updateError } = await supabase
-      .from("referrals")
-      .update({
-        status: "completed",
-        reward_amount: rewardAmount,
-        completed_at: now,
-        rewarded_at: now,
-      })
-      .eq("id", pendingRef.id);
-
-    if (updateError) {
-      return { success: false, error: updateError };
-    }
-
-    const { count: completedCount } = await supabase
-      .from("referrals")
-      .select("id", { count: "exact", head: true })
-      .eq("referrer_id", pendingRef.referrer_id)
-      .in("status", ["completed", "rewarded"]);
-
-    const totalCompleted = completedCount || 0;
-    let milestoneLevel = 1;
-    if (totalCompleted >= 10) milestoneLevel = 4;
-    else if (totalCompleted >= 5) milestoneLevel = 3;
-    else if (totalCompleted >= 3) milestoneLevel = 2;
-
-    await supabase.from("referral_rewards").insert({
-      referral_id: pendingRef.id,
-      user_id: pendingRef.referrer_id,
-      amount: rewardAmount,
-      reward_amount: rewardAmount,
-      reward_type: "referral",
-      status: "credited",
-      reward_status: "rewarded",
-      milestone_level: milestoneLevel,
-      created_at: now,
-      updated_at: now,
-    });
-
+    // Never credit referral rewards directly from the client; server RPC/webhook must handle it atomically
     return {
-      success: true,
-      referral_id: pendingRef.id,
-      referrer_id: pendingRef.referrer_id,
-      reward_amount: rewardAmount,
-      milestone_level: milestoneLevel,
-      status: "rewarded",
+      success: false,
+      message: "Referral reward verification must be completed via server RPC after verified payment.",
     };
   } catch (err: any) {
     console.error("[Referral] Unexpected error processing reward:", err);

@@ -12,7 +12,8 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
+import { WebView, WebViewProps } from 'react-native-webview';
+const TypedWebView = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 import { Ionicons } from '@expo/vector-icons';
 import { RazorpayApiService } from '../../core/payments/razorpayService';
 import { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../core/payments/types';
@@ -24,8 +25,6 @@ interface RazorpayOfficialCheckoutModalProps {
   onClose: () => void;
 }
 
-const DEFAULT_KEY_ID = 'rzp_test_TDi7sLSJAYc8FV';
-
 export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutModalProps> = ({
   visible,
   options,
@@ -34,7 +33,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
 }) => {
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
-  const [keyId, setKeyId] = useState(DEFAULT_KEY_ID);
+  const [keyId, setKeyId] = useState<string>('');
   const [orderId, setOrderId] = useState<string | undefined>(undefined);
   const [initialized, setInitialized] = useState(false);
   const webViewRef = useRef<WebView>(null);
@@ -50,7 +49,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
     let isMounted = true;
 
     async function preparePayment() {
-      let resolvedKey = DEFAULT_KEY_ID;
+      let resolvedKey = '';
       let resolvedOrderId: string | undefined = undefined;
 
       try {
@@ -81,7 +80,19 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
           }
         }
       } catch (err: any) {
-        console.warn('[RazorpayModal] Order pre-creation notice, proceeding with direct checkout:', err?.message || err);
+        if (isMounted) {
+          Alert.alert('Checkout Unavailable', err?.message || 'Unable to create payment order. Please try again.');
+          onClose();
+        }
+        return;
+      }
+
+      if (!resolvedOrderId || !resolvedKey) {
+        if (isMounted) {
+          Alert.alert('Checkout Unavailable', 'Payment order could not be initialized. Please try again.');
+          onClose();
+        }
+        return;
       }
 
       if (isMounted) {
@@ -235,21 +246,18 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
             currency: options.currency || 'INR',
             product: options.product,
           });
-        } catch (verifyErr) {
-          console.warn('[RazorpayModal] Verification callback notice:', verifyErr);
-          verifiedResult = {
-            orderId: data.razorpay_order_id || orderId || '',
-            paymentId: data.razorpay_payment_id,
-            signature: data.razorpay_signature || '',
-            planId: options.planId,
-            planName: options.planName,
-            billingInterval: options.billingInterval,
-            amount: options.amount,
-            currency: options.currency || 'INR',
-            status: 'SUCCESS',
-          };
+        } catch (verifyErr: any) {
+          setVerifying(false);
+          onClose();
+          if (options.onFailure) {
+            options.onFailure(verifyErr);
+          } else {
+            Alert.alert('Payment Confirmation Failed', verifyErr?.message || 'We could not verify this payment.');
+          }
+          return;
         }
 
+        setVerifying(false);
         onClose();
 
         if (options.onSuccess) {
@@ -288,9 +296,10 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
       onRequestClose={handleClose}
     >
       <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#0B0F19" />
+        <StatusBar barStyle="light-content" />
 
-        {/* Top Navigation Bar */}
+        <View style={{ flex: 1 }}>
+          {/* Top Navigation Bar */}
         <View style={styles.header}>
           <View style={styles.headerTitleContainer}>
             <Text style={styles.headerTitle}>Razorpay Checkout</Text>
@@ -324,7 +333,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
             <Text style={styles.loadingText}>Preparing Razorpay...</Text>
           </View>
         ) : (
-          <WebView
+          <TypedWebView
             ref={webViewRef}
             originWhitelist={['*']}
             javaScriptEnabled={true}
@@ -334,7 +343,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
             onLoadEnd={() => setLoading(false)}
             style={styles.webView}
             setSupportMultipleWindows={false}
-            onShouldStartLoadWithRequest={(request) => {
+            onShouldStartLoadWithRequest={(request: { url: string }) => {
               const url = request.url;
               const lower = url.toLowerCase();
 
@@ -384,6 +393,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
             }}
           />
         )}
+        </View>
       </SafeAreaView>
     </Modal>
   );

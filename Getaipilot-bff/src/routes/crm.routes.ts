@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { authenticateToken } from '../middleware/auth.middleware.js';
+import { authenticateToken, requirePermission } from '../middleware/auth.middleware.js';
 import { CRMService } from '../services/crm.service.js';
 import { JWTPayload } from '../types/index.js';
 
@@ -8,7 +8,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   // ── 1. Dashboard & Metadata ────────────────────────────────────────────────
 
   // GET /mobile/v1/crm/dashboard
-  fastify.get('/crm/dashboard', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/dashboard', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const dashboard = await CRMService.getDashboardSummary(user);
@@ -19,14 +19,14 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // GET /mobile/v1/crm/stages
-  fastify.get('/crm/stages', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/stages', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const stages = await CRMService.getStages(user);
     return reply.send(stages);
   });
 
   // GET /mobile/v1/crm/members
-  fastify.get('/crm/members', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/members', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const members = await CRMService.getMembers(user);
@@ -57,8 +57,8 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   };
 
-  fastify.get('/crm/leads', { preHandler: [authenticateToken] }, getLeadsHandler);
-  fastify.get('/leads', { preHandler: [authenticateToken] }, getLeadsHandler);
+  fastify.get('/crm/leads', { preHandler: [authenticateToken, requirePermission('crm.read')] }, getLeadsHandler);
+  fastify.get('/leads', { preHandler: [authenticateToken, requirePermission('crm.read')] }, getLeadsHandler);
 
   // GET /mobile/v1/crm/leads/:id & GET /mobile/v1/leads/:id
   const getLeadHandler = async (request: any, reply: any) => {
@@ -74,8 +74,8 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   };
 
-  fastify.get('/crm/leads/:id', { preHandler: [authenticateToken] }, getLeadHandler);
-  fastify.get('/leads/:id', { preHandler: [authenticateToken] }, getLeadHandler);
+  fastify.get('/crm/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, getLeadHandler);
+  fastify.get('/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, getLeadHandler);
 
   // POST /mobile/v1/crm/leads & POST /mobile/v1/leads
   const leadCreateSchema = z.object({
@@ -115,8 +115,8 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   };
 
-  fastify.post('/crm/leads', { preHandler: [authenticateToken] }, createLeadHandler);
-  fastify.post('/leads', { preHandler: [authenticateToken] }, createLeadHandler);
+  fastify.post('/crm/leads', { preHandler: [authenticateToken, requirePermission('crm.write')] }, createLeadHandler);
+  fastify.post('/leads', { preHandler: [authenticateToken, requirePermission('crm.write')] }, createLeadHandler);
 
   // PATCH /mobile/v1/crm/leads/:id & PATCH /mobile/v1/leads/:id
   const leadUpdateSchema = z.object({
@@ -149,8 +149,8 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   };
 
-  fastify.patch('/crm/leads/:id', { preHandler: [authenticateToken] }, updateLeadHandler);
-  fastify.patch('/leads/:id', { preHandler: [authenticateToken] }, updateLeadHandler);
+  fastify.patch('/crm/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, updateLeadHandler);
+  fastify.patch('/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, updateLeadHandler);
 
   // DELETE /mobile/v1/crm/leads/:id & DELETE /mobile/v1/leads/:id
   const deleteLeadHandler = async (request: any, reply: any) => {
@@ -165,13 +165,13 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   };
 
-  fastify.delete('/crm/leads/:id', { preHandler: [authenticateToken] }, deleteLeadHandler);
-  fastify.delete('/leads/:id', { preHandler: [authenticateToken] }, deleteLeadHandler);
+  fastify.delete('/crm/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, deleteLeadHandler);
+  fastify.delete('/leads/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, deleteLeadHandler);
 
   // ── 3. Contacts ────────────────────────────────────────────────────────────
 
   // GET /mobile/v1/crm/contacts
-  fastify.get('/crm/contacts', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/contacts', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { status, search, assigned_to, limit, offset } = request.query as any;
 
@@ -190,7 +190,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // GET /mobile/v1/crm/contacts/:id
-  fastify.get('/crm/contacts/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/contacts/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -204,7 +204,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/contacts
-  fastify.post('/crm/contacts', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/contacts', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const parsed = leadCreateSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -220,7 +220,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // PATCH /mobile/v1/crm/contacts/:id
-  fastify.patch('/crm/contacts/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/contacts/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const parsed = leadUpdateSchema.safeParse(request.body);
@@ -237,7 +237,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /mobile/v1/crm/contacts/:id
-  fastify.delete('/crm/contacts/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/contacts/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -252,7 +252,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   // ── 4. Deals / Pipeline ────────────────────────────────────────────────────
 
   // GET /mobile/v1/crm/deals
-  fastify.get('/crm/deals', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/deals', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { stage, assigned_to, search, contact_id } = request.query as any;
 
@@ -265,7 +265,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // GET /mobile/v1/crm/deals/:id
-  fastify.get('/crm/deals/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/deals/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -291,7 +291,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/deals
-  fastify.post('/crm/deals', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/deals', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const parsed = dealCreateSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -311,7 +311,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // PATCH /mobile/v1/crm/deals/:id
-  fastify.patch('/crm/deals/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/deals/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -324,7 +324,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/deals/:id/stage
-  fastify.post('/crm/deals/:id/stage', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/deals/:id/stage', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const { stage } = (request.body as { stage?: string }) || {};
@@ -342,7 +342,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /mobile/v1/crm/deals/:id
-  fastify.delete('/crm/deals/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/deals/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -357,7 +357,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   // ── 5. Tasks & Follow-ups ──────────────────────────────────────────────────
 
   // GET /mobile/v1/crm/tasks
-  fastify.get('/crm/tasks', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/tasks', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { status, priority, assigned_to, contact_id, deal_id, timeframe } = request.query as any;
 
@@ -377,7 +377,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // GET /mobile/v1/crm/tasks/:id
-  fastify.get('/crm/tasks/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/tasks/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -402,7 +402,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/tasks
-  fastify.post('/crm/tasks', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/tasks', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const parsed = taskCreateSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -422,7 +422,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // PATCH /mobile/v1/crm/tasks/:id
-  fastify.patch('/crm/tasks/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/tasks/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -435,7 +435,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/tasks/:id/toggle
-  fastify.post('/crm/tasks/:id/toggle', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/tasks/:id/toggle', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const { done } = (request.body as { done?: boolean }) || {};
@@ -449,7 +449,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /mobile/v1/crm/tasks/:id
-  fastify.delete('/crm/tasks/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/tasks/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -464,7 +464,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   // ── 6. Activities & Timeline ───────────────────────────────────────────────
 
   // GET /mobile/v1/crm/activities
-  fastify.get('/crm/activities', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/activities', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { type, contact_id, deal_id, assigned_to, search, limit } = request.query as any;
 
@@ -496,7 +496,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/activities
-  fastify.post('/crm/activities', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/activities', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const parsed = activityCreateSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -516,7 +516,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // POST /mobile/v1/crm/activities/:id/status
-  fastify.post('/crm/activities/:id/status', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/activities/:id/status', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const { status } = (request.body as { status?: string }) || {};
@@ -534,7 +534,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /mobile/v1/crm/activities/:id
-  fastify.delete('/crm/activities/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/activities/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -547,7 +547,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // Compatibility routes for lead notes
-  fastify.post('/crm/leads/:id/notes', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/leads/:id/notes', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const { note } = (request.body as { note?: string }) || {};
@@ -571,7 +571,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
   });
 
   // Compatibility routes for lead activities
-  fastify.get('/crm/leads/:id/activities', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/leads/:id/activities', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
 
@@ -585,7 +585,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
 
   // ── Organization ────────────────────────────────────────────────────────────
 
-  fastify.get('/crm/organization', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/organization', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const org = await CRMService.getOrganization(user);
@@ -597,7 +597,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
 
   // ── Invoices ────────────────────────────────────────────────────────────────
 
-  fastify.get('/crm/invoices', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/invoices', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { status, contact_id, limit, offset } = request.query as any;
     try {
@@ -608,7 +608,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/crm/invoices/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/invoices/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -620,7 +620,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/crm/invoices', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/invoices', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const invoice = await CRMService.createInvoice(user, request.body as any);
@@ -630,7 +630,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.patch('/crm/invoices/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/invoices/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -641,7 +641,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.delete('/crm/invoices/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/invoices/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -654,7 +654,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
 
   // ── Quotations ──────────────────────────────────────────────────────────────
 
-  fastify.get('/crm/quotations', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/quotations', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { status, contact_id, limit } = request.query as any;
     try {
@@ -665,7 +665,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/crm/quotations/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/quotations/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -677,7 +677,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/crm/quotations', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/quotations', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const q = await CRMService.createQuotation(user, request.body as any);
@@ -687,7 +687,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.patch('/crm/quotations/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/quotations/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -698,7 +698,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.delete('/crm/quotations/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/quotations/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -711,7 +711,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
 
   // ── Billing Profiles (Client Profiles) ──────────────────────────────────────
 
-  fastify.get('/crm/billing-profiles', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/billing-profiles', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { contact_id, limit } = request.query as any;
     try {
@@ -722,7 +722,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/crm/billing-profiles/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/billing-profiles/:id', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -734,7 +734,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/crm/billing-profiles', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/billing-profiles', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const profile = await CRMService.createBillingProfile(user, request.body as any);
@@ -744,7 +744,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.patch('/crm/billing-profiles/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.patch('/crm/billing-profiles/:id', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -755,7 +755,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.delete('/crm/billing-profiles/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/billing-profiles/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {
@@ -768,7 +768,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
 
   // ── Payments ────────────────────────────────────────────────────────────────
 
-  fastify.get('/crm/payments', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.get('/crm/payments', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { invoice_id, limit, offset } = request.query as any;
     try {
@@ -779,7 +779,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/crm/payments', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.post('/crm/payments', { preHandler: [authenticateToken, requirePermission('crm.write')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     try {
       const payment = await CRMService.createPayment(user, request.body as any);
@@ -789,7 +789,7 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.delete('/crm/payments/:id', { preHandler: [authenticateToken] }, async (request, reply) => {
+  fastify.delete('/crm/payments/:id', { preHandler: [authenticateToken, requirePermission('crm.delete')] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     try {

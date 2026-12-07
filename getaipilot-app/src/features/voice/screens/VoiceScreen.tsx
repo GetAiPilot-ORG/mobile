@@ -15,6 +15,7 @@ import { AppScreen } from "../../../components/AppScreen";
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { useTheme, getColors } from "../../../theme";
 import { voiceApi } from "../api/voiceApi";
@@ -264,27 +265,29 @@ export const VoiceScreen: React.FC = () => {
         style={{ backgroundColor: colors.background }}
       >
         <View className="flex-1 w-full max-w-[1100px] self-center">
-          {activeTab === "overview" && (
-            <VoiceOverviewScreen
-              onNavigateTab={(tab) => setActiveTab(tab)}
-              onOpenTriggerCall={(assistantId) => {
-                setSelectedAssistantForCall(assistantId || "");
-                setIsOverviewTriggerModalOpen(true);
-              }}
-              onOpenCreateCampaign={() =>
-                setIsOverviewCreateCampaignOpen(true)
-              }
-              onOpenCreateAssistant={() =>
-                setIsOverviewCreateAgentOpen(true)
-              }
-              onEditAssistant={(assistant) =>
-                setEditingOverviewAgent(assistant)
-              }
-            />
-          )}
-          {activeTab === "calls" && <CallsScreen />}
-          {activeTab === "campaigns" && <CampaignsScreen />}
-          {activeTab === "contacts" && <ContactsScreen />}
+          <TabTransitionView activeKey={activeTab} items={VOICE_TABS} style={{ flex: 1 }}>
+            {activeTab === "overview" && (
+              <VoiceOverviewScreen
+                onNavigateTab={(tab) => setActiveTab(tab)}
+                onOpenTriggerCall={(assistantId) => {
+                  setSelectedAssistantForCall(assistantId || "");
+                  setIsOverviewTriggerModalOpen(true);
+                }}
+                onOpenCreateCampaign={() =>
+                  setIsOverviewCreateCampaignOpen(true)
+                }
+                onOpenCreateAssistant={() =>
+                  setIsOverviewCreateAgentOpen(true)
+                }
+                onEditAssistant={(assistant) =>
+                  setEditingOverviewAgent(assistant)
+                }
+              />
+            )}
+            {activeTab === "calls" && <CallsScreen />}
+            {activeTab === "campaigns" && <CampaignsScreen />}
+            {activeTab === "contacts" && <ContactsScreen />}
+          </TabTransitionView>
         </View>
 
         {/* 3. BOTTOM FLOATING TAB BAR */}

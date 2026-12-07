@@ -79,7 +79,7 @@ export const BuyDedicatedNumberModal: React.FC<
               Get Dedicated Number
             </Text>
             <Text style={styles.headerSubtitle}>
-              Enterprise Voice Caller ID • ?1,499/month
+              Enterprise Voice Caller ID Â· ?1,499/month
             </Text>
           </View>
           <Pressable

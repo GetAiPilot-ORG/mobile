@@ -165,7 +165,7 @@ export const CallDetailsModal: React.FC<CallDetailsModalProps> = ({
               style={[styles.headerSubtitle, { color: colors.textSecondary }]}
               numberOfLines={1}
             >
-              {call.time || "Recent"} • Assistant: {" "}
+              {call.time || "Recent"} Â· Assistant: {" "}
               {call.assistant || "Voice Assistant"}
             </Text>
           </View>

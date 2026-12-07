@@ -117,44 +117,6 @@ const TOOLS_CONFIG: ToolItem[] = [
     badgeBgDark: 'rgba(52, 211, 153, 0.22)',
     shadowColor: '#10B981',
   },
-  {
-    id: 'speech',
-    name: 'Speech to Text',
-    desc: 'AI audio transcription & voice streaming',
-    category: 'AI AUDIO',
-    badge: 'AI PRO',
-    icon: 'volume-high',
-    image: require('../../../assets/icons/ai-speech.webp'),
-    route: '/tools/speech-to-text',
-    gradientLight: ['#FAF5FF', '#E9D5FF'] as const,
-    gradientDark: ['#2E1065', '#1B093D'] as const,
-    borderColorLight: 'rgba(139, 92, 246, 0.25)',
-    borderColorDark: 'rgba(167, 139, 250, 0.32)',
-    accentLight: '#7C3AED',
-    accentDark: '#A78BFA',
-    badgeBgLight: 'rgba(139, 92, 246, 0.12)',
-    badgeBgDark: 'rgba(167, 139, 250, 0.22)',
-    shadowColor: '#8B5CF6',
-  },
-  {
-    id: 'audit',
-    name: 'Website Audit',
-    desc: 'SEO, Core Web Vitals & performance scores',
-    category: 'SEO SCORE',
-    badge: 'FREE',
-    icon: 'speedometer',
-    image: require('../../../assets/icons/file-linker.webp'),
-    route: '/tools/website-audit',
-    gradientLight: ['#FFFBEB', '#FDE68A'] as const,
-    gradientDark: ['#3D2C06', '#251A03'] as const,
-    borderColorLight: 'rgba(245, 158, 11, 0.25)',
-    borderColorDark: 'rgba(251, 191, 36, 0.32)',
-    accentLight: '#D97706',
-    accentDark: '#FBBF24',
-    badgeBgLight: 'rgba(245, 158, 11, 0.12)',
-    badgeBgDark: 'rgba(251, 191, 36, 0.22)',
-    shadowColor: '#F59E0B',
-  },
 ];
 
 const CARD_GAP = HOME_SPACING.sm; // 12px
@@ -177,8 +139,8 @@ export function AnimatedCreateSection({
   const isUserDragging = useRef(false);
   const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Responsive card width with a visible peek of the next card (~48-60px peek)
-  const cardWidth = Math.min(280, Math.max(240, Math.round(windowWidth * 0.72)));
+  // Compact card width so ~2 cards are visible in the carousel
+  const cardWidth = Math.min(220, Math.max(185, Math.round(windowWidth * 0.56)));
   const snapInterval = cardWidth + CARD_GAP;
 
   // Subtle auto-sliding timer (every 4.5 seconds)
@@ -313,9 +275,9 @@ export function AnimatedCreateSection({
               {/* 3. Watermark 3D Graphic Asset in Corner */}
               <View style={styles.watermarkContainer} pointerEvents="none">
                 {tool.image ? (
-                  <Image source={tool.image} style={{ width: 68, height: 68 }} resizeMode="contain" />
+                  <Image source={tool.image} style={{ width: 50, height: 50 }} resizeMode="contain" />
                 ) : (
-                  <Ionicons name={tool.icon} size={70} color={accent} />
+                  <Ionicons name={tool.icon} size={52} color={accent} />
                 )}
               </View>
 
@@ -337,7 +299,7 @@ export function AnimatedCreateSection({
                       },
                     ]}
                   >
-                    <Ionicons name={tool.icon} size={20} color={accent} />
+                    <Ionicons name={tool.icon} size={16} color={accent} />
                   </View>
 
                   {/* Right: Pill Badge + Mini Action Arrow */}
@@ -450,9 +412,9 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   card: {
-    minHeight: 148,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1.2,
+    minHeight: 104,
+    borderRadius: 18,
+    borderWidth: 0.1,
     position: 'relative',
     overflow: 'hidden',
     shadowOffset: { width: 0, height: 4 },
@@ -461,14 +423,14 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     flex: 1,
-    padding: 16,
+    padding: 12,
     justifyContent: 'space-between',
     zIndex: 2,
   },
   watermarkContainer: {
     position: 'absolute',
-    right: -10,
-    bottom: -10,
+    right: -8,
+    bottom: -8,
     opacity: 0.22,
     transform: [{ rotate: '-12deg' }],
   },
@@ -478,9 +440,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -493,40 +455,40 @@ const styles = StyleSheet.create({
   topRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   pillBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 7,
     borderWidth: 0.8,
   },
   badgeText: {
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
   actionArrow: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0.8,
   },
   textContainer: {
-    marginTop: 14,
+    marginTop: 8,
   },
   toolTitle: {
-    fontSize: 16,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 18,
     fontWeight: '800',
     letterSpacing: -0.25,
   },
   toolDesc: {
-    marginTop: 4,
-    fontSize: 12,
-    lineHeight: 17,
+    marginTop: 2,
+    fontSize: 11,
+    lineHeight: 15,
     letterSpacing: -0.1,
   },
   dotsRow: {

@@ -9,9 +9,12 @@ if (isProduction) {
 dotenv.config();
 
 const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
   HOST: z.string().default('0.0.0.0'),
-  JWT_SECRET: z.string(),
+  JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
+  JWT_ISSUER: z.string().default('getaipilot-bff'),
+  JWT_AUDIENCE: z.string().default('getaipilot-mobile'),
 
   // Supabase Production Identity Hub
   SUPABASE_URL: z.string().url(),
@@ -35,12 +38,26 @@ const envSchema = z.object({
   SOCIAL_SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   TOKEN_ENCRYPTION_KEY: z.string().optional(),
   WEB_APP_URL: z.string().url().default('https://getaipilot.in'),
+  ALLOWED_WEB_ORIGINS: z
+    .string()
+    .default('https://getaipilot.in,https://app.getaipilot.in,https://social.getaipilot.in,https://app.getaipilot.com'),
+  ALLOWED_CORS_ORIGINS: z
+    .string()
+    .default('https://getaipilot.in,https://app.getaipilot.in,https://social.getaipilot.in,https://app.getaipilot.com'),
   WEBVIEW_AUTH_CODE_TTL_SECONDS: z.coerce.number().int().min(30).max(600).default(300),
   RAZORPAY_KEY_ID: z.string().default(''),
   RAZORPAY_KEY_SECRET: z.string().default(''),
-  VOMYRA_API_KEY: z.string().default('0KBY8fRk1ptydIq20Q8tkoBRGXn2KYhx'),
+  RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
+  VOMYRA_API_KEY: z.string().optional(),
   VOMYRA_BASE_URL: z.string().url().default('https://api.vomyra.com'),
   REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
 });
 
 export const env = envSchema.parse(process.env);
+
+if (env.NODE_ENV === 'production' && !env.SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error('SUPABASE_SERVICE_ROLE_KEY is required in production');
+}
+if (env.TOKEN_ENCRYPTION_KEY && env.TOKEN_ENCRYPTION_KEY.length !== 32) {
+  throw new Error('TOKEN_ENCRYPTION_KEY must be exactly 32 characters when configured');
+}

@@ -487,7 +487,8 @@ export default function LoginScreen() {
               <Pressable
                 style={[
                   styles.primaryButton,
-                  !isPhoneValid && styles.primaryButtonDisabled,
+                  isDark && styles.primaryButtonDark,
+                  !isPhoneValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
                   loading && { opacity: 0.8 },
                 ]}
                 onPress={handleSendPhoneOtp}
@@ -499,7 +500,7 @@ export default function LoginScreen() {
                   <Text
                     style={[
                       styles.primaryButtonText,
-                      !isPhoneValid && styles.primaryButtonTextDisabled,
+                      !isPhoneValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                     ]}
                   >
                     Continue with WhatsApp
@@ -618,7 +619,8 @@ export default function LoginScreen() {
           <Pressable
             style={[
               styles.primaryButton,
-              !isFormValid && styles.primaryButtonDisabled,
+              isDark && styles.primaryButtonDark,
+              !isFormValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
               loading && { opacity: 0.8 },
             ]}
             onPress={handleLogin}
@@ -630,7 +632,7 @@ export default function LoginScreen() {
               <Text
                 style={[
                   styles.primaryButtonText,
-                  !isFormValid && styles.primaryButtonTextDisabled,
+                  !isFormValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                 ]}
               >
                 Log in
@@ -857,20 +859,31 @@ const styles = StyleSheet.create({
     color: "#777383",
   },
   primaryButton: {
-    backgroundColor: "#17171C",
+    backgroundColor: "#2563EB",
     paddingVertical: 15,
     borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
-    shadowColor: "#17171C",
+    shadowColor: "#2563EB",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.22,
     shadowRadius: 8,
     elevation: 3,
   },
+  primaryButtonDark: {
+    backgroundColor: "#2563EB",
+    shadowColor: "#2563EB",
+  },
   primaryButtonDisabled: {
     backgroundColor: "#F0EEF8",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  primaryButtonDisabledDark: {
+    backgroundColor: "#252230",
+    borderWidth: 1,
+    borderColor: "#363148",
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -882,6 +895,9 @@ const styles = StyleSheet.create({
   },
   primaryButtonTextDisabled: {
     color: "#777383",
+  },
+  primaryButtonTextDisabledDark: {
+    color: "#8E89A3",
   },
   secondaryButton: {
     backgroundColor: "#F0EEF8",

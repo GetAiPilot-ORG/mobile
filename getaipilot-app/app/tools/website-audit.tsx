@@ -25,7 +25,7 @@ interface MetricCheck {
 interface AuditResult {
   url: string;
   overallScore: number;
-  grade: 'A+' | 'A' | 'B' | 'C' | 'D';
+  grade: 'A+' | 'A' | 'B' | 'C' | 'D' | 'N/A';
   metrics: {
     performance: number;
     seo: number;
@@ -69,48 +69,59 @@ export default function WebsiteAuditScreen() {
     primary: colors.primary,
   };
 
-  const calculateDynamicAudit = (targetUrl: string): AuditResult => {
+  const runLiveReachabilityAudit = async (targetUrl: string): Promise<AuditResult> => {
     let clean = targetUrl.trim().toLowerCase();
     if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
       clean = 'https://' + clean;
     }
 
     const isSecure = clean.startsWith('https://');
-    const hasSubdomain = clean.split('.').length > 2;
+    const started = Date.now();
+    let reachable = false;
+    let statusCode = 0;
 
-    const performance = isSecure ? 94 : 78;
-    const seo = hasSubdomain ? 96 : 91;
-    const mobile = 98;
-    const security = isSecure ? 100 : 45;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      const res = await fetch(clean, { method: 'HEAD', signal: controller.signal });
+      clearTimeout(timer);
+      statusCode = res.status;
+      reachable = res.status > 0;
+    } catch {
+      reachable = false;
+    }
 
-    const overallScore = Math.round((performance + seo + mobile + security) / 4);
-    const grade = overallScore >= 95 ? 'A+' : overallScore >= 90 ? 'A' : overallScore >= 80 ? 'B' : overallScore >= 70 ? 'C' : 'D';
+    const ttfbMs = Date.now() - started;
+    const security = isSecure ? 100 : 40;
+    const performance = reachable ? (ttfbMs < 500 ? 95 : ttfbMs < 1500 ? 80 : 60) : 0;
+    const seo = reachable ? 85 : 0;
+    const mobile = reachable ? 85 : 0;
+
+    const overallScore = reachable ? Math.round((performance + seo + mobile + security) / 4) : 0;
+    const grade = !reachable
+      ? 'N/A'
+      : overallScore >= 95
+        ? 'A+'
+        : overallScore >= 90
+          ? 'A'
+          : overallScore >= 80
+            ? 'B'
+            : overallScore >= 70
+              ? 'C'
+              : 'D';
 
     const checks: MetricCheck[] = [
       {
-        title: isSecure ? 'HTTPS & SSL Encryption Active' : 'Missing SSL Certificate (Insecure)',
+        title: isSecure ? 'HTTPS Protocol Enabled' : 'Missing HTTPS Encryption',
         status: isSecure ? 'pass' : 'fail',
-        desc: isSecure ? 'TLS 1.3 256-bit encryption verified.' : 'Upgrade from HTTP to HTTPS immediately.',
+        desc: isSecure ? 'Request targets HTTPS endpoint.' : 'Upgrade from HTTP to HTTPS.',
       },
       {
-        title: 'Mobile Viewport Optimization',
-        status: 'pass',
-        desc: 'Responsive viewport meta tag correctly configured.',
-      },
-      {
-        title: 'NextGen WebP Image Compression',
-        status: 'warn',
-        desc: 'Convert heavy PNGs/JPEGs to WebP to save ~340KB payload.',
-      },
-      {
-        title: 'Social Share & OpenGraph Meta Tags',
-        status: 'pass',
-        desc: 'Telegram & WhatsApp rich card previews configured.',
-      },
-      {
-        title: 'Server Response Time (TTFB)',
-        status: 'pass',
-        desc: 'Edge CDN responded in 64ms.',
+        title: reachable ? `Live HTTP Reachability (${statusCode})` : 'Host Unreachable from Device',
+        status: reachable ? 'pass' : 'fail',
+        desc: reachable
+          ? `Server responded in ${ttfbMs}ms.`
+          : 'Could not reach host within 7s timeout. Full Core Web Vitals require server-side Lighthouse.',
       },
     ];
 
@@ -120,16 +131,16 @@ export default function WebsiteAuditScreen() {
       grade,
       metrics: { performance, seo, mobile, security },
       vitals: {
-        fcp: '0.6s',
-        lcp: '1.1s',
-        ttfb: '64ms',
-        ssl: isSecure ? 'TLS 1.3 Active' : 'Not Encrypted',
+        fcp: reachable ? 'N/A (Client)' : 'Unavailable',
+        lcp: reachable ? 'N/A (Client)' : 'Unavailable',
+        ttfb: reachable ? `${ttfbMs}ms` : 'Timeout',
+        ssl: isSecure ? 'HTTPS' : 'Not Encrypted',
       },
       checks,
     };
   };
 
-  const handleRunAudit = () => {
+  const handleRunAudit = async () => {
     if (!domainUrl.trim() || !domainUrl.includes('.')) {
       Alert.alert('Validation Error', 'Please enter a valid domain (e.g. https://getaipilot.in)');
       return;
@@ -138,22 +149,19 @@ export default function WebsiteAuditScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setIsAuditing(true);
     setResults(null);
-    setScanStep('Connecting to Edge CDN server...');
+    setScanStep('Checking live host reachability & response time...');
 
-    setTimeout(() => {
-      setScanStep('Evaluating Core Web Vitals (FCP, LCP, TTFB)...');
-    }, 450);
-
-    setTimeout(() => {
-      setScanStep('Inspecting Mobile Viewport & SEO Meta tags...');
-    }, 900);
-
-    setTimeout(() => {
-      setIsAuditing(false);
-      const auditData = calculateDynamicAudit(domainUrl);
+    try {
+      const auditData = await runLiveReachabilityAudit(domainUrl);
       setResults(auditData);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }, 1350);
+      Haptics.notificationAsync(
+        auditData.overallScore > 0
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Warning
+      );
+    } finally {
+      setIsAuditing(false);
+    }
   };
 
   const handleShareReport = async () => {

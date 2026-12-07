@@ -24,26 +24,26 @@ interface CanvasGalleryProps {
 
 const CATEGORIES = [
   'All',
-  'Retail, Storefronts & Offers',
-  'Restaurants, Cafes & Bars',
-  'Wellness, Spas & Beauty',
-  'Fine Dining & Wineries',
-  'Specialty Cafes & Bakeries',
-  'Tech Startups & Web3',
-  'Influencers & Musicians',
-  'Fashion & Retail',
-  'Influencers & Creators',
-  'Salons, Cafes & Studios',
-  'Creative & Art',
-  'Florists, Spas & Salons',
-  'Organic & Wellness',
-  'Character & Gaming',
-  'Real Estate & Architecture',
-  'Nightlife & Dining',
-  'Hospitality & Retail',
-  'Creative & Posters',
-  'Cafes & Bakeries',
   'General Purpose',
+  'Cafes & Bakeries',
+  'Creative & Posters',
+  'Hospitality & Retail',
+  'Nightlife & Dining',
+  'Real Estate & Architecture',
+  'Character & Gaming',
+  'Organic & Wellness',
+  'Florists, Spas & Salons',
+  'Creative & Art',
+  'Salons, Cafes & Studios',
+  'Influencers & Creators',
+  'Fashion & Retail',
+  'Influencers & Musicians',
+  'Tech Startups & Web3',
+  'Specialty Cafes & Bakeries',
+  'Fine Dining & Wineries',
+  'Wellness, Spas & Beauty',
+  'Restaurants, Cafes & Bars',
+  'Retail, Storefronts & Offers',
 ];
 
 export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
@@ -214,6 +214,7 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                       styles.categoryBadgeText,
                       { color: isDark ? '#94A3B8' : '#64748B' },
                     ]}
+                    numberOfLines={1}
                   >
                     {item.category}
                   </Text>
@@ -241,6 +242,7 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                           : '#065F46',
                       },
                     ]}
+                    numberOfLines={1}
                   >
                     {item.badge}
                   </Text>
@@ -268,12 +270,12 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                   config={config}
                   styles={qrStyles}
                   qrContent={qrContent}
-                  scale={0.40}
+                  scale={0.38}
                 />
               </View>
 
               {/* Title & Tagline */}
-              <View style={{ marginTop: 10 }}>
+              <View style={styles.cardBody}>
                 <Text
                   style={[
                     styles.cardTitle,
@@ -285,6 +287,7 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                         : '#0F172A',
                     },
                   ]}
+                  numberOfLines={2}
                 >
                   {item.name}
                 </Text>
@@ -293,17 +296,9 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                     styles.cardTagline,
                     { color: isDark ? '#34D399' : '#0A4737' },
                   ]}
+                  numberOfLines={1}
                 >
                   {item.tagline}
-                </Text>
-                <Text
-                  style={[
-                    styles.cardDesc,
-                    { color: colors.mutedForeground },
-                  ]}
-                  numberOfLines={3}
-                >
-                  {item.description}
                 </Text>
               </View>
 
@@ -321,7 +316,7 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                         ? 'checkmark-circle'
                         : 'radio-button-off-outline'
                     }
-                    size={18}
+                    size={16}
                     color={isSelected ? '#0A4737' : colors.mutedForeground}
                   />
                   <Text
@@ -334,13 +329,14 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                         fontWeight: isSelected ? '700' : '500',
                       },
                     ]}
+                    numberOfLines={1}
                   >
-                    {isSelected ? 'Active Canvas' : 'Select this Canvas'}
+                    {isSelected ? 'Selected' : 'Select'}
                   </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
-                  size={16}
+                  size={14}
                   color={isSelected ? '#0A4737' : colors.mutedForeground}
                 />
               </View>
@@ -419,11 +415,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   grid: {
-    gap: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 10,
   },
   card: {
-    padding: 16,
-    borderRadius: 20,
+    width: '48.5%',
+    padding: 10,
+    borderRadius: 18,
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 8,
     elevation: 2,
@@ -432,36 +432,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
+    gap: 4,
   },
   categoryBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    flexShrink: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
     borderRadius: 6,
   },
   categoryBadgeText: {
-    fontSize: 10,
+    fontSize: 8.5,
     fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.3,
   },
   featureBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    flexShrink: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
     borderRadius: 6,
   },
   featureBadgeText: {
-    fontSize: 10,
+    fontSize: 8.5,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.3,
   },
   mockupContainer: {
     width: '100%',
-    height: 248,
-    borderRadius: 16,
+    height: 196,
+    borderRadius: 14,
     borderWidth: 1,
-    marginTop: 10,
+    marginTop: 8,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -469,26 +471,26 @@ const styles = StyleSheet.create({
   templateImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 15,
+    borderRadius: 13,
+  },
+  cardBody: {
+    marginTop: 8,
+    flex: 1,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '800',
     letterSpacing: -0.2,
+    lineHeight: 17,
   },
   cardTagline: {
-    fontSize: 12,
+    fontSize: 10.5,
     fontWeight: '600',
     marginTop: 2,
   },
-  cardDesc: {
-    fontSize: 11.5,
-    marginTop: 6,
-    lineHeight: 16,
-  },
   cardFooter: {
-    marginTop: 14,
-    paddingTop: 10,
+    marginTop: 10,
+    paddingTop: 8,
     borderTopWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -497,9 +499,9 @@ const styles = StyleSheet.create({
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: 11,
   },
 });

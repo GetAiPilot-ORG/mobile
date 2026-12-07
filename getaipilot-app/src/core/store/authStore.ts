@@ -21,6 +21,23 @@ function isUuidString(val?: string | null): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim());
 }
 
+function isSupabaseJwt(token?: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === "function" ? globalThis.atob(padded) : "";
+    if (!decoded) return false;
+    const payload = JSON.parse(decoded);
+    return typeof payload?.iss === "string" && payload.iss.includes("supabase.co");
+  } catch {
+    return false;
+  }
+}
+
 async function resolveProfileFallbacks(
   userId: string,
   rawEmail?: string | null,
@@ -308,6 +325,14 @@ export const useAuthStore = create<AuthState>((set, get) => {
             session.access_token,
             session.refresh_token,
           );
+          if (isSupabaseJwt(session.access_token)) {
+            await supabase.auth
+              .setSession({
+                access_token: session.access_token,
+                refresh_token: session.refresh_token || "",
+              })
+              .catch(() => {});
+          }
         }
 
         let meData: any = null;
@@ -456,6 +481,21 @@ export const useAuthStore = create<AuthState>((set, get) => {
         }
 
         try {
+          const { accessToken, refreshToken } = await authStorage.getSession();
+          if (accessToken && isSupabaseJwt(accessToken)) {
+            const { data: sbCheck } = await supabase.auth
+              .getSession()
+              .catch(() => ({ data: { session: null } }));
+            if (!sbCheck?.session?.access_token) {
+              await supabase.auth
+                .setSession({
+                  access_token: accessToken,
+                  refresh_token: refreshToken || "",
+                })
+                .catch(() => {});
+            }
+          }
+
           const me = await apiClient.get<any>("/mobile/v1/auth/me");
           const resolved = await resolveProfileFallbacks(
             me.id,

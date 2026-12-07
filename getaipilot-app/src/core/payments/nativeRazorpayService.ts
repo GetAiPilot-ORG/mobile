@@ -7,8 +7,6 @@ import type {
 import { RazorpayApiService } from './razorpayService';
 import { RazorpayCheckoutOptions, RazorpaySuccessResponse } from './types';
 
-const DEFAULT_KEY_ID = 'rzp_test_TDi7sLSJAYc8FV';
-
 export class NativeRazorpayService {
   /**
    * Checks whether the native Razorpay SDK module is available in the current runtime.
@@ -44,11 +42,10 @@ export class NativeRazorpayService {
       return false;
     }
 
-    let keyId = DEFAULT_KEY_ID;
+    let keyId = '';
     let orderId: string | undefined = undefined;
 
     try {
-      // 1. Fetch Gateway Config
       const config = await RazorpayApiService.getConfig();
       if (config?.keyId) {
         keyId = config.keyId;
@@ -75,7 +72,12 @@ export class NativeRazorpayService {
         keyId = order.keyId;
       }
     } catch (orderErr: any) {
-      console.warn('[Razorpay] Backend order notice, proceeding with direct checkout:', orderErr?.message || orderErr);
+      console.warn('[Razorpay] Order creation failed:', orderErr?.message || orderErr);
+      return false;
+    }
+
+    if (!orderId || !keyId) {
+      return false;
     }
 
     try {

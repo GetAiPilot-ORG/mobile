@@ -69,7 +69,11 @@ export const BillingTab: React.FC<BillingTabProps> = ({
   const palette = getAccountPalette(isDark);
 
   const displayPlanName = isActive
-    ? (subData?.plan_label || planLabel || 'Active Plan')
+    ? (planLabel && planLabel.toLowerCase() !== 'free'
+        ? planLabel
+        : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
+            ? subData.plan_label
+            : 'Active Plan'))
     : 'No subscription active';
 
   const priceFormatted = isActive
@@ -88,12 +92,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
     <View style={styles.container}>
       {/* 1. Active Subscription Summary Card */}
       <SectionHeading title="Active Subscription" isDark={isDark} />
-      <AccountCard
-        isDark={isDark}
-        style={{
-          borderColor: isDark ? 'rgba(112, 85, 232, 0.4)' : '#DDD4FA',
-        }}
-      >
+      <AccountCard isDark={isDark}>
         <View style={styles.planHeader}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text
@@ -208,7 +207,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
                   styles.invoiceRow,
                   !isLast && {
                     borderBottomColor: palette.divider,
-                    borderBottomWidth: 1,
+                    borderBottomWidth: StyleSheet.hairlineWidth,
                   },
                   { opacity: pressed ? 0.75 : 1 },
                 ]}
@@ -332,7 +331,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: 0,
   },
   planHeader: {
     flexDirection: 'row',
@@ -353,9 +352,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9999,
   },
   statusDot: {
     width: 6,

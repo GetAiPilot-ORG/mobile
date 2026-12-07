@@ -1,5 +1,6 @@
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   FlatList,
@@ -14,6 +15,7 @@ import {
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { useAuthStore } from "../../src/core/store/authStore";
+import { authStorage } from "../../src/core/storage/authStorage";
 import { supabase } from "../../src/lib/supabase";
 import { openAuthenticatedTemplate } from "../../src/lib/template-deep-link";
 import { soundService } from "../../src/services/soundFeedbackService";
@@ -82,6 +84,7 @@ export default function MyDesignScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const authUser = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"all" | "bio" | "landing">("all");
   const [bioPages, setBioPages] = useState<SavedBioPage[]>([]);
   const [landingPages, setLandingPages] = useState<SavedLandingPage[]>([]);
@@ -212,9 +215,9 @@ export default function MyDesignScreen() {
     soundService.play('pop');
     try {
       if (item.type === "bio") {
-        await openAuthenticatedTemplate("bio-builder", item.id || item.template_id);
+        await openAuthenticatedTemplate("bio-builder", item.template_id || "creators-v1", item.id);
       } else {
-        await openAuthenticatedTemplate("landing-templates", item.template_id);
+        await openAuthenticatedTemplate("landing-templates", item.template_id, item.id);
       }
     } catch (error) {
       console.error("[MyDesigns] Failed to open canvas editor:", error);
@@ -234,23 +237,55 @@ export default function MyDesignScreen() {
           style: "destructive",
           onPress: async () => {
             try {
+              // Ensure Supabase client has a fresh, active JWT session so RLS DELETE succeeds
+              let { data: sessionData } = await supabase.auth.getSession();
+              if (!sessionData?.session?.access_token) {
+                const { accessToken, refreshToken } = await authStorage.getSession();
+                if (accessToken && refreshToken) {
+                  const { data: hydrated } = await supabase.auth.setSession({
+                    access_token: accessToken,
+                    refresh_token: refreshToken,
+                  });
+                  sessionData = hydrated;
+                }
+              }
+
+              // Refresh token if near/past expiry
+              const exp = sessionData?.session?.expires_at;
+              if (sessionData?.session && (!exp || exp * 1000 < Date.now() + 30_000)) {
+                const { data: refreshed } = await supabase.auth.refreshSession();
+                if (refreshed?.session) {
+                  sessionData = refreshed;
+                }
+              }
+
+              const currentUserId = sessionData?.session?.user?.id || authUser?.id;
+              if (!currentUserId || !sessionData?.session?.access_token) {
+                throw new Error("Your login session expired. Please sign in again.");
+              }
+
               const table =
                 item.type === "bio"
                   ? "free_template_submissions"
                   : "landing_template_submissions";
 
-              const { error } = await supabase
+              const { data: deletedRows, error } = await supabase
                 .from(table)
                 .delete()
-                .eq("id", item.id);
+                .eq("id", item.id)
+                .select("id");
 
               if (error) throw error;
+              if (!deletedRows || deletedRows.length === 0) {
+                throw new Error("Delete blocked by permissions or item already removed. Please sign in again.");
+              }
 
               if (item.type === "bio") {
                 setBioPages((prev) => prev.filter((p) => p.id !== item.id));
               } else {
                 setLandingPages((prev) => prev.filter((p) => p.id !== item.id));
               }
+              queryClient.invalidateQueries({ queryKey: ["workspace-telemetry-ios"] });
               Alert.alert("Deleted", "Design removed successfully.");
             } catch (err: any) {
               Alert.alert("Delete Failed", err?.message || "Could not delete design.");

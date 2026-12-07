@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -24,19 +24,23 @@ interface TrackerModalProps {
   visible: boolean;
   onClose: () => void;
   initialTab?: TrackerTab;
+  chats?: any[];
+  botsList?: any[];
 }
 
 export const TrackerModal: React.FC<TrackerModalProps> = ({
   visible,
   onClose,
   initialTab = 'links',
+  chats = [],
+  botsList = [],
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
   const isConnectMode = initialTab === 'connect';
 
-  const [bots, setBots] = useState<TelegramTrackerBot[]>([]);
+  const [bots, setBots] = useState<TelegramTrackerBot[]>(botsList);
   const [selectedBotUsername, setSelectedBotUsername] = useState('');
 
   // Connect Bot state
@@ -49,21 +53,62 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
   const [linkTitleInput, setLinkTitleInput] = useState('');
   const [campaignSourceInput, setCampaignSourceInput] = useState('Direct Link');
   const [channelNameInput, setChannelNameInput] = useState('');
+  const [channelDropdownOpen, setChannelDropdownOpen] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
+
+  const channelOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { id: string; name: string; botUsername?: string }[] = [];
+
+    (chats || []).forEach((m: any) => {
+      const name = (m.channel_name || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      const matchedBot = bots.find(
+        (b: any) =>
+          (m.bot_id && b.id && String(m.bot_id) === String(b.id)) ||
+          (m.bot_username && b.bot_username === m.bot_username)
+      );
+      list.push({
+        id: String(m.id || m.channel_id || name),
+        name,
+        botUsername: m.bot_username || matchedBot?.bot_username,
+      });
+    });
+
+    (bots || []).forEach((b: any) => {
+      const name = (b.channel_name || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push({
+        id: String(b.id || name),
+        name,
+        botUsername: b.bot_username,
+      });
+    });
+
+    return list;
+  }, [chats, bots]);
 
   useEffect(() => {
     if (!visible || isConnectMode) return;
+    if (botsList.length > 0 && bots.length === 0) {
+      setBots(botsList);
+    }
     let mounted = true;
     telegramApi
       .getTrackerBots()
       .then((res: any) => {
         if (!mounted) return;
         const list = Array.isArray(res) ? res : res?.data || [];
-        setBots(list);
-        if (list.length > 0 && !selectedBotUsername) {
-          setSelectedBotUsername(list[0].bot_username || '');
-          if (list[0].channel_name && !channelNameInput) {
-            setChannelNameInput(list[0].channel_name);
+        if (list.length > 0) {
+          setBots(list);
+          if (!selectedBotUsername) {
+            setSelectedBotUsername(list[0].bot_username || '');
           }
         }
       })
@@ -72,6 +117,19 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
       mounted = false;
     };
   }, [visible, isConnectMode]);
+
+  useEffect(() => {
+    if (!visible || isConnectMode) return;
+    if (!selectedBotUsername && bots.length > 0) {
+      setSelectedBotUsername(bots[0].bot_username || '');
+    }
+    if (!channelNameInput && channelOptions.length > 0) {
+      setChannelNameInput(channelOptions[0].name);
+      if (channelOptions[0].botUsername) {
+        setSelectedBotUsername(channelOptions[0].botUsername);
+      }
+    }
+  }, [visible, isConnectMode, bots, channelOptions]);
 
   const handleConnectBot = async () => {
     if (!botTokenInput.trim()) {
@@ -119,13 +177,14 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
       await telegramApi.createTrackerLink({
         title: linkTitleInput.trim(),
         botUsername: selectedBotUsername || bots[0]?.bot_username || 'tracker_bot',
-        channelName: channelNameInput.trim() || bots[0]?.channel_name || 'Channel',
+        channelName: channelNameInput.trim() || channelOptions[0]?.name || bots[0]?.channel_name || 'Channel',
         campaignSource: campaignSourceInput.trim() || 'Direct Link',
       });
 
       setLinkTitleInput('');
       setCampaignSourceInput('Direct Link');
       setChannelNameInput('');
+      setChannelDropdownOpen(false);
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
@@ -139,11 +198,13 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
   };
 
   const surface = { backgroundColor: colors.card, borderColor: colors.cardBorder };
+  const inputBg = isDark ? '#252230' : '#F5F3FB';
+  const inputBorder = isDark ? '#2E2B3F' : '#E9E6F2';
   const inputStyle = [
     styles.fieldInput,
     {
-      backgroundColor: isDark ? '#252230' : '#F5F3FB',
-      borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
+      backgroundColor: inputBg,
+      borderColor: inputBorder,
       color: colors.text,
     },
   ];
@@ -260,7 +321,6 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                             key={b.id || b.bot_username}
                             onPress={() => {
                               setSelectedBotUsername(b.bot_username);
-                              if (b.channel_name) setChannelNameInput(b.channel_name);
                             }}
                             style={[
                               styles.botChip,
@@ -290,6 +350,106 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                 )}
 
                 <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+                  SELECT CHANNEL
+                </Text>
+                {channelOptions.length > 0 ? (
+                  <View style={{ marginBottom: 14 }}>
+                    <Pressable
+                      onPress={() => setChannelDropdownOpen((prev) => !prev)}
+                      style={[
+                        styles.dropdownTrigger,
+                        { backgroundColor: inputBg, borderColor: inputBorder },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                        <Ionicons name="megaphone-outline" size={16} color="#6C55C5" />
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            fontWeight: '500',
+                            color: channelNameInput ? colors.text : colors.textMuted,
+                            flex: 1,
+                          }}
+                          numberOfLines={1}
+                        >
+                          {channelNameInput || 'Choose a connected channel'}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name={channelDropdownOpen ? 'chevron-up' : 'chevron-down'}
+                        size={16}
+                        color={colors.textSecondary}
+                      />
+                    </Pressable>
+
+                    {channelDropdownOpen && (
+                      <View
+                        style={[
+                          styles.dropdownMenu,
+                          {
+                            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+                            borderColor: inputBorder,
+                          },
+                        ]}
+                      >
+                        <ScrollView style={{ maxHeight: 170 }} nestedScrollEnabled>
+                          {channelOptions.map((ch) => {
+                            const selected = channelNameInput === ch.name;
+                            return (
+                              <Pressable
+                                key={ch.id}
+                                onPress={() => {
+                                  setChannelNameInput(ch.name);
+                                  if (ch.botUsername) setSelectedBotUsername(ch.botUsername);
+                                  setChannelDropdownOpen(false);
+                                }}
+                                style={[
+                                  styles.dropdownItem,
+                                  {
+                                    backgroundColor: selected
+                                      ? 'rgba(108, 85, 197, 0.14)'
+                                      : 'transparent',
+                                  },
+                                ]}
+                              >
+                                <View style={{ flex: 1 }}>
+                                  <Text
+                                    style={{
+                                      fontSize: 13,
+                                      fontWeight: selected ? '700' : '500',
+                                      color: selected ? '#6C55C5' : colors.text,
+                                    }}
+                                    numberOfLines={1}
+                                  >
+                                    {ch.name}
+                                  </Text>
+                                  {ch.botUsername ? (
+                                    <Text style={{ fontSize: 11, color: colors.textSecondary }}>
+                                      via @{ch.botUsername}
+                                    </Text>
+                                  ) : null}
+                                </View>
+                                {selected && (
+                                  <Ionicons name="checkmark" size={16} color="#6C55C5" />
+                                )}
+                              </Pressable>
+                            );
+                          })}
+                        </ScrollView>
+                      </View>
+                    )}
+                  </View>
+                ) : (
+                  <TextInput
+                    style={inputStyle}
+                    placeholder="e.g. Trading Guru SEBI Registered"
+                    placeholderTextColor={colors.textMuted}
+                    value={channelNameInput}
+                    onChangeText={setChannelNameInput}
+                  />
+                )}
+
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
                   CAMPAIGN / LINK TITLE
                 </Text>
                 <TextInput
@@ -309,17 +469,6 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                   placeholderTextColor={colors.textMuted}
                   value={campaignSourceInput}
                   onChangeText={setCampaignSourceInput}
-                />
-
-                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                  CHANNEL NAME
-                </Text>
-                <TextInput
-                  style={inputStyle}
-                  placeholder="e.g. Trading Guru SEBI Registered"
-                  placeholderTextColor={colors.textMuted}
-                  value={channelNameInput}
-                  onChangeText={setChannelNameInput}
                 />
 
                 <Pressable
@@ -400,6 +549,28 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 14,
     marginBottom: 14,
+  },
+  dropdownTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  dropdownMenu: {
+    marginTop: 6,
+    borderWidth: 1,
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   botChip: {
     paddingHorizontal: 12,

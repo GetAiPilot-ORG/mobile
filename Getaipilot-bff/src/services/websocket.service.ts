@@ -31,12 +31,28 @@ export class WebSocketService {
     }
     this.connections.get(organizationId)?.add(socket);
 
-    socket.on('close', () => {
+    const cleanup = () => {
+      clearInterval(heartbeat);
       this.connections.get(organizationId)?.delete(socket);
       if (this.connections.get(organizationId)?.size === 0) {
         this.connections.delete(organizationId);
       }
-    });
+    };
+
+    const heartbeat = setInterval(() => {
+      if (socket.readyState === WebSocket.OPEN) {
+        try {
+          socket.ping();
+        } catch {
+          cleanup();
+        }
+      } else {
+        cleanup();
+      }
+    }, 30_000);
+
+    socket.on('close', cleanup);
+    socket.on('error', cleanup);
   }
 
   public static broadcast(organizationId: string, eventOrPayload: any, data?: any) {

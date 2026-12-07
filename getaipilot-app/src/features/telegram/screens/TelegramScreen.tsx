@@ -26,8 +26,10 @@ import { AppTopBar } from "../../../components/AppTopBar";
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { supabase } from "../../../lib/supabase";
+import { subManagerService } from "../api/subManagerService";
 import { telegramApi } from "../api/telegramApi";
 import { telegramSupabase } from "../api/telegramSupabase";
 import {
@@ -204,12 +206,33 @@ export const TelegramScreen: React.FC = () => {
     gcTime: 5 * 60 * 1000,
   });
 
+  const {
+    data: subManagerData,
+    refetch: refetchSubManager,
+  } = useQuery({
+    queryKey: ["telegram_submanager_data"],
+    queryFn: subManagerService.getDashboardData,
+    staleTime: 60 * 1000,
+    gcTime: 5 * 60 * 1000,
+  });
+
   const summary = allData || {};
   const trackerBots = summary.trackerBots || [];
+  const trackerBotIds = useMemo(
+    () => new Set(trackerBots.map((b: any) => String(b.id))),
+    [trackerBots]
+  );
   const trackerLinks = summary.loadedLinks || [];
   const forwardRules = summary.loadedForwards || [];
   const rawSubPages = summary.loadedPages || [];
   const chats = summary.loadedMappings || [];
+  const trackerChats = useMemo(
+    () =>
+      trackerBotIds.size > 0
+        ? chats.filter((m: any) => !m.bot_id || trackerBotIds.has(String(m.bot_id)))
+        : [],
+    [chats, trackerBotIds]
+  );
   const loadedPurchases = summary.loadedPurchases || [];
   const joins = summary.loadedJoins || [];
 
@@ -269,8 +292,8 @@ export const TelegramScreen: React.FC = () => {
       return channelMap[key];
     };
 
-    // Seed from all connected channel mappings first
-    (chats || []).forEach((m: any) => {
+    // Seed from connected Join Tracker channel mappings first
+    (trackerChats || []).forEach((m: any) => {
       const cname = m.channel_name || `Channel ${m.channel_id || m.id}`;
       const key = String(m.channel_id || m.id || cname);
       const entry = ensureChannel(key, cname, String(m.channel_id || m.id));
@@ -438,24 +461,29 @@ export const TelegramScreen: React.FC = () => {
   };
 
   const isActuallyConnected = Boolean(
+    subManagerData?.tgConnected ||
     (sessionStatus?.connected && (sessionStatus?.user_id || sessionStatus?.phone)) ||
-    (typeof summary?.telegramUserId === "number" && summary.telegramUserId > 0) ||
-    Boolean(summary?.telegramPhone)
+    Boolean(summary?.isTelegramConnected)
   );
 
   const displayTelegramPhone =
-    summary?.telegramPhone ||
+    subManagerData?.tgPhone ||
     sessionStatus?.phone ||
+    (summary?.isTelegramConnected ? summary?.telegramPhone : null) ||
     null;
 
   const displayTelegramUsername =
     sessionStatus?.username ||
-    summary?.telegramUsername ||
-    (displayTelegramPhone ? displayTelegramPhone : null);
+    (isActuallyConnected ? summary?.telegramUsername : null) ||
+    displayTelegramPhone ||
+    null;
+
+  const tgAttemptIdRef = useRef<string | null>(null);
+  const tgLoginPhoneRef = useRef<string>("");
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const handleRefreshAll = async () => {
-    await Promise.all([refetch(), refetchSession()]);
+    await Promise.all([refetch(), refetchSession(), refetchSubManager()]);
   };
 
   const handleTabChange = (key: string) => {
@@ -542,7 +570,7 @@ export const TelegramScreen: React.FC = () => {
             style={{ marginTop: 40 }}
           />
         ) : (
-          <>
+          <TabTransitionView activeKey={activeTab} items={TELEGRAM_TABS}>
             {activeTab === "hub" && (
               <OverviewScreen
                 summary={summary}
@@ -571,7 +599,7 @@ export const TelegramScreen: React.FC = () => {
             {activeTab === "bots" && (
               <TrackerScreen
                 botsList={botsList}
-                chats={chats || []}
+                chats={trackerChats}
                 trackerDash={trackerDash}
                 trackerLinks={trackerLinks || []}
                 onOpenModal={openModal}
@@ -580,9 +608,40 @@ export const TelegramScreen: React.FC = () => {
 
             {activeTab === "sub_manager" && (
               <SubManagerScreen
-                stats={TELESUB_STATS}
+                data={
+                  subManagerData
+                    ? {
+                        ...subManagerData,
+                        tgConnected: subManagerData.tgConnected || isActuallyConnected,
+                        tgPhone: subManagerData.tgPhone || displayTelegramPhone,
+                      }
+                    : {
+                        tgConnected: isActuallyConnected,
+                        tgPhone: displayTelegramPhone,
+                        tgChats: [],
+                        communities: [],
+                        pages: [],
+                        linkedAccount: null,
+                        paymentReady: false,
+                        paymentStatus: "",
+                        payments: [],
+                        pendingEarnings: [],
+                        grossSales: realRevenue,
+                        netCreatorShare: Math.round(realRevenue * 0.9),
+                        platformFees: Math.round(realRevenue * 0.1),
+                        availableToWithdraw: 0,
+                        availableBatchesCount: 0,
+                        rollingHold: 0,
+                        activeSubscribers: activeSubscribersCount,
+                        totalSubscribers: activeSubscribersCount,
+                      }
+                }
                 onOpenModal={openModal}
-                onRefresh={handleRefreshAll}
+                onOpenTelegramConnect={() => setIsLoginModalOpen(true)}
+                onRefresh={() => {
+                  queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });
+                  queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
+                }}
               />
             )}
 
@@ -613,7 +672,7 @@ export const TelegramScreen: React.FC = () => {
             {activeTab === "reactions" && (
               <ReactionsScreen chats={chats || []} onOpenModal={openModal} />
             )}
-          </>
+          </TabTransitionView>
         )}
       </ScrollView>
 
@@ -629,6 +688,8 @@ export const TelegramScreen: React.FC = () => {
       {(activeModal === "tracker" || activeModal === "tracker_connect" || activeModal === "tracker_links") && (
         <TrackerModal
           visible={true}
+          chats={trackerChats}
+          botsList={botsList || []}
           initialTab={
             activeModal === "tracker_connect"
               ? "connect"
@@ -647,10 +708,15 @@ export const TelegramScreen: React.FC = () => {
           visible={true}
           initialMode={activeModal === "sub_manager_create" ? "create" : "admin"}
           editingPage={modalPayload}
-          chats={chats || []}
+          communities={subManagerData?.communities || []}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });
+            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
+          }}
           onClose={() => {
             setActiveModal(null);
             setModalPayload(null);
+            queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });
             queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
           }}
         />
@@ -658,22 +724,47 @@ export const TelegramScreen: React.FC = () => {
       {isLoginModalOpen && (
         <TelegramConnectModal
           visible={true}
-          onClose={() => setIsLoginModalOpen(false)}
+          onClose={() => {
+            setIsLoginModalOpen(false);
+            queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });
+            queryClient.invalidateQueries({ queryKey: ["telegram_session_status"] });
+            queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
+          }}
           isConnected={isActuallyConnected}
           connectedPhone={displayTelegramPhone}
-          onStartLogin={async (phone: string) => telegramApi.startLogin(phone)}
-          onVerifyOtp={async (otp: string) => telegramApi.verifyOtp({ phone: displayTelegramPhone || '', otp })}
-          onVerifyPassword={async (password: string, phone?: string) => telegramApi.submitPassword(password)}
+          onStartLogin={async (phone: string) => {
+            tgLoginPhoneRef.current = phone;
+            const res = await subManagerService.startTelegramLogin(phone);
+            tgAttemptIdRef.current = res?.attempt_id || null;
+            return res;
+          }}
+          onVerifyOtp={async (otp: string) => {
+            const res = await subManagerService.verifyTelegramOtp(otp, tgAttemptIdRef.current);
+            if (res?.status !== "needs_password" && res?.next !== "password_required") {
+              tgAttemptIdRef.current = null;
+            }
+            return res;
+          }}
+          onVerifyPassword={async (password: string, phone?: string) => {
+            const res = await subManagerService.verifyTelegram2fa(
+              phone || tgLoginPhoneRef.current || displayTelegramPhone || "",
+              password,
+              tgAttemptIdRef.current
+            );
+            tgAttemptIdRef.current = null;
+            return res;
+          }}
           onLogout={async () => {
+            await subManagerService.logoutTelegram();
             try {
               const { data } = await supabase.auth.getUser();
               if (data?.user?.id) {
                 await supabase.from("tg_accounts").update({ is_active: false }).eq("user_id", data.user.id);
-                await supabase.from("profiles").update({ telegram_user_id: null }).eq("id", data.user.id);
               }
             } catch {}
             queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
             queryClient.invalidateQueries({ queryKey: ["telegram_session_status"] });
+            queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });
             setIsLoginModalOpen(false);
           }}
         />

@@ -4,6 +4,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import {
   ProductFloatingBottomBar,
   ProductTabItem,
+  TabTransitionView,
 } from '../../../src/components/ProductFloatingBottomBar';
 import { CRMDashboardScreen } from "../../../src/features/crm/screens/CRMDashboardScreen";
 import { LeadListScreen } from "../../../src/features/crm/screens/LeadListScreen";
@@ -77,7 +78,11 @@ export default function CRMIndexRoute() {
         { backgroundColor: colors.background },
       ]}
     >
-      <View style={styles.screenContainer}>
+      <TabTransitionView
+        activeKey={activeTab}
+        items={CRM_TABS}
+        style={styles.screenContainer}
+      >
         {activeTab === "overview" && (
           <CRMDashboardScreen
             onNavigateSection={(section) => {
@@ -95,7 +100,7 @@ export default function CRMIndexRoute() {
         )}
         {activeTab === "team" && <TeamScreen />}
         {activeTab === "planner" && <PlannerScreen />}
-      </View>
+      </TabTransitionView>
 
       <ProductFloatingBottomBar
         items={CRM_TABS}

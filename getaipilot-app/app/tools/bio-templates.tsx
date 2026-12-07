@@ -175,7 +175,7 @@ export default function BioTemplatesScreen() {
     soundService.play('pop');
     try {
       setOpeningId(template.id);
-      await openAuthenticatedTemplate("bio-builder", template.id);
+      await openAuthenticatedTemplate("bio-builder", template.template_id || "creators-v1", template.id);
     } catch (error) {
       console.error("Failed to open authenticated bio template:", error);
     } finally {
@@ -350,7 +350,7 @@ export default function BioTemplatesScreen() {
                   <Text style={styles.countText}>{templates.length}</Text>
                 </View>
               </View>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>

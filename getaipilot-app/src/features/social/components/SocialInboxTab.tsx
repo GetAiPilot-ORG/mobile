@@ -72,8 +72,21 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const messagesScrollRef = useRef<any>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => setIsKeyboardVisible(true));
+    const hideSub = Keyboard.addListener(hideEvent, () => setIsKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Filter & Search states
   const [selectedPlatform, setSelectedPlatform] = useState<'all' | 'instagram' | 'facebook'>(defaultPlatform);
@@ -632,7 +645,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     </Text>
                     {conv.accountName && (
                       <Text style={styles.convAccountTag} numberOfLines={1}>
-                        � via {conv.accountName}
+                        · via {conv.accountName}
                       </Text>
                     )}
                   </View>
@@ -757,7 +770,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 >
                   {selectedConversation?.authorHandle ||
                     (selectedConversation?.platform === 'instagram' ? '@instagram' : '@facebook')}
-                  {selectedConversation?.accountName ? ` � via ${selectedConversation.accountName}` : ''}
+                  {selectedConversation?.accountName ? ` · via ${selectedConversation.accountName}` : ''}
                 </Text>
               </View>
             </View>
@@ -804,7 +817,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 }
               />
               <Text style={styles.threadMetaText}>
-                Encrypted social thread �{' '}
+                Encrypted social thread ·{' '}
                 {selectedConversation?.platform === 'instagram' ? 'Instagram Direct' : 'Facebook Messenger'}
               </Text>
             </View>

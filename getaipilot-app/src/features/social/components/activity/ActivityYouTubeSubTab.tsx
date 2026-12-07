@@ -227,7 +227,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
               </Text>
             </View>
           </View>
-          <Text style={styles.ytSystemHealthSub}>Graph API v3 • Live</Text>
+          <Text style={styles.ytSystemHealthSub}>Graph API v3 Â· Live</Text>
         </View>
       </View>
 
@@ -537,7 +537,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                       <Text style={styles.ytVideoMeta}>
                         {isScheduled && video.scheduledFor
                           ? `? Fires on ${new Date(video.scheduledFor).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
-                          : `${formattedViews} views • ${video.likes ? `${video.likes} likes` : ''}`}
+                          : `${formattedViews} views Â· ${video.likes ? `${video.likes} likes` : ''}`}
                       </Text>
                       {video.publishedAt && !isScheduled && (
                         <Text style={styles.ytVideoDateText}>

@@ -3,6 +3,8 @@ export type UserRole = 'Owner' | 'Admin' | 'Manager' | 'Agent';
 export interface JWTPayload {
   session_id?: string;
   device_session?: boolean;
+  token_type?: 'access' | 'refresh' | 'webview_session';
+  jti?: string;
   user_id: string;
   email: string;
   organization_id: string;

@@ -79,7 +79,7 @@ export const CRMHomeScreen: React.FC<CRMHomeScreenProps> = ({
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <AppTopBar title="CRM" onBackPress={onBack} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 130 }} showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.accent} />}>
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.accent} />}>
         <ProductHeading title={"Good relationships.\nBetter business."} />
         {isLoading && !dashboard ? <CrmHomeSkeleton /> : <>
           <View style={{ backgroundColor: colors.peach, borderRadius: 26, padding: 22, gap: 14, marginBottom: 26 }}>

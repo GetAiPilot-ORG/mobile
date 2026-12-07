@@ -154,30 +154,6 @@ export function ModernHeroBanner({
         <View style={styles.contentRow}>
           {/* Left Text & CTA Block */}
           <View style={styles.textContainer}>
-            {/* Pill Tag */}
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: isDark
-                    ? "rgba(168, 85, 247, 0.22)"
-                    : "rgba(124, 58, 237, 0.1)",
-                  borderColor: isDark
-                    ? "rgba(192, 132, 252, 0.38)"
-                    : "rgba(124, 58, 237, 0.25)",
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: isDark ? "#C084FC" : "#7C3AED" },
-                ]}
-              >
-                ✦ ALL-IN-ONE AI PILOT
-              </Text>
-            </View>
-
             {/* Main Headline */}
             <Text
               style={[
@@ -185,18 +161,18 @@ export function ModernHeroBanner({
                 { color: titleColor },
               ]}
             >
-              Automate{"\n"}your business,{"\n"}your way.
+              Automate your{"\n"}business, your way.
             </Text>
 
             {/* Subtitle with High Contrast WCAG AA */}
             <Text
+              numberOfLines={2}
               style={[
                 styles.subtext,
                 { color: descColor },
               ]}
             >
-              5 powerful AI engines & 10+ free tools to run your marketing,
-              leads, messaging and calls on full autopilot.
+              5 AI engines & 10+ free tools for marketing, leads, messaging & calls.
             </Text>
 
             {/* CTA Button */}
@@ -255,14 +231,14 @@ export function ModernHeroBanner({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingHorizontal: HOME_SPACING.md, // 16px normalized margin
-    marginBottom: HOME_SPACING.lg,      // 24px normalized gap
+    marginBottom: HOME_SPACING.md,      // 16px normalized gap
   },
   card: {
     borderRadius: HOME_RADIUS.large,     // 24px normalized radius
-    borderWidth: 1.2,
+    borderWidth: 0.1,
     overflow: "hidden",
-    paddingVertical: 18,
-    paddingHorizontal: 18,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 18,
     elevation: 4,
@@ -270,26 +246,26 @@ const styles = StyleSheet.create({
   },
   ambientAuraContainer: {
     position: "absolute",
-    right: -20,
-    top: -20,
-    width: 220,
-    height: 220,
+    right: -16,
+    top: -16,
+    width: 170,
+    height: 170,
   },
   cyanThrusterGlow: {
     position: "absolute",
-    right: 30,
-    bottom: 25,
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    right: 22,
+    bottom: 18,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
   },
   violetHaloGlow: {
     position: "absolute",
-    right: 15,
-    top: 25,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+    right: 10,
+    top: 18,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
   },
   contentRow: {
     flexDirection: "row",
@@ -299,44 +275,44 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   textContainer: {
-    flex: 1.15,
-    paddingRight: 6,
+    flex: 1.25,
+    paddingRight: 8,
   },
   badge: {
     alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 10,
     borderWidth: 1,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   badgeText: {
-    fontSize: 10.5,
+    fontSize: 9.5,
     fontWeight: "700",
     letterSpacing: 0.6,
   },
   headline: {
-    fontSize: 26,
-    lineHeight: 31,
+    fontSize: 21,
+    lineHeight: 25,
     fontWeight: "800",
-    letterSpacing: -0.7,
-    marginBottom: 8,
+    letterSpacing: -0.6,
+    marginBottom: 5,
     includeFontPadding: false,
   },
   subtext: {
-    fontSize: 11.5,
-    lineHeight: 16,
+    fontSize: 11,
+    lineHeight: 15,
     fontWeight: "500",
-    marginBottom: 14,
+    marginBottom: 10,
     includeFontPadding: false,
   },
   ctaButton: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    paddingHorizontal: 16,
-    paddingVertical: 9.5,
-    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7.5,
+    borderRadius: 18,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18,
@@ -344,7 +320,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   ctaText: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: -0.2,
@@ -355,14 +331,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   artworkContainer: {
-    flex: 0.95,
+    flex: 0.85,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
   floatingMascotWrapper: {
-    width: 138,
-    height: 150,
+    width: 108,
+    height: 116,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
@@ -372,7 +348,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
   },
   mascotImage: {
-    width: 136,
-    height: 148,
+    width: 106,
+    height: 114,
   },
 });

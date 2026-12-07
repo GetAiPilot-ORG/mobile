@@ -249,7 +249,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
 
                       <Text style={styles.autodmItemSubDate}>
                         Created {formattedCreatedDate}
-                        {formattedEndDate ? ` • Active until ${formattedEndDate}` : ''}
+                        {formattedEndDate ? ` Â· Active until ${formattedEndDate}` : ''}
                       </Text>
                     </View>
                   </View>

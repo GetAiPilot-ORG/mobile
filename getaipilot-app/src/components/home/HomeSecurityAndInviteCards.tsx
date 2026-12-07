@@ -431,7 +431,7 @@ export function HomeSecurityAndInviteCards({
               borderColor: isDark
                 ? 'rgba(192, 132, 252, 0.52)'
                 : 'rgba(147, 51, 234, 0.42)',
-              borderWidth: 1.5,
+              borderWidth: 0.1,
               shadowColor: '#A855F7',
               shadowOpacity: isDark ? 0.46 : 0.18,
               shadowRadius: 16,
@@ -623,6 +623,7 @@ export function HomeSecurityAndInviteCards({
 const styles = StyleSheet.create({
   gridRow: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     gap: HOME_SPACING.sm,
     width: '100%',
     paddingHorizontal: HOME_SPACING.md, // 16px normalized
@@ -631,8 +632,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   twinCard: {
+    flex: 1,
     borderRadius: HOME_RADIUS.medium, // 16px normalized
-    borderWidth: 1.2,
+    borderWidth: 0.1,
     padding: 15,
     minHeight: 164,
     justifyContent: 'space-between',

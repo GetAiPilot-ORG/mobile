@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -118,15 +119,13 @@ export default function HomeScreen() {
           landingPagesCount: 0,
           quickFormsCount: 0,
           shortLinksCount: 0,
-          botsCount: 5,
+          botsCount: 0,
         };
 
       try {
         const [
           bioRes,
           landingTemplateRes,
-          landingPagesRes,
-          tgLandingRes,
           formsRes,
           linksRes,
         ] = await Promise.allSettled([
@@ -137,14 +136,6 @@ export default function HomeScreen() {
             .neq("niche", "earn_storefront"),
           supabase
             .from("landing_template_submissions")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId),
-          supabase
-            .from("landing_pages")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId),
-          supabase
-            .from("tg_landing_pages")
             .select("id", { count: "exact", head: true })
             .eq("user_id", currentUserId),
           supabase
@@ -164,11 +155,8 @@ export default function HomeScreen() {
 
         const bioCount = getCount(bioRes);
         const landingTemplateCount = getCount(landingTemplateRes);
-        const legacyLandingCount = getCount(landingPagesRes);
-        const tgLandingCount = getCount(tgLandingRes);
 
-        const totalPages =
-          bioCount + landingTemplateCount + legacyLandingCount + tgLandingCount;
+        const totalPages = bioCount + landingTemplateCount;
         const formsCount = getCount(formsRes);
         const linksCount = getCount(linksRes);
 
@@ -177,7 +165,7 @@ export default function HomeScreen() {
           landingPagesCount: totalPages,
           quickFormsCount: formsCount,
           shortLinksCount: linksCount,
-          botsCount: 5,
+          botsCount: 0,
         };
       } catch {
         return {
@@ -185,12 +173,20 @@ export default function HomeScreen() {
           landingPagesCount: 0,
           quickFormsCount: 0,
           shortLinksCount: 0,
-          botsCount: 5,
+          botsCount: 0,
         };
       }
     },
     staleTime: 60_000,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (authStatus === 'authenticated') {
+        refetchTelemetry();
+      }
+    }, [authStatus, refetchTelemetry])
+  );
 
   const {
     data: deviceSessions,
@@ -343,7 +339,7 @@ export default function HomeScreen() {
             backgroundColor: isDark ? "#2C2042" : "#EDE7FA",
             borderRadius: HOME_RADIUS.large,
             padding: 18,
-            borderWidth: 1.2,
+            borderWidth: 0.1,
             borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "rgba(147, 51, 234, 0.18)",
             opacity: pressed ? 0.9 : 1,
             transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
@@ -383,8 +379,35 @@ export default function HomeScreen() {
                 {planLabel || "Free"} plan • Scale without limits
               </Text>
             </View>
-            <View style={{ backgroundColor: color.buttonPrimary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, marginLeft: 8 }}>
-              <Text style={{ fontSize: 12, fontWeight: "700", color: color.buttonPrimaryForeground }}>View plans</Text>
+            <View
+              style={{
+                borderRadius: 999,
+                overflow: "hidden",
+                marginLeft: 8,
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.25)",
+                shadowColor: "#7C3AED",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.3,
+                shadowRadius: 6,
+                elevation: 3,
+              }}
+            >
+              <LinearGradient
+                colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7C3AED", "#5B21B6"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 14,
+                  paddingVertical: 9,
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
+                  View plans
+                </Text>
+              </LinearGradient>
             </View>
           </View>
         </Pressable>

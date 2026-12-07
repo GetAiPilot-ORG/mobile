@@ -138,7 +138,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <SectionHeading title="Account Information" isDark={isDark} />
       <AccountCard isDark={isDark}>
         {/* Email Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: 1 }]}>
+        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Email</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -164,8 +164,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             style={({ pressed }) => [
               styles.iconActionBtn,
               {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F3FF',
-                borderColor: palette.border,
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
                 opacity: pressed ? 0.7 : 1,
               },
             ]}
@@ -175,7 +174,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Phone Row with Eye Reveal & Auto-Mask after 10s */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: 1 }]}>
+        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Phone Number</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -213,8 +212,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 style={({ pressed }) => [
                   styles.iconActionBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F3FF',
-                    borderColor: palette.border,
+                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
                     opacity: pressed ? 0.7 : 1,
                   },
                 ]}
@@ -236,8 +234,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               style={({ pressed }) => [
                 styles.iconActionBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F3FF',
-                  borderColor: palette.border,
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}
@@ -248,7 +245,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Platform Status Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: 1 }]}>
+        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Active Platform</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={[styles.activeDotPulse, { backgroundColor: isActive ? '#10B981' : '#9CA3AF' }]} />
@@ -267,10 +264,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {
                 backgroundColor: isAdmin
                   ? isDark ? 'rgba(185, 168, 255, 0.16)' : '#EEE8FF'
-                  : isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F1F6',
-                borderColor: isAdmin
-                  ? isDark ? 'rgba(185, 168, 255, 0.3)' : '#DDD4FA'
-                  : palette.border,
+                  : isDark ? 'rgba(255, 255, 255, 0.06)' : '#F4F1FA',
               },
             ]}
           >
@@ -371,8 +365,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           style={[
             styles.themeSegmentTrack,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F1F6',
-              borderColor: palette.border,
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F4F1FA',
             },
           ]}
         >
@@ -561,7 +554,7 @@ const SettingsRowItem: React.FC<{
       accessibilityLabel={`${title}. ${subtitle || ''}`}
       style={({ pressed }) => [
         styles.navRow,
-        !isLast && { borderBottomColor: palette.divider, borderBottomWidth: 1 },
+        !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
         { opacity: pressed ? 0.75 : 1 },
       ]}
     >
@@ -587,9 +580,6 @@ const SettingsRowItem: React.FC<{
               backgroundColor: badgeColor
                 ? `${badgeColor}18`
                 : isDark ? 'rgba(185, 168, 255, 0.14)' : '#EEE8FF',
-              borderColor: badgeColor
-                ? `${badgeColor}35`
-                : isDark ? 'rgba(185, 168, 255, 0.28)' : '#DDD4FA',
             },
           ]}
         >
@@ -611,13 +601,13 @@ const SettingsRowItem: React.FC<{
 
 const styles = StyleSheet.create({
   container: {
-    gap: HOME_SPACING.xs,
+    gap: 0,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
+    paddingVertical: 13,
   },
   infoLabelCol: {
     flex: 1,
@@ -639,8 +629,8 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: HOME_RADIUS.sm,
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -669,7 +659,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
+    borderWidth: 0,
   },
   roleBadgeText: {
     fontSize: 12,
@@ -703,7 +693,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
+    borderWidth: 0,
   },
   rightBadgeText: {
     fontSize: 11,
@@ -721,7 +711,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 4,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
+    borderWidth: 0,
     marginBottom: 8,
     gap: 4,
   },
@@ -737,8 +727,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   signOutWrapper: {
-    marginTop: HOME_SPACING.lg, // 24px spacing above sign out button
-    marginBottom: HOME_SPACING.md,
+    marginTop: 10,
+    marginBottom: 12,
   },
   footerContainer: {
     alignItems: 'center',

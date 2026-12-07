@@ -200,7 +200,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                           </View>
                           <Text style={[styles.providerSubText, { color: isDark ? '#8E8E93' : '#696575' }]}>
                             {provider.charAt(0).toUpperCase() + provider.slice(1).toLowerCase()}
-                            {followers != null ? ` • ${Number(followers).toLocaleString()} audience` : ''}
+                            {followers != null ? ` Â· ${Number(followers).toLocaleString()} audience` : ''}
                           </Text>
                         </View>
                       </View>
