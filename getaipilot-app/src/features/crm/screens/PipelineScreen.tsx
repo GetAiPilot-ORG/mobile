@@ -43,11 +43,11 @@ const NEXT_STAGE_MAP: Record<DealStage, DealStage | null> = {
 };
 
 function formatCurrency(val: number): string {
-  if (!val || isNaN(val)) return '?0';
-  if (val >= 10000000) return `?${(val / 10000000).toFixed(1)}Cr`;
-  if (val >= 100000) return `?${(val / 100000).toFixed(1)}L`;
-  if (val >= 1000) return `?${(val / 1000).toFixed(0)}k`;
-  return `?${val.toLocaleString()}`;
+  if (!val || isNaN(val)) return '₹0';
+  if (val >= 10000000) return `₹${(val / 10000000).toFixed(1)}Cr`;
+  if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+  if (val >= 1000) return `₹${(val / 1000).toFixed(0)}k`;
+  return `₹${val.toLocaleString('en-IN')}`;
 }
 
 interface PipelineScreenProps {
@@ -160,9 +160,9 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
               <Ionicons name="arrow-back" size={20} color={colors.text} />
             </Pressable>
           ) : null}
-          <View>
-            <Text style={[styles.title, { color: colors.text }]}>Your pipeline</Text>
-            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>Your pipeline</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
               {allDeals.length} active deals · {formatCurrency(totalPipelineValue)}
             </Text>
           </View>
@@ -181,7 +181,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
               <Ionicons
                 name="grid-outline"
                 size={16}
-                color={viewMode === 'board' ? colors.text : colors.textMuted}
+                color={viewMode === 'board' ? '#FFFFFF' : colors.textMuted}
               />
             </Pressable>
             <Pressable
@@ -194,7 +194,7 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
               <Ionicons
                 name="list-outline"
                 size={16}
-                color={viewMode === 'list' ? colors.text : colors.textMuted}
+                color={viewMode === 'list' ? '#FFFFFF' : colors.textMuted}
               />
             </Pressable>
           </View>
@@ -291,7 +291,10 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
                 key={stageCfg.key}
                 style={[
                   styles.kanbanColumn,
-                  { backgroundColor: colors.background, borderColor: colors.border },
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(108,85,197,0.04)',
+                    borderColor: colors.border,
+                  },
                 ]}
               >
                 {/* Column Header */}
@@ -489,9 +492,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '500',
-    letterSpacing: -0.5, lineHeight: 36 },
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+    lineHeight: 28,
+  },
   subtitle: {
     fontSize: 13,
     marginTop: 2,
@@ -633,13 +638,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 8,
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
     borderWidth: 1,
-    marginTop: -4,
-    marginBottom: 6,
+    marginTop: 0,
+    marginBottom: 8,
   },
   advanceStageText: {
     color: '#6C55C5',

@@ -910,13 +910,31 @@ export class CRMRepository {
   }
 
   public static async createInvoice(orgId: string, data: any): Promise<any> {
+    const { items, ...invoicePayload } = data || {};
+    if (!invoicePayload.invoice_number) {
+      invoicePayload.invoice_number = `INV-${Date.now().toString().slice(-6)}`;
+    }
     const { data: created, error } = await crmSupabase
       .from('crm_invoices')
-      .insert({ ...data, org_id: orgId })
+      .insert({ ...invoicePayload, org_id: orgId })
       .select()
       .single();
 
     if (error) throw error;
+
+    if (Array.isArray(items) && items.length > 0 && created?.id) {
+      const itemRows = items.map((it: any) => ({
+        invoice_id: created.id,
+        description: String(it.description || 'Item'),
+        quantity: Number(it.quantity) || 1,
+        rate: Number(it.rate) || 0,
+        amount: Number(it.amount) || 0,
+        gst_rate: it.gst_rate != null ? Number(it.gst_rate) : null,
+        total_amount: Number(it.total_amount) || 0,
+      }));
+      await crmSupabase.from('crm_invoice_items').insert(itemRows);
+    }
+
     return created;
   }
 
@@ -1248,6 +1266,82 @@ export class CRMRepository {
 
     if (error) throw error;
     return data || [];
+  }
+
+  public static async createHoliday(
+    orgId: string,
+    payload: { title: string; holiday_date: string; description?: string | null; category?: string | null }
+  ): Promise<any> {
+    const { data, error } = await crmSupabase
+      .from('company_holidays')
+      .insert({
+        org_id: orgId,
+        title: payload.title,
+        holiday_date: payload.holiday_date,
+        description: payload.description || null,
+        category: payload.category || 'event',
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  public static async upsertBirthday(
+    orgId: string,
+    payload: { member_id?: string; name?: string; email?: string; role?: string; birthday: string }
+  ): Promise<any> {
+    if (payload.member_id) {
+      const { data, error } = await crmSupabase
+        .from('crm_members')
+        .update({ birthday: payload.birthday, updated_at: new Date().toISOString() })
+        .eq('id', payload.member_id)
+        .eq('org_id', orgId)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+
+    const email = (payload.email || '').trim().toLowerCase();
+    if (email) {
+      const { data: existing } = await crmSupabase
+        .from('crm_members')
+        .select('id')
+        .eq('org_id', orgId)
+        .eq('email', email)
+        .eq('is_deleted', false)
+        .maybeSingle();
+
+      if (existing?.id) {
+        const { data, error } = await crmSupabase
+          .from('crm_members')
+          .update({ birthday: payload.birthday, updated_at: new Date().toISOString() })
+          .eq('id', existing.id)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      }
+    }
+
+    const { data, error } = await crmSupabase
+      .from('crm_members')
+      .insert({
+        org_id: orgId,
+        name: (payload.name || 'Team Member').trim(),
+        email: email || `birthday-${Date.now()}@member.local`,
+        role: (payload.role || 'Team Member').trim(),
+        birthday: payload.birthday,
+        is_active: true,
+        is_deleted: false,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
   }
 
   // ── Birthdays ──────────────────────────────────────────────────────────────

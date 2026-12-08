@@ -20,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CrmListSkeleton } from '../../../components/skeletonScreen';
 import { crmApi } from '../api/crm.api';
 import { CreateBillingProfileModal } from '../components/CreateBillingProfileModal';
-import { useCreateBillingProfile } from '../hooks/useBillingProfiles';
+import { useCreateBillingProfile, useUpdateBillingProfile } from '../hooks/useBillingProfiles';
 import { CRMBillingProfile } from '../types';
 
 const WEB_APP_URL = 'https://getaipilot.in';
@@ -36,7 +36,9 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
 
   const [search, setSearch] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<CRMBillingProfile | null>(null);
   const createProfile = useCreateBillingProfile();
+  const updateProfile = useUpdateBillingProfile();
 
   const handleBack = () => {
     if (onBack) {
@@ -230,7 +232,28 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                       <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
                         {displayName}
                       </Text>
-                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                      <Pressable
+                        onPress={() => {
+                          if (Platform.OS !== 'web') {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                          }
+                          setEditingProfile(item);
+                          setShowCreateModal(true);
+                        }}
+                        hitSlop={8}
+                        style={{
+                          paddingHorizontal: 8,
+                          paddingVertical: 4,
+                          borderRadius: 8,
+                          backgroundColor: isDark ? 'rgba(108,85,197,0.16)' : '#EDE9FE',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <Ionicons name="create-outline" size={14} color="#6C55C5" />
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#6C55C5' }}>Edit</Text>
+                      </Pressable>
                     </View>
 
                     {contactName ? (
@@ -289,23 +312,35 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
         />
       )}
 
-      {/* Create Billing Profile Modal */}
+      {/* Create / Update Billing Profile Modal */}
       <CreateBillingProfileModal
         visible={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
+        initialProfile={editingProfile}
+        onClose={() => {
+          setShowCreateModal(false);
+          setEditingProfile(null);
+        }}
         onSubmit={async (profile) => {
           try {
-            await createProfile.mutateAsync(profile);
-            if (Platform.OS !== 'web') {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+            if (editingProfile?.id) {
+              await updateProfile.mutateAsync({ id: editingProfile.id, patch: profile });
+              if (Platform.OS !== 'web') {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+              }
+              Alert.alert('Profile Updated', `${profile.legal_name || 'Client profile'} was updated.`);
+            } else {
+              await createProfile.mutateAsync(profile);
+              if (Platform.OS !== 'web') {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+              }
+              Alert.alert('Profile Created', `${profile.legal_name || 'Billing profile'} was added.`);
             }
-            Alert.alert('Profile Created', `${profile.legal_name || 'Billing profile'} was added.`);
           } catch (err: any) {
-            Alert.alert('Error', err?.message || 'Failed to create billing profile');
+            Alert.alert('Error', err?.message || (editingProfile ? 'Failed to update client profile' : 'Failed to create billing profile'));
             throw err;
           }
         }}
-        isLoading={createProfile.isPending}
+        isLoading={createProfile.isPending || updateProfile.isPending}
       />
     </SafeAreaView>
   );

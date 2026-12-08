@@ -86,7 +86,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
           </Pressable>
           <View>
             <Text style={[s.title, { color: text }]}>Payments</Text>
-            <Text style={[s.subtitle, { color: sub }]}>?{totalCollected.toLocaleString('en-IN')} collected</Text>
+            <Text style={[s.subtitle, { color: sub }]}>₹{totalCollected.toLocaleString('en-IN')} collected</Text>
           </View>
         </View>
         <Pressable
@@ -135,7 +135,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
                   <Text style={[s.date, { color: sub }]}>{new Date(item.payment_date).toLocaleDateString('en-IN')}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Text style={[s.amount, { color: '#10B981' }]}>+?{item.amount.toLocaleString('en-IN')}</Text>
+                  <Text style={[s.amount, { color: '#10B981' }]}>+₹{item.amount.toLocaleString('en-IN')}</Text>
                   {item.invoice_id && <Ionicons name="open-outline" size={14} color={sub} />}
                 </View>
               </Pressable>
@@ -154,7 +154,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
             if (Platform.OS !== 'web') {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             }
-            Alert.alert('Payment Recorded', `?${payment.amount} payment was logged successfully.`);
+            Alert.alert('Payment Recorded', `₹${payment.amount} payment was logged successfully.`);
           } catch (err: any) {
             Alert.alert('Error', err?.message || 'Failed to record payment');
             throw err;

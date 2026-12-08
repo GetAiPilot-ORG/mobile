@@ -1,9 +1,24 @@
 import { getColors, useTheme } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DatePickerField } from '../../../components/DatePickerModal';
 import { BirthdayEntry, CompanyHoliday } from '../../crm/types';
 import { teamApi } from '../api/team.api';
 
@@ -14,7 +29,23 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 export function PlannerScreen() {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>('birthdays');
+  const [showBirthdayModal, setShowBirthdayModal] = useState(false);
+  const [showEventModal, setShowEventModal] = useState(false);
+
+  // Birthday form state
+  const [bdayMemberId, setBdayMemberId] = useState('');
+  const [bdayName, setBdayName] = useState('');
+  const [bdayEmail, setBdayEmail] = useState('');
+  const [bdayRole, setBdayRole] = useState('');
+  const [bdayDate, setBdayDate] = useState('');
+
+  // Event / Holiday form state
+  const [eventTitle, setEventTitle] = useState('');
+  const [eventDate, setEventDate] = useState('');
+  const [eventCategory, setEventCategory] = useState('Company Event');
+  const [eventDescription, setEventDescription] = useState('');
 
   const bg = colors.background;
   const card = colors.surface;
@@ -32,6 +63,46 @@ export function PlannerScreen() {
     queryKey: ['team-holidays'],
     queryFn: teamApi.getHolidays,
     enabled: activeTab === 'holidays',
+  });
+
+  const { data: membersData } = useQuery({
+    queryKey: ['team-members'],
+    queryFn: teamApi.getMembers,
+    enabled: showBirthdayModal,
+  });
+
+  const createBirthdayMutation = useMutation({
+    mutationFn: teamApi.createBirthday,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['team-birthdays'] });
+      queryClient.invalidateQueries({ queryKey: ['team-members'] });
+      setShowBirthdayModal(false);
+      setBdayMemberId('');
+      setBdayName('');
+      setBdayEmail('');
+      setBdayRole('');
+      setBdayDate('');
+      Alert.alert('Saved', 'Birthday entry added to planner.');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to add birthday entry');
+    },
+  });
+
+  const createHolidayMutation = useMutation({
+    mutationFn: teamApi.createHoliday,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['team-holidays'] });
+      setShowEventModal(false);
+      setEventTitle('');
+      setEventDate('');
+      setEventCategory('Company Event');
+      setEventDescription('');
+      Alert.alert('Saved', 'Event added to planner.');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to add event');
+    },
   });
 
   const isLoading = activeTab === 'birthdays' ? bdayLoading : holidayLoading;
@@ -109,10 +180,22 @@ export function PlannerScreen() {
     <SafeAreaView style={[{ flex: 1, backgroundColor: bg }]} edges={['top']}>
       {/* Header */}
       <View style={s.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={[s.title, { color: text }]}>Annual Planner</Text>
-          <Text style={[s.subtitle, { color: sub }]}>Team birthdays & company holidays</Text>
+          <Text style={[s.subtitle, { color: sub }]}>Team birthdays & company events</Text>
         </View>
+        <Pressable
+          style={s.addBtn}
+          onPress={() => {
+            if (activeTab === 'birthdays') setShowBirthdayModal(true);
+            else setShowEventModal(true);
+          }}
+        >
+          <Ionicons name="add" size={18} color="#FFFFFF" />
+          <Text style={s.addBtnText}>
+            {activeTab === 'birthdays' ? 'Birthday' : 'Event'}
+          </Text>
+        </Pressable>
       </View>
 
       {/* Tabs */}
@@ -243,12 +326,239 @@ export function PlannerScreen() {
           }
         />
       )}
+
+      {/* Create Birthday Entry Modal */}
+      <Modal
+        visible={showBirthdayModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowBirthdayModal(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={[s.modalOverlay, { backgroundColor: colors.overlay }]}
+        >
+          <View style={[s.modalCard, { backgroundColor: card, borderColor: border }]}>
+            <View style={[s.modalHeader, { borderBottomColor: border }]}>
+              <Text style={[s.modalTitle, { color: text }]}>Add Birthday Entry</Text>
+              <Pressable onPress={() => setShowBirthdayModal(false)} hitSlop={8}>
+                <Ionicons name="close" size={20} color={sub} />
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
+              {(membersData?.members || []).length > 0 && (
+                <View style={s.fieldGroup}>
+                  <Text style={[s.fieldLabel, { color: sub }]}>Select Existing Member (Optional)</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    <Pressable
+                      style={[
+                        s.memberChip,
+                        { backgroundColor: !bdayMemberId ? '#6C55C5' : colors.background, borderColor: border },
+                      ]}
+                      onPress={() => setBdayMemberId('')}
+                    >
+                      <Text style={{ color: !bdayMemberId ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>New Entry</Text>
+                    </Pressable>
+                    {(membersData?.members || []).map((m) => {
+                      const selected = bdayMemberId === m.id;
+                      return (
+                        <Pressable
+                          key={m.id}
+                          style={[
+                            s.memberChip,
+                            { backgroundColor: selected ? '#6C55C5' : colors.background, borderColor: border },
+                          ]}
+                          onPress={() => setBdayMemberId(m.id)}
+                        >
+                          <Text style={{ color: selected ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>{m.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              )}
+
+              {!bdayMemberId && (
+                <>
+                  <View style={s.fieldGroup}>
+                    <Text style={[s.fieldLabel, { color: sub }]}>Name *</Text>
+                    <TextInput
+                      style={[s.input, { backgroundColor: colors.background, borderColor: border, color: text }]}
+                      placeholder="e.g. Priya Verma"
+                      placeholderTextColor={sub}
+                      value={bdayName}
+                      onChangeText={setBdayName}
+                    />
+                  </View>
+                  <View style={s.fieldGroup}>
+                    <Text style={[s.fieldLabel, { color: sub }]}>Email (Optional)</Text>
+                    <TextInput
+                      style={[s.input, { backgroundColor: colors.background, borderColor: border, color: text }]}
+                      placeholder="priya@company.com"
+                      placeholderTextColor={sub}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={bdayEmail}
+                      onChangeText={setBdayEmail}
+                    />
+                  </View>
+                  <View style={s.fieldGroup}>
+                    <Text style={[s.fieldLabel, { color: sub }]}>Role (Optional)</Text>
+                    <TextInput
+                      style={[s.input, { backgroundColor: colors.background, borderColor: border, color: text }]}
+                      placeholder="e.g. Designer"
+                      placeholderTextColor={sub}
+                      value={bdayRole}
+                      onChangeText={setBdayRole}
+                    />
+                  </View>
+                </>
+              )}
+
+              <DatePickerField label="Birthday Date *" value={bdayDate} onChangeDate={setBdayDate} placeholder="YYYY-MM-DD" />
+            </ScrollView>
+
+            <Pressable
+              style={[s.saveBtn, { opacity: createBirthdayMutation.isPending ? 0.7 : 1 }]}
+              disabled={createBirthdayMutation.isPending}
+              onPress={() => {
+                if (!bdayMemberId && !bdayName.trim()) {
+                  Alert.alert('Validation', 'Please select a member or enter a name.');
+                  return;
+                }
+                if (!bdayDate.trim()) {
+                  Alert.alert('Validation', 'Please pick a birthday date.');
+                  return;
+                }
+                createBirthdayMutation.mutate({
+                  member_id: bdayMemberId || undefined,
+                  name: bdayName.trim() || undefined,
+                  email: bdayEmail.trim() || undefined,
+                  role: bdayRole.trim() || undefined,
+                  birthday: bdayDate.trim(),
+                });
+              }}
+            >
+              {createBirthdayMutation.isPending ? (
+                <ActivityIndicator size="small" color="#FFF" />
+              ) : (
+                <Text style={s.saveBtnText}>Save Birthday</Text>
+              )}
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Create Event / Holiday Entry Modal */}
+      <Modal
+        visible={showEventModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowEventModal(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={[s.modalOverlay, { backgroundColor: colors.overlay }]}
+        >
+          <View style={[s.modalCard, { backgroundColor: card, borderColor: border }]}>
+            <View style={[s.modalHeader, { borderBottomColor: border }]}>
+              <Text style={[s.modalTitle, { color: text }]}>Add Event / Holiday</Text>
+              <Pressable onPress={() => setShowEventModal(false)} hitSlop={8}>
+                <Ionicons name="close" size={20} color={sub} />
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
+              <View style={s.fieldGroup}>
+                <Text style={[s.fieldLabel, { color: sub }]}>Event Title *</Text>
+                <TextInput
+                  style={[s.input, { backgroundColor: colors.background, borderColor: border, color: text }]}
+                  placeholder="e.g. Annual Townhall / Diwali Holiday"
+                  placeholderTextColor={sub}
+                  value={eventTitle}
+                  onChangeText={setEventTitle}
+                />
+              </View>
+
+              <DatePickerField label="Event Date *" value={eventDate} onChangeDate={setEventDate} placeholder="YYYY-MM-DD" />
+
+              <View style={s.fieldGroup}>
+                <Text style={[s.fieldLabel, { color: sub }]}>Category</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {['Company Event', 'Public Holiday', 'Celebration', 'Team Offsite'].map((cat) => (
+                    <Pressable
+                      key={cat}
+                      style={[
+                        s.memberChip,
+                        { backgroundColor: eventCategory === cat ? '#6C55C5' : colors.background, borderColor: border },
+                      ]}
+                      onPress={() => setEventCategory(cat)}
+                    >
+                      <Text style={{ color: eventCategory === cat ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>{cat}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <View style={s.fieldGroup}>
+                <Text style={[s.fieldLabel, { color: sub }]}>Description (Optional)</Text>
+                <TextInput
+                  style={[s.input, { backgroundColor: colors.background, borderColor: border, color: text, minHeight: 64 }]}
+                  placeholder="Optional details..."
+                  placeholderTextColor={sub}
+                  multiline
+                  value={eventDescription}
+                  onChangeText={setEventDescription}
+                />
+              </View>
+            </ScrollView>
+
+            <Pressable
+              style={[s.saveBtn, { opacity: createHolidayMutation.isPending ? 0.7 : 1 }]}
+              disabled={createHolidayMutation.isPending}
+              onPress={() => {
+                if (!eventTitle.trim()) {
+                  Alert.alert('Validation', 'Please enter an event title.');
+                  return;
+                }
+                if (!eventDate.trim()) {
+                  Alert.alert('Validation', 'Please pick an event date.');
+                  return;
+                }
+                createHolidayMutation.mutate({
+                  title: eventTitle.trim(),
+                  holiday_date: eventDate.trim(),
+                  category: eventCategory,
+                  description: eventDescription.trim() || undefined,
+                });
+              }}
+            >
+              {createHolidayMutation.isPending ? (
+                <ActivityIndicator size="small" color="#FFF" />
+              ) : (
+                <Text style={s.saveBtnText}>Save Event</Text>
+              )}
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  header: { paddingHorizontal: 16, paddingVertical: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 24 },
+  addBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end' },
+  modalCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderWidth: 1 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, marginBottom: 14, borderBottomWidth: 1 },
+  modalTitle: { fontSize: 18, fontWeight: '700' },
+  fieldGroup: { marginBottom: 12 },
+  fieldLabel: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
+  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  memberChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1, marginRight: 6 },
+  saveBtn: { backgroundColor: '#6C55C5', borderRadius: 24, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  saveBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 2 },
   tabRow: { flexDirection: 'row', marginHorizontal: 16, borderRadius: 14, padding: 4, borderWidth: 1, marginBottom: 12 },

@@ -1,11 +1,13 @@
 import { getColors, useTheme } from '../../../theme';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 import { crmApi } from '../api/crm.api';
+import { CreateInvoiceModal } from '../components/CreateInvoiceModal';
 import { CRMInvoice, InvoiceStatus } from '../types';
 
 const WEB_APP_URL = 'https://getaipilot.in';
@@ -25,7 +27,24 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<string | undefined>(undefined);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const createInvoiceMutation = useMutation({
+    mutationFn: (payload: Partial<Omit<CRMInvoice, 'items'>> & { items?: any[] }) =>
+      crmApi.createInvoice(payload as Partial<CRMInvoice>),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-invoices'] });
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      }
+      Alert.alert('Invoice Created', 'Your invoice has been created successfully.');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to create invoice');
+    },
+  });
 
   const handleBack = () => {
     if (onBack) {
@@ -105,7 +124,7 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
         </View>
         <Pressable
           style={s.createBtn}
-          onPress={() => Linking.openURL(`${WEB_APP_URL}/dashboard/crm/invoices/create`).catch(() => { })}
+          onPress={() => setShowCreateModal(true)}
         >
           <Ionicons name="add" size={18} color="#FFF" />
           <Text style={s.createBtnText}>Create</Text>
@@ -136,7 +155,7 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
         <View style={s.center}>
           <Ionicons name="receipt-outline" size={48} color={sub} />
           <Text style={[s.emptyTitle, { color: text }]}>No Invoices</Text>
-          <Text style={[s.emptySub, { color: sub }]}>Create your first invoice from the web app</Text>
+          <Text style={[s.emptySub, { color: sub }]}>Tap Create to generate your first invoice</Text>
         </View>
       ) : (
         <FlatList
@@ -156,6 +175,14 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
           }
         />
       )}
+      <CreateInvoiceModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        isLoading={createInvoiceMutation.isPending}
+        onSubmit={async (payload) => {
+          await createInvoiceMutation.mutateAsync(payload);
+        }}
+      />
     </SafeAreaView>
   );
 }
