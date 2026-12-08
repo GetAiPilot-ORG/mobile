@@ -85,7 +85,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
               {contact.name}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {contact.company || "Direct Contact"} • Added{" "}
+              {contact.company || "Direct Contact"} Â· Added{" "}
               {contact.created_at
                 ? new Date(contact.created_at).toLocaleDateString()
                 : "Recently"}
@@ -231,7 +231,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                         {camp.name}
                       </Text>
                       <Text style={styles.historyMeta}>
-                        {camp.date} • Duration: {camp.duration}
+                        {camp.date} Â· Duration: {camp.duration}
                       </Text>
                     </View>
                     <View style={styles.badgeSuccess}>
@@ -285,7 +285,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                         {cl.assistant}
                       </Text>
                       <Text style={styles.historyMeta}>
-                        {cl.time} • {cl.duration}
+                        {cl.time} Â· {cl.duration}
                       </Text>
                     </View>
                     <Ionicons

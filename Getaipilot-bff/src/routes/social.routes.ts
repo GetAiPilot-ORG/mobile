@@ -5,18 +5,9 @@ import { authenticateToken, requirePermission } from '../middleware/auth.middlew
 import { JWTPayload } from '../types/index.js';
 
 export async function socialRoutes(fastify: FastifyInstance) {
-  // Log BFF Auth diagnostics after authentication middleware
+  // Log BFF Auth diagnostics after authentication middleware (never trust caller-supplied token headers)
   fastify.addHook('preHandler', async (request) => {
     const user = request.user as any;
-    if (user) {
-      const dynamicToken =
-        (request.headers['x-social-token'] as string) ||
-        (request.headers['x-socialpilot-token'] as string) ||
-        undefined;
-      if (dynamicToken) {
-        user.social_token = dynamicToken;
-      }
-    }
     console.log('[SOCIAL BFF AUTH]', {
       route: request.url,
       bffAuthenticated: Boolean(request.user),
@@ -26,7 +17,6 @@ export async function socialRoutes(fastify: FastifyInstance) {
         user?.orgId ||
         user?.organization_id
       ),
-      hasDynamicSocialToken: Boolean(user?.social_token),
     });
   });
 
@@ -59,8 +49,8 @@ export async function socialRoutes(fastify: FastifyInstance) {
     return reply.send(result);
   };
 
-  fastify.post('/social/accounts/disconnect', { preHandler: [authenticateToken, requirePermission('social.read')] }, handleDisconnect);
-  fastify.delete('/social/accounts/disconnect', { preHandler: [authenticateToken, requirePermission('social.read')] }, handleDisconnect);
+  fastify.post('/social/accounts/disconnect', { preHandler: [authenticateToken, requirePermission('social.post')] }, handleDisconnect);
+  fastify.delete('/social/accounts/disconnect', { preHandler: [authenticateToken, requirePermission('social.post')] }, handleDisconnect);
 
   // 2.5 Pinterest Boards
   fastify.get('/social/pinterest/boards', { preHandler: [authenticateToken, requirePermission('social.read')] }, async (request, reply) => {
@@ -290,38 +280,17 @@ export async function socialRoutes(fastify: FastifyInstance) {
     return reply.send(plans);
   });
 
-  // Helper to extract optional caller credentials
-  const extractDynamicAuth = (req: any) => {
-    const customKey = (req.headers['apikey'] || req.headers['x-supabase-anon-key'] || req.headers['x-anon-key']) as string | undefined;
-    let user: JWTPayload | undefined = req.user as JWTPayload | undefined;
-    if (!user && req.headers?.authorization) {
-      try {
-        const parts = req.headers.authorization.split(' ');
-        if (parts.length === 2 && parts[0] === 'Bearer') {
-          const decoded = (fastify as any).jwt?.decode(parts[1]) as JWTPayload | null;
-          if (decoded && (decoded.user_id || (decoded as any).sub)) {
-            user = {
-              ...decoded,
-              user_id: decoded.user_id || (decoded as any).sub,
-            };
-          }
-        }
-      } catch {}
-    }
-    return { user, customKey };
-  };
-
-  // 7. System Settings & Product Health
-  fastify.get('/social/system/settings', async (request, reply) => {
-    const { user, customKey } = extractDynamicAuth(request);
-    const settings = await SocialAdapter.getSystemSettings(user, customKey);
+  // 7. System Settings & Product Health (authenticated, no unverified header bypasses)
+  fastify.get('/social/system/settings', { preHandler: [authenticateToken, requirePermission('social.read')] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    const settings = await SocialAdapter.getSystemSettings(user);
     return reply.send(settings);
   });
 
-  fastify.get('/social/system/product', async (request, reply) => {
+  fastify.get('/social/system/product', { preHandler: [authenticateToken, requirePermission('social.read')] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
     const query = request.query as { product_key?: string };
-    const { user, customKey } = extractDynamicAuth(request);
-    const product = await SocialAdapter.getSystemProductStatus(query.product_key || 'social_pilot', user, customKey);
+    const product = await SocialAdapter.getSystemProductStatus(query.product_key || 'social_pilot', user);
     return reply.send(product);
   });
 
@@ -421,5 +390,40 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const provider = body.platform || body.provider || 'instagram';
     const connectUrl = await SocialAdapter.getConnectUrl(user, provider);
     return reply.send({ success: true, connectUrl, platform: provider });
+  });
+
+  // 12. Direct Bluesky Connect (Handle + App Password)
+  fastify.post('/social/bluesky/connect', { preHandler: [authenticateToken] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    const body = (request.body || {}) as { handle?: string; appPassword?: string };
+    const handle = String(body.handle || '').trim();
+    const appPassword = String(body.appPassword || '').trim();
+
+    if (!handle || !appPassword) {
+      return reply.status(400).send({
+        success: false,
+        message: 'Bluesky handle and app password are required.',
+      });
+    }
+
+    const res: any = await SocialAdapter.connectBluesky(user, { handle, appPassword });
+    return reply.send(res);
+  });
+
+  // 13. Direct Mastodon OAuth Init (Instance URL -> Direct OAuth authUrl)
+  fastify.post('/social/mastodon/init', { preHandler: [authenticateToken] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    const body = (request.body || {}) as { instanceUrl?: string };
+    const instanceUrl = String(body.instanceUrl || '').trim();
+
+    if (!instanceUrl) {
+      return reply.status(400).send({
+        success: false,
+        message: 'Mastodon server URL is required.',
+      });
+    }
+
+    const res: any = await SocialAdapter.initMastodonConnect(user, { instanceUrl });
+    return reply.send(res);
   });
 }

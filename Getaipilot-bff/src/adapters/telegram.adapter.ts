@@ -200,9 +200,14 @@ export class TelegramAdapter {
       const { data: communities } = await commQuery;
 
       // 2. Fetch user-scoped landing pages
-      let lpQuery = this.supabase.from('tg_landing_pages').select('*');
-      if (effectiveUserId) lpQuery = lpQuery.eq('user_id', effectiveUserId);
-      const { data: landingPages } = await lpQuery;
+      let landingPages: any[] = [];
+      if (effectiveUserId) {
+        const { data: lpData } = await this.supabase
+          .from('tg_landing_pages')
+          .select('*')
+          .eq('user_id', effectiveUserId);
+        landingPages = lpData || [];
+      }
 
       // 3. Fetch user-scoped subscription plans
       let planQuery = this.supabase.from('tg_plans').select('*');
@@ -1593,50 +1598,88 @@ export class TelegramAdapter {
     context?: TelegramUserSessionContext
   ) {
     const effectiveUserId = context?.userId || '';
-    if (!effectiveUserId) return [];
-    const ratePer1k = 14;
-    const costCharged = Number(((payload.quantity / 1000) * ratePer1k).toFixed(2));
+    if (!effectiveUserId) {
+      throw { statusCode: 401, message: 'Unauthorized user context' };
+    }
 
+    const qty = Number(payload.quantity);
+    if (!Number.isInteger(qty) || qty < 10 || qty > 100_000) {
+      throw { statusCode: 400, message: 'Quantity must be a positive integer between 10 and 100,000' };
+    }
+    if (!Array.isArray(payload.reactions) || payload.reactions.length === 0) {
+      throw { statusCode: 400, message: 'At least one reaction emoji is required' };
+    }
+
+    // Server-side authoritative pricing
+    const ratePer1k = 14;
+    const costCharged = Number(((qty / 1000) * ratePer1k).toFixed(2));
+    if (!Number.isFinite(costCharged) || costCharged <= 0) {
+      throw { statusCode: 400, message: 'Invalid calculated order cost' };
+    }
+
+    // 1. Verify wallet exists and has sufficient balance
+    const { data: currentWallet, error: walletErr } = await this.supabase
+      .from('tele_user_wallets')
+      .select('balance')
+      .eq('user_id', effectiveUserId)
+      .maybeSingle();
+
+    if (walletErr || !currentWallet) {
+      throw { statusCode: 402, message: 'Wallet not found. Please top up your Telegram wallet first.' };
+    }
+
+    const currentBalance = Number(currentWallet.balance || 0);
+    if (currentBalance < costCharged) {
+      throw { statusCode: 402, message: `Insufficient wallet balance (required ₹${costCharged}, available ₹${currentBalance.toFixed(2)}).` };
+    }
+
+    // 2. Optimistic-locked atomic deduction (prevents concurrent overspend)
+    const nextBalance = Number((currentBalance - costCharged).toFixed(2));
+    const { data: updatedWallet, error: deductErr } = await this.supabase
+      .from('tele_user_wallets')
+      .update({
+        balance: nextBalance,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', effectiveUserId)
+      .eq('balance', currentWallet.balance)
+      .gte('balance', costCharged)
+      .select('balance')
+      .maybeSingle();
+
+    if (deductErr || !updatedWallet) {
+      throw { statusCode: 409, message: 'Concurrent wallet update detected or insufficient balance. Please retry.' };
+    }
+
+    // 3. Create order in Pending state (never mark Completed before fulfillment)
     const { data: order, error } = await this.supabase
       .from('tg_reaction_orders')
       .insert({
         user_id: effectiveUserId,
         link: payload.link,
-        quantity: payload.quantity,
+        quantity: qty,
         reactions: payload.reactions.join(' '),
-        status: 'Completed',
+        status: 'Pending',
         charge: costCharged,
         currency: 'INR',
         cost_charged: costCharged,
         start_count: 0,
-        remains: 0,
+        remains: qty,
         refunded_amount: 0,
       })
       .select()
       .single();
 
     if (error) {
+      // Refund deducted amount on order creation failure
+      await this.supabase
+        .from('tele_user_wallets')
+        .update({ balance: currentBalance, updated_at: new Date().toISOString() })
+        .eq('user_id', effectiveUserId);
       throw new Error(error.message);
     }
 
-    // Deduct from wallet if sufficient balance
-    const { data: currentWallet } = await this.supabase
-      .from('tele_user_wallets')
-      .select('balance')
-      .eq('user_id', effectiveUserId)
-      .maybeSingle();
-
-    if (currentWallet && currentWallet.balance >= costCharged) {
-      await this.supabase
-        .from('tele_user_wallets')
-        .update({
-          balance: Number((currentWallet.balance - costCharged).toFixed(2)),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', effectiveUserId);
-    }
-
-    return { success: true, order };
+    return { success: true, order, remainingBalance: updatedWallet.balance };
   }
 
   public static async updateReactions(
@@ -1704,7 +1747,8 @@ export class TelegramAdapter {
           bot_icon_url: bot?.bot_icon_url || null,
           support_name: c.support_name || 'AI Assistant',
           provider: c.provider || 'OpenAI',
-          api_key: c.api_key || '',
+          api_key: '',
+        has_api_key: Boolean(c.api_key),
           knowledge_base_name: c.knowledge_base_file_name || 'Multimedia Knowledge Base',
           knowledge_base_url: c.knowledge_base_file_url || null,
           business_info: c.business_info || '',
@@ -1740,10 +1784,26 @@ export class TelegramAdapter {
     return { success: true, chatbot: data };
   }
 
+  private static async verifyChatbotOwnership(botId: string, userId?: string): Promise<void> {
+    if (!userId) {
+      throw { statusCode: 401, message: 'Unauthorized' };
+    }
+    const { data } = await this.supabase
+      .from('tg_chatbot_configs')
+      .select('id')
+      .eq('bot_id', botId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!data?.id) {
+      throw { statusCode: 404, message: 'Chatbot not found or access denied' };
+    }
+  }
+
   public static async resetChatbotHistory(
     botId: string,
     context?: TelegramUserSessionContext
   ) {
+    await this.verifyChatbotOwnership(botId, context?.userId);
     const { error } = await this.supabase
       .from('tg_user_memory')
       .delete()
@@ -1757,6 +1817,7 @@ export class TelegramAdapter {
     botId: string,
     context?: TelegramUserSessionContext
   ) {
+    await this.verifyChatbotOwnership(botId, context?.userId);
     const [{ data: sessions }, { data: memories }] = await Promise.all([
       this.supabase
         .from('tg_bot_sessions')
@@ -1785,6 +1846,7 @@ export class TelegramAdapter {
     telegramUserId: number,
     context?: TelegramUserSessionContext
   ) {
+    await this.verifyChatbotOwnership(botId, context?.userId);
     const [{ data: messages }, { data: memory }] = await Promise.all([
       this.supabase
         .from('tg_chat_messages')
@@ -2064,17 +2126,22 @@ export class TelegramAdapter {
     },
     context?: TelegramUserSessionContext
   ): Promise<{ success: boolean }> {
-    try {
-      await this.supabase
-        .from('tg_tracker')
-        .update({
-          channel_id: payload.channelId,
-          channel_name: payload.channelName,
-        })
-        .eq('id', payload.botId);
-    } catch (e) {
-      console.warn('[MAP TRACKER CHANNEL ERROR]', e);
-    }
+    const userId = context?.userId;
+    if (!userId) throw { statusCode: 401, message: 'Unauthorized' };
+
+    const { data, error } = await this.supabase
+      .from('tg_tracker')
+      .update({
+        channel_id: payload.channelId,
+        channel_name: payload.channelName,
+      })
+      .eq('id', payload.botId)
+      .eq('user_id', userId)
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data?.id) throw { statusCode: 404, message: 'Tracker bot not found or access denied' };
     return { success: true };
   }
 
@@ -2082,14 +2149,19 @@ export class TelegramAdapter {
     botId: string,
     context?: TelegramUserSessionContext
   ): Promise<{ success: boolean; deletedId: string }> {
-    try {
-      await this.supabase
-        .from('tg_tracker')
-        .delete()
-        .eq('id', botId);
-    } catch (e) {
-      console.warn('[DELETE TRACKER BOT ERROR]', e);
-    }
+    const userId = context?.userId;
+    if (!userId) throw { statusCode: 401, message: 'Unauthorized' };
+
+    const { data, error } = await this.supabase
+      .from('tg_tracker')
+      .delete()
+      .eq('id', botId)
+      .eq('user_id', userId)
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data?.id) throw { statusCode: 404, message: 'Tracker bot not found or access denied' };
     return { success: true, deletedId: botId };
   }
 

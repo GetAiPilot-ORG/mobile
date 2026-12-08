@@ -29,23 +29,25 @@ export function getLocalDevBffUrl(): string {
  * Physical LAN device (via Expo Metro host), and Production env.
  */
 export function resolveBffBaseUrl(): string {
-  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
+  if (__DEV__ && Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1') {
       return 'http://localhost:4000';
     }
   }
 
-  // 1. Explicitly configured BFF URL from environment takes top priority
+  // 1. Explicitly configured BFF URL from environment takes top priority (HTTPS required in production)
   const customUrl = process.env.EXPO_PUBLIC_BFF_URL?.trim();
   if (customUrl && !customUrl.includes('bff.getaipilot.in')) {
-    return customUrl.replace(/\/+$/, '');
+    const normalized = customUrl.replace(/\/+$/, '');
+    if (__DEV__ || normalized.startsWith('https://')) {
+      return normalized;
+    }
   }
 
   // 2. In local development without an explicit BFF URL, route to local BFF server
   if (__DEV__) {
-    const devUrl = getLocalDevBffUrl();
-    return devUrl;
+    return getLocalDevBffUrl();
   }
 
   return 'https://app.getaipilot.com';
@@ -64,6 +66,23 @@ interface RequestOptions extends RequestInit {
 let skipLocalBffUntil = 0;
 let supabaseOverrideUntil = 0;
 let supabaseTokenPromise: Promise<string | null> | null = null;
+
+function isSupabaseJwt(token?: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === 'function' ? globalThis.atob(padded) : '';
+    if (!decoded) return false;
+    const payload = JSON.parse(decoded);
+    return typeof payload?.iss === 'string' && payload.iss.includes('supabase.co');
+  } catch {
+    return false;
+  }
+}
 
 function isJwtValidSoon(token: string, minRemainingSeconds = 30): boolean {
   try {
@@ -123,6 +142,9 @@ function isNetworkFailureMessage(message?: string): boolean {
 }
 
 function getFallbackBaseUrl(currentBase: string): string | null {
+  if (!__DEV__) {
+    return null;
+  }
   const fallbackBase = currentBase.includes('app.getaipilot.com')
     ? getLocalDevBffUrl()
     : 'https://app.getaipilot.com';
@@ -338,7 +360,27 @@ class ApiClient {
 
     this.refreshPromise = (async () => {
       try {
-        const refreshToken = await authStorage.getRefreshToken();
+        const [accessToken, refreshToken] = await Promise.all([
+          authStorage.getAccessToken(),
+          authStorage.getRefreshToken(),
+        ]);
+
+        // WhatsApp OTP / Magic Link / OAuth sessions use Supabase JWTs and Supabase refresh tokens
+        if (isSupabaseJwt(accessToken)) {
+          const { data, error } = await supabase.auth.refreshSession(
+            refreshToken ? { refresh_token: refreshToken } : undefined
+          );
+          if (!error && data?.session?.access_token) {
+            await authStorage.setTokens(
+              data.session.access_token,
+              data.session.refresh_token
+            );
+            if (__DEV__) console.log('[ApiClient] Supabase session refresh succeeded');
+            return true;
+          }
+          return false;
+        }
+
         if (!refreshToken) {
           return false;
         }

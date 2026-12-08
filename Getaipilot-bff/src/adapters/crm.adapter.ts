@@ -87,7 +87,29 @@ export class CRMAdapter {
         }
       }
 
-      // 2. Check crm_members table in CRM Supabase by user email
+      // 2. Check Hub setup-organization (check-org) by email (matches website)
+      if (email && env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
+        try {
+          const checkRes = await fetch(`${env.SUPABASE_URL}/functions/v1/setup-organization`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+            },
+            body: JSON.stringify({ action: 'check-org', email }),
+          });
+          if (checkRes.ok) {
+            const checkData: any = await checkRes.json().catch(() => null);
+            if (checkData?.exists && checkData?.access_token) {
+              const resolvedId = String(checkData.access_token);
+              this.tenantCache.set(cacheKey, { crmOrgId: resolvedId, fetchedAt: Date.now() });
+              return resolvedId;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3. Check crm_members table in CRM Supabase by user email
       if (email) {
         const { data: members } = await crmSupabase
           .from('crm_members')

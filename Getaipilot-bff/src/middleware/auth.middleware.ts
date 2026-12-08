@@ -1,50 +1,47 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { HubAdapter } from '../adapters/hub.adapter.js';
 import { PermissionService } from '../services/permission.service.js';
+import { SessionSecurityService } from '../services/session-security.service.js';
 import { JWTPayload } from '../types/index.js';
 
 export async function authenticateToken(request: FastifyRequest, reply: FastifyReply) {
-  let token: JWTPayload & { type?: string };
+  let token: JWTPayload & { type?: string; token_type?: string };
   try {
     await request.jwtVerify();
-    token = request.user as JWTPayload & { type?: string };
-  } catch (err) {
-    // Check if the request provided a valid Supabase access token (e.g. from web app or upstream auth)
+    token = request.user as JWTPayload & { type?: string; token_type?: string };
+  } catch {
+    // Fallback only for cryptographically verified Hub Supabase access tokens
     const authHeader = request.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const rawToken = authHeader.slice(7).trim();
-      const parts = rawToken.split('.');
-      if (parts.length === 3) {
+      if (rawToken) {
         try {
-          const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-          const isSupabaseToken =
-            (typeof payload.iss === 'string' && payload.iss.includes('supabase.co')) ||
-            payload.aud === 'authenticated';
-          const isNotExpired =
-            typeof payload.exp === 'number' ? payload.exp * 1000 > Date.now() : true;
-
-          if (isSupabaseToken && isNotExpired && (payload.sub || payload.user_id)) {
-            const userId = payload.sub || payload.user_id;
-            const userEmail = payload.email || `${userId}@getaipilot.com`;
-            const isSocialToken =
-              typeof payload.iss === 'string' && payload.iss.includes('oqaysrnncwbtrujnxsdo');
-
-            const userPayload: JWTPayload & { social_token?: string } = {
-              user_id: userId,
-              email: userEmail,
-              organization_id: payload.organization_id || userId,
-              role: 'Owner',
-              permissions: ['*'],
-              subscription_tier: 'GAP Pro',
-              session_id: payload.session_id || `sess_${userId}`,
-              social_token: isSocialToken ? rawToken : undefined,
+          const verifiedUser = await HubAdapter.verifySupabaseAccessToken(rawToken);
+          if (verifiedUser?.id) {
+            const profile = await HubAdapter.getUserProfile(
+              verifiedUser.id,
+              verifiedUser.email || undefined
+            );
+            const permissions = PermissionService.getPermissionsForRole(
+              profile.role,
+              profile.subscriptionTier
+            );
+            const userPayload: JWTPayload = {
+              user_id: verifiedUser.id,
+              email: profile.email || verifiedUser.email || '',
+              organization_id: profile.organizationId,
+              role: profile.role,
+              permissions,
+              subscription_tier: profile.subscriptionTier,
+              session_id: `sb_${verifiedUser.id}`,
+              token_type: 'access',
             };
-
             request.user = userPayload;
-            token = userPayload;
             return;
           }
-        } catch {}
+        } catch {
+          // Fall through to 401
+        }
       }
     }
 
@@ -55,11 +52,27 @@ export async function authenticateToken(request: FastifyRequest, reply: FastifyR
     });
   }
 
-  if (token.type === 'webview_session') {
+  if (token.type === 'webview_session' || token.token_type === 'webview_session') {
     return reply.status(401).send({
       statusCode: 401,
       error: 'Unauthorized',
       message: 'A builder session cannot be used as a mobile API access token',
+    });
+  }
+
+  if (token.token_type === 'refresh') {
+    return reply.status(401).send({
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: 'A refresh token cannot be used as an API access token',
+    });
+  }
+
+  if (SessionSecurityService.isSessionRevoked(token.session_id)) {
+    return reply.status(401).send({
+      statusCode: 401,
+      error: 'SessionRevoked',
+      message: 'This session has been revoked. Please sign in again.',
     });
   }
 

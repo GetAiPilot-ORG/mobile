@@ -258,7 +258,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
               />
               <Text style={styles.profileStatus}>
                 {igAccount?.connected ? 'Synced via Meta Graph API' : 'Not Connected'}
-                {igAccount?.followers != null ? ` • ${igAccount.followers} followers` : ''}
+                {igAccount?.followers != null ? ` Â· ${igAccount.followers} followers` : ''}
               </Text>
             </View>
           </View>

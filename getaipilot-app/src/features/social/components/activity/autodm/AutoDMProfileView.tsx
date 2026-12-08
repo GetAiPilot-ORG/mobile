@@ -298,7 +298,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               Realtime Comments Ingestion
             </Text>
             <Text style={styles.autodmPermissionDesc}>
-              instagram_manage_comments • Realtime webhook listener active
+              instagram_manage_comments Â· Realtime webhook listener active
             </Text>
           </View>
           <View style={styles.autodmActivePill}>
@@ -315,7 +315,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               Direct Message Dispatch Service
             </Text>
             <Text style={styles.autodmPermissionDesc}>
-              instagram_manage_messages • Meta 24-hr messaging standard
+              instagram_manage_messages Â· Meta 24-hr messaging standard
             </Text>
           </View>
           <View style={styles.autodmActivePill}>

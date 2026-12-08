@@ -292,7 +292,7 @@ export const subManagerService = {
           .select('phone, is_active')
           .eq('user_id', userId)
           .maybeSingle();
-        if (acc?.is_active !== false && Boolean(acc?.phone)) {
+        if (acc && acc.is_active !== false && Boolean(acc.phone)) {
           tgConnected = true;
           tgPhone = tgPhone || acc.phone;
         }

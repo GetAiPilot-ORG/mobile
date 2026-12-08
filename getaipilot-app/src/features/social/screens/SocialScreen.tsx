@@ -78,7 +78,7 @@ export const SocialScreen: React.FC = () => {
   const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
-  const { hasSocial } = usePlatformSubscription();
+  const { hasSocial, planLabel } = usePlatformSubscription();
 
   const [activeTab, setActiveTab] = useState<SocialTabType>('overview');
   const [selectedPost, setSelectedPost] = useState<any | null>(null);
@@ -229,7 +229,7 @@ export const SocialScreen: React.FC = () => {
   });
 
   // 7. Entitlements Query
-  const { data: entitlementsData, refetch: refetchEntitlements } = useQuery({
+  const { data: rawEntitlementsData, refetch: refetchEntitlements } = useQuery({
     queryKey: ['social', 'entitlements'],
     queryFn: async () => {
       try {
@@ -239,6 +239,35 @@ export const SocialScreen: React.FC = () => {
       }
     },
   });
+
+  const entitlementsData = useMemo(() => {
+    const base = rawEntitlementsData || {};
+    const upstreamPlanId = String(base?.plan?.id || '').toLowerCase();
+    const upstreamLimit = Number(base?.limits?.social_accounts ?? base?.maxChannels ?? 3);
+
+    if (hasSocial && (!upstreamPlanId || upstreamPlanId === 'free' || upstreamLimit <= 3)) {
+      const resolvedName = planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'GAP Core';
+      const isHighTier = /max|pro|enterprise|scale|growth|admin|tester/i.test(resolvedName);
+      const effectiveLimit = Math.max(upstreamLimit, isHighTier ? 30 : 10);
+      return {
+        ...base,
+        plan: {
+          ...(base?.plan || {}),
+          id: resolvedName.toLowerCase().replace(/\s+/g, '_'),
+          name: resolvedName,
+        },
+        maxChannels: effectiveLimit,
+        limits: {
+          ...(base?.limits || {}),
+          social_accounts: effectiveLimit,
+          autodm_accounts: Math.max(Number(base?.limits?.autodm_accounts ?? 0), effectiveLimit),
+          scheduled_posts: -1,
+        },
+      };
+    }
+
+    return rawEntitlementsData;
+  }, [rawEntitlementsData, hasSocial, planLabel]);
 
   // 7.1 Plans Query
   const {
@@ -548,7 +577,10 @@ export const SocialScreen: React.FC = () => {
               setShowCreateModal(true);
             }}
             onOpenAccountsModal={() => setShowAccountsModal(true)}
-            onOpenConnectModal={() => setShowConnectModal(true)}
+            onOpenConnectModal={() => {
+          setShowAccountsModal(false);
+          setShowConnectModal(true);
+        }}
             onSelectPost={setSelectedPost}
             onNavigateToTab={setActiveTab}
           />
@@ -646,7 +678,10 @@ export const SocialScreen: React.FC = () => {
           setInitialCaptionForCreate(undefined);
           setInitialMediaForCreate(undefined);
         }}
-        onOpenConnectModal={() => setShowConnectModal(true)}
+        onOpenConnectModal={() => {
+          setShowAccountsModal(false);
+          setShowConnectModal(true);
+        }}
         onSubmit={async (payload) => {
           await createPostMutation.mutateAsync(payload);
         }}
@@ -670,12 +705,15 @@ export const SocialScreen: React.FC = () => {
 
       <AccountsModal
         visible={showAccountsModal}
-        accounts={accountsData}
+        accounts={connectedList}
         onClose={() => setShowAccountsModal(false)}
         onDisconnect={async (provider, id) => {
           await disconnectAccountMutation.mutateAsync({ provider, accountId: id });
         }}
-        onOpenConnectModal={() => setShowConnectModal(true)}
+        onOpenConnectModal={() => {
+          setShowAccountsModal(false);
+          setShowConnectModal(true);
+        }}
         isLoading={disconnectAccountMutation.isPending}
       />
 

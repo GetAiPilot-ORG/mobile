@@ -15,7 +15,8 @@ import {
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
-import { WebView } from 'react-native-webview';
+import { WebView, WebViewProps } from 'react-native-webview';
+const TypedWebView = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 import { Ionicons } from '@expo/vector-icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
@@ -893,7 +894,7 @@ export default function SpeechToTextScreen() {
               </Pressable>
             ) : (
               <View style={styles.micWebViewContainer}>
-                <WebView
+                <TypedWebView
                   ref={webViewRef}
                   source={{
                     html: getWebViewRecorderHtml(theme.primary),

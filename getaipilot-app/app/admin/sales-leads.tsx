@@ -81,7 +81,7 @@ export default function SalesLeadsScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />
+          <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
         }
         showsVerticalScrollIndicator={false}
       >
@@ -146,14 +146,14 @@ export default function SalesLeadsScreen() {
                   </Text>
                   <View style={styles.actionsRow}>
                     <Pressable
-                      style={styles.actionWa}
-                      onPress={() => handleWhatsApp(lead.email)}
+                      style={[styles.actionWa, !(lead.phone || lead.mobile_number) && { opacity: 0.45 }]}
+                      onPress={() => handleWhatsApp(lead.phone || lead.mobile_number)}
                     >
                       <Text style={styles.actionText}>Chat</Text>
                     </Pressable>
                     <Pressable
-                      style={styles.actionCall}
-                      onPress={() => handleCall(lead.email)}
+                      style={[styles.actionCall, !(lead.phone || lead.mobile_number) && { opacity: 0.45 }]}
+                      onPress={() => handleCall(lead.phone || lead.mobile_number)}
                     >
                       <Text style={styles.actionText}>Call</Text>
                     </Pressable>

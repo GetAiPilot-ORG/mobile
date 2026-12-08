@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { WebView, WebViewProps } from 'react-native-webview';
+const TypedWebView = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 import { registerNativeAudioBridge } from './soundFeedbackService';
 
 /**
@@ -166,7 +167,7 @@ export function HeadlessAudioBridge() {
 
   return (
     <View style={styles.container} pointerEvents="none">
-      <WebView
+      <TypedWebView
         ref={webViewRef}
         style={styles.hiddenWebView}
         originWhitelist={['*']}

@@ -50,7 +50,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
     }).length,
     sent: rawQueueList.filter((item: any) => {
       const s = (item.status || '').toLowerCase();
-      return s === 'sent' || s === 'published';
+      return s === 'sent' || s === 'published' || s === 'partially_sent';
     }).length,
     failed: rawQueueList.filter((item: any) => (item.status || '').toLowerCase() === 'failed').length,
   };
@@ -59,7 +59,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
     if (queueStatusFilter === 'ALL') return true;
     const s = (item.status || '').toLowerCase();
     if (queueStatusFilter === 'scheduled') return s === 'scheduled' || s === 'queued' || s === 'pending';
-    if (queueStatusFilter === 'sent') return s === 'sent' || s === 'published';
+    if (queueStatusFilter === 'sent') return s === 'sent' || s === 'published' || s === 'partially_sent';
     if (queueStatusFilter === 'failed') return s === 'failed';
     return true;
   });

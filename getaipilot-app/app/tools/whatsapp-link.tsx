@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Share,
   Linking,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -77,8 +78,10 @@ export default function WhatsAppLinkGeneratorScreen() {
   const [phoneDigits, setPhoneDigits] = useState('9876543210');
   const [message, setMessage] = useState('Hi! I want to explore GetAiPilot automation.');
   const [generatedUrl, setGeneratedUrl] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   // Auto-generate URL when inputs change
   const currentFullPhone = useMemo(() => {
@@ -106,6 +109,7 @@ export default function WhatsAppLinkGeneratorScreen() {
       return;
     }
 
+    setIsGenerating(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const encoded = encodeURIComponent(message.trim());
     const url = encoded
@@ -113,6 +117,10 @@ export default function WhatsAppLinkGeneratorScreen() {
       : `https://wa.me/${cleanNumber}`;
 
     setGeneratedUrl(url);
+    setTimeout(() => {
+      setIsGenerating(false);
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 150);
   };
 
   const handleCopy = async (linkText: string) => {
@@ -145,17 +153,34 @@ export default function WhatsAppLinkGeneratorScreen() {
     <AppScreen safeArea={false} backgroundColor={colors.background}>
       <AppTopBar title="WhatsApp Link Generator" showBack={true} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollViewRef}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Creator Card */}
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
-            <View style={[styles.headerIconBubble, { backgroundColor: '#E0F7E9' }]}>
-              <HugeiconsIcon icon={WhatsappIcon} size={20} color="#16A34A" />
+            <View
+              style={[
+                styles.headerIconBubble,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(22, 163, 74, 0.18)'
+                    : 'rgba(22, 163, 74, 0.12)',
+                  borderColor: isDark
+                    ? 'rgba(34, 197, 94, 0.28)'
+                    : 'rgba(22, 163, 74, 0.2)',
+                },
+              ]}
+            >
+              <HugeiconsIcon icon={WhatsappIcon} size={22} color="#16A34A" />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={styles.cardHeaderTextCol}>
               <Text style={styles.cardTitle}>Direct Click-to-Chat</Text>
               <Text style={styles.cardSubtitle}>
-                Allow clients to start a conversation without saving your number
+                Let customers message you on WhatsApp without saving your number
               </Text>
             </View>
           </View>
@@ -178,7 +203,7 @@ export default function WhatsAppLinkGeneratorScreen() {
                   ]}
                   onPress={() => handleSelectCountry(p.code)}
                 >
-                  <Text style={{ fontSize: 13 }}>{p.flag}</Text>
+                  <Text style={styles.countryFlagText}>{p.flag}</Text>
                   <Text
                     style={[
                       styles.countryChipText,
@@ -242,14 +267,22 @@ export default function WhatsAppLinkGeneratorScreen() {
 
           {/* Generate Button */}
           <Pressable
+            cssInterop={false}
+            disabled={isGenerating}
             style={({ pressed }) => [
               styles.generateBtn,
-              { opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
+              { opacity: pressed || isGenerating ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
             ]}
             onPress={handleGenerate}
           >
-            <HugeiconsIcon icon={WhatsappIcon} size={18} color="#FFFFFF" strokeWidth={2.2} />
-            <Text style={styles.generateBtnText}>Generate WhatsApp Link</Text>
+            {isGenerating ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <HugeiconsIcon icon={WhatsappIcon} size={18} color="#FFFFFF" strokeWidth={2.2} />
+            )}
+            <Text style={styles.generateBtnText}>
+              {isGenerating ? 'Generating...' : 'Generate WhatsApp Link'}
+            </Text>
           </Pressable>
         </View>
 
@@ -260,7 +293,9 @@ export default function WhatsAppLinkGeneratorScreen() {
               <HugeiconsIcon icon={BubbleChatIcon} size={14} color="#16A34A" />
               <Text style={styles.previewBadgeText}>CLIENT CHAT PREVIEW</Text>
             </View>
-            <Text style={styles.previewPhoneHint}>+{currentFullPhone}</Text>
+            <Text style={styles.previewPhoneHint} numberOfLines={1}>
+              +{currentFullPhone}
+            </Text>
           </View>
 
           {/* Simulated WhatsApp Chat Room */}
@@ -320,15 +355,25 @@ export default function WhatsAppLinkGeneratorScreen() {
             {/* 3 Action Buttons */}
             <View style={styles.actionsRow}>
               <Pressable
-                style={styles.actionBtnPrimary}
+                cssInterop={false}
+                style={({ pressed }) => [
+                  styles.actionBtnPrimary,
+                  pressed && { opacity: 0.88 },
+                ]}
                 onPress={handleOpenWhatsApp}
               >
                 <HugeiconsIcon icon={WhatsappIcon} size={16} color="#FFFFFF" />
-                <Text style={styles.actionBtnPrimaryText}>Chat Now</Text>
+                <Text style={styles.actionBtnPrimaryText} numberOfLines={1}>
+                  Chat
+                </Text>
               </Pressable>
 
               <Pressable
-                style={styles.actionBtnSecondary}
+                cssInterop={false}
+                style={({ pressed }) => [
+                  styles.actionBtnSecondary,
+                  pressed && { opacity: 0.85 },
+                ]}
                 onPress={() => handleCopy(generatedUrl)}
               >
                 <HugeiconsIcon
@@ -336,15 +381,23 @@ export default function WhatsAppLinkGeneratorScreen() {
                   size={16}
                   color={copied ? '#16A34A' : colors.text}
                 />
-                <Text style={styles.actionBtnSecondaryText}>{copied ? 'Copied!' : 'Copy Link'}</Text>
+                <Text style={styles.actionBtnSecondaryText} numberOfLines={1}>
+                  {copied ? 'Copied!' : 'Copy'}
+                </Text>
               </Pressable>
 
               <Pressable
-                style={styles.actionBtnOutline}
+                cssInterop={false}
+                style={({ pressed }) => [
+                  styles.actionBtnOutline,
+                  pressed && { opacity: 0.85 },
+                ]}
                 onPress={handleShare}
               >
                 <HugeiconsIcon icon={Share01Icon} size={16} color={colors.text} />
-                <Text style={styles.actionBtnOutlineText}>Share</Text>
+                <Text style={styles.actionBtnOutlineText} numberOfLines={1}>
+                  Share
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -372,27 +425,37 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      marginBottom: 16,
+      marginBottom: 18,
+    },
+    cardHeaderTextCol: {
+      flex: 1,
+      minWidth: 0,
+      justifyContent: 'center',
     },
     headerIconBubble: {
-      width: 40,
-      height: 40,
-      borderRadius: 13,
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
     cardTitle: {
-      fontSize: 16,
+      fontSize: 16.5,
+      lineHeight: 21,
       fontWeight: '700',
       color: colors.foreground,
+      letterSpacing: -0.2,
     },
     cardSubtitle: {
-      fontSize: 12,
+      fontSize: 12.5,
+      lineHeight: 17,
       color: colors.mutedForeground,
       marginTop: 2,
     },
     inputLabel: {
-      fontSize: 12,
+      fontSize: 12.5,
+      lineHeight: 17,
       fontWeight: '700',
       color: colors.foreground,
       marginBottom: 6,
@@ -405,22 +468,31 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     countryChip: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 5,
-      paddingHorizontal: 11,
+      justifyContent: 'center',
+      gap: 6,
+      minHeight: 36,
+      paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 11,
+      borderRadius: 12,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
+    },
+    countryFlagText: {
+      fontSize: 14,
+      lineHeight: 18,
+      includeFontPadding: false,
     },
     countryChipActive: {
       backgroundColor: colors.buttonPrimary,
       borderColor: colors.buttonPrimary,
     },
     countryChipText: {
-      fontSize: 12,
+      fontSize: 12.5,
+      lineHeight: 16,
       fontWeight: '600',
       color: colors.textSecondary,
+      includeFontPadding: false,
     },
     countryChipTextActive: {
       color: colors.buttonPrimaryForeground,
@@ -432,63 +504,81 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     inputBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 10,
+      minHeight: 48,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
-      paddingHorizontal: 10,
-      paddingVertical: Platform.OS === 'ios' ? 10 : 7,
+      paddingHorizontal: 12,
+      paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     },
     countryPrefixBox: {
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.surfaceSecondary,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      minHeight: 30,
+      borderRadius: 9,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     countryPrefixText: {
-      fontSize: 13,
+      fontSize: 13.5,
+      lineHeight: 18,
       fontWeight: '700',
       color: colors.foreground,
+      includeFontPadding: false,
     },
     textInput: {
       flex: 1,
-      fontSize: 14,
+      fontSize: 14.5,
+      lineHeight: 20,
       color: colors.foreground,
       padding: 0,
+      textAlignVertical: 'center',
+      includeFontPadding: false,
     },
     templateScroll: {
-      gap: 6,
+      gap: 8,
       paddingVertical: 4,
       marginBottom: 4,
     },
     templateChip: {
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      minHeight: 34,
       borderRadius: 999,
+      alignItems: 'center',
+      justifyContent: 'center',
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     templateChipText: {
-      fontSize: 11.5,
+      fontSize: 12,
+      lineHeight: 16,
       fontWeight: '600',
       color: colors.textSecondary,
+      includeFontPadding: false,
     },
     textInputArea: {
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
-      padding: 12,
+      paddingHorizontal: 13,
+      paddingVertical: 12,
       fontSize: 14,
+      lineHeight: 20,
       color: colors.foreground,
       textAlignVertical: 'top',
     },
     generateBtn: {
       marginTop: 18,
+      minHeight: 48,
       backgroundColor: '#16A34A',
-      paddingVertical: 14,
+      paddingVertical: 13,
+      paddingHorizontal: 16,
       borderRadius: 14,
       flexDirection: 'row',
       alignItems: 'center',
@@ -501,9 +591,11 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       elevation: 3,
     },
     generateBtnText: {
-      fontSize: 14,
+      fontSize: 14.5,
+      lineHeight: 19,
       fontWeight: '700',
       color: '#FFFFFF',
+      includeFontPadding: false,
     },
     previewContainer: {
       backgroundColor: colors.card,
@@ -517,6 +609,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: 10,
       marginBottom: 12,
     },
     previewBadge: {
@@ -524,18 +617,23 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       gap: 5,
       backgroundColor: 'rgba(22, 163, 74, 0.12)',
-      paddingHorizontal: 9,
-      paddingVertical: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 4.5,
       borderRadius: 999,
     },
     previewBadgeText: {
       fontSize: 10,
+      lineHeight: 13,
       fontWeight: '800',
       letterSpacing: 0.6,
       color: '#16A34A',
+      includeFontPadding: false,
     },
     previewPhoneHint: {
+      flexShrink: 1,
+      textAlign: 'right',
       fontSize: 12,
+      lineHeight: 16,
       fontWeight: '600',
       color: colors.mutedForeground,
     },
@@ -543,7 +641,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? '#0B141A' : '#EFEAE2',
       borderRadius: 18,
       padding: 14,
-      minHeight: 90,
+      minHeight: 92,
       justifyContent: 'center',
     },
     chatBubbleOutgoing: {
@@ -552,9 +650,10 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 14,
       borderTopRightRadius: 2,
       paddingHorizontal: 12,
-      paddingTop: 8,
-      paddingBottom: 6,
-      maxWidth: '85%',
+      paddingTop: 9,
+      paddingBottom: 7,
+      minWidth: 110,
+      maxWidth: '88%',
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.08,
@@ -563,7 +662,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     chatBubbleText: {
       fontSize: 13.5,
-      lineHeight: 18,
+      lineHeight: 19,
       color: isDark ? '#E9EDEF' : '#111B21',
     },
     chatMetaRow: {
@@ -571,16 +670,20 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'flex-end',
       gap: 4,
-      marginTop: 3,
+      marginTop: 4,
     },
     chatTime: {
       fontSize: 10,
-      color: isDark ? 'rgba(233, 237, 239, 0.6)' : '#667781',
+      lineHeight: 13,
+      color: isDark ? 'rgba(233, 237, 239, 0.65)' : '#667781',
+      includeFontPadding: false,
     },
     chatTicks: {
       fontSize: 11,
+      lineHeight: 13,
       fontWeight: '700',
       color: '#53BDEB',
+      includeFontPadding: false,
     },
     resultCard: {
       backgroundColor: colors.card,
@@ -636,13 +739,14 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     urlText: {
       fontSize: 13,
+      lineHeight: 19,
       fontWeight: '600',
       color: colors.foreground,
     },
     qrExpandWrapper: {
       alignItems: 'center',
-      paddingVertical: 12,
-      marginBottom: 12,
+      paddingVertical: 14,
+      marginBottom: 14,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
@@ -658,58 +762,75 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       marginBottom: 8,
     },
     qrScanHint: {
-      fontSize: 11,
+      fontSize: 11.5,
+      lineHeight: 16,
+      textAlign: 'center',
       color: colors.mutedForeground,
     },
     actionsRow: {
       flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     actionBtnPrimary: {
-      flex: 1.2,
+      flex: 1,
+      minHeight: 44,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
       backgroundColor: '#16A34A',
-      paddingVertical: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 11,
       borderRadius: 14,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
+      lineHeight: 17,
       fontWeight: '700',
       color: '#FFFFFF',
+      includeFontPadding: false,
     },
     actionBtnSecondary: {
       flex: 1,
+      minHeight: 44,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.accentSoft,
-      paddingVertical: 12,
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(108, 85, 197, 0.18)',
+      paddingHorizontal: 10,
+      paddingVertical: 11,
       borderRadius: 14,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
+      lineHeight: 17,
       fontWeight: '700',
       color: colors.text,
+      includeFontPadding: false,
     },
     actionBtnOutline: {
-      flex: 0.8,
+      flex: 1,
+      minHeight: 44,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 4,
+      gap: 6,
       backgroundColor: 'transparent',
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
-      paddingVertical: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 11,
       borderRadius: 14,
     },
     actionBtnOutlineText: {
       fontSize: 13,
+      lineHeight: 17,
       fontWeight: '700',
       color: colors.text,
+      includeFontPadding: false,
     },
   });

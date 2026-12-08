@@ -488,7 +488,8 @@ export default function SignupScreen() {
               <Pressable
                 style={[
                   styles.primaryButton,
-                  !isPhoneValid && styles.primaryButtonDisabled,
+                  isDark && styles.primaryButtonDark,
+                  !isPhoneValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
                   loading && { opacity: 0.8 },
                 ]}
                 onPress={handleSendPhoneOtp}
@@ -500,7 +501,7 @@ export default function SignupScreen() {
                   <Text
                     style={[
                       styles.primaryButtonText,
-                      !isPhoneValid && styles.primaryButtonTextDisabled,
+                      !isPhoneValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                     ]}
                   >
                     Sign up with WhatsApp
@@ -590,7 +591,8 @@ export default function SignupScreen() {
           <Pressable
             style={[
               styles.primaryButton,
-              !isFormValid && styles.primaryButtonDisabled,
+              isDark && styles.primaryButtonDark,
+              !isFormValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
               loading && { opacity: 0.8 },
             ]}
             onPress={handleSignup}
@@ -602,7 +604,7 @@ export default function SignupScreen() {
               <Text
                 style={[
                   styles.primaryButtonText,
-                  !isFormValid && styles.primaryButtonTextDisabled,
+                  !isFormValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                 ]}
               >
                 Create account
@@ -776,8 +778,19 @@ const styles = StyleSheet.create({
     elevation: 3,
     gap: 8,
   },
+  primaryButtonDark: {
+    backgroundColor: '#2563EB',
+    shadowColor: '#2563EB',
+  },
   primaryButtonDisabled: {
     backgroundColor: '#E2DFEC',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  primaryButtonDisabledDark: {
+    backgroundColor: '#252230',
+    borderWidth: 1,
+    borderColor: '#363148',
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -789,6 +802,9 @@ const styles = StyleSheet.create({
   },
   primaryButtonTextDisabled: {
     color: '#AEAEB2',
+  },
+  primaryButtonTextDisabledDark: {
+    color: '#8E89A3',
   },
   secondaryButton: {
     height: 48,

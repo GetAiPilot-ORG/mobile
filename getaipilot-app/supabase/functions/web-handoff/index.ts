@@ -44,6 +44,7 @@ interface RequestBody {
   targetTool?: string;
 
   templateId?: string;
+  pageId?: string;
   quickFormId?: string;
 
   authToken?: string;
@@ -61,6 +62,9 @@ const DEFAULT_WEB_APP_URL = (
   Deno.env.get("WEB_APP_URL") ?? "https://getaipilot.in"
 ).replace(/\/+$/, "");
 
+const ALLOW_LOCAL_WEB_APP_URL =
+  Deno.env.get("ALLOW_LOCAL_WEB_APP_URL") === "true";
+
 const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   auth: {
     autoRefreshToken: false,
@@ -75,18 +79,6 @@ const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
-function decodeJwtPayload(token: string): Record<string, any> | null {
-  try {
-    const parts = token.split(".");
-    if (parts.length < 2) return null;
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const jsonStr = atob(base64);
-    return JSON.parse(jsonStr);
-  } catch {
-    return null;
-  }
-}
-
 function sanitizeWebAppUrl(candidateUrl?: string): string {
   if (!candidateUrl || typeof candidateUrl !== "string") {
     return DEFAULT_WEB_APP_URL;
@@ -96,21 +88,23 @@ function sanitizeWebAppUrl(candidateUrl?: string): string {
     const url = new URL(candidateUrl.trim());
     const hostname = url.hostname.toLowerCase();
 
-    // Allow localhost / 127.0.0.1 for local dev
+    // Allow localhost / 127.0.0.1 ONLY when explicitly enabled for local development
     if (
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".local")
+      ALLOW_LOCAL_WEB_APP_URL &&
+      (hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname.endsWith(".local"))
     ) {
       return url.origin;
     }
 
-    // Allow getaipilot.in and subdomains
+    // Require HTTPS in production for allowlisted GetAiPilot domains
     if (
-      hostname === "getaipilot.in" ||
-      hostname.endsWith(".getaipilot.in") ||
-      hostname === "gpage.us" ||
-      hostname === "gbio.us"
+      url.protocol === "https:" &&
+      (hostname === "getaipilot.in" ||
+        hostname.endsWith(".getaipilot.in") ||
+        hostname === "gpage.us" ||
+        hostname === "gbio.us")
     ) {
       return url.origin;
     }
@@ -165,7 +159,11 @@ function buildRedirectPath(
   targetTool: TargetTool,
   templateId?: string,
   quickFormId?: string,
+  pageId?: string,
 ): string {
+  const pageSuffix = pageId && pageId.trim().length > 0
+    ? `?pageId=${encodeURIComponent(pageId.trim())}`
+    : "";
   switch (targetTool) {
     case "quick-forms": {
       if (quickFormId && quickFormId.trim().length > 0) {
@@ -179,10 +177,10 @@ function buildRedirectPath(
 
     case "bio-builder": {
       if (templateId && templateId.trim().length > 0) {
-        return `/free-tools/builder/${encodeURIComponent(templateId.trim())}`;
+        return `/free-tools/builder/${encodeURIComponent(templateId.trim())}${pageSuffix}`;
       }
 
-      return "/free-tools/builder/creators-v1";
+      return `/free-tools/builder/creators-v1${pageSuffix}`;
     }
 
     case "bio-dashboard": {
@@ -193,7 +191,7 @@ function buildRedirectPath(
       if (templateId && templateId.trim().length > 0) {
         return `/free-tools/landing-builder/${encodeURIComponent(
           templateId.trim(),
-        )}`;
+        )}${pageSuffix}`;
       }
 
       return "/free-tools/landing-templates";
@@ -373,46 +371,21 @@ async function resolveSocialSsoUrl(email: string, redirectPath: string): Promise
 
 async function resolveAuthenticatedUser(
   token: string | null,
-  bodyEmail?: string,
 ): Promise<{ id: string; email: string } | null> {
-  if (token) {
-    // 1. Try Supabase Auth token verification
-    try {
-      const {
-        data: { user },
-        error,
-      } = await supabaseAuth.auth.getUser(token);
-      if (!error && user?.email) {
-        return { id: user.id, email: user.email };
-      }
-    } catch { }
-
-    // 2. Try decoding JWT payload (for BFF tokens or custom tokens)
-    try {
-      const payload = decodeJwtPayload(token);
-      if (payload) {
-        const userId = payload.sub || payload.user_id || payload.id;
-        const email = payload.email;
-
-        if (email) {
-          return { id: userId || email, email };
-        }
-
-        if (userId) {
-          const { data: adminUser } =
-            await supabaseAdmin.auth.admin.getUserById(userId);
-          if (adminUser?.user?.email) {
-            return { id: adminUser.user.id, email: adminUser.user.email };
-          }
-        }
-      }
-    } catch { }
+  if (!token) {
+    return null;
   }
 
-  // 3. Fallback to provided email if present
-  if (bodyEmail && bodyEmail.includes("@")) {
-    return { id: bodyEmail, email: bodyEmail };
-  }
+  // Cryptographically verify Supabase Auth access token; never decode unverified JWTs or trust body.userEmail
+  try {
+    const {
+      data: { user },
+      error,
+    } = await supabaseAuth.auth.getUser(token);
+    if (!error && user?.id && user?.email) {
+      return { id: user.id, email: user.email };
+    }
+  } catch { }
 
   return null;
 }
@@ -421,11 +394,11 @@ async function createHandoff(
   req: Request,
   body: RequestBody,
 ): Promise<Response> {
-  const token = getBearerToken(req) || body.authToken || null;
-  const user = await resolveAuthenticatedUser(token, body.userEmail);
+  const token = getBearerToken(req);
+  const user = await resolveAuthenticatedUser(token);
 
   if (!user || !user.email) {
-    console.error("[web-handoff] Authentication failed: user identity could not be resolved");
+    console.error("[web-handoff] Authentication failed: invalid or missing bearer token");
 
     return jsonResponse(
       {
@@ -440,20 +413,22 @@ async function createHandoff(
   const templateId =
     typeof body.templateId === "string" ? body.templateId.trim() : undefined;
 
+  const pageId =
+    typeof body.pageId === "string" ? body.pageId.trim() : undefined;
+
   const quickFormId =
     typeof body.quickFormId === "string" ? body.quickFormId.trim() : undefined;
 
   const webAppBaseUrl = sanitizeWebAppUrl(body.webAppUrl);
 
-  const redirectPath = buildRedirectPath(targetTool, templateId, quickFormId);
+  const redirectPath = buildRedirectPath(targetTool, templateId, quickFormId, pageId);
 
   // Directly resolve SocialPilot SSO URL if the destination is a social tool
   if (isSocialTarget(targetTool, redirectPath)) {
     const socialSsoUrl = await resolveSocialSsoUrl(user.email, redirectPath);
-    console.log("[web-handoff] Direct SocialPilot SSO URL resolved:", {
-      email: user.email,
+    console.log("[web-handoff] SocialPilot SSO URL resolved:", {
+      userId: user.id,
       targetTool,
-      socialSsoUrl,
     });
     return jsonResponse({
       targetUrl: socialSsoUrl,
@@ -490,7 +465,11 @@ async function createHandoff(
     });
 
   if (insertError) {
-    console.error("[web-handoff] Failed to record handoff in DB:", insertError);
+    console.error("[web-handoff] Failed to record handoff in DB:", insertError.message);
+    return jsonResponse(
+      { error: "Failed to create handoff code." },
+      500,
+    );
   }
 
   /*
@@ -503,15 +482,11 @@ async function createHandoff(
 
   const targetUrl = handoffUrl.toString();
 
-  console.log("[web-handoff] Created SSO handoff successfully:", {
+  console.log("[web-handoff] Created SSO handoff:", {
     userId: user.id,
-    email: user.email,
     targetTool,
-    quickFormId,
-    templateId,
     webAppBaseUrl,
     redirectPath,
-    targetUrl,
   });
 
   return jsonResponse({
@@ -524,12 +499,12 @@ async function createHandoff(
 async function consumeHandoff(body: RequestBody): Promise<Response> {
   const code = typeof body.code === "string" ? body.code.trim() : "";
 
-  if (!code) {
+  if (!code || !/^[a-f0-9]{64,256}$/i.test(code)) {
     return jsonResponse(
       {
-        error: "SSO code is required.",
+        error: "Invalid, expired, or used SSO code.",
       },
-      400,
+      401,
     );
   }
 
