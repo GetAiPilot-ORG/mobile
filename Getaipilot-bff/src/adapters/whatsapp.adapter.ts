@@ -1688,10 +1688,14 @@ export class WhatsAppAdapter {
   }
 
   public static async getConnectStartConfig(context: UserSessionContext) {
+    const defaultExtras = encodeURIComponent(
+      JSON.stringify({ sessionInfoVersion: '3', version: 'v4' })
+    );
     const fallback = {
       appId: '1459710399100167',
       configId: '1108075894853600',
       redirectUri: 'https://wb.getaipilot.in/wa-callback',
+      hostedSignupUrl: `https://business.facebook.com/messaging/whatsapp/onboard/?app_id=1459710399100167&config_id=1108075894853600&extras=${defaultExtras}`,
       scope: 'whatsapp_business_management,whatsapp_business_messaging',
       version: 'v4',
       sessionInfoVersion: '3',

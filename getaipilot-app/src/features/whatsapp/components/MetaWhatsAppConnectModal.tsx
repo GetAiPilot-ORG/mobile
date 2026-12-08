@@ -19,6 +19,7 @@ interface MetaConnectConfig {
   appId: string;
   configId: string;
   redirectUri: string;
+  hostedSignupUrl?: string;
   version?: string;
   sessionInfoVersion?: string;
 }
@@ -38,22 +39,22 @@ const DEFAULT_META_CONFIG: MetaConnectConfig = {
 };
 
 function buildMetaOAuthUrl(cfg: MetaConnectConfig): string {
+  if (cfg.hostedSignupUrl && /^https:\/\//i.test(cfg.hostedSignupUrl)) {
+    return cfg.hostedSignupUrl;
+  }
+
   const extras = JSON.stringify({
-    setup: {},
-    version: cfg.version || 'v4',
     sessionInfoVersion: cfg.sessionInfoVersion || '3',
+    version: cfg.version || 'v4',
   });
 
   const params = new URLSearchParams({
-    client_id: cfg.appId,
+    app_id: cfg.appId,
     config_id: cfg.configId,
-    response_type: 'code',
-    override_default_response_type: 'true',
-    redirect_uri: cfg.redirectUri,
     extras,
   });
 
-  return `https://www.facebook.com/v21.0/dialog/oauth?${params.toString()}`;
+  return `https://business.facebook.com/messaging/whatsapp/onboard/?${params.toString()}`;
 }
 
 export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> = ({
@@ -91,6 +92,7 @@ export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> =
           appId: res?.appId || DEFAULT_META_CONFIG.appId,
           configId: res?.configId || DEFAULT_META_CONFIG.configId,
           redirectUri: res?.redirectUri || DEFAULT_META_CONFIG.redirectUri,
+          hostedSignupUrl: res?.hostedSignupUrl,
           version: res?.version || DEFAULT_META_CONFIG.version,
           sessionInfoVersion:
             res?.sessionInfoVersion || DEFAULT_META_CONFIG.sessionInfoVersion,
@@ -163,7 +165,13 @@ export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> =
   const handleNavUrl = useCallback(
     (url: string): boolean => {
       const redirectUri = config?.redirectUri || DEFAULT_META_CONFIG.redirectUri;
-      if (!url.startsWith(redirectUri)) {
+      const isCallbackUrl =
+        url.startsWith(redirectUri) ||
+        url.startsWith('https://www.facebook.com/connect/login_success.html') ||
+        url.includes('/wa-callback') ||
+        (!url.includes('facebook.com') && !url.includes('fb.com') && /[?&#]code=/.test(url));
+
+      if (!isCallbackUrl) {
         return true;
       }
 
@@ -188,7 +196,8 @@ export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> =
         }
 
         if (code) {
-          void completeConnection(code, redirectUri, wabaId, phoneNumberId);
+          const usedRedirectUri = url.startsWith(redirectUri) ? redirectUri : '';
+          void completeConnection(code, usedRedirectUri, wabaId, phoneNumberId);
           return false;
         }
       } catch {}
@@ -206,7 +215,7 @@ export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> =
     <Modal
       visible={visible}
       animationType="slide"
-      presentationStyle="pageSheet"
+      presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
       onRequestClose={onClose}
     >
       <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -304,6 +313,22 @@ export const MetaWhatsAppConnectModal: React.FC<MetaWhatsAppConnectModalProps> =
             sharedCookiesEnabled
             thirdPartyCookiesEnabled
             startInLoadingState
+            scalesPageToFit={false}
+            contentMode="mobile"
+            injectedJavaScript={`
+              (function() {
+                try {
+                  var meta = document.querySelector('meta[name="viewport"]');
+                  if (!meta) {
+                    meta = document.createElement('meta');
+                    meta.name = 'viewport';
+                    document.head.appendChild(meta);
+                  }
+                  meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                } catch (e) {}
+              })();
+              true;
+            `}
             onShouldStartLoadWithRequest={(req) => handleNavUrl(req.url)}
             onNavigationStateChange={(navState) => {
               if (navState?.url) {

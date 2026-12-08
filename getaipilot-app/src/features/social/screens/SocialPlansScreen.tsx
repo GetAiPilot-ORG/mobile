@@ -465,20 +465,20 @@ export const SocialPlansScreen: React.FC = () => {
                 <View style={styles.priceRow}>
                   {plan.id === 'free' ? (
                     <View style={styles.priceValueWrap}>
-                      <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>?</Text>
+                      <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>₹</Text>
                       <Text style={[styles.priceLarge, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>0</Text>
                       <Text style={[styles.pricePeriod, { color: isDark ? '#ACA6BB' : '#696575' }]}>/ month</Text>
                     </View>
                   ) : (
                     <View>
                       <View style={styles.priceValueWrap}>
-                        <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>?</Text>
+                        <Text style={[styles.priceCurrency, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>₹</Text>
                         <Text style={[styles.priceLarge, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                           {Math.round(price)}
                         </Text>
                         <Text style={[styles.pricePeriod, { color: isDark ? '#ACA6BB' : '#696575' }]}>/ mo</Text>
                         {hasDiscount && (
-                          <Text style={styles.originalPrice}>?{originalPrice}</Text>
+                          <Text style={styles.originalPrice}>₹{originalPrice}</Text>
                         )}
                       </View>
                       <Text style={[styles.billingFrequency, { color: isDark ? '#ACA6BB' : '#696575' }]}>
