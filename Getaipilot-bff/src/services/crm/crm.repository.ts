@@ -1,5 +1,6 @@
 import { crmSupabase } from './crmSupabase.js';
 import { HubAdapter } from '../../adapters/hub.adapter.js';
+import { env } from '../../config/env.js';
 import { JWTPayload } from '../../types/index.js';
 import {
   CRMActivity,
@@ -45,7 +46,41 @@ export class CRMRepository {
     let permissions: Record<string, boolean> = {};
 
     try {
-      // 1. Check crm_members by email
+      // 1. Authoritative Hub-owned CRM organization (hub_user_id = userId)
+      if (userId) {
+        const { data: orgByHubUser } = await crmSupabase
+          .from('organizations')
+          .select('id')
+          .eq('hub_user_id', userId)
+          .limit(1)
+          .maybeSingle();
+
+        if (orgByHubUser?.id) {
+          crmOrgId = orgByHubUser.id;
+        }
+      }
+
+      // 2. Authoritative website resolver: Hub setup-organization (check-org by email)
+      if (!crmOrgId && email && env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
+        try {
+          const checkRes = await fetch(`${env.SUPABASE_URL}/functions/v1/setup-organization`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+            },
+            body: JSON.stringify({ action: 'check-org', email }),
+          });
+          if (checkRes.ok) {
+            const checkData: any = await checkRes.json().catch(() => null);
+            if (checkData?.exists && checkData?.access_token) {
+              crmOrgId = String(checkData.access_token);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3. Check crm_members by email (if org already resolved, match member in that org; otherwise pick org with most CRM contacts)
       if (email) {
         const { data: members } = await crmSupabase
           .from('crm_members')
@@ -54,21 +89,34 @@ export class CRMRepository {
           .eq('is_deleted', false);
 
         if (members && members.length > 0) {
-          if (members.length === 1) {
+          if (crmOrgId) {
+            const matched = members.find((m) => m.org_id === crmOrgId);
+            if (matched) {
+              crmMemberId = matched.id;
+              crmRole = matched.role || crmRole;
+            }
+          } else if (members.length === 1) {
             crmOrgId = members[0].org_id;
             crmMemberId = members[0].id;
             crmRole = members[0].role || 'sales';
           } else {
-            // Find the active membership with real CRM data (contacts > 0)
             let chosenMember = members[0];
+            let bestScore = -1;
             for (const m of members) {
-              const { count } = await crmSupabase
-                .from('crm_contacts')
-                .select('id', { count: 'exact', head: true })
-                .eq('org_id', m.org_id);
-              if (count && count > 0) {
+              const [{ count: cCount }, { count: dCount }] = await Promise.all([
+                crmSupabase
+                  .from('crm_contacts')
+                  .select('id', { count: 'exact', head: true })
+                  .eq('org_id', m.org_id),
+                crmSupabase
+                  .from('crm_deals')
+                  .select('id', { count: 'exact', head: true })
+                  .eq('org_id', m.org_id),
+              ]);
+              const score = (cCount || 0) + (dCount || 0);
+              if (score > bestScore) {
+                bestScore = score;
                 chosenMember = m;
-                break;
               }
             }
             crmOrgId = chosenMember.org_id;
@@ -78,7 +126,7 @@ export class CRMRepository {
         }
       }
 
-      // 2. Query Hub Supabase organization_members by userId if not found
+      // 4. Query Hub Supabase organization_members by userId if not found
       if (!crmOrgId && userId) {
         try {
           const { data: hubMember } = await HubAdapter.getAdminClient()
@@ -103,7 +151,7 @@ export class CRMRepository {
         } catch (_) {}
       }
 
-      // 3. Match organization by slug or name using username
+      // 5. Match organization by slug or name using username
       if (!crmOrgId && email) {
         const username = email.split('@')[0];
         const { data: orgByName } = await crmSupabase
@@ -118,7 +166,7 @@ export class CRMRepository {
         }
       }
 
-      // 4. Check organizations table by direct ID
+      // 6. Check organizations table by direct ID
       if (!crmOrgId && hubOrgId) {
         const { data: orgById } = await crmSupabase
           .from('organizations')
@@ -131,21 +179,7 @@ export class CRMRepository {
         }
       }
 
-      // 5. Check organizations by hub_user_id
-      if (!crmOrgId && userId) {
-        const { data: orgByHubUser } = await crmSupabase
-          .from('organizations')
-          .select('id')
-          .eq('hub_user_id', userId)
-          .limit(1)
-          .maybeSingle();
-
-        if (orgByHubUser?.id) {
-          crmOrgId = orgByHubUser.id;
-        }
-      }
-
-      // 6. Fallback: scope to user's hub organization or user's own isolated ID
+      // 7. Fallback: scope to user's hub organization or user's own isolated ID
       if (!crmOrgId) {
         crmOrgId = hubOrgId || userId;
       }

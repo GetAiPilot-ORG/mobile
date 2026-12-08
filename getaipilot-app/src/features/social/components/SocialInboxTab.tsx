@@ -716,6 +716,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               {
                 backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                 borderBottomColor: isDark ? '#252230' : '#E9E6F2',
+                paddingTop: Platform.OS === 'android' ? Math.max(insets.top, 14) : 14,
               },
             ]}
           >
@@ -797,6 +798,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           {/* Messages Scroll Feed */}
           <ScrollView
             ref={messagesScrollRef}
+            style={{ flex: 1 }}
             contentContainerStyle={styles.messagesContainer}
             showsVerticalScrollIndicator={false}
             keyboardDismissMode="on-drag"
@@ -831,9 +833,10 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               </View>
             ) : messages.length === 0 ? (
               selectedConversation?.text ? (
-                <View style={styles.sampleChatBubbleWrap}>
+                <View style={[styles.bubbleWrap, styles.inboundWrap]}>
                   <View
                     style={[
+                      styles.chatBubble,
                       styles.inboundBubble,
                       {
                         backgroundColor: isDark ? '#1C1A25' : '#ffffff',
@@ -844,9 +847,11 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     <Text style={[styles.bubbleText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       {selectedConversation.text}
                     </Text>
-                    <Text style={[styles.bubbleTime, { color: isDark ? '#ACA6BB' : '#ACA6BB' }]}>
-                      {formatMessageTime(selectedConversation?.createdAt)}
-                    </Text>
+                    <View style={styles.bubbleFooterRow}>
+                      <Text style={[styles.bubbleTime, { color: '#ACA6BB' }]}>
+                        {formatMessageTime(selectedConversation?.createdAt)}
+                      </Text>
+                    </View>
                   </View>
                 </View>
               ) : (
@@ -1359,8 +1364,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   messagesContainer: {
-    padding: 16,
-    gap: 12,
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 10,
   },
   threadMetaPill: {
     flexDirection: 'row',
@@ -1383,7 +1390,8 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   bubbleWrap: {
-    marginVertical: 4,
+    width: '100%',
+    marginVertical: 2,
   },
   inboundWrap: {
     alignItems: 'flex-start',
@@ -1451,8 +1459,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderWidth: 1,
-    maxHeight: 90,
+    minHeight: 40,
+    maxHeight: 96,
     fontSize: 14,
+    textAlignVertical: 'center',
   },
   sendBtn: {
     width: 38,

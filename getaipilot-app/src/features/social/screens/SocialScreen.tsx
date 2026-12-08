@@ -705,7 +705,7 @@ export const SocialScreen: React.FC = () => {
 
       <AccountsModal
         visible={showAccountsModal}
-        accounts={accountsData}
+        accounts={connectedList}
         onClose={() => setShowAccountsModal(false)}
         onDisconnect={async (provider, id) => {
           await disconnectAccountMutation.mutateAsync({ provider, accountId: id });
