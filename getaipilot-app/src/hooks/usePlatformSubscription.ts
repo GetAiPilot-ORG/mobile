@@ -132,12 +132,14 @@ export function usePlatformSubscription() {
   const expiresAt = subData?.expires_at ? new Date(subData.expires_at).getTime() : null;
 
   // Real active subscription status on app_user_subscriptions
+  const rawSubStatus = (subData?.subscription_status || subData?.status || '').toString().trim().toLowerCase();
   const hasValidStatus = Boolean(
     subData &&
-    (subData.subscription_status === 'active' ||
-      subData.subscription_status === 'authenticated' ||
-      subData.subscription_status === 'created' ||
-      subData.status === 'active')
+    (rawSubStatus === 'active' ||
+      rawSubStatus === 'authenticated' ||
+      rawSubStatus === 'created' ||
+      rawSubStatus === 'verified' ||
+      (rawSubStatus === '' && !isFreePlaceholder(subData.plan_id, subData.plan_label) && (!expiresAt || expiresAt > now)))
   );
 
   // Collect deduplicated active plans
@@ -203,7 +205,12 @@ export function usePlatformSubscription() {
           );
         });
 
-        const itemExp = matchingRaw?.expires_at || subData.expires_at || null;
+        const rawExpTs = matchingRaw?.expires_at ? new Date(matchingRaw.expires_at).getTime() : null;
+        const topExpTs = subData.expires_at ? new Date(subData.expires_at).getTime() : null;
+        let itemExp: string | null = matchingRaw?.expires_at || subData.expires_at || null;
+        if (rawExpTs && topExpTs && !isNaN(rawExpTs) && !isNaN(topExpTs)) {
+          itemExp = topExpTs >= rawExpTs ? subData.expires_at : matchingRaw.expires_at;
+        }
         const itemExpTs = itemExp ? new Date(itemExp).getTime() : null;
         if (!itemExpTs || itemExpTs > now) {
           hasActiveSubRecord = true;
@@ -278,9 +285,10 @@ export function usePlatformSubscription() {
       .includes("free_trial")
   );
 
-  // Active if user is Admin, has any unexpired paid payment, has active sub record, or is on an active free trial
+  // Active if user is Admin, Tester, has any unexpired paid payment, has active sub record, or is on an active free trial
   const isActive = Boolean(
     isAdmin ||
+    isTester ||
     hasValidPaidPayment ||
     hasActiveSubRecord ||
     isTrial

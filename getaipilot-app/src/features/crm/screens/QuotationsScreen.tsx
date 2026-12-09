@@ -1,12 +1,14 @@
 import {
   Ionicons
 } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Linking,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -14,9 +16,11 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 
 import { getColors, useTheme } from '@/theme';
 import { crmApi } from '../api/crm.api';
+import { CreateQuotationModal } from '../components/CreateQuotationModal';
 import { CRMQuotation, QuotationStatus } from '../types';
 
 const WEB_APP_URL = 'https://getaipilot.in';
@@ -77,8 +81,25 @@ export interface QuotationsScreenProps {
 
 export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const createQuotationMutation = useMutation({
+    mutationFn: (payload: Partial<Omit<CRMQuotation, 'items'>> & { items?: any[] }) =>
+      crmApi.createQuotation(payload as Partial<CRMQuotation>),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-quotations'] });
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      }
+      Alert.alert('Quotation Created', 'Your quotation has been created successfully.');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to create quotation');
+    },
+  });
 
   const handleBack = () => {
     if (onBack) {
@@ -136,11 +157,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
   // ---------------------------------------------
 
   const openCreateQuotation = () => {
-    const url = `${WEB_APP_URL}/dashboard/crm/quotations/create`;
-
-    Linking.openURL(url).catch(() => {
-      // Ignore URL open errors
-    });
+    setShowCreateModal(true);
   };
 
   // ---------------------------------------------
@@ -558,6 +575,15 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
           )}
         />
       )}
+
+      <CreateQuotationModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        isLoading={createQuotationMutation.isPending}
+        onSubmit={async (payload) => {
+          await createQuotationMutation.mutateAsync(payload);
+        }}
+      />
     </SafeAreaView>
   );
 }

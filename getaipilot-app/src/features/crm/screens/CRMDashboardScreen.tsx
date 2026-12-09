@@ -78,6 +78,22 @@ const ENTITY_TILES = [
     color: "#06B6D4",
     route: "/crm/invoices",
   },
+  {
+    key: "quotations",
+    label: "Quotations",
+    subtitle: "Proposals & estimates",
+    icon: "document-text",
+    color: "#8B5CF6",
+    route: "/crm/quotations",
+  },
+  {
+    key: "billing-settings",
+    label: "Billing Settings",
+    subtitle: "Tax, bank & prefixes",
+    icon: "settings",
+    color: "#6C55C5",
+    route: "/crm/billing-settings",
+  },
 ];
 
 interface CRMDashboardScreenProps {

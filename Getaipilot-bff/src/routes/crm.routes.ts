@@ -709,6 +709,30 @@ export async function crmRoutes(fastify: FastifyInstance) {
     }
   });
 
+  // ── Billing Settings ──────────────────────────────────────────────────────
+
+  fastify.get('/crm/billing-settings', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
+    const user = request.user as JWTPayload;
+    try {
+      const settings = await CRMService.getBillingSettings(user);
+      return reply.send(settings || {});
+    } catch (err: any) {
+      return reply.status(500).send({ statusCode: 500, message: err.message });
+    }
+  });
+
+  const updateBillingSettingsHandler = async (request: any, reply: any) => {
+    const user = request.user as JWTPayload;
+    try {
+      const updated = await CRMService.updateBillingSettings(user, request.body as any);
+      return reply.send(updated);
+    } catch (err: any) {
+      return reply.status(500).send({ statusCode: 500, message: err.message });
+    }
+  };
+  fastify.patch('/crm/billing-settings', { preHandler: [authenticateToken, requirePermission('crm.write')] }, updateBillingSettingsHandler);
+  fastify.put('/crm/billing-settings', { preHandler: [authenticateToken, requirePermission('crm.write')] }, updateBillingSettingsHandler);
+
   // ── Billing Profiles (Client Profiles) ──────────────────────────────────────
 
   fastify.get('/crm/billing-profiles', { preHandler: [authenticateToken, requirePermission('crm.read')] }, async (request, reply) => {
