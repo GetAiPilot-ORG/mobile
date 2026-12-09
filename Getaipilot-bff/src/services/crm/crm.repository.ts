@@ -832,9 +832,16 @@ export class CRMRepository {
   }
 
   public static async createMember(orgId: string, memberData: any): Promise<any> {
+    const payload = {
+      ...memberData,
+      org_id: orgId,
+      role: String(memberData?.role || '').trim() || 'Junior Sales',
+      is_active: memberData?.is_active !== undefined ? Boolean(memberData.is_active) : true,
+      is_deleted: false,
+    };
     const { data, error } = await crmSupabase
       .from('crm_members')
-      .insert({ ...memberData, org_id: orgId })
+      .insert(payload)
       .select()
       .single();
 
@@ -992,14 +999,54 @@ export class CRMRepository {
   }
 
   public static async createQuotation(orgId: string, data: any): Promise<any> {
+    const { items, ...quotationPayload } = data || {};
+    if (!quotationPayload.quote_number) {
+      quotationPayload.quote_number = `QTN-${Date.now().toString().slice(-6)}`;
+    }
     const { data: created, error } = await crmSupabase
       .from('crm_quotations')
-      .insert({ ...data, org_id: orgId })
+      .insert({ ...quotationPayload, org_id: orgId })
       .select()
       .single();
 
     if (error) throw error;
+
+    if (Array.isArray(items) && items.length > 0 && created?.id) {
+      const itemRows = items.map((it: any) => ({
+        quotation_id: created.id,
+        description: String(it.description || 'Item'),
+        quantity: Number(it.quantity) || 1,
+        rate: Number(it.rate) || 0,
+        amount: Number(it.amount) || 0,
+        gst_rate: it.gst_rate != null ? Number(it.gst_rate) : null,
+        total_amount: Number(it.total_amount) || 0,
+      }));
+      await crmSupabase.from('crm_quotation_items').insert(itemRows);
+    }
+
     return created;
+  }
+
+  public static async getBillingSettings(orgId: string): Promise<any | null> {
+    const { data, error } = await crmSupabase
+      .from('crm_billing_settings')
+      .select('*')
+      .eq('org_id', orgId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  }
+
+  public static async upsertBillingSettings(orgId: string, settings: any): Promise<any> {
+    const { data, error } = await crmSupabase
+      .from('crm_billing_settings')
+      .upsert({ ...settings, org_id: orgId, updated_at: new Date().toISOString() }, { onConflict: 'org_id' })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
   }
 
   public static async updateQuotation(orgId: string, id: string, patch: any): Promise<any> {

@@ -59,7 +59,6 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
-  const [viewMode, setViewMode] = useState<'board' | 'list'>('board');
   const [selectedStageFilter, setSelectedStageFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAddDeal, setShowAddDeal] = useState<boolean>(false);
@@ -169,36 +168,6 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
         </View>
 
         <View style={styles.headerRight}>
-          {/* Board / List Toggle */}
-          <View style={[styles.toggleContainer, { backgroundColor: colors.surface }]}>
-            <Pressable
-              style={[styles.toggleBtn, viewMode === 'board' && styles.toggleBtnActive]}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-                setViewMode('board');
-              }}
-            >
-              <Ionicons
-                name="grid-outline"
-                size={16}
-                color={viewMode === 'board' ? '#FFFFFF' : colors.textMuted}
-              />
-            </Pressable>
-            <Pressable
-              style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-                setViewMode('list');
-              }}
-            >
-              <Ionicons
-                name="list-outline"
-                size={16}
-                color={viewMode === 'list' ? '#FFFFFF' : colors.textMuted}
-              />
-            </Pressable>
-          </View>
-
           {/* New Deal Button */}
           <Pressable
             style={styles.addBtn}
@@ -262,10 +231,10 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
         ) : null}
       </View>
 
-      {/* Main Content: Kanban Board vs List View */}
+      {/* Main Content: List View */}
       {isLoading && !allDeals ? (
         <CrmPipelineSkeleton />
-      ) : viewMode === 'board' ? (
+      ) : false ? (
         /* HORIZONTAL SWIPEABLE KANBAN BOARD */
         <ScrollView
           horizontal
