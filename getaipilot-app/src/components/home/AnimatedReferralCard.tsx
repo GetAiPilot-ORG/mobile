@@ -1,16 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import GiftIcon from '@hugeicons/core-free-icons/GiftIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import {
+  LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, {
+  Defs,
+  LinearGradient as SvgGradient,
+  Path,
+  Stop,
+} from 'react-native-svg';
 
 interface AnimatedReferralCardProps {
   isDark: boolean;
@@ -26,9 +32,12 @@ interface AnimatedReferralCardProps {
   style?: any;
 }
 
+const CARD_HEIGHT = 204;
+
 /**
- * Rich Referral Hero Card with luxury violet gradient backdrop, geometric accent rings,
- * ₹100 cash spotlight, integrated referral code dock, and high-contrast share CTA.
+ * Stepped-notch pastel lavender referral card matching the modern fintech reference:
+ * asymmetric stepped top/bottom silhouette, subtle contour lines, referral code row,
+ * and a high-contrast pill CTA nestled in the bottom-right tab.
  */
 export function AnimatedReferralCard({
   isDark,
@@ -37,12 +46,20 @@ export function AnimatedReferralCard({
   onCopyCode,
   onCopyLink,
   onShare,
-  headline = 'Invite Friends & Earn ₹100',
-  badgeText = 'Give 5% OFF • Earn ₹100 Cash',
-  subtitle = 'Friends get 5% off GAP Pro plans. You earn flat ₹100 cash on every subscription.',
-  buttonText = 'Share Referral Link',
+  headline = 'Earn ₹100 Cash',
+  badgeText = 'Give 5% OFF • Partner Rewards',
+  buttonText = 'Share Link',
   style,
 }: AnimatedReferralCardProps) {
+  const [cardWidth, setCardWidth] = useState(354);
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width);
+    if (w > 220 && Math.abs(w - cardWidth) > 2) {
+      setCardWidth(w);
+    }
+  };
+
   const triggerLight = () => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -55,325 +72,323 @@ export function AnimatedReferralCard({
     else if (onPress) onPress();
   };
 
+  const w = cardWidth;
+  const h = CARD_HEIGHT;
+  const r = 22;
+
+  // Top step coordinates (higher on left, steps down smoothly to right shoulder)
+  const tx1 = Math.round(w * 0.50);
+  const topStepY = 22;
+  // Bottom step coordinates (higher on left, steps down on right to hold pill button)
+  const bx1 = Math.round(w * 0.45);
+  const bx2 = bx1 + 32;
+  const botLeftY = h - 28;
+
+  const cardPath = [
+    `M 0 ${r}`,
+    `Q 0 0 ${r} 0`,
+    `L ${tx1} 0`,
+    `Q ${tx1 + 9} 0 ${tx1 + 15} 7`,
+    `L ${tx1 + 23} ${topStepY - 7}`,
+    `Q ${tx1 + 29} ${topStepY} ${tx1 + 38} ${topStepY}`,
+    `L ${w - r} ${topStepY}`,
+    `Q ${w} ${topStepY} ${w} ${topStepY + r}`,
+    `L ${w} ${h - r}`,
+    `Q ${w} ${h} ${w - r} ${h}`,
+    `L ${bx2} ${h}`,
+    `Q ${bx2 - 9} ${h} ${bx2 - 15} ${h - 7}`,
+    `L ${bx1 + 14} ${botLeftY + 7}`,
+    `Q ${bx1 + 8} ${botLeftY} ${bx1 - 2} ${botLeftY}`,
+    `L ${r} ${botLeftY}`,
+    `Q 0 ${botLeftY} 0 ${botLeftY - r}`,
+    'Z',
+  ].join(' ');
+
+  // Subtle stepped contour lines on the right side
+  const line1 = `M ${Math.round(w * 0.54)} ${Math.round(h * 0.54)} L ${Math.round(w * 0.77)} ${Math.round(h * 0.54)} Q ${Math.round(w * 0.82)} ${Math.round(h * 0.54)} ${Math.round(w * 0.82)} ${Math.round(h * 0.47)} L ${Math.round(w * 0.82)} ${Math.round(h * 0.39)} Q ${Math.round(w * 0.82)} ${Math.round(h * 0.32)} ${Math.round(w * 0.87)} ${Math.round(h * 0.32)} L ${w} ${Math.round(h * 0.32)}`;
+  const line2 = `M ${Math.round(w * 0.58)} ${Math.round(h * 0.65)} L ${Math.round(w * 0.84)} ${Math.round(h * 0.65)} Q ${Math.round(w * 0.89)} ${Math.round(h * 0.65)} ${Math.round(w * 0.89)} ${Math.round(h * 0.58)} L ${Math.round(w * 0.89)} ${Math.round(h * 0.50)} Q ${Math.round(w * 0.89)} ${Math.round(h * 0.43)} ${Math.round(w * 0.94)} ${Math.round(h * 0.43)} L ${w} ${Math.round(h * 0.43)}`;
+  const line3 = `M ${Math.round(w * 0.64)} ${Math.round(h * 0.76)} L ${Math.round(w * 0.90)} ${Math.round(h * 0.76)} Q ${Math.round(w * 0.95)} ${Math.round(h * 0.76)} ${Math.round(w * 0.95)} ${Math.round(h * 0.69)} L ${Math.round(w * 0.95)} ${Math.round(h * 0.58)} L ${w} ${Math.round(h * 0.58)}`;
+
+  const primaryInk = isDark ? '#F5F3FF' : '#111114';
+  const secondaryInk = isDark ? '#B8B0D4' : '#4E4863';
+  const chipBg = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.68)';
+  const ctaBg = isDark ? '#F5F3FF' : '#111114';
+  const ctaText = isDark ? '#171326' : '#FFFFFF';
+  const contourColor = isDark ? 'rgba(185, 168, 255, 0.16)' : 'rgba(255, 255, 255, 0.58)';
+
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          borderColor: isDark
-            ? 'rgba(192, 132, 252, 0.38)'
-            : 'rgba(109, 40, 217, 0.35)',
-        },
-        style,
-      ]}
-    >
-      {/* Rich Multi-Stop Royal Violet Gradient */}
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#3B1976', '#24104C', '#14082C']
-            : ['#6D28D9', '#5B21B6', '#3B0764']
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Ambient Top Specular Glow */}
-      <LinearGradient
-        colors={['rgba(255, 255, 255, 0.16)', 'transparent']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.7, y: 0.6 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-
-      {/* Subtle Decorative Concentric Rings */}
+    <View style={[styles.wrapper, style]} onLayout={handleLayout}>
+      {/* Custom Stepped Card Backdrop & Contour Lines */}
       <Svg
-        width="180"
-        height="180"
-        viewBox="0 0 180 180"
-        style={styles.decoRings}
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
+        style={StyleSheet.absoluteFill}
         pointerEvents="none"
       >
-        <Circle
-          cx="155"
-          cy="25"
-          r="52"
-          stroke="rgba(255, 255, 255, 0.10)"
-          strokeWidth="1.5"
-          fill="none"
+        <Defs>
+          <SvgGradient id="refSteppedGrad" x1="0" y1="0" x2="1" y2="1">
+            <Stop
+              offset="0"
+              stopColor={isDark ? '#2B2246' : '#D9D0FF'}
+            />
+            <Stop
+              offset="0.55"
+              stopColor={isDark ? '#211A38' : '#E7E1FF'}
+            />
+            <Stop
+              offset="1"
+              stopColor={isDark ? '#19142B' : '#F3F0FF'}
+            />
+          </SvgGradient>
+        </Defs>
+
+        <Path
+          d={cardPath}
+          fill="url(#refSteppedGrad)"
+          stroke={isDark ? 'rgba(185, 168, 255, 0.22)' : 'rgba(108, 85, 197, 0.12)'}
+          strokeWidth={1}
         />
-        <Circle
-          cx="155"
-          cy="25"
-          r="84"
-          stroke="rgba(255, 255, 255, 0.07)"
-          strokeWidth="1.5"
-          fill="none"
-        />
-        <Circle
-          cx="155"
-          cy="25"
-          r="116"
-          stroke="rgba(167, 139, 250, 0.08)"
-          strokeWidth="1.5"
-          fill="none"
-        />
+
+        <Path d={line1} stroke={contourColor} strokeWidth="1.4" fill="none" />
+        <Path d={line2} stroke={contourColor} strokeWidth="1.4" fill="none" />
+        <Path d={line3} stroke={contourColor} strokeWidth="1.4" fill="none" />
       </Svg>
 
-      {/* Top Offer Row + Hero ₹100 Spotlight */}
-      <View style={styles.topRow}>
-        {Boolean(badgeText) ? (
-          <View style={styles.offerBadge}>
+      {/* Main Content (Left & Upper Zone) */}
+      <View style={styles.contentArea}>
+        {/* Top Meta Label */}
+        {Boolean(badgeText) && (
+          <Text numberOfLines={1} style={[styles.topMeta, { color: secondaryInk }]}>
+            {badgeText}
+          </Text>
+        )}
+
+        {/* Hero Reward Title + Circular Accent Badge */}
+        <View style={styles.heroRow}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.heroTitle, { color: primaryInk }]}
+          >
+            {headline}
+          </Text>
+          <View style={[styles.iconCircle, { backgroundColor: chipBg }]}>
             <HugeiconsIcon
               icon={GiftIcon}
-              size={13}
-              color="#FDE68A"
-              strokeWidth={2.3}
+              size={14}
+              color={isDark ? '#C4B5FD' : '#5B21B6'}
+              strokeWidth={2.2}
             />
-            <Text numberOfLines={1} style={styles.offerBadgeText}>
-              {badgeText}
-            </Text>
-          </View>
-        ) : (
-          <View />
-        )}
-
-        <View style={styles.rewardSpotlight}>
-          <Text style={styles.rewardAmount}>₹100</Text>
-          <Text style={styles.rewardUnit}>CASH</Text>
-        </View>
-      </View>
-
-      {/* Headline & Subtitle */}
-      <View style={styles.copyBlock}>
-        <Text style={styles.headline}>{headline}</Text>
-        {Boolean(subtitle) && (
-          <Text style={styles.subtitle}>{subtitle}</Text>
-        )}
-      </View>
-
-      {/* Frosted Referral Code & Quick Copy Bar */}
-      {Boolean(referralCode) && (
-        <View style={styles.codeBox}>
-          <View style={styles.codeLeft}>
-            <Text style={styles.codeLabel}>YOUR REFERRAL CODE</Text>
-            <Text numberOfLines={1} selectable style={styles.codeValue}>
-              {referralCode}
-            </Text>
-          </View>
-
-          <View style={styles.codeActions}>
-            {Boolean(onCopyCode) && (
-              <Pressable
-                cssInterop={false}
-                onPress={() => {
-                  triggerLight();
-                  onCopyCode?.();
-                }}
-                hitSlop={6}
-                accessibilityLabel="Copy referral code"
-                style={({ pressed }) => [
-                  styles.smallActionBtn,
-                  { opacity: pressed ? 0.72 : 1 },
-                ]}
-              >
-                <Ionicons name="copy-outline" size={14} color="#FFFFFF" />
-                <Text style={styles.smallActionText}>Code</Text>
-              </Pressable>
-            )}
-
-            {Boolean(onCopyLink) && (
-              <Pressable
-                cssInterop={false}
-                onPress={() => {
-                  triggerLight();
-                  onCopyLink?.();
-                }}
-                hitSlop={6}
-                accessibilityLabel="Copy referral link"
-                style={({ pressed }) => [
-                  styles.smallActionBtn,
-                  { opacity: pressed ? 0.72 : 1 },
-                ]}
-              >
-                <Ionicons name="link-outline" size={15} color="#FFFFFF" />
-                <Text style={styles.smallActionText}>Link</Text>
-              </Pressable>
-            )}
           </View>
         </View>
-      )}
 
-      {/* High-Contrast Primary Share CTA */}
+        {/* Referral Code & Copy Controls */}
+        {Boolean(referralCode) && (
+          <View style={styles.codeSection}>
+            <Text style={[styles.codeLabel, { color: secondaryInk }]}>
+              Referral Code
+            </Text>
+            <View style={styles.codeRow}>
+              <Text
+                numberOfLines={1}
+                selectable
+                style={[styles.codeValue, { color: primaryInk }]}
+              >
+                {referralCode}
+              </Text>
+
+              <View style={styles.copyChips}>
+                {Boolean(onCopyCode) && (
+                  <Pressable
+                    cssInterop={false}
+                    onPress={() => {
+                      triggerLight();
+                      onCopyCode?.();
+                    }}
+                    hitSlop={6}
+                    accessibilityLabel="Copy referral code"
+                    style={({ pressed }) => [
+                      styles.copyChip,
+                      {
+                        backgroundColor: chipBg,
+                        opacity: pressed ? 0.72 : 1,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="copy-outline"
+                      size={12}
+                      color={primaryInk}
+                    />
+                    <Text style={[styles.copyChipText, { color: primaryInk }]}>
+                      Copy
+                    </Text>
+                  </Pressable>
+                )}
+
+                {Boolean(onCopyLink) && (
+                  <Pressable
+                    cssInterop={false}
+                    onPress={() => {
+                      triggerLight();
+                      onCopyLink?.();
+                    }}
+                    hitSlop={6}
+                    accessibilityLabel="Copy referral link"
+                    style={({ pressed }) => [
+                      styles.copyChip,
+                      {
+                        backgroundColor: chipBg,
+                        opacity: pressed ? 0.72 : 1,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="link-outline"
+                      size={13}
+                      color={primaryInk}
+                    />
+                    <Text style={[styles.copyChipText, { color: primaryInk }]}>
+                      Link
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          </View>
+        )}
+      </View>
+
+      {/* Bottom-Left Subtle Caption */}
+      <View style={styles.bottomLeftCaption} pointerEvents="none">
+        <Text numberOfLines={1} style={[styles.bottomLeftText, { color: secondaryInk }]}>
+          Instant UPI payout
+        </Text>
+      </View>
+
+      {/* Bottom-Right Pill CTA Tucked Inside Stepped Tab */}
       <Pressable
         cssInterop={false}
         onPress={handlePrimaryPress}
         accessibilityRole="button"
         accessibilityLabel={buttonText}
         style={({ pressed }) => [
-          styles.ctaButton,
-          { opacity: pressed ? 0.9 : 1 },
+          styles.ctaPill,
+          {
+            width: Math.max(128, Math.round(w * 0.44)),
+            backgroundColor: ctaBg,
+            opacity: pressed ? 0.86 : 1,
+          },
         ]}
       >
-        <Ionicons name="share-social" size={16} color="#1E1038" />
-        <Text style={styles.ctaButtonText}>{buttonText}</Text>
+        <Ionicons name="share-social" size={14} color={ctaText} />
+        <Text numberOfLines={1} style={[styles.ctaPillText, { color: ctaText }]}>
+          {buttonText}
+        </Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 18,
-    overflow: 'hidden',
+  wrapper: {
+    height: CARD_HEIGHT,
+    width: '100%',
     position: 'relative',
-    gap: 14,
-    shadowColor: '#5B21B6',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.28,
-    shadowRadius: 16,
-    elevation: 5,
   },
-  decoRings: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
+  contentArea: {
+    paddingTop: 22,
+    paddingHorizontal: 20,
+    paddingRight: 24,
   },
-  topRow: {
+  topMeta: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: -0.1,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 5,
+  },
+  heroTitle: {
+    fontSize: 23,
+    lineHeight: 28,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+    flexShrink: 1,
+  },
+  iconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeSection: {
+    marginTop: 18,
+    gap: 3,
+  },
+  codeLabel: {
+    fontSize: 11.5,
+    fontWeight: '500',
+  },
+  codeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  offerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+  codeValue: {
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: 1.2,
     flexShrink: 1,
   },
-  offerBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    letterSpacing: -0.1,
-  },
-  rewardSpotlight: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.24)',
-    borderWidth: 1,
-    borderColor: 'rgba(52, 211, 153, 0.45)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  rewardAmount: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: -0.3,
-  },
-  rewardUnit: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#A7F3D0',
-    letterSpacing: 0.6,
-  },
-  copyBlock: {
-    gap: 5,
-  },
-  headline: {
-    fontSize: 21,
-    lineHeight: 27,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.45,
-  },
-  subtitle: {
-    fontSize: 13,
-    lineHeight: 18.5,
-    color: 'rgba(237, 233, 254, 0.88)',
-  },
-  codeBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.28)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    gap: 10,
-  },
-  codeLeft: {
-    flex: 1,
-    minWidth: 0,
-  },
-  codeLabel: {
-    fontSize: 9.5,
-    fontWeight: '700',
-    color: '#C4B5FD',
-    letterSpacing: 0.8,
-  },
-  codeValue: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 1.6,
-    marginTop: 2,
-  },
-  codeActions: {
+  copyChips: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  smallActionBtn: {
+  copyChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
   },
-  smallActionText: {
-    fontSize: 11.5,
+  copyChipText: {
+    fontSize: 11,
     fontWeight: '700',
-    color: '#FFFFFF',
   },
-  ctaButton: {
-    width: '100%',
+  bottomLeftCaption: {
+    position: 'absolute',
+    left: 20,
+    bottom: 36,
+  },
+  bottomLeftText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  ctaPill: {
+    position: 'absolute',
+    right: 12,
+    bottom: 8,
+    height: 44,
+    borderRadius: 22,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 13.5,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 3,
+    gap: 7,
+    paddingHorizontal: 14,
   },
-  ctaButtonText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1E1038',
+  ctaPillText: {
+    fontSize: 13,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
 });

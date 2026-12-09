@@ -773,8 +773,8 @@ export default function ReferralScreen() {
                 }
                 buttonText={
                   eligibility && !eligibility.canRefer
-                    ? "Get GAP Pro to Unlock"
-                    : "Share Referral Link"
+                    ? "Get GAP Pro"
+                    : "Share Link"
                 }
               />
             </View>
