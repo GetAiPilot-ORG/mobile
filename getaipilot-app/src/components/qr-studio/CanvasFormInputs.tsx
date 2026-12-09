@@ -237,8 +237,8 @@ export const CanvasFormInputs: React.FC<FormInputsProps> = ({
                   backgroundColor: isSelected
                     ? '#0A4737'
                     : isDark
-                    ? '#222030'
-                    : '#F1F5F9',
+                      ? '#222030'
+                      : '#F1F5F9',
                   borderColor: isSelected ? '#0A4737' : colors.border,
                 },
               ]}
@@ -1705,8 +1705,8 @@ export const CanvasFormInputs: React.FC<FormInputsProps> = ({
                             ? '#143126'
                             : '#ECFDF5'
                           : isDark
-                          ? '#222030'
-                          : '#F8FAFC',
+                            ? '#222030'
+                            : '#F8FAFC',
                         borderColor: isSelected ? '#0A4737' : colors.border,
                       },
                     ]}
@@ -1823,8 +1823,8 @@ export const CanvasFormInputs: React.FC<FormInputsProps> = ({
                             wifiEncryption === enc.id
                               ? '#0A4737'
                               : isDark
-                              ? '#222030'
-                              : '#F1F5F9',
+                                ? '#222030'
+                                : '#F1F5F9',
                         },
                       ]}
                     >

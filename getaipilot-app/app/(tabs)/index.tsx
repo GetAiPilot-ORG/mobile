@@ -2,14 +2,13 @@ import { HomeSkeleton } from "@/components/skeletonScreen/HomeSkeletonScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
 import { getColors, useTheme } from "@/theme";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowRight01Icon } from "@/constants/icons";
+import { ArrowRight01Icon, CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Image,
   Platform,
   Pressable,
   RefreshControl,
@@ -31,7 +30,6 @@ import { useNotifications } from "../../src/contexts/NotificationContext";
 import { isExpoGo } from "../../src/services/notificationService";
 import { apiClient } from "../../src/core/api/client";
 import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { supabase } from "../../src/lib/supabase";
 import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
 import { useAuthStore } from "../../src/core/store/authStore";
@@ -55,7 +53,6 @@ export default function HomeScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
   const color = getColors(isDark);
-  const reducedMotion = useReducedMotion();
 
   const { user } = useAuth();
   const {
@@ -329,7 +326,7 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* 5. "Room to grow" Plans Banner with 3D Crown & gold coins (Normalized 16px margin, 24px bottom gap) */}
+        {/* 5. "Room to grow" Plans Banner (Normalized 16px margin, 24px bottom gap) */}
         <Pressable
           cssInterop={false}
           onPress={() => open("/account/plans")}
@@ -342,7 +339,6 @@ export default function HomeScreen() {
             borderWidth: 0.1,
             borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "rgba(147, 51, 234, 0.18)",
             opacity: pressed ? 0.9 : 1,
-            transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
             position: "relative",
             overflow: "hidden",
             shadowColor: "#8B5CF6",
@@ -357,18 +353,22 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 16,
+                width: 44,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: isDark ? "rgba(139, 92, 246, 0.22)" : "rgba(124, 58, 237, 0.12)",
+                borderWidth: 1,
+                borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "rgba(124, 58, 237, 0.20)",
                 alignItems: "center",
                 justifyContent: "center",
                 marginRight: 12,
               }}
             >
-              <Image
-                source={require("../../assets/images/plans-crown.png")}
-                style={{ width: "100%", height: "100%" }}
-                resizeMode="contain"
+              <HugeiconsIcon
+                icon={CrownIcon}
+                size={22}
+                color={isDark ? "#C4B5FD" : "#6D28D9"}
+                strokeWidth={2}
               />
             </View>
             <View style={{ flex: 1 }}>
