@@ -1,16 +1,13 @@
 import {
   ArrowRight01Icon,
-  ShieldCheckIcon
+  GiftIcon,
+  ShieldCheckIcon,
 } from '@/constants/icons';
 import { HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef } from 'react';
 import {
-  Animated,
-  Easing,
-  Image,
   Platform,
   StyleSheet,
   Text,
@@ -29,9 +26,9 @@ interface HomeSecurityAndInviteCardsProps {
 }
 
 /**
- * Twin animated cards for the home screen:
- * 1. AI Security & Device Sentinel (Live radar pulse, 256-bit encryption badge, live device count)
- * 2. Invite Friends & Earn Rewards (Floating 3D money stack, twinkling rewards, ₹100 cash referral standout glow)
+ * Twin static cards for the home screen:
+ * 1. Security & Device Sentinel (256-bit encryption badge, live device count)
+ * 2. Invite Friends & Earn Rewards (₹100 cash referral card)
  */
 export function HomeSecurityAndInviteCards({
   isDark,
@@ -40,124 +37,6 @@ export function HomeSecurityAndInviteCards({
   onOpenSecurity,
   onOpenReferral,
 }: HomeSecurityAndInviteCardsProps) {
-  // --- 1. Security Card Animations ---
-  const securityPressScale = useRef(new Animated.Value(1)).current;
-  const radarPulse = useRef(new Animated.Value(1)).current;
-  const radarOpacity = useRef(new Animated.Value(0.75)).current;
-  const shieldBreathe = useRef(new Animated.Value(1)).current;
-
-  // --- 2. Referral Card Animations ---
-  const referralPressScale = useRef(new Animated.Value(1)).current;
-  const moneyFloatY = useRef(new Animated.Value(0)).current;
-  const moneyRotate = useRef(new Animated.Value(0)).current;
-  const starPulse1 = useRef(new Animated.Value(0.3)).current;
-  const starPulse2 = useRef(new Animated.Value(0.8)).current;
-
-  useEffect(() => {
-    // 1. Security live radar ripple
-    const radarAnim = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(radarPulse, {
-            toValue: 1.85,
-            duration: 1400,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(radarOpacity, {
-            toValue: 0,
-            duration: 1400,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-        ]),
-        Animated.parallel([
-          Animated.timing(radarPulse, { toValue: 1, duration: 0, useNativeDriver: true }),
-          Animated.timing(radarOpacity, { toValue: 0.75, duration: 0, useNativeDriver: true }),
-        ]),
-        Animated.delay(600),
-      ])
-    );
-
-    // Shield subtle breathing
-    const shieldAnim = Animated.loop(
-      Animated.sequence([
-        Animated.timing(shieldBreathe, {
-          toValue: 1.06,
-          duration: 1800,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(shieldBreathe, {
-          toValue: 1,
-          duration: 1800,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    // 2. Referral 3D Money Stack levitation
-    const moneyAnim = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(moneyFloatY, {
-            toValue: -4,
-            duration: 1600,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(moneyRotate, {
-            toValue: 1,
-            duration: 1600,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-        ]),
-        Animated.parallel([
-          Animated.timing(moneyFloatY, {
-            toValue: 3,
-            duration: 1600,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(moneyRotate, {
-            toValue: -1,
-            duration: 1600,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-        ]),
-      ])
-    );
-
-    // Star sparkle twinkling
-    const starAnim = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(starPulse1, { toValue: 1, duration: 900, useNativeDriver: true }),
-          Animated.timing(starPulse2, { toValue: 0.3, duration: 900, useNativeDriver: true }),
-        ]),
-        Animated.parallel([
-          Animated.timing(starPulse1, { toValue: 0.3, duration: 900, useNativeDriver: true }),
-          Animated.timing(starPulse2, { toValue: 1, duration: 900, useNativeDriver: true }),
-        ]),
-      ])
-    );
-
-    radarAnim.start();
-    shieldAnim.start();
-    moneyAnim.start();
-    starAnim.start();
-
-    return () => {
-      radarAnim.stop();
-      shieldAnim.stop();
-      moneyAnim.stop();
-      starAnim.stop();
-    };
-  }, [radarPulse, radarOpacity, shieldBreathe, moneyFloatY, moneyRotate, starPulse1, starPulse2]);
-
   const handleSecurityPress = () => {
     soundService.play('radar');
     if (Platform.OS !== 'web') {
@@ -174,11 +53,6 @@ export function HomeSecurityAndInviteCards({
     onOpenReferral();
   };
 
-  const moneyRotationDeg = moneyRotate.interpolate({
-    inputRange: [-1, 1],
-    outputRange: ['-3deg', '3deg'],
-  });
-
   const deviceSubtitle = isLoadingDevices
     ? 'Checking devices…'
     : `${activeDeviceCount} signed-in device${activeDeviceCount === 1 ? '' : 's'}`;
@@ -186,32 +60,11 @@ export function HomeSecurityAndInviteCards({
   return (
     <View style={styles.gridRow}>
       {/* ========================================================
-          CARD 1: AI SECURITY & DEVICE SENTINEL (Visuals preserved)
+          CARD 1: SECURITY & DEVICE SENTINEL
          ======================================================== */}
-      <Animated.View
-        style={[
-          styles.cardWrapper,
-          { transform: [{ scale: securityPressScale }] },
-        ]}
-      >
+      <View style={styles.cardWrapper}>
         <TouchableOpacity
-          activeOpacity={1}
-          onPressIn={() => {
-            Animated.spring(securityPressScale, {
-              toValue: 0.97,
-              useNativeDriver: true,
-              tension: 250,
-              friction: 12,
-            }).start();
-          }}
-          onPressOut={() => {
-            Animated.spring(securityPressScale, {
-              toValue: 1,
-              useNativeDriver: true,
-              tension: 250,
-              friction: 12,
-            }).start();
-          }}
+          activeOpacity={0.85}
           onPress={handleSecurityPress}
           accessibilityRole="button"
           accessibilityLabel="Security and Active Devices"
@@ -263,23 +116,12 @@ export function HomeSecurityAndInviteCards({
 
           {/* Top Header Row: Icon Badge + Protected Pill */}
           <View style={styles.cardHeaderRow}>
-            {/* Elevated Shield Badge with Live Sonar Pulse */}
+            {/* Shield Badge */}
             <View style={styles.badgeWrapper}>
-              <Animated.View
-                style={[
-                  styles.radarPulseRing,
-                  {
-                    transform: [{ scale: radarPulse }],
-                    opacity: radarOpacity,
-                  },
-                ]}
-                pointerEvents="none"
-              />
-              <Animated.View
+              <View
                 style={[
                   styles.shieldIconBadge,
                   {
-                    transform: [{ scale: shieldBreathe }],
                     backgroundColor: isDark
                       ? 'rgba(34, 197, 94, 0.18)'
                       : '#FFFFFF',
@@ -295,7 +137,7 @@ export function HomeSecurityAndInviteCards({
                   color={isDark ? '#4ADE80' : '#16A34A'}
                   strokeWidth={2.2}
                 />
-              </Animated.View>
+              </View>
 
               {/* Solid Green Live Status Dot */}
               <View style={styles.liveStatusDot} />
@@ -392,35 +234,14 @@ export function HomeSecurityAndInviteCards({
             </View>
           </View>
         </TouchableOpacity>
-      </Animated.View>
+      </View>
 
       {/* ========================================================
-          CARD 2: INVITE FRIENDS & EARN REWARDS (Enhanced Standout Glow)
+          CARD 2: INVITE FRIENDS & EARN REWARDS
          ======================================================== */}
-      <Animated.View
-        style={[
-          styles.cardWrapper,
-          { transform: [{ scale: referralPressScale }] },
-        ]}
-      >
+      <View style={styles.cardWrapper}>
         <TouchableOpacity
-          activeOpacity={1}
-          onPressIn={() => {
-            Animated.spring(referralPressScale, {
-              toValue: 0.97,
-              useNativeDriver: true,
-              tension: 250,
-              friction: 12,
-            }).start();
-          }}
-          onPressOut={() => {
-            Animated.spring(referralPressScale, {
-              toValue: 1,
-              useNativeDriver: true,
-              tension: 250,
-              friction: 12,
-            }).start();
-          }}
+          activeOpacity={0.85}
           onPress={handleReferralPress}
           accessibilityRole="button"
           accessibilityLabel="Invite friends and earn ₹100 cash rewards"
@@ -475,31 +296,10 @@ export function HomeSecurityAndInviteCards({
             </Svg>
           </View>
 
-          {/* Floating Twinkling Golden Stars */}
-          <Animated.View
-            style={[styles.floatingStar1, { opacity: starPulse1 }]}
-            pointerEvents="none"
-          />
-          <Animated.View
-            style={[styles.floatingStar2, { opacity: starPulse2 }]}
-            pointerEvents="none"
-          />
-
-          {/* Top Header Row: 3D Levitating Money + Earn 20% Pill */}
+          {/* Top Header Row: Gift Icon + Reward Pill */}
           <View style={styles.cardHeaderRow}>
-            {/* Elevated Badge with Floating 3D Money Stack */}
             <View style={styles.badgeWrapper}>
               <View
-                style={[
-                  styles.moneyAuraGlow,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(245, 158, 11, 0.35)'
-                      : 'rgba(245, 158, 11, 0.22)',
-                  },
-                ]}
-              />
-              <Animated.View
                 style={[
                   styles.moneyIconBadge,
                   {
@@ -509,19 +309,16 @@ export function HomeSecurityAndInviteCards({
                     borderColor: isDark
                       ? 'rgba(192, 132, 252, 0.52)'
                       : 'rgba(147, 51, 234, 0.40)',
-                    transform: [
-                      { translateY: moneyFloatY },
-                      { rotate: moneyRotationDeg },
-                    ],
                   },
                 ]}
               >
-                <Image
-                  source={require('../../../assets/images/money.webp')}
-                  style={{ width: 28, height: 28 }}
-                  resizeMode="contain"
+                <HugeiconsIcon
+                  icon={GiftIcon}
+                  size={20}
+                  color={isDark ? '#C084FC' : '#7C3AED'}
+                  strokeWidth={2.2}
                 />
-              </Animated.View>
+              </View>
             </View>
 
             {/* Micro Reward Pill */}
@@ -615,7 +412,7 @@ export function HomeSecurityAndInviteCards({
             </View>
           </View>
         </TouchableOpacity>
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -658,28 +455,6 @@ const styles = StyleSheet.create({
     opacity: 0.12,
     transform: [{ rotate: '15deg' }],
   },
-  floatingStar1: {
-    position: 'absolute',
-    top: 14,
-    right: 28,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#FDE68A',
-    shadowColor: '#F59E0B',
-    shadowRadius: 3,
-  },
-  floatingStar2: {
-    position: 'absolute',
-    bottom: 34,
-    left: 14,
-    width: 3.5,
-    height: 3.5,
-    borderRadius: 1.75,
-    backgroundColor: '#FEF08A',
-    shadowColor: '#F59E0B',
-    shadowRadius: 3,
-  },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -691,13 +466,6 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  radarPulseRing: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#22C55E',
   },
   shieldIconBadge: {
     width: 40,
@@ -722,15 +490,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#22C55E',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-  },
-  moneyAuraGlow: {
-    position: 'absolute',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    shadowColor: '#F59E0B',
-    shadowRadius: 8,
-    shadowOpacity: 0.8,
   },
   moneyIconBadge: {
     width: 40,

@@ -143,7 +143,7 @@ export default function ReferralScreen() {
 
   const loadReferralData = async (isInitial = false) => {
     const startTime = Date.now();
-    const MINIMUM_LOADING_MS = 3200; // 3 to 5 second duration as recommended
+    const MINIMUM_LOADING_MS = 1200;
 
     if (isInitial) setLoading(true);
 
@@ -581,7 +581,7 @@ export default function ReferralScreen() {
   };
 
   if (loading) {
-    return <ReferralLoadingScreen minDurationMs={3200} />;
+    return <ReferralLoadingScreen isDark={isDark} />;
   }
 
   if (error) {

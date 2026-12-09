@@ -1,11 +1,19 @@
-
-import React from 'react';
-import { View, Text, Pressable, Image, Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  LayoutChangeEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 import { useTheme, getColors } from '@/theme';
+import { soundService } from '../services/soundFeedbackService';
 
 interface ProductCardProps {
   name: string;
@@ -14,6 +22,12 @@ interface ProductCardProps {
   icon?: string;
   logoImage?: any;
   themeColor?: string;
+  gradStart?: string;
+  gradMid?: string;
+  gradEnd?: string;
+  ribbonAccent?: string;
+  accentSoft?: string;
+  accentBorder?: string;
   status?: string;
   isEnabled?: boolean;
   actionText?: string;
@@ -21,93 +35,242 @@ interface ProductCardProps {
   onActionPress?: () => void;
 }
 
+const CARD_HEIGHT = 188;
+
 export const ProductCard: React.FC<ProductCardProps> = ({
   name,
-  category,
   description,
-  icon,
-  logoImage,
-  themeColor = '#0070F3',
+  themeColor = '#5B21B6',
+  gradStart = '#6D28D9',
+  gradMid = '#4C1D95',
+  gradEnd = '#2E1065',
+  ribbonAccent = '#A855F7',
+  accentBorder,
   status = 'operational',
   isEnabled = false,
   onPress,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const [cardWidth, setCardWidth] = useState(354);
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width);
+    if (w > 200 && Math.abs(w - cardWidth) > 2) {
+      setCardWidth(w);
+    }
+  };
 
   const handlePress = () => {
+    soundService.play('pop');
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
     onPress();
   };
 
   const isMaintenance = status === 'maintenance';
-  const statusLabel = isMaintenance ? 'Maintenance' : isEnabled ? 'Active' : 'Locked';
+  const statusLabel = isMaintenance
+    ? 'Maintenance'
+    : isEnabled
+      ? 'Active'
+      : 'Locked';
   const statusBackground = isMaintenance
-    ? (isDark ? '#49372D' : '#F9E5D4')
+    ? isDark
+      ? 'rgba(245, 158, 11, 0.16)'
+      : '#FEF3C7'
     : isEnabled
-      ? (isDark ? '#303B32' : '#E0F1E6')
-      : (isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7');
+      ? isDark
+        ? 'rgba(34, 197, 94, 0.16)'
+        : '#E0F1E6'
+      : isDark
+        ? 'rgba(255, 255, 255, 0.08)'
+        : '#F0EEF8';
   const statusColor = isMaintenance
-    ? (isDark ? '#F3C38C' : '#8A4B08')
+    ? isDark
+      ? '#FBBF24'
+      : '#B45309'
     : isEnabled
-      ? (isDark ? '#A7DCB7' : '#277344')
-      : '#D97706';
+      ? isDark
+        ? '#4ADE80'
+        : '#15803D'
+      : colors.textSecondary;
+
+  // Split title into primary + accent second word (like "MICHEAL SMITH")
+  const words = name.trim().split(/\s+/);
+  const firstWord = words[0] || name;
+  const restWords = words.slice(1).join(' ');
+
+  // Diagonal & looping frame geometry proportional to actual cardWidth
+  const w = cardWidth;
+  const h = CARD_HEIGHT;
+  const topDiagX = Math.round(w * 0.70);
+  const botDiagX = Math.round(w * 0.48);
+  const slope = (topDiagX - botDiagX) / h;
+  const xAtY = (y: number) => Math.round(topDiagX - slope * y);
+
+  const yTop1 = 18;
+  const yTop2 = 34;
+  const yBot1 = h - 34;
+  const yBot2 = h - 18;
+  const xT1 = xAtY(yTop1);
+  const xT2 = xAtY(yTop2);
+  const xB1 = xAtY(yBot1);
+  const xB2 = xAtY(yBot2);
+
+  const loopOffset = 18;
+  const rightFrameX = w - 16;
+  const frameRadius = 18;
+  const gradId = `prodDiag-${name.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+  const rightPanelLeft = Math.round(w * 0.62);
+  const rightPanelWidth = rightFrameX - rightPanelLeft - 10;
 
   return (
     <Pressable
       cssInterop={false}
       accessibilityRole="button"
       accessibilityLabel={`Open ${name}`}
+      onLayout={handleLayout}
       onPress={handlePress}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.card, opacity: pressed ? 0.78 : 1 },
+        {
+          backgroundColor: colors.card,
+          borderColor:
+            accentBorder ||
+            (isDark ? 'rgba(255, 255, 255, 0.09)' : colors.cardBorder),
+          opacity: pressed ? 0.88 : 1,
+        },
       ]}
     >
-      <View style={styles.header}>
-        {logoImage ? (
-          <View style={[styles.logoSurface]}>
-            <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-          </View>
-        ) : (
-          <View
-            style={[styles.logoSurface]}
-          >
-            <Ionicons name="flash-outline" size={20} color={themeColor || colors.primary} />
-          </View>
-        )}
-        <View style={[styles.status, { backgroundColor: statusBackground }]}>
-          {!isEnabled && !isMaintenance ? (
-            <Ionicons name="lock-closed" size={11} color={statusColor} />
-          ) : (
-            <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-          )}
-          <Text style={[styles.statusText, { color: statusColor }]}>
-            {statusLabel}
+      {/* Diagonal Split Panel + Looping Ribbon Frame */}
+      <Svg
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      >
+        <Defs>
+          <SvgGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={gradStart} />
+            <Stop offset="0.55" stopColor={gradMid} />
+            <Stop offset="1" stopColor={gradEnd} />
+          </SvgGradient>
+        </Defs>
+
+        {/* Diagonal Brand Panel */}
+        <Path
+          d={`M ${topDiagX} 0 L ${w} 0 L ${w} ${h} L ${botDiagX} ${h} Z`}
+          fill={`url(#${gradId})`}
+        />
+        {/* Subtle Edge Shadow */}
+        <Path
+          d={`M ${topDiagX} 0 L ${topDiagX + 11} 0 L ${botDiagX + 12} ${h} L ${botDiagX} ${h} Z`}
+          fill="#000000"
+          opacity={0.14}
+        />
+
+        {/* Slanted Top & Bottom Accent Bars */}
+        <Path
+          d={`M ${topDiagX + 14} 11 L ${topDiagX + 52} 11 L ${topDiagX + 47} 19 L ${topDiagX + 9} 19 Z`}
+          fill={ribbonAccent}
+        />
+        <Path
+          d={`M ${botDiagX + 26} ${h - 19} L ${botDiagX + 64} ${h - 19} L ${botDiagX + 59} ${h - 11} L ${botDiagX + 21} ${h - 11} Z`}
+          fill={ribbonAccent}
+        />
+
+        {/* Left-Side Ribbon U-Loops */}
+        <Path
+          d={`M ${xT1} ${yTop1} L ${xT1 - loopOffset} ${yTop1} A 7 7 0 0 0 ${xT1 - loopOffset} ${yTop2} L ${xT2} ${yTop2}`}
+          stroke={ribbonAccent}
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Path
+          d={`M ${xB1} ${yBot1} L ${xB1 - loopOffset + 4} ${yBot1} A 7 7 0 0 0 ${xB1 - loopOffset + 4} ${yBot2} L ${xB2} ${yBot2}`}
+          stroke={ribbonAccent}
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* White Rounded C-Frame Inside Brand Panel */}
+        <Path
+          d={`M ${xT2 - 1} ${yTop2} L ${rightFrameX - frameRadius} ${yTop2} Q ${rightFrameX} ${yTop2} ${rightFrameX} ${yTop2 + frameRadius} L ${rightFrameX} ${yBot1 - frameRadius} Q ${rightFrameX} ${yBot1} ${rightFrameX - frameRadius} ${yBot1} L ${xB1 - 1} ${yBot1}`}
+          stroke={isDark ? 'rgba(255, 255, 255, 0.92)' : '#FFFFFF'}
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </Svg>
+
+      {/* Left Clean Details Section */}
+      <View style={[styles.leftSection, { width: Math.round(w * 0.48) }]}>
+        <View style={styles.titleGroup}>
+          <Text numberOfLines={1} style={styles.title}>
+            <Text style={{ color: colors.text }}>{firstWord}</Text>
+            {restWords ? (
+              <Text style={{ color: themeColor }}> {restWords}</Text>
+            ) : null}
           </Text>
+          <View style={[styles.accentBar, { backgroundColor: themeColor }]} />
+        </View>
+
+        <Text
+          numberOfLines={3}
+          style={[styles.description, { color: colors.textSecondary }]}
+        >
+          {description}
+        </Text>
+
+        <View
+          style={[
+            styles.statusRow,
+            {
+              borderTopColor: isDark
+                ? 'rgba(255, 255, 255, 0.08)'
+                : '#E9E6F2',
+            },
+          ]}
+        >
+          <View style={[styles.statusPill, { backgroundColor: statusBackground }]}>
+            {!isEnabled && !isMaintenance ? (
+              <Ionicons name="lock-closed" size={10} color={statusColor} />
+            ) : (
+              <View
+                style={[styles.statusDot, { backgroundColor: statusColor }]}
+              />
+            )}
+            <Text style={[styles.statusText, { color: statusColor }]}>
+              {statusLabel}
+            </Text>
+          </View>
         </View>
       </View>
 
-      <View style={styles.copy}>
-        {category ? (
-          <Text style={[styles.category, { color: colors.textSecondary }]} numberOfLines={1}>
-            {category}
-          </Text>
-        ) : null}
-        <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={[styles.description, { color: colors.textSecondary }]} numberOfLines={2}>
-          {description}
-        </Text>
-      </View>
-
-      <View style={styles.actionRow}>
-        <Text style={[styles.actionText, { color: colors.accent }]}>Open product</Text>
-        <View style={[styles.arrow, { backgroundColor: colors.accentSoft }]}>
-          <HugeiconsIcon icon={ArrowRight01Icon} size={14} color={colors.accent} strokeWidth={2} />
+      {/* Right Framed Action Stage */}
+      <View
+        style={[
+          styles.rightSection,
+          {
+            left: rightPanelLeft,
+            top: yTop2 + 8,
+            bottom: h - yBot1 + 8,
+            width: Math.max(82, rightPanelWidth),
+          },
+        ]}
+      >
+        <View style={styles.launchCircle}>
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            size={18}
+            color="#FFFFFF"
+            strokeWidth={2.4}
+          />
         </View>
       </View>
     </Pressable>
@@ -116,58 +279,59 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
+    height: CARD_HEIGHT,
     borderRadius: 20,
-    padding: 17,
+    borderWidth: 1,
     marginBottom: 14,
+    overflow: 'hidden',
+    position: 'relative',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  leftSection: {
+    flex: 1,
+    paddingLeft: 18,
+    paddingTop: 20,
+    paddingBottom: 18,
     justifyContent: 'space-between',
-    marginBottom: 14,
+    zIndex: 2,
   },
-  logoSurface: {
-    width: 50,
-    height: 50,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-  },
-  fallbackIcon: {
-    fontSize: 22,
-  },
-  copy: {
-    minHeight: 76,
-  },
-  category: {
-    marginBottom: 5,
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '600',
+  titleGroup: {
+    gap: 2,
   },
   title: {
-    marginBottom: 5,
-    fontSize: 17,
+    fontSize: 17.5,
     lineHeight: 22,
-    fontWeight: '600',
-    letterSpacing: -0.3,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    textTransform: 'uppercase',
+  },
+  accentBar: {
+    width: 26,
+    height: 2.5,
+    borderRadius: 2,
+    marginTop: 6,
   },
   description: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 12.5,
+    lineHeight: 18,
   },
-  status: {
-    minHeight: 28,
-    paddingHorizontal: 10,
-    borderRadius: 14,
+  statusRow: {
+    paddingTop: 7,
+    borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+  },
+  statusPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   statusDot: {
     width: 6,
@@ -175,24 +339,23 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 10.5,
+    fontWeight: '700',
   },
-  actionRow: {
-    marginTop: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  actionText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  arrow: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+  rightSection: {
+    position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 2,
+  },
+  launchCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
   },
 });
