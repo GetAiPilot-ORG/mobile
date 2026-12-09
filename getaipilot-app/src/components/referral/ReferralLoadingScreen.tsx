@@ -1,17 +1,27 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Crown, Gift, Sparkles, Wallet } from "lucide-react-native";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  LayoutChangeEvent,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 import { getColors, useTheme } from "../../theme";
 
 interface ReferralLoadingScreenProps {
+  minDurationMs?: number;
   isDark?: boolean;
 }
 
+const PNG_RATIO = 864 / 752;
+
 /**
- * Simplified, brand-forward referral loading screen designed to highlight the
- * ₹100 cash & 5% welcome discount referral offer cleanly without heavy clipart.
+ * Themed referral loading screen featuring the transparent 3D stylized
+ * violet & pearl-white toy figures lifting each other onto the platform.
  */
 export function ReferralLoadingScreen({
   isDark: isDarkProp,
@@ -26,15 +36,31 @@ export function ReferralLoadingScreen({
 
   const isDark = isDarkProp !== undefined ? isDarkProp : contextIsDark;
   const colors = getColors(isDark);
-  const emerald = isDark ? "#34D399" : "#059669";
+  const [stageSize, setStageSize] = useState({ width: 390, height: 420 });
+
+  const handleStageLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width > 100 && height > 100) {
+      setStageSize({ width, height });
+    }
+  };
+
+  // Scale 864x752 PNG to fit stage while staying flush with the right edge
+  const maxHeightWidth = stageSize.height * 0.92 * PNG_RATIO;
+  const artWidth = Math.min(stageSize.width, maxHeightWidth);
+  const artHeight = artWidth / PNG_RATIO;
+
+  const titleViolet = isDark ? "#A78BFA" : "#6D28D9";
+  const arrowStroke = isDark ? "#E4E4E7" : "#4A4658";
+  const rewardHighlight = isDark ? "#34D399" : "#059669";
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
         colors={
           isDark
-            ? ["#161028", "#0E1A18", colors.background]
-            : ["#F2ECFF", "#ECFDF5", colors.background]
+            ? ["#1B1430", colors.background, "#100E18"]
+            : ["#EDE7FA", colors.background, "#F5F3FB"]
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -42,123 +68,133 @@ export function ReferralLoadingScreen({
         pointerEvents="none"
       />
 
-      {/* Top Brand Header */}
-      <SafeAreaView edges={["top"]} style={styles.topHeader}>
-        <View style={styles.brandRow}>
-          <Image
-            source={require("../../../assets/images/logo_dot.webp")}
-            style={styles.logoIcon}
-            contentFit="contain"
-          />
-          <Text style={[styles.brandName, { color: colors.text }]}>
-            GetAiPilot
-          </Text>
-        </View>
-        <View
-          style={[
-            styles.partnerPill,
-            {
-              backgroundColor: isDark
-                ? "rgba(16, 185, 129, 0.14)"
-                : "rgba(5, 150, 105, 0.10)",
-              borderColor: isDark
-                ? "rgba(52, 211, 153, 0.28)"
-                : "rgba(5, 150, 105, 0.22)",
-            },
-          ]}
-        >
-          <Text style={[styles.partnerPillText, { color: emerald }]}>
-            PARTNER REWARDS
+      {/* Subtle Ambient Brand Rim Streaks */}
+      <Svg
+        width="100%"
+        height="110"
+        viewBox="0 0 390 110"
+        style={styles.topStreakSvg}
+        pointerEvents="none"
+      >
+        <Path
+          d="M -10 18 Q 115 36 198 -8"
+          stroke={isDark ? "#8B5CF6" : "#7C3AED"}
+          strokeWidth="3"
+          strokeOpacity={isDark ? 0.55 : 0.25}
+          fill="none"
+        />
+        <Path
+          d="M 295 85 Q 345 45 405 -10"
+          stroke={isDark ? "#6D28D9" : "#8B5CF6"}
+          strokeWidth="5"
+          strokeOpacity={isDark ? 0.30 : 0.14}
+          fill="none"
+        />
+      </Svg>
+
+      {/* Top Headline Stack */}
+      <SafeAreaView edges={["top"]} style={styles.header}>
+        <View style={styles.headlineStack}>
+          <LinearGradient
+            colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7C3AED", "#5B21B6"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.pillBadge}
+          >
+            <Text style={styles.pillText}>GetAiPilot Lifts Your</Text>
+          </LinearGradient>
+
+          <Text style={[styles.displayTitle, { color: titleViolet }]}>
+            Rewards Up
           </Text>
         </View>
       </SafeAreaView>
 
-      {/* Center Referral Offer Showcase */}
-      <View style={styles.centerStage}>
-        <LinearGradient
-          colors={
-            isDark
-              ? ["#065F46", "#064E3B", "#022C22"]
-              : ["#059669", "#047857", "#065F46"]
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.rewardCard}
+      {/* Center Transparent 3D PNG Stage */}
+      <View style={styles.stage} onLayout={handleStageLayout}>
+        <View
+          style={[
+            styles.artFrame,
+            {
+              width: artWidth,
+              height: artHeight,
+            },
+          ]}
         >
-          {/* Card Top Row */}
-          <View style={styles.cardTopRow}>
-            <View style={styles.cardTag}>
-              <Crown size={13} color="#FDE68A" />
-              <Text style={styles.cardTagText}>REFERRAL BONUS</Text>
-            </View>
-            <View style={styles.friendOffBadge}>
-              <Text style={styles.friendOffText}>FRIEND GETS 5% OFF</Text>
+          <Image
+            source={require("../../../assets/images/referral-lift-hero.png")}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+          />
+
+          {/* Pointer 1: Upper-Right Callout (Violet Toy Figure -> You) */}
+          <View
+            style={[
+              styles.pointerTopRight,
+              {
+                top: artHeight * 0.08,
+                left: artWidth * 0.56,
+              },
+            ]}
+            pointerEvents="none"
+          >
+            <Svg width="26" height="26" viewBox="0 0 28 28">
+              <Path
+                d="M 3 25 L 24 4 M 16 4 L 24 4 L 24 12"
+                stroke={arrowStroke}
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </Svg>
+            <View style={styles.calloutTextRight}>
+              <Text style={[styles.calloutTitle, { color: colors.text }]}>
+                You
+              </Text>
+              <Text style={[styles.calloutAccent, { color: rewardHighlight }]}>
+                Earn ₹100 Cash
+              </Text>
             </View>
           </View>
 
-          {/* Hero Reward Amount */}
-          <View style={styles.amountBlock}>
-            <View style={styles.amountRow}>
-              <Text style={styles.currencySymbol}>₹</Text>
-              <Text style={styles.amountValue}>100</Text>
-              <View style={styles.cashTag}>
-                <Text style={styles.cashTagText}>CASH</Text>
-              </View>
+          {/* Pointer 2: Lower-Left Callout (Pearl Toy Figure -> Friend) */}
+          <View
+            style={[
+              styles.pointerBottomLeft,
+              {
+                top: artHeight * 0.21,
+                left: artWidth * 0.04,
+              },
+            ]}
+            pointerEvents="none"
+          >
+            <View style={styles.calloutTextLeft}>
+              <Text style={[styles.calloutTitle, { color: colors.text }]}>
+                Your Friend
+              </Text>
+              <Text style={[styles.calloutSub, { color: colors.textSecondary }]}>
+                Gets 5% OFF
+              </Text>
             </View>
-            <Text style={styles.amountCaption}>
-              Earned on every friend who subscribes
-            </Text>
+            <Svg width="26" height="26" viewBox="0 0 28 28">
+              <Path
+                d="M 25 25 L 4 4 M 12 4 L 4 4 L 4 12"
+                stroke={arrowStroke}
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </Svg>
           </View>
-
-          {/* Card Footer */}
-          <View style={styles.cardFooter}>
-            <Text style={styles.cardFooterText}>Instant UPI Payout</Text>
-            <Text style={styles.cardFooterDot}>•</Text>
-            <Text style={styles.cardFooterText}>Unlimited Invites</Text>
-          </View>
-        </LinearGradient>
-
-        {/* 3 Compact Value Highlights */}
-        <View style={styles.highlightsRow}>
-          {[
-            { icon: Gift, label: "₹100 / invite", color: emerald },
-            { icon: Sparkles, label: "5% off for friends", color: isDark ? "#C4B5FD" : "#6D28D9" },
-            { icon: Wallet, label: "Fast UPI payout", color: isDark ? "#FCD34D" : "#B45309" },
-          ].map((item) => {
-            const IconComp = item.icon;
-            return (
-              <View
-                key={item.label}
-                style={[
-                  styles.highlightTile,
-                  {
-                    backgroundColor: colors.card,
-                    borderColor: colors.cardBorder,
-                  },
-                ]}
-              >
-                <IconComp size={15} color={item.color} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.highlightLabel, { color: colors.text }]}
-                >
-                  {item.label}
-                </Text>
-              </View>
-            );
-          })}
         </View>
       </View>
 
-      {/* Bottom Headline & Loader */}
+      {/* Bottom Calm Loading Status */}
       <SafeAreaView edges={["bottom"]} style={styles.bottomSection}>
-        <Text style={[styles.headline, { color: colors.text }]}>
-          Share GetAiPilot.{"\n"}
-          <Text style={{ color: emerald }}>Earn every time.</Text>
-        </Text>
-
         <View style={styles.loadingRow}>
-          <ActivityIndicator size="small" color={emerald} />
+          <ActivityIndicator size="small" color={colors.accent} />
           <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
             Preparing your referral link…
           </Text>
@@ -172,176 +208,97 @@ const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
     justifyContent: "space-between",
-    paddingHorizontal: 20,
     zIndex: 9999,
   },
-  topHeader: {
+  topStreakSvg: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+  header: {
     alignItems: "center",
-    paddingTop: 14,
-    gap: 10,
+    paddingTop: 28,
+    zIndex: 20,
   },
-  brandRow: {
-    flexDirection: "row",
+  headlineStack: {
     alignItems: "center",
-    gap: 8,
   },
-  logoIcon: {
-    width: 26,
-    height: 26,
-  },
-  brandName: {
-    fontSize: 20,
-    fontWeight: "800",
-    letterSpacing: -0.4,
-  },
-  partnerPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  pillBadge: {
+    paddingHorizontal: 16,
+    paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.28)",
+    marginBottom: -9,
+    zIndex: 2,
+    shadowColor: "#7C3AED",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  partnerPillText: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  centerStage: {
-    width: "100%",
-    alignItems: "center",
-    gap: 14,
-  },
-  rewardCard: {
-    width: "100%",
-    maxWidth: 340,
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "rgba(253, 230, 138, 0.38)",
-    shadowColor: "#047857",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    elevation: 6,
-  },
-  cardTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  cardTag: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  cardTagText: {
-    fontSize: 10.5,
-    fontWeight: "800",
-    color: "#FDE68A",
-    letterSpacing: 0.8,
-  },
-  friendOffBadge: {
-    backgroundColor: "rgba(255, 255, 255, 0.16)",
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 999,
-  },
-  friendOffText: {
-    fontSize: 9.5,
-    fontWeight: "700",
+  pillText: {
     color: "#FFFFFF",
-    letterSpacing: 0.3,
+    fontSize: 13.5,
+    fontWeight: "700",
+    letterSpacing: -0.2,
   },
-  amountBlock: {
-    marginVertical: 20,
+  displayTitle: {
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: "900",
+    letterSpacing: -1.4,
+  },
+  stage: {
+    flex: 1,
+    alignItems: "flex-end",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  artFrame: {
+    position: "relative",
+  },
+  pointerTopRight: {
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: 4,
   },
-  amountRow: {
+  calloutTextRight: {
+    marginTop: -6,
+  },
+  pointerBottomLeft: {
+    position: "absolute",
     flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 4,
+  },
+  calloutTextLeft: {
+    marginTop: -6,
     alignItems: "flex-end",
   },
-  currencySymbol: {
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: "800",
-    color: "#A7F3D0",
-    marginRight: 2,
-    marginBottom: 4,
+  calloutTitle: {
+    fontSize: 13.5,
+    lineHeight: 17,
+    fontWeight: "700",
+    letterSpacing: -0.2,
   },
-  amountValue: {
-    fontSize: 48,
-    lineHeight: 52,
-    fontWeight: "900",
-    color: "#FFFFFF",
-    letterSpacing: -1.5,
-  },
-  cashTag: {
-    marginLeft: 8,
-    marginBottom: 8,
-    backgroundColor: "rgba(253, 230, 138, 0.20)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  cashTagText: {
-    fontSize: 10.5,
-    fontWeight: "800",
-    color: "#FDE68A",
-    letterSpacing: 0.8,
-  },
-  amountCaption: {
-    fontSize: 13,
-    fontWeight: "500",
-    color: "#D1FAE5",
-  },
-  cardFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255, 255, 255, 0.22)",
-    gap: 8,
-  },
-  cardFooterText: {
-    fontSize: 11.5,
-    fontWeight: "600",
-    color: "#ECFDF5",
-  },
-  cardFooterDot: {
+  calloutAccent: {
     fontSize: 12,
-    color: "#A7F3D0",
+    lineHeight: 16,
+    fontWeight: "700",
   },
-  highlightsRow: {
-    flexDirection: "row",
-    width: "100%",
-    maxWidth: 340,
-    gap: 8,
-  },
-  highlightTile: {
-    flex: 1,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    alignItems: "center",
-    gap: 5,
-  },
-  highlightLabel: {
-    fontSize: 10.5,
+  calloutSub: {
+    fontSize: 11.5,
+    lineHeight: 15,
     fontWeight: "600",
-    textAlign: "center",
   },
   bottomSection: {
     alignItems: "center",
     paddingBottom: 26,
-    gap: 14,
-  },
-  headline: {
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: "800",
-    textAlign: "center",
-    letterSpacing: -0.5,
+    zIndex: 20,
   },
   loadingRow: {
     flexDirection: "row",
