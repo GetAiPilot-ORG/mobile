@@ -6,7 +6,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as Linking from "expo-linking";
 import { useEffect, useState } from "react";
-import { LogBox, Platform, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  LogBox,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { NavigationBar } from "expo-navigation-bar";
 import "react-native-gesture-handler";
@@ -224,28 +232,58 @@ function AuthRouteGuard() {
 }
 
 function SplashOverlay() {
+  const { isDark } = useTheme();
   const authStatus = useAuthStore((s) => s.authStatus);
   const { networkChecked } = useNetwork();
+  const { height: windowHeight } = useWindowDimensions();
   const [splashFinished, setSplashFinished] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [exitTranslateY] = useState(() => new Animated.Value(0));
 
-  // Keep splash visible during animation and session/network checks
-  if (
-    splashFinished &&
-    networkChecked &&
-    authStatus !== "hydrating"
-  ) {
+  const readyToHide =
+    splashFinished && networkChecked && authStatus !== "hydrating";
+
+  useEffect(() => {
+    if (!readyToHide || dismissed) return;
+    const targetOffset = -Math.max(windowHeight, 900);
+    const exitAnim = Animated.timing(exitTranslateY, {
+      toValue: targetOffset,
+      duration: 420,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: true,
+    });
+    exitAnim.start(({ finished }) => {
+      if (finished) setDismissed(true);
+    });
+    return () => exitAnim.stop();
+  }, [dismissed, exitTranslateY, readyToHide, windowHeight]);
+
+  if (dismissed) {
     return null;
   }
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.splashContainer]}>
+    <Animated.View
+      pointerEvents={readyToHide ? "none" : "auto"}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.splashContainer,
+        {
+          transform: [{ translateY: exitTranslateY }],
+        },
+      ]}
+    >
+      <StatusBar hidden={!readyToHide} style={isDark ? "light" : "dark"} />
+      {Platform.OS === "android" && (
+        <NavigationBar hidden={!readyToHide} style={isDark ? "light" : "dark"} />
+      )}
       <AnimatedSplashScreen
-        minDurationMs={2200}
+        minDurationMs={1600}
         onAnimationComplete={() => {
           setSplashFinished(true);
         }}
       />
-    </View>
+    </Animated.View>
   );
 }
 
