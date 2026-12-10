@@ -244,7 +244,7 @@ export default function AccountScreen() {
               mobile_number: authPhone,
             };
           }
-        } catch {}
+        } catch { }
       }
 
       return resolvedProfile;
@@ -281,7 +281,7 @@ export default function AccountScreen() {
       try {
         const invs = await apiClient.get<any[]>('/mobile/v1/user/invoices');
         if (Array.isArray(invs)) return invs;
-      } catch (e) {}
+      } catch (e) { }
       const { data } = await supabase
         .from('app_subscription_payments')
         .select('*')
@@ -301,7 +301,7 @@ export default function AccountScreen() {
       try {
         const bp = await apiClient.get<any>('/mobile/v1/user/billing-profile');
         if (bp) return bp;
-      } catch (e) {}
+      } catch (e) { }
       const { data } = await supabase
         .from('app_billing_profiles')
         .select('*')
@@ -419,7 +419,7 @@ export default function AccountScreen() {
         if (cached) {
           setAvatarUrl((prev) => prev || cached);
         }
-      } catch {}
+      } catch { }
     }
     loadCachedAvatar();
   }, [user?.id]);
@@ -473,7 +473,7 @@ export default function AccountScreen() {
     if (Platform.OS !== 'web') {
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      } catch { }
     }
     if (val) {
       const token = await requestPermissions();
@@ -997,83 +997,83 @@ export default function AccountScreen() {
               }}
             >
               {/* TAB 2: SECURITY */}
-          {activeTab === 'security' && (
-            <SecurityTab
-              biometricSettings={biometricSettings}
-              isUpdatingBiometrics={isUpdatingBiometrics}
-              onToggleBiometric={handleToggleBiometric}
-              onChangeTimeout={handleChangeTimeout}
-              deviceSessions={deviceSessionsResponse?.devices || []}
-              activeDeviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
-              isLoadingDevices={isLoadingDeviceSessions}
-              isRefreshingDevices={isRefreshingDeviceSessions}
-              onRefreshDevices={refetchDeviceSessions}
-              onSignOutOtherDevice={handleSignOutOtherDevice}
-              signingOutDeviceId={signingOutDeviceId}
-              onPasswordReset={handlePasswordReset}
-              isDark={isDark}
-            />
-          )}
+              {activeTab === 'security' && (
+                <SecurityTab
+                  biometricSettings={biometricSettings}
+                  isUpdatingBiometrics={isUpdatingBiometrics}
+                  onToggleBiometric={handleToggleBiometric}
+                  onChangeTimeout={handleChangeTimeout}
+                  deviceSessions={deviceSessionsResponse?.devices || []}
+                  activeDeviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
+                  isLoadingDevices={isLoadingDeviceSessions}
+                  isRefreshingDevices={isRefreshingDeviceSessions}
+                  onRefreshDevices={refetchDeviceSessions}
+                  onSignOutOtherDevice={handleSignOutOtherDevice}
+                  signingOutDeviceId={signingOutDeviceId}
+                  onPasswordReset={handlePasswordReset}
+                  isDark={isDark}
+                />
+              )}
 
-          {/* TAB 3: BILLING */}
-          {activeTab === 'billing' && (
-            <BillingTab
-              subData={subData}
-              planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
-              isActive={isActive}
-              profileSubscription={profile?.subscription || undefined}
-              daysLeft={daysRemaining}
-              invoicesData={invoicesData || []}
-              onSelectInvoice={setSelectedInvoice}
-              billingName={billingName}
-              setBillingName={setBillingName}
-              billingEmail={billingEmail}
-              setBillingEmail={setBillingEmail}
-              taxId={taxId}
-              setTaxId={setTaxId}
-              billingAddress1={billingAddress1}
-              setBillingAddress1={setBillingAddress1}
-              billingCity={billingCity}
-              setBillingCity={setBillingCity}
-              billingPostal={billingPostal}
-              setBillingPostal={setBillingPostal}
-              isSavingBilling={isSavingBilling}
-              onSaveBilling={handleSaveBilling}
-              isDark={isDark}
-            />
-          )}
+              {/* TAB 3: BILLING */}
+              {activeTab === 'billing' && (
+                <BillingTab
+                  subData={subData}
+                  planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                  isActive={isActive}
+                  profileSubscription={profile?.subscription || undefined}
+                  daysLeft={daysRemaining}
+                  invoicesData={invoicesData || []}
+                  onSelectInvoice={setSelectedInvoice}
+                  billingName={billingName}
+                  setBillingName={setBillingName}
+                  billingEmail={billingEmail}
+                  setBillingEmail={setBillingEmail}
+                  taxId={taxId}
+                  setTaxId={setTaxId}
+                  billingAddress1={billingAddress1}
+                  setBillingAddress1={setBillingAddress1}
+                  billingCity={billingCity}
+                  setBillingCity={setBillingCity}
+                  billingPostal={billingPostal}
+                  setBillingPostal={setBillingPostal}
+                  isSavingBilling={isSavingBilling}
+                  onSaveBilling={handleSaveBilling}
+                  isDark={isDark}
+                />
+              )}
 
-          {/* TAB 4: PREFERENCES */}
-          {activeTab === 'preferences' && (
-            <SettingsTab
-              soundEnabled={soundEnabled}
-              onToggleSound={(val) => {
-                setSoundEnabled(val);
-                soundService.setSoundEnabled(val);
-                if (val) soundService.play('pop');
-              }}
-              hapticsEnabled={hapticsEnabled}
-              onToggleHaptics={(val) => {
-                setHapticsEnabled(val);
-                soundService.setHapticsEnabled(val);
-                if (val && Platform.OS !== 'web') {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                }
-              }}
-              themeMode={themeMode}
-              onSelectTheme={async (mode) => {
-                await setThemeMode(mode);
-              }}
-              pushEnabled={pushEnabled}
-              onTogglePush={handleTogglePush}
-              emailAlerts={emailAlerts}
-              onToggleEmailAlerts={(val) => handleTogglePref('@pref_email', val, setEmailAlerts)}
-              biometricEnabled={biometricSettings.enabled}
-              onToggleBiometric={handleToggleBiometric}
-              biometricLabel={biometricSettings.biometricLabel}
-              isDark={isDark}
-            />
-          )}
+              {/* TAB 4: PREFERENCES */}
+              {activeTab === 'preferences' && (
+                <SettingsTab
+                  soundEnabled={soundEnabled}
+                  onToggleSound={(val) => {
+                    setSoundEnabled(val);
+                    soundService.setSoundEnabled(val);
+                    if (val) soundService.play('pop');
+                  }}
+                  hapticsEnabled={hapticsEnabled}
+                  onToggleHaptics={(val) => {
+                    setHapticsEnabled(val);
+                    soundService.setHapticsEnabled(val);
+                    if (val && Platform.OS !== 'web') {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    }
+                  }}
+                  themeMode={themeMode}
+                  onSelectTheme={async (mode) => {
+                    await setThemeMode(mode);
+                  }}
+                  pushEnabled={pushEnabled}
+                  onTogglePush={handleTogglePush}
+                  emailAlerts={emailAlerts}
+                  onToggleEmailAlerts={(val) => handleTogglePref('@pref_email', val, setEmailAlerts)}
+                  biometricEnabled={biometricSettings.enabled}
+                  onToggleBiometric={handleToggleBiometric}
+                  biometricLabel={biometricSettings.biometricLabel}
+                  isDark={isDark}
+                />
+              )}
             </Animated.View>
           )}
 

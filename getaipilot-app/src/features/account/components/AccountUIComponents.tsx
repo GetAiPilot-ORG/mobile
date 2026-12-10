@@ -17,18 +17,18 @@ import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTok
 export const safeHaptic = {
   impact: (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     try {
-      Haptics.impactAsync(style).catch(() => {});
-    } catch {}
+      Haptics.impactAsync(style).catch(() => { });
+    } catch { }
   },
   selection: () => {
     try {
-      Haptics.selectionAsync().catch(() => {});
-    } catch {}
+      Haptics.selectionAsync().catch(() => { });
+    } catch { }
   },
   notification: (type: Haptics.NotificationFeedbackType = Haptics.NotificationFeedbackType.Success) => {
     try {
-      Haptics.notificationAsync(type).catch(() => {});
-    } catch {}
+      Haptics.notificationAsync(type).catch(() => { });
+    } catch { }
   },
 };
 

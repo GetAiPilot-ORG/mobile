@@ -70,16 +70,16 @@ export const BillingTab: React.FC<BillingTabProps> = ({
 
   const displayPlanName = isActive
     ? (planLabel && planLabel.toLowerCase() !== 'free'
-        ? planLabel
-        : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
-            ? subData.plan_label
-            : 'Active Plan'))
+      ? planLabel
+      : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
+        ? subData.plan_label
+        : 'Active Plan'))
     : 'No subscription active';
 
   const priceFormatted = isActive
     ? (subData?.plan_price_paise
-        ? `₹${(subData.plan_price_paise / 100).toFixed(0)} / ${subData.billing_interval || 'month'}`
-        : 'Active Subscription')
+      ? `₹${(subData.plan_price_paise / 100).toFixed(0)} / ${subData.billing_interval || 'month'}`
+      : 'Active Subscription')
     : 'Free Access Limits Active';
 
   const totalDurationDays = subData?.plan_duration_days || 180;
