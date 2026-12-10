@@ -58,34 +58,34 @@ const StyledQR: React.FC<{
   showCenterLogo = true,
   logoScale = 0.19,
 }) => {
-  const logoSize = Math.max(14, Math.round(size * logoScale));
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <QRCode
-        value={value || 'https://getaipilot.in'}
-        size={size}
-        color={fgColor}
-        backgroundColor={bgColor}
-        ecl="H"
-      />
-      {showCenterLogo && (
-        <View
-          style={{
-            position: 'absolute',
-            width: logoSize + 6,
-            height: logoSize + 6,
-            borderRadius: 5,
-            backgroundColor: bgColor === 'transparent' ? '#FFFFFF' : bgColor,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <GetAiPilotVectorLogo size={logoSize} color={fgColor} />
-        </View>
-      )}
-    </View>
-  );
-};
+    const logoSize = Math.max(14, Math.round(size * logoScale));
+    return (
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <QRCode
+          value={value || 'https://getaipilot.in'}
+          size={size}
+          color={fgColor}
+          backgroundColor={bgColor}
+          ecl="H"
+        />
+        {showCenterLogo && (
+          <View
+            style={{
+              position: 'absolute',
+              width: logoSize + 6,
+              height: logoSize + 6,
+              borderRadius: 5,
+              backgroundColor: bgColor === 'transparent' ? '#FFFFFF' : bgColor,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <GetAiPilotVectorLogo size={logoSize} color={fgColor} />
+          </View>
+        )}
+      </View>
+    );
+  };
 
 export const NativeCanvasTemplate: React.FC<NativeCanvasTemplateProps> = ({
   canvasId,

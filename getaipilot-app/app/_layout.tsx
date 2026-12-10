@@ -1,7 +1,6 @@
 // CRITICAL: Must be first import — registers background/kill-mode notification task
 // with expo-task-manager and setNotificationHandler before any React component mounts.
 import "../src/services/backgroundNotificationHandler";
-import "../src/services/enableGlobalButtonSounds";
 import "../src/global.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
@@ -28,7 +27,6 @@ import { supabase } from "@/lib/supabase";
 import { captureReferralParam, handlePendingReferral } from "../src/services/referralService";
 import { ThemedDialogProvider } from "../src/contexts/ThemedDialogContext";
 import { Chatbot } from "../src/components/chatbot";
-import { HeadlessAudioBridge } from "../src/services/HeadlessAudioBridge";
 
 // Suppress all warning popups and known deprecation noise
 LogBox.ignoreAllLogs(true);
@@ -380,7 +378,6 @@ export default function RootLayout() {
                           <Chatbot />
                           <OfflineNotice />
                           <SplashOverlay />
-                          <HeadlessAudioBridge />
                         </ThemedDialogProvider>
                       </RazorpayProvider>
                     </NotificationProvider>

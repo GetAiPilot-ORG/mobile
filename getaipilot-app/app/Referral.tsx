@@ -42,6 +42,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { supabase } from "@/lib/supabase";
 import { getColors } from "@/theme/colors";
@@ -143,7 +144,7 @@ export default function ReferralScreen() {
 
   const loadReferralData = async (isInitial = false) => {
     const startTime = Date.now();
-    const MINIMUM_LOADING_MS = 3200; // 3 to 5 second duration as recommended
+    const MINIMUM_LOADING_MS = 1200;
 
     if (isInitial) setLoading(true);
 
@@ -581,7 +582,7 @@ export default function ReferralScreen() {
   };
 
   if (loading) {
-    return <ReferralLoadingScreen minDurationMs={3200} />;
+    return <ReferralLoadingScreen isDark={isDark} />;
   }
 
   if (error) {
@@ -632,13 +633,18 @@ export default function ReferralScreen() {
               <View style={{ flex: 1, marginLeft: 14 }}>
                 <Text style={[styles.title, { color: colors.text }]}>Refer & Earn</Text>
                 <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                  Earn flat ₹100 cash for every friend you refer
+                  Earn ₹100 cash per referral
                 </Text>
               </View>
 
-              <View style={[styles.headerIcon, { backgroundColor: colors.primaryMuted }]}>
-                <Gift size={22} color={colors.primary} />
-              </View>
+              <Pressable
+                onPress={() => setShowMilestonesModal(true)}
+                hitSlop={8}
+                accessibilityLabel="View reward tiers"
+                style={[styles.headerIcon, { backgroundColor: colors.primaryMuted }]}
+              >
+                <Award size={20} color={colors.primary} />
+              </Pressable>
             </View>
 
             {/* Locked Notice if user has not purchased GAP Pro plan */}
@@ -743,7 +749,7 @@ export default function ReferralScreen() {
             )}
 
             {/* Consolidated Minimal Referral Hero Card */}
-            <View style={{ marginBottom: 16 }}>
+            <View style={{ marginBottom: 14 }}>
               <AnimatedReferralCard
                 isDark={isDark}
                 referralCode={referralCode}
@@ -757,100 +763,54 @@ export default function ReferralScreen() {
                 }
                 badgeText={
                   eligibility && !eligibility.canRefer
-                    ? "🔒 GAP Pro Plan Required to Share"
+                    ? "GAP Pro Plan Required"
                     : "Give 5% OFF • Earn ₹100 Cash"
                 }
                 subtitle={
                   eligibility && !eligibility.canRefer
-                    ? "You must have an active GAP Pro plan to activate your referral link. Friends you invite get 5% OFF GAP Pro!"
-                    : "Friends you refer get 5% Welcome Discount on all GAP Pro plans. You earn flat ₹100 cash on every subscription!"
+                    ? "Activate a GAP Pro plan to unlock your personal referral link and earn ₹100 per friend."
+                    : "Friends get 5% off GAP Pro plans. You earn flat ₹100 cash on every subscription."
                 }
                 buttonText={
                   eligibility && !eligibility.canRefer
-                    ? "Get GAP Pro to Unlock"
-                    : "Share Referral Link"
+                    ? "Get GAP Pro"
+                    : "Share Link"
                 }
               />
             </View>
 
-            {/* Statistics */}
-            <View style={styles.statsRow}>
-              <StatCard
-                icon={Clock3}
-                label="Pending"
-                value={String(pendingCount)}
-                colors={colors}
-              />
-              <StatCard
-                icon={CheckCircle2}
-                label="Completed"
-                value={String(completedCount)}
-                colors={colors}
-              />
-              <StatCard
-                icon={Wallet}
-                label="Total Rewards"
-                value={`₹${totalRewards.toFixed(0)}`}
-                colors={colors}
-              />
-            </View>
-
-            {/* 5% Welcome Discount Feature Pill */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.12)" : "#F5F3FF",
-                borderWidth: 1,
-                borderColor: isDark ? "rgba(139, 92, 246, 0.3)" : "#DDD6FE",
-                borderRadius: 14,
-                paddingVertical: 10,
-                paddingHorizontal: 14,
-                marginBottom: 16,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 16,
-                    backgroundColor: "#8B5CF6",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Percent size={16} color="#FFFFFF" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 13, fontWeight: "700", color: isDark ? "#C084FC" : "#6D28D9" }}>
-                    5% Welcome Discount Active
-                  </Text>
-                  <Text style={{ fontSize: 11, color: isDark ? "#E9D5FF" : "#7C3AED" }}>
-                    Every friend you invite gets 5% OFF all GAP Pro plans
-                  </Text>
-                </View>
-              </View>
-              <View
-                style={{
-                  backgroundColor: "#8B5CF6",
-                  paddingHorizontal: 8,
-                  paddingVertical: 3,
-                  borderRadius: 8,
-                }}
-              >
-                <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>5% OFF</Text>
-              </View>
-            </View>
-
-            {/* Available Cash & Withdraw Banner */}
+            {/* Available Cash Wallet Card */}
             <View
               style={[
                 styles.balanceCard,
-                { backgroundColor: colors.surface, borderColor: colors.border },
+                {
+                  backgroundColor: colors.surface,
+                  borderColor:
+                    availableBalance >= 100
+                      ? isDark
+                        ? "rgba(16, 185, 129, 0.35)"
+                        : "rgba(16, 185, 129, 0.28)"
+                      : colors.border,
+                },
               ]}
             >
+              <LinearGradient
+                colors={
+                  availableBalance >= 100
+                    ? [
+                        isDark ? "rgba(16, 185, 129, 0.14)" : "rgba(16, 185, 129, 0.09)",
+                        "transparent",
+                      ]
+                    : [
+                        isDark ? "rgba(139, 92, 246, 0.08)" : "rgba(124, 58, 237, 0.04)",
+                        "transparent",
+                      ]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0.85, y: 0.85 }}
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              />
               <View style={styles.balanceInfo}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
                   <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>
@@ -913,7 +873,7 @@ export default function ReferralScreen() {
                   {
                     backgroundColor:
                       availableBalance >= 100
-                        ? colors.primary
+                        ? "#10B981"
                         : hasPendingWithdrawal
                           ? (isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7")
                           : (isDark ? "rgba(255,255,255,0.08)" : "#E5E7EB"),
@@ -927,7 +887,7 @@ export default function ReferralScreen() {
                 ) : (
                   <Wallet
                     size={16}
-                    color={availableBalance >= 100 ? colors.primaryForeground : colors.textSecondary}
+                    color={availableBalance >= 100 ? "#FFFFFF" : colors.textSecondary}
                   />
                 )}
                 <Text
@@ -936,7 +896,7 @@ export default function ReferralScreen() {
                     {
                       color:
                         availableBalance >= 100
-                          ? colors.primaryForeground
+                          ? "#FFFFFF"
                           : hasPendingWithdrawal
                             ? (isDark ? "#FCD34D" : "#B45309")
                             : colors.textSecondary,
@@ -946,6 +906,34 @@ export default function ReferralScreen() {
                   {hasPendingWithdrawal && availableBalance < 100 ? "In Review" : "Withdraw"}
                 </Text>
               </Pressable>
+            </View>
+
+            {/* Statistics */}
+            <View style={styles.statsRow}>
+              <StatCard
+                icon={Clock3}
+                label="Pending"
+                value={String(pendingCount)}
+                accentColor="#F59E0B"
+                accentBg={isDark ? "rgba(245, 158, 11, 0.16)" : "#FEF3C7"}
+                colors={colors}
+              />
+              <StatCard
+                icon={CheckCircle2}
+                label="Completed"
+                value={String(completedCount)}
+                accentColor="#10B981"
+                accentBg={isDark ? "rgba(16, 185, 129, 0.16)" : "#ECFDF5"}
+                colors={colors}
+              />
+              <StatCard
+                icon={Wallet}
+                label="Total Rewards"
+                value={`₹${totalRewards.toFixed(0)}`}
+                accentColor={colors.primary}
+                accentBg={colors.primaryMuted}
+                colors={colors}
+              />
             </View>
 
             {/* Pending Payout Banner if withdrawal request is in progress */}
@@ -1240,7 +1228,7 @@ export default function ReferralScreen() {
               <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                 {availableBalance >= 100
                   ? `You have ₹${availableBalance.toFixed(0)} available cash balance. Tap 'Withdraw' to request a payout directly to your UPI ID.`
-                  : "Once you refer friends and earn ₹100 or more, you can withdraw your cash rewards directly directly to your UPI ID."}
+                  : "Once you refer friends and earn ₹100 or more, you can withdraw your cash rewards directly to your UPI ID."}
               </Text>
               {availableBalance >= 100 && (
                 <Pressable
@@ -2031,11 +2019,15 @@ function StatCard({
   icon: Icon,
   label,
   value,
+  accentColor,
+  accentBg,
   colors,
 }: {
   icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   label: string;
   value: string;
+  accentColor: string;
+  accentBg: string;
   colors: ReturnType<typeof getColors>;
 }) {
   return (
@@ -2045,8 +2037,8 @@ function StatCard({
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
-      <View style={[styles.statIcon, { backgroundColor: colors.primaryMuted }]}>
-        <Icon size={17} color={colors.primary} />
+      <View style={[styles.statIcon, { backgroundColor: accentBg }]}>
+        <Icon size={17} color={accentColor} />
       </View>
       <Text style={[styles.statValue, { color: colors.text }]} numberOfLines={1}>
         {value}
@@ -2133,8 +2125,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   milestoneCard: {
-    borderWidth: 0,
-    borderRadius: 24,
+    borderWidth: 1,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 14,
   },
@@ -2202,9 +2194,9 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    minHeight: 100,
-    borderRadius: 20,
-    borderWidth: 0,
+    minHeight: 96,
+    borderRadius: 18,
+    borderWidth: 1,
     padding: 12,
   },
   statIcon: {
@@ -2232,6 +2224,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
+    overflow: "hidden",
+    position: "relative",
   },
   balanceInfo: {
     flex: 1,
