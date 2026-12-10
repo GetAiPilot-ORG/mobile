@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -17,8 +18,11 @@ import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
   Calendar01Icon,
   Calendar03Icon,
+  Cancel01Icon,
   CheckmarkCircle01Icon,
   Copy01Icon,
   Delete02Icon,
@@ -119,10 +123,80 @@ function normalizeExternalUrl(raw: string): string | null {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
-function getDefaultDateString(): string {
-  const d = new Date(Date.now() + 86400000);
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+function formatDateYmd(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function getDefaultDateString(): string {
+  return formatDateYmd(new Date(Date.now() + 86400000));
+}
+
+function generateRandomEventSlug(): string {
+  return Math.random().toString(36).substring(2, 8);
+}
+
+function addDaysToTodayString(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return formatDateYmd(d);
+}
+
+function parseYmdDate(dateStr: string): { year: number; month: number; day: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    if (month >= 0 && month <= 11 && day >= 1 && day <= 31) {
+      return { year, month, day };
+    }
+  }
+  const fallback = new Date(Date.now() + 86400000);
+  return {
+    year: fallback.getFullYear(),
+    month: fallback.getMonth(),
+    day: fallback.getDate(),
+  };
+}
+
+function formatDateLabel(dateStr: string): string {
+  const { year, month, day } = parseYmdDate(dateStr);
+  const d = new Date(year, month, day);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function buildCalendarGrid(year: number, month: number): (number | null)[] {
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstWeekday; i += 1) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
 }
 
 function zonedInputToUtcIso(dateStr: string, timeStr: string, tz: string): string | null {
@@ -242,6 +316,44 @@ export default function EventLinksScreen() {
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const parsed = parseYmdDate(getDefaultDateString());
+    return { year: parsed.year, month: parsed.month };
+  });
+
+  const openDatePicker = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    const parsed = parseYmdDate(eventDate);
+    setCalendarMonth({ year: parsed.year, month: parsed.month });
+    setShowDatePicker(true);
+  };
+
+  const shiftCalendarMonth = (delta: number) => {
+    setCalendarMonth((prev) => {
+      const next = new Date(prev.year, prev.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
+  };
+
+  const handleSelectDay = (day: number) => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    setEventDate(
+      `${calendarMonth.year}-${pad(calendarMonth.month + 1)}-${pad(day)}`,
+    );
+    setShowDatePicker(false);
+  };
+
+  const calendarCells = useMemo(
+    () => buildCalendarGrid(calendarMonth.year, calendarMonth.month),
+    [calendarMonth.year, calendarMonth.month],
+  );
+  const todayDateStr = useMemo(() => formatDateYmd(new Date()), []);
 
   const ensureSupabaseAuth = useCallback(async (): Promise<string | null> => {
     try {
@@ -316,7 +428,10 @@ export default function EventLinksScreen() {
   }, [ensureSupabaseAuth]);
 
   useEffect(() => {
-    void fetchSavedEvents();
+    const loadTimer = setTimeout(() => {
+      void fetchSavedEvents();
+    }, 0);
+    return () => clearTimeout(loadTimer);
   }, [fetchSavedEvents]);
 
   const resetForm = () => {
@@ -373,7 +488,7 @@ export default function EventLinksScreen() {
 
     setSaving(true);
     try {
-      const slug = sanitizedSlug || Math.random().toString(36).substring(2, 8);
+      const slug = sanitizedSlug || generateRandomEventSlug();
       const payload = {
         user_id: uid,
         event_name: eventName.trim(),
@@ -611,20 +726,23 @@ export default function EventLinksScreen() {
 
           {/* Date & Time Row */}
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-            <View style={[styles.inputGroup, { flex: 1.15 }]}>
-              <Text style={styles.inputLabel}>Date (YYYY-MM-DD) *</Text>
-              <View style={styles.inputBox}>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="2026-12-10"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={eventDate}
-                  onChangeText={setEventDate}
-                  autoCapitalize="none"
-                />
-              </View>
+            <View style={[styles.inputGroup, { flex: 1.2 }]}>
+              <Text style={styles.inputLabel}>Event Date *</Text>
+              <Pressable
+                cssInterop={false}
+                style={({ pressed }) => [
+                  styles.dateSelectorBtn,
+                  pressed && { opacity: 0.85 },
+                ]}
+                onPress={openDatePicker}
+              >
+                <HugeiconsIcon icon={Calendar01Icon} size={17} color="#059669" />
+                <Text style={styles.dateSelectorText} numberOfLines={1}>
+                  {formatDateLabel(eventDate)}
+                </Text>
+              </Pressable>
             </View>
-            <View style={[styles.inputGroup, { flex: 0.85 }]}>
+            <View style={[styles.inputGroup, { flex: 0.8 }]}>
               <Text style={styles.inputLabel}>Time (24h HH:MM) *</Text>
               <View style={styles.inputBox}>
                 <TextInput
@@ -638,6 +756,48 @@ export default function EventLinksScreen() {
               </View>
             </View>
           </View>
+
+          {/* Quick Date Presets */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, paddingTop: 8, paddingBottom: 2 }}
+          >
+            {[
+              { label: 'Today', date: addDaysToTodayString(0) },
+              { label: 'Tomorrow', date: addDaysToTodayString(1) },
+              { label: 'In 3 Days', date: addDaysToTodayString(3) },
+              { label: 'Next Week', date: addDaysToTodayString(7) },
+            ].map((preset) => {
+              const active = eventDate === preset.date;
+              return (
+                <Pressable
+                  key={preset.label}
+                  cssInterop={false}
+                  style={({ pressed }) => [
+                    styles.platformChip,
+                    active && styles.platformChipActive,
+                    pressed && { opacity: 0.85 },
+                  ]}
+                  onPress={() => {
+                    if (Platform.OS !== 'web') {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }
+                    setEventDate(preset.date);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.platformChipText,
+                      active && styles.platformChipTextActive,
+                    ]}
+                  >
+                    {preset.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
 
           {/* Timezone Selector */}
           <View style={[styles.inputGroup, { marginTop: 12 }]}>
@@ -923,6 +1083,137 @@ export default function EventLinksScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Interactive Calendar Date Picker Modal */}
+      <Modal
+        visible={showDatePicker}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDatePicker(false)}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setShowDatePicker(false)}
+        >
+          <Pressable
+            style={styles.calendarModalCard}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.calendarModalHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <HugeiconsIcon icon={Calendar01Icon} size={18} color="#059669" />
+                <Text style={styles.calendarModalTitle}>Select Event Date</Text>
+              </View>
+              <Pressable
+                cssInterop={false}
+                onPress={() => setShowDatePicker(false)}
+                style={styles.modalCloseBtn}
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={16} color={colors.textSecondary} />
+              </Pressable>
+            </View>
+
+            {/* Month Navigation */}
+            <View style={styles.calendarNavRow}>
+              <Pressable
+                cssInterop={false}
+                onPress={() => shiftCalendarMonth(-1)}
+                style={styles.calendarNavBtn}
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={16} color={colors.foreground} />
+              </Pressable>
+              <Text style={styles.calendarMonthLabel}>
+                {MONTH_NAMES[calendarMonth.month]} {calendarMonth.year}
+              </Text>
+              <Pressable
+                cssInterop={false}
+                onPress={() => shiftCalendarMonth(1)}
+                style={styles.calendarNavBtn}
+              >
+                <HugeiconsIcon icon={ArrowRight01Icon} size={16} color={colors.foreground} />
+              </Pressable>
+            </View>
+
+            {/* Weekday Row */}
+            <View style={styles.weekdayRow}>
+              {WEEKDAY_LABELS.map((dayName) => (
+                <Text key={dayName} style={styles.weekdayLabel}>
+                  {dayName}
+                </Text>
+              ))}
+            </View>
+
+            {/* Days Grid */}
+            <View style={styles.daysGrid}>
+              {calendarCells.map((day, idx) => {
+                if (day === null) {
+                  return <View key={`empty-${idx}`} style={styles.dayCell} />;
+                }
+                const pad = (n: number) => String(n).padStart(2, '0');
+                const cellDate = `${calendarMonth.year}-${pad(calendarMonth.month + 1)}-${pad(day)}`;
+                const isSelected = cellDate === eventDate;
+                const isToday = cellDate === todayDateStr;
+
+                return (
+                  <Pressable
+                    key={cellDate}
+                    cssInterop={false}
+                    onPress={() => handleSelectDay(day)}
+                    style={({ pressed }) => [
+                      styles.dayCell,
+                      isToday && !isSelected && styles.dayCellToday,
+                      isSelected && styles.dayCellSelected,
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.dayCellText,
+                        isToday && !isSelected && styles.dayCellTextToday,
+                        isSelected && styles.dayCellTextSelected,
+                      ]}
+                    >
+                      {day}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Footer Shortcuts */}
+            <View style={styles.calendarFooter}>
+              <Pressable
+                cssInterop={false}
+                style={styles.calendarTodayBtn}
+                onPress={() => {
+                  const now = new Date();
+                  setCalendarMonth({
+                    year: now.getFullYear(),
+                    month: now.getMonth(),
+                  });
+                  setEventDate(formatDateYmd(now));
+                  setShowDatePicker(false);
+                }}
+              >
+                <Text style={styles.calendarTodayBtnText}>Today</Text>
+              </Pressable>
+              <Pressable
+                cssInterop={false}
+                style={styles.calendarTodayBtn}
+                onPress={() => {
+                  const tomorrow = addDaysToTodayString(1);
+                  const parsed = parseYmdDate(tomorrow);
+                  setCalendarMonth({ year: parsed.year, month: parsed.month });
+                  setEventDate(tomorrow);
+                  setShowDatePicker(false);
+                }}
+              >
+                <Text style={styles.calendarTodayBtnText}>Tomorrow</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </AppScreen>
   );
 }
@@ -1357,5 +1648,147 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       padding: 7,
       borderRadius: 9,
       backgroundColor: isDark ? 'rgba(239, 68, 68, 0.14)' : '#FEE2E2',
+    },
+    dateSelectorBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      minHeight: 46,
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
+      borderRadius: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    dateSelectorText: {
+      flex: 1,
+      fontSize: 13.5,
+      lineHeight: 18,
+      fontWeight: '600',
+      color: colors.foreground,
+      includeFontPadding: false,
+    },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.56)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    calendarModalCard: {
+      width: '100%',
+      maxWidth: 360,
+      backgroundColor: colors.card,
+      borderRadius: 24,
+      padding: 18,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.cardBorder,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.25,
+      shadowRadius: 24,
+      elevation: 10,
+    },
+    calendarModalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 14,
+    },
+    calendarModalTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.foreground,
+    },
+    modalCloseBtn: {
+      width: 30,
+      height: 30,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.07)' : colors.surfaceSecondary,
+    },
+    calendarNavRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 12,
+    },
+    calendarNavBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,
+    },
+    calendarMonthLabel: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: colors.foreground,
+    },
+    weekdayRow: {
+      flexDirection: 'row',
+      marginBottom: 6,
+    },
+    weekdayLabel: {
+      width: '14.2857%',
+      textAlign: 'center',
+      fontSize: 11.5,
+      fontWeight: '700',
+      color: colors.mutedForeground,
+      paddingVertical: 4,
+    },
+    daysGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    },
+    dayCell: {
+      width: '14.2857%',
+      aspectRatio: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 12,
+    },
+    dayCellToday: {
+      borderWidth: 1,
+      borderColor: '#059669',
+    },
+    dayCellSelected: {
+      backgroundColor: '#059669',
+    },
+    dayCellText: {
+      fontSize: 13.5,
+      fontWeight: '600',
+      color: colors.foreground,
+    },
+    dayCellTextToday: {
+      color: '#059669',
+      fontWeight: '700',
+    },
+    dayCellTextSelected: {
+      color: '#FFFFFF',
+      fontWeight: '700',
+    },
+    calendarFooter: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      gap: 8,
+      marginTop: 14,
+      paddingTop: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
+    },
+    calendarTodayBtn: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 10,
+      backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#D1FAE5',
+    },
+    calendarTodayBtnText: {
+      fontSize: 12.5,
+      fontWeight: '700',
+      color: '#059669',
     },
   });
