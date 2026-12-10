@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   tabChipSelectedDark: {
     backgroundColor: 'rgba(108, 85, 197, 0.15)',

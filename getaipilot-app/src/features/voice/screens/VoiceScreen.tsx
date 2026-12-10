@@ -199,7 +199,7 @@ export const VoiceScreen: React.FC = () => {
               className="w-9 h-9 rounded-full justify-center items-center mr-3 active:opacity-70 active:scale-95"
               style={{
                 backgroundColor: colors.card,
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: colors.border,
               }}
               accessibilityRole="button"
@@ -242,7 +242,7 @@ export const VoiceScreen: React.FC = () => {
             className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0"
             style={{
               backgroundColor: colors.card,
-              borderWidth: 1,
+              borderWidth: 0.1,
               borderColor: colors.border,
             }}
           >

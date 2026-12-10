@@ -1952,12 +1952,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    borderWidth: 0.1,
+
   },
   floatingModePillDark: {
     backgroundColor: '#2D283E',
@@ -2009,12 +2005,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
+    borderWidth: 0.1,
+
   },
   floatingQuickFabDark: {
     backgroundColor: '#2D283E',
@@ -2050,35 +2042,19 @@ const styles = StyleSheet.create({
   },
   segmentTabActiveDark: {
     backgroundColor: '#3A3A3C',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   segmentTabActiveLight: {
     backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   segmentTabActiveNoteDark: {
     backgroundColor: '#3D2810',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   segmentTabActiveNoteLight: {
     backgroundColor: '#FEF3C7',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   segmentTabText: {
     fontSize: 12.5,
@@ -2087,7 +2063,7 @@ const styles = StyleSheet.create({
   closedCard: {
     borderRadius: 24,
     padding: 12,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   closedCardDark: {
     backgroundColor: 'rgba(255, 149, 0, 0.08)',
@@ -2154,7 +2130,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     minHeight: 40,
   },
   inputRowDark: {
@@ -2211,21 +2187,21 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 18,
     maxHeight: '75%',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   replyNoteModalBox: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
     maxHeight: '85%',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   modeOptionCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     gap: 12,
   },
   modeOptionCardDark: {
@@ -2290,7 +2266,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     padding: 12,
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   modalComposeBoxDark: {
     backgroundColor: '#1E1A29',
@@ -2328,7 +2304,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   modalSetModeBtnDark: {
     backgroundColor: '#2D283E',
@@ -2359,20 +2335,20 @@ const styles = StyleSheet.create({
     padding: 18,
     margin: 20,
     maxHeight: '80%',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   contactDrawerBox: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
     maxHeight: '80%',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   crmModalBox: {
     borderRadius: 18,
     padding: 20,
     margin: 20,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   modalBoxDark: {
     backgroundColor: '#252230',
@@ -2403,7 +2379,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 8,
     gap: 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   assignOptionDark: {
     backgroundColor: '#3A3549',
@@ -2603,7 +2579,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     borderColor: '#0A84FF',
     paddingVertical: 10,
     borderRadius: 12,
@@ -2631,7 +2607,7 @@ const styles = StyleSheet.create({
   readOnlyInput: {
     padding: 10,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   inputDark: {
     backgroundColor: '#3A3549',
@@ -2649,7 +2625,7 @@ const styles = StyleSheet.create({
   editableInput: {
     padding: 10,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -2699,7 +2675,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   instaEncryptedPillLight: {
     backgroundColor: '#F1F5F9',
@@ -2723,7 +2699,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 14,
     marginBottom: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   telegramTrainingBannerLight: {
     backgroundColor: '#F8FAFC',
@@ -2764,7 +2740,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6.5,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   quickReplyPillLight: {
     backgroundColor: '#FFFFFF',
@@ -2786,7 +2762,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5.5,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   headerActionPillLight: {
     backgroundColor: '#FFFFFF',
@@ -2806,7 +2782,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5.5,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   headerActionPillDangerLight: {
     backgroundColor: '#FEF2F2',

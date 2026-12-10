@@ -37,7 +37,6 @@ interface ProductEngine {
   gradientDark: readonly [string, string];
   borderLight: string;
   borderDark: string;
-  shadowColor: string;
 }
 
 const FIVE_PRODUCTS: ProductEngine[] = [
@@ -48,11 +47,10 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     image: require("../../../assets/images/products/telegram.webp"),
     route: "/products/telegram",
     accent: "#0284C7",
-    gradientLight: ["#E7F7FC", "#CEF0FA"],
-    gradientDark: ["#0E2A38", "#071A24"],
-    borderLight: "rgba(2, 132, 199, 0.25)",
-    borderDark: "rgba(56, 189, 248, 0.32)",
-    shadowColor: "#0284C7",
+    gradientLight: ["#FFFFFF", "#FFFFFF"],
+    gradientDark: ["#000000", "#0A0A0C"],
+    borderLight: "#000000",
+    borderDark: "#26262A",
   },
   {
     id: "whatsapp",
@@ -61,11 +59,10 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     image: require("../../../assets/images/products/whatsapp.webp"),
     route: "/products/whatsapp",
     accent: "#10B981",
-    gradientLight: ["#EDFDF5", "#D1FAE5"],
-    gradientDark: ["#062E1F", "#031C13"],
-    borderLight: "rgba(16, 185, 129, 0.25)",
-    borderDark: "rgba(52, 211, 153, 0.32)",
-    shadowColor: "#10B981",
+    gradientLight: ["#FFFFFF", "#FFFFFF"],
+    gradientDark: ["#000000", "#0A0A0C"],
+    borderLight: "#000000",
+    borderDark: "#26262A",
   },
   {
     id: "social",
@@ -74,11 +71,10 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     image: require("../../../assets/images/products/social.webp"),
     route: "/products/social",
     accent: "#EC4899",
-    gradientLight: ["#FDF2F8", "#FCE7F3"],
-    gradientDark: ["#381128", "#230818"],
-    borderLight: "rgba(236, 72, 153, 0.25)",
-    borderDark: "rgba(244, 114, 182, 0.32)",
-    shadowColor: "#EC4899",
+    gradientLight: ["#FFFFFF", "#FFFFFF"],
+    gradientDark: ["#000000", "#0A0A0C"],
+    borderLight: "#000000",
+    borderDark: "#26262A",
   },
   {
     id: "voice",
@@ -87,11 +83,10 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     image: require("../../../assets/images/products/voice.webp"),
     route: "/products/voice",
     accent: "#8B5CF6",
-    gradientLight: ["#F5F3FF", "#EDE9FE"],
-    gradientDark: ["#28164C", "#180B32"],
-    borderLight: "rgba(139, 92, 246, 0.25)",
-    borderDark: "rgba(167, 139, 250, 0.32)",
-    shadowColor: "#8B5CF6",
+    gradientLight: ["#FFFFFF", "#FFFFFF"],
+    gradientDark: ["#000000", "#0A0A0C"],
+    borderLight: "#000000",
+    borderDark: "#26262A",
   },
   {
     id: "crm",
@@ -100,11 +95,10 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     image: require("../../../assets/images/products/crm.webp"),
     route: "/products/crm",
     accent: "#F59E0B",
-    gradientLight: ["#FFFBEB", "#FEF3C7"],
-    gradientDark: ["#3A2209", "#241404"],
-    borderLight: "rgba(245, 158, 11, 0.25)",
-    borderDark: "rgba(251, 191, 36, 0.32)",
-    shadowColor: "#F59E0B",
+    gradientLight: ["#FFFFFF", "#FFFFFF"],
+    gradientDark: ["#000000", "#0A0A0C"],
+    borderLight: "#000000",
+    borderDark: "#26262A",
   },
 ];
 
@@ -159,8 +153,6 @@ export function FiveProductsSection({
                     width: itemWidth,
                     height: itemHeight,
                     borderColor: borderColor,
-                    shadowColor: item.shadowColor,
-                    shadowOpacity: isDark ? 0.38 : 0.14,
                     transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
                     opacity: pressed ? 0.92 : 1,
                   },
@@ -233,7 +225,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   productCard: {
-    borderRadius: 16,
+    borderRadius: 5,
     borderWidth: 0.1,
     paddingTop: 8,
     paddingBottom: 7,
@@ -241,9 +233,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     overflow: "hidden",
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 4,
+
     position: "relative",
   },
   iconContainer: {

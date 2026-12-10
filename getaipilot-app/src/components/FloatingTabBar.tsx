@@ -105,8 +105,8 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
 
   const [slotLayouts, setSlotLayouts] = useState<Record<string, { x: number; width: number }>>({});
   const [hasPillReady, setHasPillReady] = useState(false);
-  const pillLeft = useRef(new Animated.Value(0)).current;
-  const pillWidth = useRef(new Animated.Value(0)).current;
+  const [pillLeft] = useState(() => new Animated.Value(0));
+  const [pillWidth] = useState(() => new Animated.Value(0));
   const pillInitializedRef = useRef(false);
 
   const userRole = (user?.role || profile?.role || '').toLowerCase();
@@ -217,15 +217,11 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
               backgroundColor: isDark
                 ? 'rgba(28, 26, 37, 0.88)'
                 : 'rgba(255, 255, 255, 0.90)',
-              borderWidth: StyleSheet.hairlineWidth,
+              borderWidth: 0.1,
               borderColor: isDark
                 ? 'rgba(255, 255, 255, 0.14)'
-                : 'rgba(0, 0, 0, 0.08)',
-              shadowColor: '#000000',
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: isDark ? 0.25 : 0.08,
-              shadowRadius: 18,
-              elevation: 4,
+                : '#000000',
+
             },
           ]}
         >
@@ -410,7 +406,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 58,
-    borderRadius: 29,
+    borderRadius: 5,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderWidth: 0,
@@ -429,7 +425,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: 23,
+    borderRadius: 5,
   },
   tabSlotWrapper: {
     zIndex: 1,
@@ -440,7 +436,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     height: 46,
     paddingHorizontal: 14,
-    borderRadius: 23,
+    borderRadius: 5,
     gap: 5,
   },
   activeLabel: {
@@ -454,7 +450,7 @@ const styles = StyleSheet.create({
     height: 46,
     minWidth: 46,
     paddingHorizontal: 6,
-    borderRadius: 23,
+    borderRadius: 5,
     gap: 2,
   },
   inactiveLabel: {

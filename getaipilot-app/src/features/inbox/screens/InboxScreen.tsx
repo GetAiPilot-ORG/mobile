@@ -538,7 +538,6 @@ export const InboxScreen: React.FC = () => {
                   styles.emptyImageBox,
                   {
                     borderColor: colors.cardBorder,
-                    shadowColor: colors.accent,
                   },
                 ]}
               >
@@ -663,11 +662,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 6,
+
   },
   scrollTopPillText: {
     color: '#FFFFFF',
@@ -686,10 +681,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 16,
     borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    elevation: 6,
+
   },
   emptyTitle: {
     fontSize: 16,

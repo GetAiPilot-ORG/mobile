@@ -720,11 +720,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   tabButtonActive: {
     backgroundColor: colors.card,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   tabButtonText: {
     fontSize: 12,
@@ -825,7 +821,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 10,
     marginTop: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   linkChipCopied: {
@@ -900,7 +896,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     gap: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   actionButtonSecondaryText: {

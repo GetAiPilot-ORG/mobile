@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 0.5,
+    borderWidth: 0.1,
   },
   countText: {
     fontSize: 12,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -425,11 +425,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 0,
     padding: 14,
-    marginBottom: 10, shadowOpacity: 0 },
+    marginBottom: 10},
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 12, borderRadius: 24 , borderWidth: 0 },
   avatar: {
     width: 42,
     height: 42,
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
   },
   cardMain: {
     flex: 1,
-    minWidth: 0, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    minWidth: 0, borderRadius: 24 , borderWidth: 0 },
   cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 8, borderRadius: 24 , borderWidth: 0 },
   name: {
     fontSize: 15,
     fontWeight: '700',

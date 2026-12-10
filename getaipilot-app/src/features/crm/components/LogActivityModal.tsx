@@ -235,12 +235,8 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
     maxHeight: '80%',
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 8,
+    borderWidth: 0.1,
+
   },
   header: {
     flexDirection: 'row',
@@ -304,7 +300,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   typeText: {
     fontSize: 12,

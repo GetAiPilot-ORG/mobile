@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   topRow: {
     flexDirection: 'row',

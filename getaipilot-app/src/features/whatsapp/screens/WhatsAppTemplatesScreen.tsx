@@ -128,11 +128,7 @@ export const WhatsAppTemplatesScreen: React.FC<
             }`}
             style={{
               borderWidth: 0,
-              elevation: 2,
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: isDark ? 0.25 : 0.05,
-              shadowRadius: 4,
+
             }}
           >
             <Ionicons

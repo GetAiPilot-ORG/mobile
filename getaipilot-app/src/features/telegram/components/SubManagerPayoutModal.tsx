@@ -280,7 +280,7 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                             paddingVertical: 7,
                             borderRadius: 999,
                             backgroundColor: active ? colors.primary : colors.backgroundSecondary,
-                            borderWidth: 1,
+                            borderWidth: 0.1,
                             borderColor: active ? colors.primary : colors.cardBorder,
                           }}
                         >
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
   closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: 18, borderWidth: 1, padding: 16 },
+  card: { borderRadius: 18, borderWidth: 0.1, padding: 16 },
   iconBadge: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '800' },
   detailRow: {
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 14, fontWeight: '800', marginBottom: 2 },
   fieldLabel: { fontSize: 11, fontWeight: '700', marginBottom: 5 },
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingVertical: 12,
   },
 });

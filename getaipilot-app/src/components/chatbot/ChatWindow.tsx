@@ -590,14 +590,10 @@ const styles = StyleSheet.create({
     width: '100%',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 18,
-    elevation: 20,
+
   },
   header: {
     flexDirection: 'row',
@@ -666,7 +662,7 @@ const styles = StyleSheet.create({
   privacyCard: {
     padding: 12,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 16,
   },
   privacyTitle: {
@@ -700,11 +696,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 18,
     borderBottomRightRadius: 3,
-    shadowColor: '#4F46E5',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
+
   },
   assistantBubble: {
     maxWidth: '82%',
@@ -712,12 +704,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 18,
     borderTopLeftRadius: 3,
-    borderWidth: 1,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    borderWidth: 0.1,
+
   },
   textLineRow: {
     flexDirection: 'row',
@@ -754,13 +742,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignSelf: 'flex-start',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   quickActionText: {
     fontSize: 12,
@@ -770,7 +754,7 @@ const styles = StyleSheet.create({
     marginLeft: 36,
     padding: 14,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
   },
   leadFormTitle: {
@@ -786,7 +770,7 @@ const styles = StyleSheet.create({
   leadInput: {
     height: 40,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     fontSize: 13,
     marginBottom: 8,
@@ -816,7 +800,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 38,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -837,7 +821,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
     borderTopLeftRadius: 2,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   dot: {
     width: 6,
@@ -854,7 +838,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 22,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 14,
     height: 46,
   },

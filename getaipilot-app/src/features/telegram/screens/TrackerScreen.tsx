@@ -185,23 +185,25 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                 setTrackerSection(cat.key);
               }}
               style={{
-                borderRadius: 24,
-                paddingHorizontal: 16,
-                paddingVertical: 10,
+                borderRadius: 5,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 6,
+                borderWidth: 0.1,
+                borderColor: isSelected ? colors.primary : colors.cardBorder,
                 backgroundColor: isSelected ? colors.primary : colors.card,
               }}
             >
               <Ionicons
                 name={cat.icon}
                 size={14}
-                color={isSelected ? "#FFFFFF" : colors.textSecondary}
+                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
               />
               <Text
                 style={{
-                  color: isSelected ? "#FFFFFF" : colors.textSecondary,
+                  color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
                   fontSize: 12.5,
                   fontWeight: isSelected ? "700" : "500",
                 }}
@@ -267,16 +269,17 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                         {
                           backgroundColor: colors.card,
                           borderWidth: isChanSelected ? 1.5 : 1,
-                          borderColor: isChanSelected ? accentInk : (isDark ? '#2E2B3F' : '#E9E6F2'),
-                          borderRadius: 18,
+                          borderColor: isChanSelected ? accentInk : colors.cardBorder,
+                          borderRadius: 5,
                           padding: 14,
                           marginBottom: 0,
+
                         },
                       ]}
                     >
                       <View style={[styles.chanCardHeader, { marginBottom: 10 }]}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
-                          <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: isDark ? '#252230' : '#EDE9FE', alignItems: 'center', justifyContent: 'center' }}>
+                          <View style={{ width: 34, height: 34, borderRadius: 5, backgroundColor: isDark ? colors.surfaceSecondary : colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                             <Ionicons name="megaphone-outline" size={16} color={accentInk} />
                           </View>
                           <View style={{ flex: 1, minWidth: 0 }}>
@@ -286,13 +289,13 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                             </Text>
                           </View>
                         </View>
-                        <View style={[styles.periodPill, { backgroundColor: isDark ? '#252230' : '#EDE9FE', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 }]}>
+                        <View style={[styles.periodPill, { backgroundColor: isDark ? colors.surfaceSecondary : colors.accentSoft, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 5 }]}>
                           <Text style={[styles.periodPillText, { color: accentInk }]}>
                             {isChanSelected ? 'Filtered' : `+${chan.period_joins} (7d)`}
                           </Text>
                         </View>
                       </View>
-                      <View style={[styles.chanStats, { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 4, marginBottom: (chan.links && chan.links.length > 0) ? 10 : 0 }]}>
+                      <View style={[styles.chanStats, { backgroundColor: colors.surfaceSecondary, borderRadius: 5, paddingVertical: 10, paddingHorizontal: 4, marginBottom: (chan.links && chan.links.length > 0) ? 10 : 0 }]}>
                         {[
                           { label: 'Joined', val: chan.joined, color: txt },
                           { label: '7d New', val: `+${chan.period_joins}`, color: { color: '#10B981' } },
@@ -304,7 +307,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                             style={[
                               styles.chanStatItem,
                               { flex: 1 },
-                              idx > 0 && { borderLeftWidth: 1, borderLeftColor: isDark ? 'rgba(255,255,255,0.07)' : '#E9E6F2' },
+                              idx > 0 && { borderLeftWidth: 1, borderLeftColor: isDark ? 'rgba(255,255,255,0.07)' : colors.border },
                             ]}
                           >
                             <Text style={[styles.chanStatVal, s.color as any, { fontSize: 15, fontWeight: '700' }]}>{s.val}</Text>
@@ -314,23 +317,27 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
                       </View>
                       {chan.links && chan.links.length > 0 && (
                         <View style={styles.linksWrap}>
-                          <FlatList
-                            data={chan.links || []}
-                            keyExtractor={(link: any) => String(link.id)}
-                            scrollEnabled={false}
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
-                            renderItem={({ item: link }: { item: any }) => (
-                              <View style={[styles.linkPill, { backgroundColor: isDark ? 'rgba(108, 85, 197,0.15)' : 'rgba(108, 85, 197,0.08)' }]}>
-                                <Ionicons name="link-outline" size={12} color="#6C55C5" />
-                                <Text style={[styles.linkPillTitle, txt]} numberOfLines={1}>{link.title}</Text>
-                                <View style={styles.linkPillBadge}>
-                                  <Text style={styles.linkPillBadgeText}>+{link.joins} joins</Text>
-                                </View>
+                          {(chan.links || []).map((link: any) => (
+                            <View
+                              key={String(link.id)}
+                              style={[
+                                styles.linkPill,
+                                {
+                                  backgroundColor: isDark
+                                    ? 'rgba(108, 85, 197, 0.14)'
+                                    : colors.accentSoft,
+                                },
+                              ]}
+                            >
+                              <Ionicons name="link-outline" size={12} color="#6C55C5" />
+                              <Text style={[styles.linkPillTitle, txt]} numberOfLines={1}>
+                                {link.title}
+                              </Text>
+                              <View style={styles.linkPillBadge}>
+                                <Text style={styles.linkPillBadgeText}>+{link.joins} joins</Text>
                               </View>
-                            )}
-                          />
+                            </View>
+                          ))}
                         </View>
                       )}
                     </Pressable>
@@ -780,8 +787,10 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({ botsList, chats = 
 const styles = StyleSheet.create({
   sectionCard: {
     padding: 14,
-    borderRadius: 16,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginBottom: 12,
+
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -792,7 +801,7 @@ const styles = StyleSheet.create({
   sectionIconCircle: {
     width: 30,
     height: 30,
-    borderRadius: 8,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -810,7 +819,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: 5,
     flexShrink: 0,
   },
   addMiniBtnText: {
@@ -818,48 +827,48 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
-  periodBadge: { backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  periodBadge: { backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5 },
   periodBadgeText: { fontSize: 10, fontWeight: '700', color: '#6C55C5' },
-  chanCard: { borderRadius: 24, padding: 12, marginBottom: 8 , borderWidth: 0 , shadowOpacity: 0 },
-  chanCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 , borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+  chanCard: { borderRadius: 5, padding: 12, marginBottom: 8, borderWidth: 0.1 },
+  chanCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, borderRadius: 5, borderWidth: 0},
   chanName: { fontSize: 13, fontWeight: '700', flex: 1 },
-  periodPill: { backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8 },
+  periodPill: { backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5 },
   periodPillText: { fontSize: 10, fontWeight: '700', color: '#6C55C5' },
   chanStats: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
   chanStatItem: { alignItems: 'center' },
   chanStatLbl: { fontSize: 9, fontWeight: '800', color: '#777383', letterSpacing: 0.3 },
   chanStatVal: { fontSize: 16, fontWeight: '800', marginTop: 2 },
   linksWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  linkPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(108, 85, 197,0.08)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  linkPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(108, 85, 197,0.08)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5 },
   linkPillTitle: { fontSize: 11, fontWeight: '600', maxWidth: 120 },
   linkPillBadge: { backgroundColor: '#6C55C5', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 5 },
   linkPillBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '700' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 9, borderWidth: 0, marginBottom: 10 , minHeight: 48 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 5, paddingHorizontal: 12, paddingVertical: 9, borderWidth: 0, marginBottom: 10, minHeight: 48 },
   searchInput: { flex: 1, fontSize: 13, fontWeight: '500' },
-  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 5, borderWidth: 0.1 },
   filterPillActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   filterPillText: { fontSize: 12, fontWeight: '600' },
   filterPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  userRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 10, marginBottom: 6 },
-  userAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#6C55C5', alignItems: 'center', justifyContent: 'center' },
+  userRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 5, marginBottom: 6 },
+  userAvatar: { width: 36, height: 36, borderRadius: 5, backgroundColor: '#6C55C5', alignItems: 'center', justifyContent: 'center' },
   userAvatarText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
   userName: { fontSize: 13, fontWeight: '700' },
   userSub: { fontSize: 13, color: '#716B7C', marginTop: 1 },
   userTime: { fontSize: 10, color: '#777383', marginTop: 1 },
-  statusPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
+  statusPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, borderWidth: 0.1 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
-  botCard: { padding: 14, borderRadius: 24, borderWidth: 0, shadowOpacity: 0 },
-  botAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#6C55C5', alignItems: 'center', justifyContent: 'center' },
+  botCard: { padding: 14, borderRadius: 5, borderWidth: 0},
+  botAvatar: { width: 36, height: 36, borderRadius: 5, backgroundColor: '#6C55C5', alignItems: 'center', justifyContent: 'center' },
   botAvatarText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
   botTitle: { fontSize: 13, fontWeight: '700' },
   botUsername: { fontSize: 11, color: '#64748B', marginTop: 2 },
-  activePill: { backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8 },
+  activePill: { backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
   activePillText: { fontSize: 9, fontWeight: '800', color: '#10B981' },
-  createLinkBtn: { backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  createLinkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(108, 85, 197,0.1)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5, flexShrink: 0 },
   createLinkBtnText: { color: '#6C55C5', fontSize: 11, fontWeight: '700' },
   mappedRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingTop: 8, borderTopWidth: 1 },
   mappedLabel: { fontSize: 9, fontWeight: '800', color: '#777383', letterSpacing: 0.5 },
-  channelTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(5,150,105,0.1)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  channelTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(5,150,105,0.1)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 5 },
   channelTagText: { fontSize: 11, fontWeight: '600', color: '#059669' },
   statPillSmall: {
     flexDirection: 'row',
@@ -868,7 +877,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.03)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   statPillLabel: {
     fontSize: 10,
@@ -886,7 +895,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 8,
     backgroundColor: 'rgba(108, 85, 197,0.08)',
   },
@@ -895,13 +904,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 5, minHeight: 44},
   primaryBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   emptyCardInner: {
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 5,
   },
   emptyCardTitle: {
     fontSize: 14,

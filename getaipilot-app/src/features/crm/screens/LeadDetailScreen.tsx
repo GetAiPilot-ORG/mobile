@@ -745,27 +745,19 @@ const styles = StyleSheet.create({
   cardDark: {
     backgroundColor: '#1C1A25',
     borderColor: '#2E2B3F',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
+
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   profileCard: {
     marginHorizontal: 16,
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   profileRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -822,7 +814,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   statusTabText: {
     fontSize: 11,
@@ -840,7 +832,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   touchpointBtnDisabled: {
     opacity: 0.4,
@@ -866,7 +858,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   stepperHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -905,11 +897,7 @@ const styles = StyleSheet.create({
   },
   stepCircleCurrent: {
     backgroundColor: '#6C55C5',
-    shadowColor: '#6C55C5',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 3,
+
   },
   stepCircleFutureDark: {
     backgroundColor: '#252230',
@@ -945,7 +933,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   scoreTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1044,11 +1032,11 @@ const styles = StyleSheet.create({
   infoCard: {
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   infoCardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    marginBottom: 14, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 14, borderRadius: 24 , borderWidth: 0 },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1096,7 +1084,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0,
-    borderStyle: 'dashed', shadowOpacity: 0 },
+    borderStyle: 'dashed'},
   emptyTabText: {
     fontSize: 13,
     marginTop: 8,
@@ -1108,7 +1096,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 12,
     padding: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 16,
   },
   quickNoteInput: {

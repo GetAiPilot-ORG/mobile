@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 5,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   callIdPillText: {
     fontSize: 10,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   summaryCard: {
     borderRadius: 24,
     padding: 10,
-    gap: 7, borderWidth: 0 , shadowOpacity: 0 },
+    gap: 7, borderWidth: 0 },
   summaryHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
     width: "48.5%",
     padding: 9,
     borderRadius: 24,
-    gap: 2, borderWidth: 0 , shadowOpacity: 0 },
+    gap: 2, borderWidth: 0 },
   metaGridLabel: {
     fontSize: 9.5,
     fontWeight: "700",

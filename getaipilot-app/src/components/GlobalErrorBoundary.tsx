@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#181B26',
     borderRadius: 14,
     padding: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     marginBottom: 20,
   },
@@ -163,11 +163,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#7C3AED',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   buttonText: {
     color: '#FFFFFF',

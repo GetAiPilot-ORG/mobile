@@ -1308,7 +1308,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   tabText: {
@@ -1387,7 +1387,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginTop: 8,
   },
 

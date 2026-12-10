@@ -275,7 +275,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                         paddingVertical: 9,
                         borderRadius: 12,
                         backgroundColor: active ? colors.primary : colors.backgroundSecondary,
-                        borderWidth: 1,
+                        borderWidth: 0.1,
                         borderColor: active ? colors.primary : colors.cardBorder,
                       }}
                     >
@@ -356,7 +356,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                         borderRadius: 12,
                         alignItems: 'center',
                         backgroundColor: theme === t ? colors.primary : colors.backgroundSecondary,
-                        borderWidth: 1,
+                        borderWidth: 0.1,
                         borderColor: theme === t ? colors.primary : colors.cardBorder,
                       }}
                     >
@@ -456,7 +456,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                       paddingVertical: 7,
                       borderRadius: 999,
                       backgroundColor: active ? colors.primary : colors.backgroundSecondary,
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                       borderColor: active ? colors.primary : colors.cardBorder,
                     }}
                   >
@@ -477,7 +477,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                 gap: 6,
                 paddingVertical: 10,
                 borderRadius: 12,
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: colors.primary,
                 backgroundColor: 'rgba(108,85,197,0.08)',
               }}
@@ -523,11 +523,11 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
   closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: 18, borderWidth: 1, padding: 16 },
+  card: { borderRadius: 18, borderWidth: 0.1, padding: 16 },
   sectionTitle: { fontSize: 14, fontWeight: '800', marginBottom: 6 },
   label: { fontSize: 11, fontWeight: '700', marginBottom: 4 },
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,

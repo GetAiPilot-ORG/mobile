@@ -869,8 +869,6 @@ export default function OverallPricingScreen() {
               borderColor: isDark
                 ? 'rgba(167, 139, 250, 0.35)'
                 : 'rgba(147, 51, 234, 0.24)',
-              shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-              shadowOpacity: isDark ? 0.36 : 0.12,
             },
           ]}
         >
@@ -1001,8 +999,6 @@ export default function OverallPricingScreen() {
                 borderColor: isDark
                   ? 'rgba(52, 211, 153, 0.34)'
                   : 'rgba(16, 185, 129, 0.28)',
-                shadowColor: '#10B981',
-                shadowOpacity: isDark ? 0.24 : 0.08,
               },
             ]}
           >
@@ -1063,8 +1059,6 @@ export default function OverallPricingScreen() {
                 ? 'rgba(22, 17, 44, 0.88)'
                 : 'rgba(255, 255, 255, 0.92)',
               borderColor: contrast.cardBorder,
-              shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-              shadowOpacity: isDark ? 0.2 : 0.06,
             },
           ]}
         >
@@ -1398,8 +1392,6 @@ export default function OverallPricingScreen() {
                       styles.selectedCard,
                       {
                         borderColor: isDark ? theme.borderDark : theme.borderLight,
-                        shadowColor: theme.color,
-                        shadowOpacity: isDark ? 0.32 : 0.14,
                         opacity: pressed ? 0.96 : 1,
                       },
                     ]}
@@ -1677,8 +1669,6 @@ export default function OverallPricingScreen() {
                     {
                       backgroundColor: cardSurface,
                       borderColor: contrast.cardBorder,
-                      shadowColor: isDark ? '#8B5CF6' : '#6D28D9',
-                      shadowOpacity: isDark ? 0.18 : 0.05,
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
@@ -1786,7 +1776,6 @@ export default function OverallPricingScreen() {
               styles.bottomCheckoutBtn,
               {
                 backgroundColor: primaryBtnBg,
-                shadowColor: selectedTheme.color,
                 opacity: !selectedPlan ? 0.5 : pressed ? 0.88 : 1,
               },
             ]}
@@ -2126,7 +2115,6 @@ export default function OverallPricingScreen() {
                       styles.modalPurchaseBtn,
                       {
                         backgroundColor: primaryBtnBg,
-                        shadowColor: theme.color,
                         opacity: pressed ? 0.88 : 1,
                       },
                     ]}
@@ -2170,9 +2158,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: HOME_SPACING.md,
     position: 'relative',
-    shadowOffset: { width: 0, height: 10 },
-    shadowRadius: 20,
-    elevation: 6,
+
   },
   heroAmbientGlow: {
     position: 'absolute',
@@ -2258,9 +2244,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.1,
     overflow: 'hidden',
     padding: 16,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 14,
-    elevation: 4,
+
   },
   activeBannerRow: {
     flexDirection: 'row',
@@ -2323,9 +2307,7 @@ const styles = StyleSheet.create({
     padding: 5,
     borderWidth: 0.1,
     gap: 5,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    elevation: 3,
+
   },
   tabItem: {
     flex: 1,
@@ -2394,9 +2376,7 @@ const styles = StyleSheet.create({
     padding: 18,
     overflow: 'hidden',
     position: 'relative',
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 18,
-    elevation: 5,
+
   },
   cardSpecularOverlay: {
     position: 'absolute',
@@ -2571,9 +2551,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 3,
+
   },
   cardPayBtnText: {
     fontSize: 12.5,
@@ -2591,9 +2569,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    elevation: 2,
+
   },
   unselectedLeft: {
     flexDirection: 'row',
@@ -2692,10 +2668,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 5,
+
   },
   bottomCheckoutTopRow: {
     flexDirection: 'row',
@@ -2905,9 +2878,6 @@ const styles = StyleSheet.create({
     gap: 2,
     marginTop: 6,
     marginBottom: 8,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 5,
+
   },
 });

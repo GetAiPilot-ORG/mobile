@@ -644,7 +644,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 18,
       padding: 14,
       alignItems: 'center',
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     metricLabel: {
@@ -663,7 +663,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     cardHeaderRow: {
@@ -719,7 +719,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       gap: 8,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -762,7 +762,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     resultHeader: {
@@ -833,11 +833,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: '#FFFFFF',
       padding: 12,
       borderRadius: 16,
-      shadowColor: '#29213E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 10,
-      elevation: 3,
+
       marginBottom: 8,
     },
     qrScanHint: {
@@ -899,7 +895,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     historyHeader: {

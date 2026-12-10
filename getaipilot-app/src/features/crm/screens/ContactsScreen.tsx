@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,

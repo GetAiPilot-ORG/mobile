@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   viewportCard: {
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     minHeight: 460,
     alignItems: 'center',
     justifyContent: 'center',
@@ -236,10 +236,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   downloadBtnText: {
     color: '#FFFFFF',
@@ -249,7 +246,7 @@ const styles = StyleSheet.create({
   saveBtn: {
     height: 44,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

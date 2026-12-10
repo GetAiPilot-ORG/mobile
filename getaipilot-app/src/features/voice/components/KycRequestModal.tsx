@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: 24,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   noticeCardLight: { backgroundColor: "#F3EFFE", borderColor: "#DDD6FE" },
   noticeCardDark: {
     backgroundColor: "rgba(139, 92, 246, 0.1)",

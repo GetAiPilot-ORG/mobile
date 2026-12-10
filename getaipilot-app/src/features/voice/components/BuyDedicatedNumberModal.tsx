@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   pricingCard: {
     borderRadius: 24,
     padding: 18,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   pricingCardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
   pricingCardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   badgeRow: {

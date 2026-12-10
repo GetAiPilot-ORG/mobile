@@ -1522,10 +1522,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                   styles.segmentedFormatBtnActive,
                                   {
                                     backgroundColor: isDark ? palette.card : '#FFFFFF',
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 1 },
-                                    shadowOpacity: 0.08,
-                                    shadowRadius: 3,
+
                                   },
                                 ],
                               ]}
@@ -2260,11 +2257,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     paddingTop: 10,
     maxHeight: '100%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 24,
+
   },
   handleBar: {
     width: 36,
@@ -2462,7 +2455,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   emptyChannelText: {
     fontSize: 12,
@@ -2471,7 +2464,7 @@ const styles = StyleSheet.create({
   },
   composerCard: {
     borderRadius: 22,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
   },
   composerInput: {
@@ -2517,7 +2510,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   suggestionText: {
     fontSize: 12,
@@ -2527,7 +2520,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   hashtagText: {
     fontSize: 12,
@@ -2559,7 +2552,7 @@ const styles = StyleSheet.create({
   },
   pinterestCard: {
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
   },
   boardsLoadingWrap: {
@@ -2592,13 +2585,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   boardChipText: {
     fontSize: 12,
   },
   pinterestInput: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -2656,7 +2649,7 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2699,7 +2692,7 @@ const styles = StyleSheet.create({
   },
   scheduleCard: {
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
     marginTop: 10,
   },
@@ -2712,7 +2705,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     minWidth: 90,
   },
   aspectRatioHeader: {
@@ -2773,7 +2766,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   scheduleInput: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -2789,7 +2782,7 @@ const styles = StyleSheet.create({
   },
   previewMockupCard: {
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 12,
   },
@@ -2882,7 +2875,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginTop: 12,
   },
   errorBannerText: {
@@ -2939,15 +2932,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 320,
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 22,
     alignItems: 'center',
     position: 'relative',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 20,
+
   },
   inModalDialogCloseBtn: {
     position: 'absolute',

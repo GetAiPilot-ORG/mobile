@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 5,
   },
   chipLabel: {
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   botName: {
     fontSize: 11,

@@ -28,8 +28,8 @@ export const HubProgressCard: React.FC<HubProgressCardProps> = ({
 
   return (
     <View
-      className="rounded-[24px] p-3.5 mb-3.5 border-0  shadow-black/5"
-      style={{ backgroundColor: colors.card, borderColor: colors.cardBorder }}
+      className="rounded-[24px] p-3.5 mb-3.5"
+      style={{ backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 0.1 }}
     >
       <View className="flex-row justify-between items-center gap-2 mb-3">
         <View className="flex-1 flex-row items-center gap-2.5 min-w-0">

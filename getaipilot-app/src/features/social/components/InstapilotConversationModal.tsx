@@ -301,11 +301,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     maxHeight: '90%',
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0,
-    shadowRadius: 16,
-    elevation: 20, borderRadius: 24 , borderWidth: 0 },
+
+ borderRadius: 24 , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -406,7 +403,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 0,
     marginBottom: 16,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   leadHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -499,7 +496,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 12,
     gap: 8,
-    marginBottom: 16, borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 16, borderWidth: 0 },
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -530,7 +527,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 13,

@@ -220,6 +220,6 @@ const s = StyleSheet.create({
   sectionTitle: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   fieldGroup: { marginBottom: 12 },
   label: { fontSize: 12, fontWeight: '600', marginBottom: 5 },
-  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  input: { borderRadius: 12, borderWidth: 0.1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   row: { flexDirection: 'row' },
 });

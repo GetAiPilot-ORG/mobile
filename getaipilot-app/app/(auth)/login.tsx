@@ -865,27 +865,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
-    shadowColor: "#2563EB",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   primaryButtonDark: {
     backgroundColor: "#2563EB",
-    shadowColor: "#2563EB",
   },
   primaryButtonDisabled: {
     backgroundColor: "#F0EEF8",
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonDisabledDark: {
     backgroundColor: "#252230",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "#363148",
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonText: {
     color: "#FFFFFF",
@@ -966,11 +957,7 @@ const styles = StyleSheet.create({
   },
   methodTabActive: {
     backgroundColor: "#FFFFFF",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   methodTabActiveDark: {
     backgroundColor: "#2C283A",

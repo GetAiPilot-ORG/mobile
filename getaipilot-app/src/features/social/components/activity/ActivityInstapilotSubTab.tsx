@@ -206,7 +206,7 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
                       paddingVertical: 5,
                       paddingHorizontal: 10,
                       borderRadius: 16,
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                       backgroundColor: isSelected ? '#6C55C5' : (isDark ? '#252230' : '#F0EEF8'),
                       borderColor: isSelected ? '#6C55C5' : (isDark ? '#2E2B3F' : '#E9E6F2'),
                     }}
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
-    alignSelf: 'center', minHeight: 44 , shadowOpacity: 0 },
+    alignSelf: 'center', minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -386,11 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
     gap: 12,
   },
   profileRow: {
@@ -423,7 +419,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
   },
@@ -458,7 +454,7 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
   inboxHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -503,7 +499,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(108, 85, 197, 0.3)',
     backgroundColor: 'rgba(108, 85, 197, 0.08)',
   },
@@ -518,7 +514,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -579,10 +575,10 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderRadius: 24,
     padding: 12,
-    gap: 8, shadowOpacity: 0 },
+    gap: 8},
   convCardHeader: {
     flexDirection: 'row',
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
   convAvatarContainer: {
     position: 'relative',
     marginRight: 10,
@@ -702,7 +698,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(108, 85, 197, 0.3)',
     backgroundColor: 'rgba(108, 85, 197, 0.08)',
   },
@@ -738,9 +734,9 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
   topicInput: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,

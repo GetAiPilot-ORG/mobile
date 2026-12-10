@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 16,
   },
   backText: {
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   section: {
     marginTop: 12,

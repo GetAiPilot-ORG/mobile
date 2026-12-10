@@ -76,7 +76,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
 
   const [isMoreModalVisible, setIsMoreModalVisible] = useState(false);
   const [slotsRowWidth, setSlotsRowWidth] = useState(0);
-  const pillTranslateX = useRef(new Animated.Value(0)).current;
+  const [pillTranslateX] = useState(() => new Animated.Value(0));
   const pillInitializedRef = useRef(false);
 
   // Bottom floating offset based on safe area
@@ -186,15 +186,11 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
               backgroundColor: isDark
                 ? 'rgba(20, 19, 28, 0.94)'
                 : 'rgba(255, 255, 255, 0.96)',
-              borderWidth: StyleSheet.hairlineWidth,
+              borderWidth: 0.1,
               borderColor: isDark
                 ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(15, 23, 42, 0.08)',
-              shadowColor: '#000000',
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: isDark ? 0.42 : 0.12,
-              shadowRadius: 22,
-              elevation: 10,
+                : '#000000',
+
             },
           ]}
         >
@@ -207,7 +203,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                   {
                     width: slotWidth,
                     backgroundColor: activePillBg,
-                    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+                    borderWidth: isDark ? 0.1 : 0,
                     borderColor: activePillBorder,
                     transform: [{ translateX: pillTranslateX }],
                   },
@@ -502,7 +498,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 62,
-    borderRadius: 31,
+    borderRadius: 5,
     paddingHorizontal: 6,
     paddingVertical: 5,
     overflow: 'hidden',
@@ -521,7 +517,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     left: 0,
-    borderRadius: 25,
+    borderRadius: 5,
   },
   tabSlot: {
     flex: 1,
@@ -534,14 +530,14 @@ const styles = StyleSheet.create({
   tabButton: {
     width: '100%',
     height: 50,
-    borderRadius: 25,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
     gap: 3,
   },
   tabButtonActive: {
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   tabButtonInactive: {
     backgroundColor: 'transparent',
@@ -581,7 +577,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(20, 19, 27, 0.42)',
+    backgroundColor: 'rgba(15, 23, 42, 0.22)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -590,16 +586,12 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     maxWidth: 380,
-    borderRadius: 24,
+    borderRadius: 5,
     borderWidth: 0,
     padding: 16,
     maxHeight: 340,
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    elevation: 12,
+
   },
   modalHeader: {
     flexDirection: 'row',

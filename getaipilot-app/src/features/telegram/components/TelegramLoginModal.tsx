@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 50,

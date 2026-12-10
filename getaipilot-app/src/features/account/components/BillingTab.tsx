@@ -109,24 +109,22 @@ export const BillingTab: React.FC<BillingTabProps> = ({
             style={[
               styles.activeStatusPill,
               {
-                backgroundColor: isActive
-                  ? 'rgba(22, 163, 74, 0.12)'
-                  : isDark
-                    ? '#252230'
-                    : '#F0EEF8',
+                backgroundColor: palette.primaryLight,
+                borderWidth: 0.1,
+                borderColor: palette.border,
               },
             ]}
           >
             <View
               style={[
                 styles.statusDot,
-                { backgroundColor: isActive ? '#16A34A' : palette.textSecondary },
+                { backgroundColor: isActive ? palette.textPrimary : palette.textSecondary },
               ]}
             />
             <Text
               style={[
                 styles.activeStatusText,
-                { color: isActive ? '#16A34A' : palette.textSecondary },
+                { color: isActive ? palette.textPrimary : palette.textSecondary },
               ]}
             >
               {isActive ? 'Active' : 'Free'}
@@ -143,7 +141,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
             <Text
               style={[
                 styles.progressDays,
-                { color: isDark ? '#B9A8FF' : '#7055E8' },
+                { color: palette.textPrimary },
               ]}
             >
               {daysLeft} Days Remaining
@@ -152,7 +150,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
           <View
             style={[
               styles.progressTrack,
-              { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
+              { backgroundColor: isDark ? '#26262A' : '#E5E7EB' },
             ]}
           >
             <View
@@ -231,8 +229,8 @@ export const BillingTab: React.FC<BillingTabProps> = ({
                   >
                     {amountVal}
                   </Text>
-                  <View style={styles.paidBadge}>
-                    <Text style={styles.paidBadgeText}>
+                  <View style={[styles.paidBadge, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
+                    <Text style={[styles.paidBadgeText, { color: palette.textPrimary }]}>
                       {inv.payment_status || 'Paid'}
                     </Text>
                   </View>

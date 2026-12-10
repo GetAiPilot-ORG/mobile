@@ -131,7 +131,6 @@ export const Chatbot: React.FC = () => {
             transform: pan.getTranslateTransform(),
             backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
             borderColor: isDark ? 'rgba(185, 168, 255, 0.28)' : 'rgba(112, 85, 232, 0.20)',
-            shadowColor: isDark ? '#000000' : 'rgba(112, 85, 232, 0.32)',
           },
         ]}
       >
@@ -167,10 +166,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 8,
+
   },
 });
 

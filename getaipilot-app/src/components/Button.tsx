@@ -96,7 +96,7 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || isLoading}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
-      style={[getVariantStyle(), { borderRadius: 999, minHeight: size === 'xs' ? 36 : 48 }, style]}
+      style={[getVariantStyle(), { borderRadius: 5, minHeight: size === 'xs' ? 36 : 48 }, style]}
       {...props}
       onPress={handlePress}
     >

@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 14,
     marginBottom: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   containerDark: {
     backgroundColor: '#0f172a',
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginRight: 12,
   },
   avatarDark: {

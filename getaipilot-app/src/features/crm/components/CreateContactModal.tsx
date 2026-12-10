@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     maxHeight: '90%',
   },
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
   },

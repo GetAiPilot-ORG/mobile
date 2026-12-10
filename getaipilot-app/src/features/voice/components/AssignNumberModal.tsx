@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     maxHeight: "85%",
     paddingBottom: Platform.OS === "ios" ? 30 : 16,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 0,
     padding: 14,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   infoRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 24,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 8,
   },
   emptyAstText: {
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 48,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   unassignBtnText: {
     fontSize: 13.5,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 48,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 },
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,

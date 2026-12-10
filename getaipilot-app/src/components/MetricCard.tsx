@@ -23,12 +23,13 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <View
-      className="flex-1 min-w-0 rounded-2xl p-3.5 "
+      className="flex-1 min-w-0 p-3.5 "
       style={{
         flexBasis: 0,
         backgroundColor: colors.card,
-        borderWidth: 0,
-        borderRadius: 24,
+        borderWidth: 0.1,
+        borderColor: colors.cardBorder,
+        borderRadius: 5,
       }}
     >
       <View className="flex-row justify-between items-center mb-1.5">

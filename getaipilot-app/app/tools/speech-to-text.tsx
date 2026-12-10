@@ -884,7 +884,6 @@ export default function SpeechToTextScreen() {
                   styles.micCircleBtn,
                   {
                     backgroundColor: isRecording ? '#EF4444' : theme.primary,
-                    shadowColor: isRecording ? '#EF4444' : theme.primary,
                   },
                 ]}
                 onPress={handleToggleRecord}
@@ -1091,7 +1090,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   langPillText: {
     fontSize: 11.5,
@@ -1118,10 +1117,7 @@ const styles = StyleSheet.create({
     borderRadius: 45,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 8,
+
     marginBottom: 12,
   },
   recordingTimerText: {
@@ -1152,7 +1148,7 @@ const styles = StyleSheet.create({
   transcriptBox: {
     padding: 14,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
   },
   transcriptBodyText: {

@@ -560,11 +560,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 22,
     paddingBottom: 26,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   header: {
     flexDirection: 'row',
@@ -637,7 +633,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   textInput: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -656,6 +652,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 });

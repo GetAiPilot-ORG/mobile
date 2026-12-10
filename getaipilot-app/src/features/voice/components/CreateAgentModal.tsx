@@ -926,7 +926,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   tabItemText: {
     fontSize: 12,
@@ -944,10 +944,9 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 6,
-    shadowOpacity: 0,
   },
   sectionHeading: {
     fontSize: 15,
@@ -963,7 +962,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 13,
     paddingVertical: 11,
     fontSize: 14,
@@ -983,7 +982,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   providerPillText: {
     fontSize: 13,
@@ -1009,9 +1008,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
-    shadowOpacity: 0,
   },
   modelSelectTitle: {
     fontSize: 14,
@@ -1032,7 +1030,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 10,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   generatorRow: {
     flexDirection: "row",
@@ -1042,7 +1040,7 @@ const styles = StyleSheet.create({
   generatorInput: {
     flex: 1,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 12.5,
@@ -1063,7 +1061,7 @@ const styles = StyleSheet.create({
   },
   promptTextArea: {
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 12.5,
@@ -1081,9 +1079,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 8,
-    shadowOpacity: 0,
   },
   langLabel: {
     flex: 1,
@@ -1095,10 +1092,9 @@ const styles = StyleSheet.create({
   },
   voiceCard: {
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 13,
     gap: 6,
-    shadowOpacity: 0,
   },
   voiceHeaderRow: {
     flexDirection: "row",

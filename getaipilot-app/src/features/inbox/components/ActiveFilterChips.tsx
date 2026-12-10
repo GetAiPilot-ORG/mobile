@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 28,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   pillText: {
     fontSize: 11.5,

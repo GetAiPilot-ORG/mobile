@@ -317,7 +317,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                         paddingVertical: 6,
                         borderRadius: 14,
                         backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F0EEF8",
-                        borderWidth: 1,
+                        borderWidth: 0.1,
                         borderColor: isDark ? "rgba(255,255,255,0.12)" : "#E9E6F2",
                       }}
                       onPress={(e) => {

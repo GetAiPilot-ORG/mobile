@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 28,
-    alignSelf: 'center', minHeight: 44 , shadowOpacity: 0 },
+    alignSelf: 'center', minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   statusFilterLabel: {
     fontSize: 12,
@@ -556,11 +556,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
     gap: 12,
   },
   cardHeader: {
@@ -568,7 +564,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 6, borderRadius: 24 , borderWidth: 0 },
   channelsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -645,7 +641,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(239, 68, 68, 0.2)',
     marginTop: 4,
   },
@@ -675,14 +671,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     flexWrap: 'wrap',
-    marginTop: 4, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    marginTop: 4, borderRadius: 24 , borderWidth: 0 },
   actionLink: {
     flex: 1,
     minWidth: 110,
     alignItems: 'center',
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E9E6F2',
   },
   actionLinkText: {

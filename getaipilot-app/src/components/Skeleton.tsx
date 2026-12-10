@@ -198,13 +198,9 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
     padding: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     marginBottom: 12,
-    shadowColor: "transparent",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+
   },
   row: {
     flexDirection: "row",

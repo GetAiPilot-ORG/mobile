@@ -205,12 +205,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 32,
     maxHeight: '80%',
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 8,
+    borderWidth: 0.1,
+
   },
   dragHandle: {
     width: 36,
@@ -250,7 +246,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   chipText: {
     fontSize: 13,

@@ -367,11 +367,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1.2,
     padding: 18,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 8,
+
   },
   headerRow: {
     flexDirection: 'row',
@@ -390,7 +386,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     backgroundColor: 'rgba(139, 92, 246, 0.18)',
-    borderWidth: 0.8,
+    borderWidth: 0.1,
     borderColor: 'rgba(139, 92, 246, 0.35)',
   },
   badgePillText: {
@@ -420,7 +416,7 @@ const styles = StyleSheet.create({
   },
   controlsCard: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
     marginBottom: 14,
     gap: 10,
@@ -452,7 +448,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
   },
   advisoryIcon: {
@@ -479,7 +475,7 @@ const styles = StyleSheet.create({
   soundTestBtn: {
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 2,
   },
   soundEmoji: {
@@ -515,7 +511,7 @@ const styles = StyleSheet.create({
   },
   rationaleCard: {
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 12,
     gap: 4,
   },

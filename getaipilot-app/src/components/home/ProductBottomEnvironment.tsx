@@ -975,9 +975,6 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     opacity: 0.6,
-    shadowColor: '#38BDF8',
-    shadowOpacity: 0.9,
-    shadowRadius: 5,
   },
   photonCore: {
     width: 6,
@@ -1055,9 +1052,6 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: '#F0ABFC',
-    shadowColor: '#E879F9',
-    shadowRadius: 4,
-    shadowOpacity: 0.9,
   },
 
   // 4. Smart CRM
@@ -1169,9 +1163,6 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     backgroundColor: '#F472B6',
     opacity: 0.6,
-    shadowColor: '#EC4899',
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
   },
   satelliteBody: {
     width: 5.5,

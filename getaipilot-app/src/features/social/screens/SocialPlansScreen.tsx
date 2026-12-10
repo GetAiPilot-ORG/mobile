@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   },
   activePlanCard: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 12,
   },
@@ -829,16 +829,12 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     padding: 18,
     gap: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   planCardTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'flex-start', borderRadius: 24 , borderWidth: 0 },
   planTitle: {
     fontSize: 22,
     fontWeight: '900',
@@ -920,7 +916,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.15)',
     paddingVertical: 12,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#22c55e',
   },
   currentActiveBtnText: {
@@ -991,7 +987,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 0,
     padding: 14,
-    gap: 6, shadowOpacity: 0 },
+    gap: 6},
   faqQuestion: {
     fontSize: 13,
     fontWeight: '700',

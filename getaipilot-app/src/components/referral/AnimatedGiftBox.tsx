@@ -362,7 +362,6 @@ export function AnimatedGiftBox({
               backgroundColor: isDark
                 ? 'rgba(168, 85, 247, 0.34)'
                 : 'rgba(245, 158, 11, 0.24)',
-              shadowColor: isDark ? '#A855F7' : '#F59E0B',
               opacity: auraPulse,
               transform: [
                 {
@@ -566,10 +565,7 @@ const styles = StyleSheet.create({
   },
   ambientAura: {
     position: 'absolute',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.85,
-    shadowRadius: 28,
-    elevation: 8,
+
     zIndex: 2,
   },
   boltLeft: {

@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   kanbanColumn: {
     width: COLUMN_WIDTH,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
@@ -596,13 +596,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   columnCardsScroll: {
-    flex: 1, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    flex: 1, borderRadius: 24 , borderWidth: 0 },
   columnCardsContainer: {
     padding: 12,
     paddingBottom: 40,
-    gap: 10, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 10, borderRadius: 24 , borderWidth: 0 },
   kanbanCardWrapper: {
-    position: 'relative', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    position: 'relative', borderRadius: 24 , borderWidth: 0 },
   advanceStageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginTop: 0,
     marginBottom: 8,
   },
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 6,
   },
   stageChipSelectedDark: {

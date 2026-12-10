@@ -118,7 +118,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
                 {
                   backgroundColor: isDark ? 'rgba(239, 68, 68, 0.08)' : '#FEE2E2',
                   borderColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FECACA',
-                  borderWidth: 1,
+                  borderWidth: 0.1,
                   opacity: pressed ? 0.75 : 1,
                 },
               ]}
@@ -375,13 +375,13 @@ export const CopyToast: React.FC<{
       style={[
         styles.toastPill,
         {
-          backgroundColor: isDark ? 'rgba(30, 27, 46, 0.95)' : 'rgba(24, 24, 27, 0.92)',
-          borderColor: isDark ? 'rgba(185, 168, 255, 0.3)' : 'rgba(255, 255, 255, 0.2)',
+          backgroundColor: isDark ? '#121215' : '#111111',
+          borderColor: isDark ? '#26262A' : '#000000',
         },
       ]}
       pointerEvents="none"
     >
-      <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+      <Ionicons name="checkmark-circle" size={16} color="#FFFFFF" />
       <Text style={styles.toastText}>{message}</Text>
     </View>
   );
@@ -396,15 +396,11 @@ const styles = StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   handleBar: {
     width: 38,
@@ -467,7 +463,7 @@ const styles = StyleSheet.create({
   confirmSignOutBtn: {
     height: 48,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -488,12 +484,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 22,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 10,
+    borderWidth: 0.1,
+
   },
   toastText: {
     color: '#FFFFFF',

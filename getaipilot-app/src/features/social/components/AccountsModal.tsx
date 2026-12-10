@@ -285,11 +285,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 0,
     borderBottomWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   modalCardDark: {
     backgroundColor: '#1C1A25',
@@ -452,7 +448,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderStyle: 'dashed',
     marginTop: 6,
     marginBottom: 10,

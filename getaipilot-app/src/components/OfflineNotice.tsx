@@ -233,22 +233,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderWidth: 1,
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.18,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 8,
-      },
-      web: {
-        boxShadow: "0px 6px 16px rgba(0, 0, 0, 0.18)",
-      } as any,
-      default: {},
-    }),
+    borderWidth: 0.1,
   },
   offlineDark: {
     backgroundColor: "rgba(28, 28, 30, 0.96)",
@@ -307,12 +292,12 @@ const styles = StyleSheet.create({
   },
   retryBtnDark: {
     backgroundColor: "rgba(255, 255, 255, 0.12)",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "rgba(255, 255, 255, 0.15)",
   },
   retryBtnLight: {
     backgroundColor: "rgba(0, 0, 0, 0.06)",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "rgba(0, 0, 0, 0.08)",
   },
   retryBtnPressed: {

@@ -945,7 +945,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   regenText: {
     fontSize: 11,
@@ -1000,7 +1000,7 @@ const styles = StyleSheet.create({
   itemBox: {
     padding: 13,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 6,
   },
   itemBoxHeader: {
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 11,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   pointNum: {
     fontSize: 12,
@@ -1133,7 +1133,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 10,
   },
   fallbackNoteText: {

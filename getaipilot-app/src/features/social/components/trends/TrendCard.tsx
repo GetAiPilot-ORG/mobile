@@ -473,13 +473,9 @@ const styles = StyleSheet.create({
   cardOuter: {
     width: '100%',
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   thumbnailWrapper: {
     width: '100%',
@@ -600,7 +596,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   matchedTopicText: {
     fontSize: 9.5,
@@ -681,7 +677,7 @@ const styles = StyleSheet.create({
     gap: 3,
     height: 27,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   useIdeaBtnText: {
     fontSize: 10.5,
@@ -694,7 +690,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 18,
     backgroundColor: '#202027',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#4B369D',
     padding: 13,
     gap: 9,
@@ -811,7 +807,7 @@ const styles = StyleSheet.create({
     height: 27,
     borderRadius: 8,
     backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(199,210,254,0.25)',
   },
   surgeUseBtnText: {

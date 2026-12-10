@@ -587,13 +587,9 @@ const styles = StyleSheet.create({
     height: Platform.OS === "web" ? "auto" : "100%",
     maxHeight: Platform.OS === "web" ? "88%" : undefined,
     borderRadius: Platform.OS === "web" ? 16 : 0,
-    borderWidth: Platform.OS === "web" ? 1 : 0,
+    borderWidth: Platform.OS === "web" ? 0.1 : 0,
     overflow: "hidden",
-    shadowColor: "#202027",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
-    elevation: 8,
+
     flexDirection: "column",
   },
   header: {
@@ -670,7 +666,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     height: 44,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     justifyContent: "center",
   },
@@ -683,7 +679,7 @@ const styles = StyleSheet.create({
   textAreaWrap: {
     height: 94,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -715,7 +711,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   emptyNoticeText: {
     fontSize: 12.5,
@@ -730,7 +726,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 24,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   assistantIconBox: {
     width: 32,
     height: 32,
@@ -801,7 +797,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 40,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 8,
   },
   contentDark: {
@@ -131,11 +131,7 @@ const styles = StyleSheet.create({
   contentLight: {
     backgroundColor: '#F5F3FB',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   header: {
     flexDirection: 'row',

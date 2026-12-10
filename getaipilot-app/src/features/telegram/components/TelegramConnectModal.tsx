@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
-    paddingBottom: 36, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    paddingBottom: 36, borderRadius: 24 , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#ef4444',
   },
   disconnectBtnText: {

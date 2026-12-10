@@ -31,13 +31,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
 
   return (
     <Pressable
-      className={`rounded-[14px] p-3.5 mb-2.5 border shadow-sm shadow-black/5 active:opacity-90 ${
+      className={`rounded-[14px] p-3.5 mb-2.5 active:opacity-90 ${
         isDone ? 'opacity-60' : ''
       }`}
       style={({ pressed }) => [
         {
           backgroundColor: isDone ? colors.surfaceSecondary : colors.card,
           borderColor: colors.cardBorder,
+          borderWidth: 0.1,
         },
         pressed && { backgroundColor: colors.cardHover },
       ]}

@@ -90,7 +90,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
         paddingVertical: 10,
         paddingHorizontal: 12,
         marginBottom: 8,
-        borderWidth: 1,
+        borderWidth: 0.1,
         borderColor: colors.border || 'transparent',
       }}
     >

@@ -643,17 +643,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: -3, height: 3 },
-        shadowOpacity: 0.3,
-        shadowRadius: 7,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
   },
   waveHandleCircle: {
     width: 44,
@@ -684,17 +673,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
   },
   actionButtonBlack: {
     backgroundColor: "#000000",

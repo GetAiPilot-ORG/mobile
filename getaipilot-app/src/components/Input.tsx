@@ -38,7 +38,7 @@ export const Input: React.FC<InputProps> = ({
         className={`rounded-xl px-4 py-3 text-base ${className}`}
         placeholderTextColor={placeholderTextColor || colors.inputPlaceholder}
         accessibilityLabel={props.accessibilityLabel || label || props.placeholder}
-        style={[{ backgroundColor: colors.inputBackground, color: colors.text, borderRadius: 18, minHeight: 50, borderWidth: error ? 1 : 0, borderColor: colors.destructive }, style]}
+        style={[{ backgroundColor: colors.inputBackground, color: colors.text, borderRadius: 5, minHeight: 50, borderWidth: error ? 0.1 : 0, borderColor: colors.destructive }, style]}
         {...props}
       />
       {error ? (

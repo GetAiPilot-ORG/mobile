@@ -350,14 +350,13 @@ export const WhatsAppHomeScreen: React.FC = () => {
       >
         <View className="flex-1 bg-black/60 justify-end sm:justify-center items-center p-4">
           <View
-            className={`w-full max-w-[420px] rounded-3xl p-5 shadow-2xl ${
+            className={`w-full max-w-[420px] rounded-3xl p-5 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-white border-transparent"
             }`}
             style={{
               borderWidth: 0,
-              elevation: 8,
             }}
           >
             <View className="flex-row justify-between items-center mb-4">

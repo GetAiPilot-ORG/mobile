@@ -158,18 +158,14 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     padding: 13,
     minHeight: 184,
     justifyContent: 'space-between',
     position: 'relative',
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
+
   },
   header: {
     flexDirection: 'row',
@@ -180,15 +176,15 @@ const styles = StyleSheet.create({
   iconSurface: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgePill: {
     paddingHorizontal: 7.5,
     paddingVertical: 3,
-    borderRadius: 7,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   badgeText: {
     fontSize: 9,
@@ -229,7 +225,7 @@ const styles = StyleSheet.create({
   arrowCircle: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

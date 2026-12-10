@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     maxHeight: '90%',
   },
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   methodText: {
     fontSize: 12,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginRight: 8,
   },
   chipText: {

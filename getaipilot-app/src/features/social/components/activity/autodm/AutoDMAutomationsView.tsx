@@ -536,16 +536,12 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -560,7 +556,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   statusChipText: {
     fontSize: 12,
@@ -569,7 +565,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderRadius: 24,
     padding: 14,
-    gap: 12, shadowOpacity: 0 },
+    gap: 12},
   autodmItemHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -668,7 +664,7 @@ const styles = StyleSheet.create({
   autodmFunnelContainer: {
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 8,
   },
   autodmStepBlock: {
@@ -700,7 +696,7 @@ const styles = StyleSheet.create({
   autodmCommentBubble: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 4,
   },
   autodmBubbleAuthorRow: {
@@ -750,7 +746,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   autodmFunnelBadgeText: {
     fontSize: 9,
@@ -760,7 +756,7 @@ const styles = StyleSheet.create({
   autodmDMBubble: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 6,
   },
   autodmBtnPreviewPill: {
@@ -800,16 +796,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 24,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   autodmCardTelemetryCol: {
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
   autodmCardTelemetryNum: {
     fontSize: 14,
-    fontWeight: '800', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '800', borderRadius: 24 , borderWidth: 0 },
   autodmCardTelemetryLabel: {
     fontSize: 9,
     color: '#ACA6BB',
-    marginTop: 2, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    marginTop: 2, borderRadius: 24 , borderWidth: 0 },
   autodmItemFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -823,7 +819,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   autodmActionBtnText: {
     fontSize: 11,
@@ -845,7 +841,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

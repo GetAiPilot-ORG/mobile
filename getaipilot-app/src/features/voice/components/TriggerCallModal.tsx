@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   noticeText: {
     fontSize: 12,
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 10,
     height: 42,
   },
@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
   },
   agentItemIcon: {
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
   emptyBox: {
     padding: 14,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: "center",
   },
   emptyBoxText: {
@@ -708,7 +708,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
   },
   callerIdNoticeText: {
     fontSize: 11.5,

@@ -37,7 +37,6 @@ interface ToolItem {
   accentDark: string;
   badgeBgLight: string;
   badgeBgDark: string;
-  shadowColor: string;
 }
 
 const TOOLS_CONFIG: ToolItem[] = [
@@ -50,15 +49,14 @@ const TOOLS_CONFIG: ToolItem[] = [
     icon: 'qr-code',
     image: require('../../../assets/icons/QR-code.webp'),
     route: '/tools/qr-code',
-    gradientLight: ['#F3E8FF', '#E9D5FF'] as const,
-    gradientDark: ['#281442', '#180B28'] as const,
-    borderColorLight: 'rgba(147, 51, 234, 0.25)',
-    borderColorDark: 'rgba(192, 132, 252, 0.32)',
+    gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+    gradientDark: ['#000000', '#0A0A0C'] as const,
+    borderColorLight: '#000000',
+    borderColorDark: '#26262A',
     accentLight: '#7E22CE',
     accentDark: '#C084FC',
     badgeBgLight: 'rgba(147, 51, 234, 0.12)',
     badgeBgDark: 'rgba(192, 132, 252, 0.22)',
-    shadowColor: '#9333EA',
   },
   {
     id: 'links',
@@ -69,15 +67,14 @@ const TOOLS_CONFIG: ToolItem[] = [
     icon: 'link',
     image: require('../../../assets/icons/link-shortner.webp'),
     route: '/tools/link-shortener',
-    gradientLight: ['#E0F2FE', '#BAE6FD'] as const,
-    gradientDark: ['#082F49', '#041C2C'] as const,
-    borderColorLight: 'rgba(2, 132, 199, 0.25)',
-    borderColorDark: 'rgba(56, 189, 248, 0.32)',
+    gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+    gradientDark: ['#000000', '#0A0A0C'] as const,
+    borderColorLight: '#000000',
+    borderColorDark: '#26262A',
     accentLight: '#0284C7',
     accentDark: '#38BDF8',
     badgeBgLight: 'rgba(2, 132, 199, 0.12)',
     badgeBgDark: 'rgba(56, 189, 248, 0.22)',
-    shadowColor: '#0284C7',
   },
   {
     id: 'bio',
@@ -88,15 +85,14 @@ const TOOLS_CONFIG: ToolItem[] = [
     icon: 'phone-portrait',
     image: require('../../../assets/icons/bio-template.webp'),
     route: '/tools/bio-templates',
-    gradientLight: ['#FDF2F8', '#FBCFE8'] as const,
-    gradientDark: ['#3D122B', '#240A1A'] as const,
-    borderColorLight: 'rgba(236, 72, 153, 0.25)',
-    borderColorDark: 'rgba(244, 114, 182, 0.32)',
+    gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+    gradientDark: ['#000000', '#0A0A0C'] as const,
+    borderColorLight: '#000000',
+    borderColorDark: '#26262A',
     accentLight: '#DB2777',
     accentDark: '#F472B6',
     badgeBgLight: 'rgba(236, 72, 153, 0.12)',
     badgeBgDark: 'rgba(244, 114, 182, 0.22)',
-    shadowColor: '#EC4899',
   },
   {
     id: 'forms',
@@ -107,15 +103,14 @@ const TOOLS_CONFIG: ToolItem[] = [
     icon: 'document-text',
     image: require('../../../assets/icons/quick-form.webp'),
     route: '/tools/quick-forms',
-    gradientLight: ['#ECFDF5', '#A7F3D0'] as const,
-    gradientDark: ['#063323', '#031F15'] as const,
-    borderColorLight: 'rgba(16, 185, 129, 0.25)',
-    borderColorDark: 'rgba(52, 211, 153, 0.32)',
+    gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+    gradientDark: ['#000000', '#0A0A0C'] as const,
+    borderColorLight: '#000000',
+    borderColorDark: '#26262A',
     accentLight: '#059669',
     accentDark: '#34D399',
     badgeBgLight: 'rgba(16, 185, 129, 0.12)',
     badgeBgDark: 'rgba(52, 211, 153, 0.22)',
-    shadowColor: '#10B981',
   },
   {
     id: 'file-linker',
@@ -126,15 +121,14 @@ const TOOLS_CONFIG: ToolItem[] = [
     icon: 'folder-open',
     image: require('../../../assets/icons/file-linker.webp'),
     route: '/tools/file-linker',
-    gradientLight: ['#FEF3C7', '#FDE68A'] as const,
-    gradientDark: ['#3B2305', '#211303'] as const,
-    borderColorLight: 'rgba(217, 119, 6, 0.25)',
-    borderColorDark: 'rgba(251, 191, 36, 0.32)',
+    gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+    gradientDark: ['#000000', '#0A0A0C'] as const,
+    borderColorLight: '#000000',
+    borderColorDark: '#26262A',
     accentLight: '#D97706',
     accentDark: '#FBBF24',
     badgeBgLight: 'rgba(217, 119, 6, 0.12)',
     badgeBgDark: 'rgba(251, 191, 36, 0.22)',
-    shadowColor: '#F59E0B',
   },
 ];
 
@@ -293,8 +287,6 @@ export function AnimatedCreateSection({
                 {
                   width: cardWidth,
                   borderColor: borderColor,
-                  shadowColor: tool.shadowColor,
-                  shadowOpacity: isDark ? 0.35 : 0.12,
                   transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
                   opacity: pressed ? 0.92 : 1,
                   marginRight: index === TOOLS_CONFIG.length - 1 ? 0 : CARD_GAP,
@@ -463,13 +455,11 @@ const styles = StyleSheet.create({
   },
   card: {
     minHeight: 104,
-    borderRadius: 18,
+    borderRadius: 5,
     borderWidth: 0.1,
     position: 'relative',
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 3,
+
   },
   cardContent: {
     flex: 1,
@@ -492,15 +482,11 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 2,
+    borderWidth: 0.1,
+
   },
   topRightActions: {
     flexDirection: 'row',
@@ -510,8 +496,8 @@ const styles = StyleSheet.create({
   pillBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 7,
-    borderWidth: 0.8,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   badgeText: {
     fontSize: 9,
@@ -521,10 +507,10 @@ const styles = StyleSheet.create({
   actionArrow: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.8,
+    borderWidth: 0.1,
   },
   textContainer: {
     marginTop: 8,

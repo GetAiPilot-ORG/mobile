@@ -293,22 +293,18 @@ const styles = StyleSheet.create({
   instagramOutbound: {
     backgroundColor: '#DB2777', // Rich Instagram Pink / Magenta
     borderRadius: 18,
-    shadowColor: '#DB2777',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   instagramInboundLight: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E5E7EB',
   },
   instagramInboundDark: {
     backgroundColor: '#262626',
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#363636',
   },
 
@@ -317,27 +313,19 @@ const styles = StyleSheet.create({
   telegramOutbound: {
     backgroundColor: '#0284C7', // Vibrant Telegram Blue
     borderRadius: 18,
-    shadowColor: '#0284C7',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   telegramInboundLight: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   telegramInboundDark: {
     backgroundColor: '#182533',
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#242F3D',
   },
 
@@ -351,24 +339,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#d9fdd3',
     borderRadius: 14,
     borderBottomRightRadius: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 1,
-    elevation: 1,
+
   },
   botBubbleDark: {
     backgroundColor: '#004c3e',
     borderRadius: 14,
     borderBottomRightRadius: 2,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(0, 168, 132, 0.4)',
   },
   botBubbleLight: {
     backgroundColor: '#cbfcd4',
     borderRadius: 14,
     borderBottomRightRadius: 2,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(0, 168, 132, 0.3)',
   },
   inboundBubbleDark: {
@@ -380,11 +364,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderRadius: 14,
     borderBottomLeftRadius: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 1,
-    elevation: 1,
+
   },
 
   // ── Typography & Headers ─────────────────────────────────────────────────
@@ -520,7 +500,7 @@ const styles = StyleSheet.create({
     padding: 10,
     maxWidth: '92%',
     width: '100%',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   internalNoteBubbleDark: {
     backgroundColor: '#3b200b',

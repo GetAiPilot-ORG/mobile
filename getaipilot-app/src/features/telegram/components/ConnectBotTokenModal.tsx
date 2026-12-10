@@ -393,24 +393,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 22,
     paddingTop: 22,
     paddingBottom: 24,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.28,
-        shadowRadius: 24,
-      },
-      android: {
-        elevation: 10,
-      },
-      web: {
-        boxShadow: '0 20px 48px -12px rgba(0, 0, 0, 0.35)',
-      },
-    }),
   },
   header: {
     flexDirection: 'row',
@@ -427,7 +413,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -457,7 +443,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 14,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   infoText: {
     fontSize: 13.5,
@@ -505,13 +491,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#38BDF8',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.25,
-        shadowRadius: 6,
+
       },
       android: {
-        elevation: 3,
       },
     }),
   },

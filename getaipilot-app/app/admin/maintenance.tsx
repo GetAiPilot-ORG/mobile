@@ -562,7 +562,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     borderRadius: 10,
     backgroundColor: colors.card,
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   tabChipActive: {
@@ -640,7 +640,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   manageBtnText: {
@@ -718,7 +718,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     padding: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   modalTitle: {
@@ -741,7 +741,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   fieldInput: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -771,7 +771,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
   cancelBtnText: {

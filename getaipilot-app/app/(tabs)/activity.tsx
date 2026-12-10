@@ -807,7 +807,7 @@ export default function ConnectedPlatformsPage() {
                       borderRadius: 21,
                       marginRight: 8,
                       backgroundColor: isActive ? color.accentSoft : color.card,
-                      borderWidth: StyleSheet.hairlineWidth,
+                      borderWidth: 0.1,
                       borderColor: isActive
                         ? color.accent
                         : isDark
@@ -836,7 +836,7 @@ export default function ConnectedPlatformsPage() {
             className="rounded-[20px] p-4 mb-5"
             style={{
               backgroundColor: color.card,
-              borderWidth: StyleSheet.hairlineWidth,
+              borderWidth: 0.1,
               borderColor: isDark
                 ? "rgba(255, 255, 255, 0.08)"
                 : color.cardBorder,
@@ -1372,7 +1372,7 @@ export default function ConnectedPlatformsPage() {
               className="rounded-[20px] overflow-hidden"
               style={{
                 backgroundColor: color.card,
-                borderWidth: StyleSheet.hairlineWidth,
+                borderWidth: 0.1,
                 borderColor: isDark
                   ? "rgba(255, 255, 255, 0.08)"
                   : color.cardBorder,

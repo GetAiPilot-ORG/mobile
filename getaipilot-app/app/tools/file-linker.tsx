@@ -222,8 +222,8 @@ export default function FileLinkerScreen() {
       iconBackground: isDark ? colors.surface : colors.card,
       softBackground: isDark ? colors.surface : colors.surface,
 
-      shadowOpacity: isDark ? 0.22 : 0.06,
-      shadowRadius: isDark ? 10 : 12,
+      shadowOpacity: 0,
+      shadowRadius: 0,
       overlayBorder: isDark ? "rgba(255,255,255,0.10)" : colors.border,
     }),
     [isDark],
@@ -759,8 +759,6 @@ export default function FileLinkerScreen() {
             {
               backgroundColor: theme.card,
               borderColor: theme.border,
-              shadowOpacity: theme.shadowOpacity,
-              shadowRadius: theme.shadowRadius,
             },
           ]}
         >
@@ -1188,8 +1186,6 @@ export default function FileLinkerScreen() {
                     {
                       backgroundColor: theme.card,
                       borderColor: theme.border,
-                      shadowOpacity: theme.shadowOpacity,
-                      shadowRadius: theme.shadowRadius,
                     },
                   ]}
                 >
@@ -1419,7 +1415,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 13,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   heroContent: {
@@ -1465,16 +1461,10 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     padding: 17,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
 
-    shadowColor: "#000000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
 
-    elevation: 2,
   },
 
   sectionHeader: {
@@ -1500,7 +1490,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   stepText: {
@@ -1537,7 +1527,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 13,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   uploadTitle: {
@@ -1603,7 +1593,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   addMoreButtonText: {
@@ -1615,7 +1605,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   clearSelectedButtonText: {
@@ -1628,7 +1618,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 13,
     borderRadius: 13,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   fileIconWrapper: {
@@ -1638,7 +1628,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   fileInfo: {
@@ -1689,7 +1679,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   /*
@@ -1712,7 +1702,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   orText: {
@@ -1736,7 +1726,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 9,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   urlInputWrapper: {
@@ -1746,7 +1736,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   urlInput: {
@@ -1825,16 +1815,10 @@ const styles = StyleSheet.create({
   successCard: {
     borderRadius: 18,
     padding: 17,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 18,
 
-    shadowColor: "#000000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
 
-    elevation: 2,
   },
 
   successHeader: {
@@ -1850,7 +1834,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 11,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   successContent: {
@@ -1877,7 +1861,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   linkText: {
@@ -1894,7 +1878,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   actionRow: {
@@ -1910,7 +1894,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   secondaryActionText: {
@@ -1996,7 +1980,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   miniHeaderButtonText: {
@@ -2021,7 +2005,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginLeft: 6,
   },
 
@@ -2031,7 +2015,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   /*
@@ -2056,7 +2040,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
 
   featureText: {

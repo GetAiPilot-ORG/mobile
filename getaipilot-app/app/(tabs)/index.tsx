@@ -337,15 +337,11 @@ export default function HomeScreen() {
             borderRadius: HOME_RADIUS.large,
             padding: 18,
             borderWidth: 0.1,
-            borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "rgba(147, 51, 234, 0.18)",
+            borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "#000000",
             opacity: pressed ? 0.9 : 1,
             position: "relative",
             overflow: "hidden",
-            shadowColor: "#8B5CF6",
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: isDark ? 0.35 : 0.1,
-            shadowRadius: 12,
-            elevation: 4,
+
             marginHorizontal: HOME_SPACING.md,
             marginBottom: HOME_SPACING.lg,
           })}
@@ -357,7 +353,7 @@ export default function HomeScreen() {
                 height: 44,
                 borderRadius: 14,
                 backgroundColor: isDark ? "rgba(139, 92, 246, 0.22)" : "rgba(124, 58, 237, 0.12)",
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "rgba(124, 58, 237, 0.20)",
                 alignItems: "center",
                 justifyContent: "center",
@@ -384,13 +380,9 @@ export default function HomeScreen() {
                 borderRadius: 999,
                 overflow: "hidden",
                 marginLeft: 8,
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: "rgba(255, 255, 255, 0.25)",
-                shadowColor: "#7C3AED",
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.3,
-                shadowRadius: 6,
-                elevation: 3,
+
               }}
             >
               <LinearGradient

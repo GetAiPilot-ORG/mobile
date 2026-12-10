@@ -573,11 +573,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     maxHeight: '90%',
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0,
-    shadowRadius: 16,
-    elevation: 20, borderRadius: 24 , borderWidth: 0 },
+
+ borderRadius: 24 , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -653,7 +650,7 @@ const styles = StyleSheet.create({
   captionCard: {
     borderRadius: 24,
     padding: 14,
-    marginBottom: 14, borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 14, borderWidth: 0 },
   captionText: {
     fontSize: 14,
     lineHeight: 20,
@@ -676,7 +673,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 24,
     alignItems: 'center',
-    gap: 4, borderWidth: 0 , shadowOpacity: 0 },
+    gap: 4, borderWidth: 0 },
   metricValue: {
     fontSize: 15,
     fontWeight: '800',
@@ -696,7 +693,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 8,
     borderWidth: 0,
-    borderColor: 'rgba(148, 163, 184, 0.1)', shadowOpacity: 0 },
+    borderColor: 'rgba(148, 163, 184, 0.1)'},
   deliveryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -794,7 +791,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   closeSecondaryBtn: {
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   closeSecondaryBtnText: {
     fontSize: 13,

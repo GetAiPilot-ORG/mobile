@@ -579,11 +579,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+
   },
   logoImage: {
     width: 44,
@@ -602,7 +598,6 @@ const styles = StyleSheet.create({
   cardDark: {
     backgroundColor: '#121824',
     borderColor: '#1E293B',
-    shadowOpacity: 0.35,
   },
   iconContainer: {
     width: 90,
@@ -663,7 +658,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E2E8F0',
   },
   emailPillDark: {
@@ -707,7 +702,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#A7F3D0',
     borderRadius: 14,
     padding: 12,
@@ -740,12 +735,12 @@ const styles = StyleSheet.create({
   },
   feedbackBannerError: {
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#FECACA',
   },
   feedbackBannerSuccess: {
     backgroundColor: '#F0FDF4',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#BBF7D0',
   },
   feedbackBannerText: {
@@ -770,11 +765,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 14,
     backgroundColor: '#2563EB',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 3,
+
     marginBottom: 10,
   },
   primaryButtonPressed: {
@@ -795,7 +786,7 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 14,
     backgroundColor: '#EFF6FF',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#BFDBFE',
     marginBottom: 16,
   },

@@ -62,7 +62,7 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
                 {
                   backgroundColor: colors.surface,
                   borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-                  borderWidth: 1,
+                  borderWidth: 0.1,
                 },
               ]}
               onPress={onBack}
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1C1A25',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#252230',
   },
   filterBtnActive: {
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 10,
     backgroundColor: '#1C1A25',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#2E2B3F',
   },
   tabChipSelectedDark: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 28, minHeight: 44 },
   emptyAddBtnText: {
     color: '#FFFFFF',
     fontSize: 14,

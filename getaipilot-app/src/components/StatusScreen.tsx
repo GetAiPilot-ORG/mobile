@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     width: "100%",
     minHeight: 70,
     borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 0.1,
     paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
