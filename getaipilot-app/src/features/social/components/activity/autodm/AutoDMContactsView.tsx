@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { AutoDMContactItem } from '../../../types';
+import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 export interface AutoDMContactsViewProps {
@@ -377,7 +378,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                   <Pressable
                     onPress={() => {
                       Haptics.selectionAsync();
-                      Linking.openURL(`https://instagram.com/${contact.username}`);
+                      openUrlInAppBrowser(`https://instagram.com/${contact.username}`);
                     }}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                   >
@@ -594,7 +595,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                 <Pressable
                   onPress={() => {
                     Haptics.selectionAsync();
-                    Linking.openURL(`https://instagram.com/${contact.username}`);
+                    openUrlInAppBrowser(`https://instagram.com/${contact.username}`);
                   }}
                   style={[
                     styles.contactActionBtn,

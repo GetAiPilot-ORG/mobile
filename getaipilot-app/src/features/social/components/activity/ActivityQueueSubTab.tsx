@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import { filterAndNormalizeChannels, formatUserFriendlyError, getChannelMeta, getStatusMeta } from './socialActivityHelpers';
-import { openSocialHandoff } from '../../utils/socialHandoff';
+import { openSocialHandoff, openUrlInAppBrowser } from '../../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 export interface ActivityQueueSubTabProps {
@@ -426,7 +426,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
 
                   {liveUrl && (
                     <Pressable
-                      onPress={() => Linking.openURL(liveUrl)}
+                      onPress={() => openUrlInAppBrowser(liveUrl)}
                       style={[styles.actionLink, { borderColor: '#22c55e', flexDirection: 'row', justifyContent: 'center' }]}
                     >
                       <Ionicons name="open-outline" size={13} color="#22c55e" style={{ marginRight: 4 }} />

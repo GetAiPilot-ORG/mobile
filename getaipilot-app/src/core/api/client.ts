@@ -367,13 +367,28 @@ class ApiClient {
 
         // WhatsApp OTP / Magic Link / OAuth sessions use Supabase JWTs and Supabase refresh tokens
         if (isSupabaseJwt(accessToken)) {
-          const { data, error } = await supabase.auth.refreshSession(
-            refreshToken ? { refresh_token: refreshToken } : undefined
-          );
-          if (!error && data?.session?.access_token) {
+          // 1. Check if Supabase auto-refresh already rotated and persisted a newer session
+          const { data: currentSessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+          const currentSession = currentSessionData?.session;
+          if (currentSession?.access_token && currentSession.access_token !== accessToken) {
             await authStorage.setTokens(
-              data.session.access_token,
-              data.session.refresh_token
+              currentSession.access_token,
+              currentSession.refresh_token
+            );
+            if (__DEV__) console.log('[ApiClient] Synced newer Supabase session token');
+            return true;
+          }
+
+          // 2. Refresh using Supabase's internal latest refresh token first (avoid passing a stale rotated token)
+          let refreshRes = await supabase.auth.refreshSession().catch(() => ({ data: { session: null }, error: true as any }));
+          if ((refreshRes.error || !refreshRes.data?.session?.access_token) && refreshToken) {
+            refreshRes = await supabase.auth.refreshSession({ refresh_token: refreshToken }).catch(() => ({ data: { session: null }, error: true as any }));
+          }
+
+          if (!refreshRes.error && refreshRes.data?.session?.access_token) {
+            await authStorage.setTokens(
+              refreshRes.data.session.access_token,
+              refreshRes.data.session.refresh_token
             );
             if (__DEV__) console.log('[ApiClient] Supabase session refresh succeeded');
             return true;

@@ -224,6 +224,7 @@ const styles = StyleSheet.create({
   },
   headlineStack: {
     alignItems: "center",
+    gap: 10,
   },
   pillBadge: {
     paddingHorizontal: 16,
@@ -231,7 +232,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 0.1,
     borderColor: "rgba(255, 255, 255, 0.28)",
-    marginBottom: -9,
     zIndex: 2,
 
   },

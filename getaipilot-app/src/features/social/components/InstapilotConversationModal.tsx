@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { InstapilotConversation } from '../types';
+import { openUrlInAppBrowser } from '../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 interface InstapilotConversationModalProps {
@@ -37,7 +38,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
 
   const openInstagramProfile = () => {
     if (conversation.instagram_username) {
-      Linking.openURL(`https://instagram.com/${conversation.instagram_username}`);
+      openUrlInAppBrowser(`https://instagram.com/${conversation.instagram_username}`);
     }
   };
 

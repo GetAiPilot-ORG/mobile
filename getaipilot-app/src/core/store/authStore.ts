@@ -139,6 +139,15 @@ export const useAuthStore = create<AuthState>((set, get) => {
     });
   });
 
+  // Keep authStorage in sync whenever Supabase auto-refreshes WhatsApp OTP / OAuth tokens
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "TOKEN_REFRESHED" && session?.access_token) {
+      authStorage
+        .setTokens(session.access_token, session.refresh_token)
+        .catch(() => {});
+    }
+  });
+
   return {
     user: null,
     tenantMapping: null,

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
-  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { openUrlInAppBrowser } from '../../utils/socialHandoff';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   Activity01Icon,
@@ -105,7 +105,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
   const handleOpenSource = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (trend.source_url) {
-      Linking.openURL(trend.source_url);
+      openUrlInAppBrowser(trend.source_url);
     } else {
       Alert.alert('Source Link', 'Original source link is not available for this item.');
     }
