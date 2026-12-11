@@ -12,7 +12,7 @@ import {
   ShieldCheckIcon,
   Mail01Icon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { soundService } from '../services/soundFeedbackService';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   tabBarShadowWrapper: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 15,
+    borderRadius: 5,
     overflow: 'visible',
   },
   tabBarContainer: {

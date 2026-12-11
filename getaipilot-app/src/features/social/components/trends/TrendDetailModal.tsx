@@ -28,7 +28,7 @@ import {
   Share01Icon,
   TelescopeIcon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import * as Clipboard from 'expo-clipboard';
 import { getColors } from '@/theme';
 import { TrendItem } from '../../types';

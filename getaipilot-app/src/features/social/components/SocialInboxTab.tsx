@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import {
   useMemo,
   useRef,

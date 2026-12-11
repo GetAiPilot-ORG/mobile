@@ -23,7 +23,7 @@ import {
   Search01Icon,
   TelescopeIcon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../core/api/client';
 import { useAuthStore } from '../../../core/store/authStore';
 import { supabase } from '../../../lib/supabase';

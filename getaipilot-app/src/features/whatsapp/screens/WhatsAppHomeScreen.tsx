@@ -4,7 +4,7 @@ import { ProductActions, ProductEmpty, ProductHeading, ProductMetrics, ProductRo
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
 import { MetaWhatsAppConnectModal } from "../components/MetaWhatsAppConnectModal";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {

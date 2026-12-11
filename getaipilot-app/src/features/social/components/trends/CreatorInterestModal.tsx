@@ -37,7 +37,7 @@ import {
   UserGroupIcon,
   VoiceToTextIcon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { TOPIC_CATEGORIES, TREND_INTEREST_TOPICS, TrendInterestTopic } from './trendUtils';
 
 function getTopicIconConfig(topic: TrendInterestTopic): {

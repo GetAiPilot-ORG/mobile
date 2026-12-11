@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
 import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
 

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../core/api/client';
 import { useTheme, getColors } from '../../../theme';
 

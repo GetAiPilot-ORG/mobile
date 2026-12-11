@@ -12,7 +12,7 @@ import {
   Linking,
   PermissionsAndroid,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
 import { WebView, WebViewProps } from 'react-native-webview';

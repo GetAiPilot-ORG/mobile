@@ -9,7 +9,7 @@ import {
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
 import { getColors, useTheme } from '../../../theme';
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";

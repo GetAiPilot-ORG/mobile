@@ -21,7 +21,7 @@ import {
   ShuffleIcon,
   TelescopeIcon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { getColors } from '@/theme';
 import { TrendItem } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';

@@ -7,7 +7,7 @@ import {
   useQueryClient
 } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useState } from 'react';
 import {
   ActivityIndicator,

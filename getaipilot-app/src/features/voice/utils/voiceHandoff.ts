@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { QueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../core/api/client';
 import { supabase } from '../../../lib/supabase';
