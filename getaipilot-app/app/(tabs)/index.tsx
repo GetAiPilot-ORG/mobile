@@ -4,7 +4,7 @@ import { getColors, useTheme } from "@/theme";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon, CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {

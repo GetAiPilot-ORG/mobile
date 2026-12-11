@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, Pressable, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { ProductButton, useProductPalette } from '@/components/ProductUI';
 import { WhatsAppConnection } from '../types';
 

@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Add01Icon } from '@/constants/icons';
 import { ArrowUp, WifiOff } from 'lucide-react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 import { AppScreen } from '@/components/AppScreen';
 import { useTheme, getColors } from '@/theme';

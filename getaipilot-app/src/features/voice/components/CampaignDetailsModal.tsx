@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useTheme, getColors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { VoiceCampaign } from "../api/voiceApi";
 
 interface CampaignDetailsModalProps {

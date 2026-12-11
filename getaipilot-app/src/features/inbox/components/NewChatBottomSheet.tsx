@@ -21,7 +21,7 @@ import {
   ArrowRight01Icon,
   Add01Icon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
 import { ContactItem, InboxChannel, MetaTemplate } from '../types';
 

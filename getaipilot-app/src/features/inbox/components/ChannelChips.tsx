@@ -15,7 +15,7 @@ import {
   Facebook01Icon,
 } from '@/constants/icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
 
 export type ChannelFilterId = 'all' | 'whatsapp' | 'telegram' | 'instagram' | 'facebook';

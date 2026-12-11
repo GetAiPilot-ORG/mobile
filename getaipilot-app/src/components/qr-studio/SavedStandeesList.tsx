@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SavedQRCode } from './types';
 import { useTheme, getColors } from '@/theme';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 interface SavedStandeesListProps {
   savedCodes: SavedQRCode[];

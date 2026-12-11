@@ -1,10 +1,10 @@
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ProductEmpty, useProductPalette } from "@/components/ProductUI";
-import { useTheme } from '@/theme';
+import { getColors, useTheme } from '@/theme';
 import { HOME_CONTRAST_COLORS, HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -202,6 +202,7 @@ function applyReferralDiscount(
 export default function OverallPricingScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
+  const appColors = getColors(isDark);
   const reducedMotion = useReducedMotion();
   const colors = useProductPalette();
   const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
@@ -836,12 +837,14 @@ export default function OverallPricingScreen() {
     });
   };
 
-  const pageBg = isDark ? '#0C0716' : '#FAF5FF';
-  const cardSurface = isDark ? '#16112C' : '#FFFFFF';
-  const primaryBtnBg = isDark ? '#FFFFFF' : '#000000';
-  const primaryBtnFg = isDark ? '#000000' : '#FFFFFF';
-  const primaryBtnSubFg = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.85)';
-  const accentViolet = isDark ? '#C084FC' : '#7C3AED';
+  const pageBg = appColors.background;
+  const cardSurface = appColors.card;
+  const surfaceBorder = appColors.cardBorder;
+  const mutedChipBg = appColors.surfaceSecondary;
+  const primaryBtnBg = appColors.buttonPrimary;
+  const primaryBtnFg = appColors.buttonPrimaryForeground;
+  const primaryBtnSubFg = isDark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.85)';
+  const accentViolet = isDark ? '#FFFFFF' : '#000000';
 
   return (
     <AppScreen safeArea={false} backgroundColor={pageBg}>
@@ -868,17 +871,16 @@ export default function OverallPricingScreen() {
           style={[
             styles.heroCard,
             {
-              borderColor: isDark
-                ? 'rgba(167, 139, 250, 0.35)'
-                : 'rgba(147, 51, 234, 0.24)',
+              backgroundColor: cardSurface,
+              borderColor: surfaceBorder,
             },
           ]}
         >
           <LinearGradient
             colors={
               isDark
-                ? (['#22163E', '#150D27', '#0C0716'] as const)
-                : (['#FAF5FF', '#F1E7FE', '#E2D0F8'] as const)
+                ? (['#000000', '#0A0A0C'] as const)
+                : (['#FFFFFF', '#FFFFFF'] as const)
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -889,8 +891,8 @@ export default function OverallPricingScreen() {
           <LinearGradient
             colors={
               isDark
-                ? (['rgba(255, 255, 255, 0.14)', 'transparent'] as const)
-                : (['rgba(255, 255, 255, 0.78)', 'transparent'] as const)
+                ? (['rgba(255, 255, 255, 0.06)', 'transparent'] as const)
+                : (['rgba(255, 255, 255, 0.45)', 'transparent'] as const)
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 0.7, y: 0.55 }}
@@ -898,14 +900,14 @@ export default function OverallPricingScreen() {
             pointerEvents="none"
           />
 
-          {/* Ambient Violet Aura */}
+          {/* Subtle Ambient Aura */}
           <View
             style={[
               styles.heroAmbientGlow,
               {
                 backgroundColor: isDark
-                  ? 'rgba(168, 85, 247, 0.22)'
-                  : 'rgba(192, 132, 252, 0.22)',
+                  ? 'rgba(255, 255, 255, 0.03)'
+                  : 'rgba(0, 0, 0, 0.025)',
               },
             ]}
             pointerEvents="none"
@@ -918,24 +920,20 @@ export default function OverallPricingScreen() {
                 style={[
                   styles.heroPillTag,
                   {
-                    backgroundColor: isDark
-                      ? 'rgba(168, 85, 247, 0.22)'
-                      : 'rgba(124, 58, 237, 0.1)',
-                    borderColor: isDark
-                      ? 'rgba(192, 132, 252, 0.38)'
-                      : 'rgba(124, 58, 237, 0.24)',
+                    backgroundColor: mutedChipBg,
+                    borderColor: surfaceBorder,
                   },
                 ]}
               >
-                <Text style={[styles.heroPillTagText, { color: accentViolet }]}>
+                <Text style={[styles.heroPillTagText, { color: appColors.textPrimary }]}>
                   ✦ GETAIPILOT PLANS
                 </Text>
               </View>
 
-              <Text style={[styles.heroTitle, { color: contrast.textPrimary }]}>
+              <Text style={[styles.heroTitle, { color: appColors.textPrimary }]}>
                 Simple, transparent{"\n"}pricing.
               </Text>
-              <Text style={[styles.heroSubtitle, { color: contrast.textSecondary }]}>
+              <Text style={[styles.heroSubtitle, { color: appColors.textSecondary }]}>
                 Choose the perfect plan for your business. Upgrade or switch engines anytime.
               </Text>
 
@@ -944,22 +942,20 @@ export default function OverallPricingScreen() {
                 style={[
                   styles.heroCurrentTierPill,
                   {
-                    backgroundColor: isDark
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'rgba(255, 255, 255, 0.78)',
+                    backgroundColor: mutedChipBg,
                     borderColor: isSubActive
-                      ? 'rgba(16, 185, 129, 0.35)'
-                      : contrast.cardBorder,
+                      ? 'rgba(16, 185, 129, 0.45)'
+                      : surfaceBorder,
                   },
                 ]}
               >
                 <View
                   style={[
                     styles.statusDot,
-                    { backgroundColor: isSubActive ? '#10B981' : accentViolet },
+                    { backgroundColor: isSubActive ? '#10B981' : primaryBtnBg },
                   ]}
                 />
-                <Text style={[styles.heroCurrentTierText, { color: contrast.textPrimary }]}>
+                <Text style={[styles.heroCurrentTierText, { color: appColors.textPrimary }]}>
                   {isSubActive
                     ? activePlans.length > 1
                       ? `${activePlans.length} Plans Active`
@@ -998,17 +994,16 @@ export default function OverallPricingScreen() {
             style={[
               styles.activeBannerCard,
               {
-                borderColor: isDark
-                  ? 'rgba(52, 211, 153, 0.34)'
-                  : 'rgba(16, 185, 129, 0.28)',
+                backgroundColor: cardSurface,
+                borderColor: surfaceBorder,
               },
             ]}
           >
             <LinearGradient
               colors={
                 isDark
-                  ? (['#07281D', '#031A12'] as const)
-                  : (['#F0FDF4', '#DCFCE7'] as const)
+                  ? (['#000000', '#0A0A0C'] as const)
+                  : (['#FFFFFF', '#F6F7F9'] as const)
               }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -1022,7 +1017,7 @@ export default function OverallPricingScreen() {
                     {
                       backgroundColor: isDark
                         ? 'rgba(16, 185, 129, 0.22)'
-                        : '#FFFFFF',
+                        : 'rgba(16, 185, 129, 0.12)',
                     },
                   ]}
                 >
@@ -1035,7 +1030,7 @@ export default function OverallPricingScreen() {
                       : 'CURRENT ACTIVE PLAN'}
                   </Text>
                   <Text
-                    style={[styles.activeBannerTitle, { color: contrast.textPrimary }]}
+                    style={[styles.activeBannerTitle, { color: appColors.textPrimary }]}
                     numberOfLines={2}
                   >
                     {activePlans.length > 1
@@ -1057,10 +1052,8 @@ export default function OverallPricingScreen() {
           style={[
             styles.tabsTrack,
             {
-              backgroundColor: isDark
-                ? 'rgba(22, 17, 44, 0.88)'
-                : 'rgba(255, 255, 255, 0.92)',
-              borderColor: contrast.cardBorder,
+              backgroundColor: mutedChipBg,
+              borderColor: surfaceBorder,
             },
           ]}
         >
@@ -1077,15 +1070,11 @@ export default function OverallPricingScreen() {
               {
                 backgroundColor:
                   activeTab === 'pro'
-                    ? isDark
-                      ? 'rgba(168, 85, 247, 0.24)'
-                      : '#F3E8FF'
+                    ? primaryBtnBg
                     : 'transparent',
                 borderColor:
                   activeTab === 'pro'
-                    ? isDark
-                      ? 'rgba(192, 132, 252, 0.4)'
-                      : 'rgba(124, 58, 237, 0.28)'
+                    ? primaryBtnBg
                     : 'transparent',
                 opacity: pressed ? 0.8 : 1,
               },
@@ -1094,7 +1083,7 @@ export default function OverallPricingScreen() {
             <Ionicons
               name="diamond-outline"
               size={15}
-              color={activeTab === 'pro' ? accentViolet : contrast.textSecondary}
+              color={activeTab === 'pro' ? primaryBtnFg : appColors.textSecondary}
             />
             <Text
               style={[
@@ -1102,10 +1091,8 @@ export default function OverallPricingScreen() {
                 {
                   color:
                     activeTab === 'pro'
-                      ? isDark
-                        ? '#FFFFFF'
-                        : '#7C3AED'
-                      : contrast.textSecondary,
+                      ? primaryBtnFg
+                      : appColors.textSecondary,
                   fontWeight: activeTab === 'pro' ? '700' : '500',
                 },
               ]}
@@ -1127,15 +1114,11 @@ export default function OverallPricingScreen() {
               {
                 backgroundColor:
                   activeTab === 'modular'
-                    ? isDark
-                      ? 'rgba(168, 85, 247, 0.24)'
-                      : '#F3E8FF'
+                    ? primaryBtnBg
                     : 'transparent',
                 borderColor:
                   activeTab === 'modular'
-                    ? isDark
-                      ? 'rgba(192, 132, 252, 0.4)'
-                      : 'rgba(124, 58, 237, 0.28)'
+                    ? primaryBtnBg
                     : 'transparent',
                 opacity: pressed ? 0.8 : 1,
               },
@@ -1144,7 +1127,7 @@ export default function OverallPricingScreen() {
             <Ionicons
               name="grid-outline"
               size={15}
-              color={activeTab === 'modular' ? accentViolet : contrast.textSecondary}
+              color={activeTab === 'modular' ? primaryBtnFg : appColors.textSecondary}
             />
             <Text
               style={[
@@ -1152,10 +1135,8 @@ export default function OverallPricingScreen() {
                 {
                   color:
                     activeTab === 'modular'
-                      ? isDark
-                        ? '#FFFFFF'
-                        : '#7C3AED'
-                      : contrast.textSecondary,
+                      ? primaryBtnFg
+                      : appColors.textSecondary,
                   fontWeight: activeTab === 'modular' ? '700' : '500',
                 },
               ]}
@@ -1186,16 +1167,8 @@ export default function OverallPricingScreen() {
                     style={({ pressed }) => [
                       styles.filterChip,
                       {
-                        backgroundColor: isSelected
-                          ? isDark
-                            ? 'rgba(124, 58, 237, 0.25)'
-                            : '#F3E8FF'
-                          : cardSurface,
-                        borderColor: isSelected
-                          ? isDark
-                            ? 'rgba(192, 132, 252, 0.48)'
-                            : 'rgba(124, 58, 237, 0.35)'
-                          : contrast.cardBorder,
+                        backgroundColor: isSelected ? primaryBtnBg : cardSurface,
+                        borderColor: isSelected ? primaryBtnBg : surfaceBorder,
                         opacity: pressed ? 0.82 : 1,
                       },
                     ]}
@@ -1204,11 +1177,7 @@ export default function OverallPricingScreen() {
                       style={[
                         styles.filterChipText,
                         {
-                          color: isSelected
-                            ? isDark
-                              ? '#FFFFFF'
-                              : '#7C3AED'
-                            : contrast.textSecondary,
+                          color: isSelected ? primaryBtnFg : appColors.textSecondary,
                           fontWeight: isSelected ? '700' : '500',
                         },
                       ]}
@@ -1221,10 +1190,10 @@ export default function OverallPricingScreen() {
                           styles.filterBadgePill,
                           {
                             backgroundColor: isSelected
-                              ? '#7C3AED'
-                              : isDark
-                                ? 'rgba(255,255,255,0.08)'
-                                : '#F1EDF9',
+                              ? isDark
+                                ? 'rgba(0, 0, 0, 0.14)'
+                                : 'rgba(255, 255, 255, 0.22)'
+                              : mutedChipBg,
                           },
                         ]}
                       >
@@ -1232,7 +1201,7 @@ export default function OverallPricingScreen() {
                           style={[
                             styles.filterBadgeText,
                             {
-                              color: isSelected ? '#FFFFFF' : contrast.textSecondary,
+                              color: isSelected ? primaryBtnFg : appColors.textSecondary,
                             },
                           ]}
                         >
@@ -1265,12 +1234,8 @@ export default function OverallPricingScreen() {
                     style={({ pressed }) => [
                       styles.filterChip,
                       {
-                        backgroundColor: isSelected
-                          ? isDark
-                            ? eng.darkBg
-                            : eng.lightBg
-                          : cardSurface,
-                        borderColor: isSelected ? eng.color : contrast.cardBorder,
+                        backgroundColor: isSelected ? primaryBtnBg : cardSurface,
+                        borderColor: isSelected ? primaryBtnBg : surfaceBorder,
                         opacity: pressed ? 0.82 : 1,
                       },
                     ]}
@@ -1278,17 +1243,13 @@ export default function OverallPricingScreen() {
                     <Ionicons
                       name={eng.icon}
                       size={15}
-                      color={isSelected ? eng.color : contrast.textSecondary}
+                      color={isSelected ? primaryBtnFg : appColors.textSecondary}
                     />
                     <Text
                       style={[
                         styles.filterChipText,
                         {
-                          color: isSelected
-                            ? isDark
-                              ? '#FFFFFF'
-                              : '#1A1726'
-                            : contrast.textSecondary,
+                          color: isSelected ? primaryBtnFg : appColors.textSecondary,
                           fontWeight: isSelected ? '700' : '500',
                         },
                       ]}
@@ -1305,8 +1266,8 @@ export default function OverallPricingScreen() {
         {/* ─── 5. LOADING / EMPTY / PLAN CARDS LIST ────────────────────────── */}
         {isLoading ? (
           <View style={styles.loadingState}>
-            <ActivityIndicator size="large" color={accentViolet} />
-            <Text style={[styles.loadingText, { color: contrast.textSecondary }]}>
+            <ActivityIndicator size="large" color={primaryBtnBg} />
+            <Text style={[styles.loadingText, { color: appColors.textSecondary }]}>
               Loading verified packages...
             </Text>
           </View>
@@ -1393,13 +1354,19 @@ export default function OverallPricingScreen() {
                     style={({ pressed }) => [
                       styles.selectedCard,
                       {
-                        borderColor: isDark ? theme.borderDark : theme.borderLight,
+                        backgroundColor: cardSurface,
+                        borderColor: isDark ? '#FFFFFF' : '#000000',
+                        borderWidth: 1,
                         opacity: pressed ? 0.96 : 1,
                       },
                     ]}
                   >
                     <LinearGradient
-                      colors={isDark ? theme.gradientDark : theme.gradientLight}
+                      colors={
+                        isDark
+                          ? (['#000000', '#0A0A0C'] as const)
+                          : (['#FFFFFF', '#FFFFFF'] as const)
+                      }
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFill}
@@ -1409,8 +1376,8 @@ export default function OverallPricingScreen() {
                     <LinearGradient
                       colors={
                         isDark
-                          ? (['rgba(255, 255, 255, 0.12)', 'transparent'] as const)
-                          : (['rgba(255, 255, 255, 0.8)', 'transparent'] as const)
+                          ? (['rgba(255, 255, 255, 0.05)', 'transparent'] as const)
+                          : (['rgba(255, 255, 255, 0.4)', 'transparent'] as const)
                       }
                       start={{ x: 0.5, y: 0 }}
                       end={{ x: 0.5, y: 0.5 }}
@@ -1425,12 +1392,8 @@ export default function OverallPricingScreen() {
                           style={[
                             styles.planSquircleIcon,
                             {
-                              backgroundColor: isDark
-                                ? 'rgba(255, 255, 255, 0.1)'
-                                : '#FFFFFF',
-                              borderColor: isDark
-                                ? 'rgba(255, 255, 255, 0.14)'
-                                : 'rgba(0, 0, 0, 0.05)',
+                              backgroundColor: mutedChipBg,
+                              borderColor: surfaceBorder,
                             },
                           ]}
                         >
@@ -1439,7 +1402,7 @@ export default function OverallPricingScreen() {
 
                         <View style={{ flex: 1, gap: 4 }}>
                           <Text
-                            style={[styles.selectedPlanName, { color: contrast.textPrimary }]}
+                            style={[styles.selectedPlanName, { color: appColors.textPrimary }]}
                             numberOfLines={1}
                           >
                             {plan.plan_label || plan.plan_name}
@@ -1449,10 +1412,10 @@ export default function OverallPricingScreen() {
                               <View
                                 style={[
                                   styles.planTagPill,
-                                  { backgroundColor: accentViolet },
+                                  { backgroundColor: primaryBtnBg },
                                 ]}
                               >
-                                <Text style={styles.planTagPillWhiteText}>
+                                <Text style={[styles.planTagPillWhiteText, { color: primaryBtnFg }]}>
                                   MOST POPULAR
                                 </Text>
                               </View>
@@ -1461,13 +1424,13 @@ export default function OverallPricingScreen() {
                                 style={[
                                   styles.planTagPill,
                                   {
-                                    backgroundColor: isDark
-                                      ? 'rgba(192, 132, 252, 0.2)'
-                                      : 'rgba(124, 58, 237, 0.12)',
+                                    backgroundColor: mutedChipBg,
+                                    borderWidth: 0.2,
+                                    borderColor: surfaceBorder,
                                   },
                                 ]}
                               >
-                                <Text style={[styles.planTagPillAccentText, { color: activeAccent }]}>
+                                <Text style={[styles.planTagPillAccentText, { color: appColors.textPrimary }]}>
                                   BEST VALUE
                                 </Text>
                               </View>
@@ -1476,13 +1439,13 @@ export default function OverallPricingScreen() {
                                 style={[
                                   styles.planTagPill,
                                   {
-                                    backgroundColor: isDark
-                                      ? 'rgba(255, 255, 255, 0.08)'
-                                      : 'rgba(255, 255, 255, 0.72)',
+                                    backgroundColor: mutedChipBg,
+                                    borderWidth: 0.2,
+                                    borderColor: surfaceBorder,
                                   },
                                 ]}
                               >
-                                <Text style={[styles.planTagPillAccentText, { color: activeAccent }]}>
+                                <Text style={[styles.planTagPillAccentText, { color: appColors.textPrimary }]}>
                                   {theme.badge}
                                 </Text>
                               </View>
@@ -1503,24 +1466,22 @@ export default function OverallPricingScreen() {
                           style={({ pressed }) => [
                             styles.infoCircleBtn,
                             {
-                              backgroundColor: isDark
-                                ? 'rgba(255, 255, 255, 0.12)'
-                                : '#FFFFFF',
-                              borderColor: contrast.cardBorder,
+                              backgroundColor: mutedChipBg,
+                              borderColor: surfaceBorder,
                               opacity: pressed ? 0.75 : 1,
                             },
                           ]}
                         >
-                          <Ionicons name="arrow-forward" size={14} color={contrast.textPrimary} />
+                          <Ionicons name="arrow-forward" size={14} color={appColors.textPrimary} />
                         </Pressable>
 
                         <View
                           style={[
                             styles.selectedCheckCircle,
-                            { backgroundColor: theme.color },
+                            { backgroundColor: primaryBtnBg },
                           ]}
                         >
-                          <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                          <Ionicons name="checkmark" size={14} color={primaryBtnFg} />
                         </View>
                       </View>
                     </View>
@@ -1532,7 +1493,7 @@ export default function OverallPricingScreen() {
                         {
                           backgroundColor: isDark
                             ? 'rgba(255, 255, 255, 0.1)'
-                            : 'rgba(0, 0, 0, 0.06)',
+                            : 'rgba(0, 0, 0, 0.08)',
                         },
                       ]}
                     />
@@ -1546,16 +1507,14 @@ export default function OverallPricingScreen() {
                               style={[
                                 styles.featureCheckCircle,
                                 {
-                                  backgroundColor: isDark
-                                    ? 'rgba(255, 255, 255, 0.12)'
-                                    : '#FFFFFF',
+                                  backgroundColor: mutedChipBg,
                                 },
                               ]}
                             >
-                              <Ionicons name="checkmark" size={10} color={activeAccent} />
+                              <Ionicons name="checkmark" size={10} color={appColors.textPrimary} />
                             </View>
                             <Text
-                              style={[styles.featureText, { color: contrast.textPrimary }]}
+                              style={[styles.featureText, { color: appColors.textPrimary }]}
                               numberOfLines={1}
                             >
                               {feat}
@@ -1567,19 +1526,19 @@ export default function OverallPricingScreen() {
                       <View style={styles.priceColumn}>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount) ? (
                           <View style={{ alignItems: 'flex-end' }}>
-                            <Text style={[styles.selectedPriceText, { color: contrast.textPrimary }]}>
+                            <Text style={[styles.selectedPriceText, { color: appColors.textPrimary }]}>
                               {formattedDiscountedPrice}
                             </Text>
-                            <Text style={[styles.strikethroughPrice, { color: contrast.textMuted }]}>
+                            <Text style={[styles.strikethroughPrice, { color: appColors.textSecondary }]}>
                               {formattedPrice}
                             </Text>
                           </View>
                         ) : (
-                          <Text style={[styles.selectedPriceText, { color: contrast.textPrimary }]}>
+                          <Text style={[styles.selectedPriceText, { color: appColors.textPrimary }]}>
                             {formattedPrice}
                           </Text>
                         )}
-                        <Text style={[styles.selectedDurationText, { color: activeAccent }]}>
+                        <Text style={[styles.selectedDurationText, { color: appColors.textSecondary }]}>
                           {isAddon ? '/30 days' : formattedDuration}
                         </Text>
                       </View>
@@ -1591,16 +1550,12 @@ export default function OverallPricingScreen() {
                         style={[
                           styles.savingsBar,
                           {
-                            backgroundColor: isDark
-                              ? 'rgba(255, 255, 255, 0.06)'
-                              : 'rgba(255, 255, 255, 0.65)',
-                            borderColor: isDark
-                              ? 'rgba(255, 255, 255, 0.1)'
-                              : 'rgba(0, 0, 0, 0.05)',
+                            backgroundColor: mutedChipBg,
+                            borderColor: surfaceBorder,
                           },
                         ]}
                       >
-                        <Text style={[styles.savingsTotalText, { color: activeAccent }]}>
+                        <Text style={[styles.savingsTotalText, { color: appColors.textPrimary }]}>
                           Total ₹{proPricing.totalChargedRupees.toLocaleString('en-IN')} for{' '}
                           {proPricing.option.months} mos
                         </Text>
@@ -1642,13 +1597,13 @@ export default function OverallPricingScreen() {
                         style={({ pressed }) => [
                           styles.cardPayBtn,
                           {
-                            backgroundColor: theme.color,
+                            backgroundColor: primaryBtnBg,
                             opacity: pressed ? 0.88 : 1,
                           },
                         ]}
                       >
-                        <Ionicons name="card-outline" size={15} color="#FFFFFF" />
-                        <Text style={styles.cardPayBtnText}>PAY WITH RAZORPAY</Text>
+                        <Ionicons name="card-outline" size={15} color={primaryBtnFg} />
+                        <Text style={[styles.cardPayBtnText, { color: primaryBtnFg }]}>PAY WITH RAZORPAY</Text>
                       </Pressable>
                     )}
                   </Pressable>
@@ -1670,7 +1625,7 @@ export default function OverallPricingScreen() {
                     styles.unselectedCard,
                     {
                       backgroundColor: cardSurface,
-                      borderColor: contrast.cardBorder,
+                      borderColor: surfaceBorder,
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
@@ -1680,8 +1635,8 @@ export default function OverallPricingScreen() {
                       style={[
                         styles.unselectedIconBox,
                         {
-                          backgroundColor: isDark ? theme.darkBg : theme.lightBg,
-                          borderColor: isDark ? theme.borderDark : theme.borderLight,
+                          backgroundColor: mutedChipBg,
+                          borderColor: surfaceBorder,
                         },
                       ]}
                     >
@@ -1691,7 +1646,7 @@ export default function OverallPricingScreen() {
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={styles.unselectedNameRow}>
                         <Text
-                          style={[styles.unselectedPlanName, { color: contrast.textPrimary }]}
+                          style={[styles.unselectedPlanName, { color: appColors.textPrimary }]}
                           numberOfLines={1}
                         >
                           {plan.plan_label || plan.plan_name}
@@ -1703,7 +1658,7 @@ export default function OverallPricingScreen() {
                         )}
                       </View>
                       <Text
-                        style={[styles.unselectedSubtitle, { color: contrast.textMuted }]}
+                        style={[styles.unselectedSubtitle, { color: appColors.textSecondary }]}
                         numberOfLines={1}
                       >
                         {plan.description || (isPro ? 'All-in-One VIP Suite' : `${theme.badge} Module`)}
@@ -1713,12 +1668,12 @@ export default function OverallPricingScreen() {
 
                   <View style={styles.unselectedRight}>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.unselectedPriceText, { color: contrast.textPrimary }]}>
+                      <Text style={[styles.unselectedPriceText, { color: appColors.textPrimary }]}>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount)
                           ? formattedDiscountedPrice
                           : formattedPrice}
                       </Text>
-                      <Text style={[styles.unselectedDurationText, { color: contrast.textMuted }]}>
+                      <Text style={[styles.unselectedDurationText, { color: appColors.textSecondary }]}>
                         {isAddon ? '/30-day' : formattedDuration}
                       </Text>
                     </View>
@@ -1727,13 +1682,11 @@ export default function OverallPricingScreen() {
                       style={[
                         styles.unselectedChevronCircle,
                         {
-                          backgroundColor: isDark
-                            ? 'rgba(255, 255, 255, 0.06)'
-                            : '#F4F1FA',
+                          backgroundColor: mutedChipBg,
                         },
                       ]}
                     >
-                      <Ionicons name="chevron-forward" size={14} color={activeAccent} />
+                      <Ionicons name="chevron-forward" size={14} color={appColors.textPrimary} />
                     </View>
                   </View>
                 </Pressable>
@@ -1748,8 +1701,8 @@ export default function OverallPricingScreen() {
         style={[
           styles.bottomCheckoutBar,
           {
-            backgroundColor: isDark ? '#120C22' : '#FFFFFF',
-            borderTopColor: contrast.cardBorder,
+            backgroundColor: cardSurface,
+            borderTopColor: surfaceBorder,
             paddingBottom: Math.max(insets.bottom + 16, 28),
           },
         ]}
@@ -1830,8 +1783,8 @@ export default function OverallPricingScreen() {
             style={[
               styles.modalSheet,
               {
-                backgroundColor: isDark ? '#120C22' : '#FFFFFF',
-                borderColor: contrast.cardBorder,
+                backgroundColor: cardSurface,
+                borderColor: surfaceBorder,
                 paddingBottom: Math.max(insets.bottom + 14, 26),
               },
             ]}
@@ -1894,8 +1847,8 @@ export default function OverallPricingScreen() {
                         style={[
                           styles.modalSquircleIcon,
                           {
-                            backgroundColor: isDark ? theme.darkBg : theme.lightBg,
-                            borderColor: isDark ? theme.borderDark : theme.borderLight,
+                            backgroundColor: mutedChipBg,
+                            borderColor: surfaceBorder,
                           },
                         ]}
                       >
@@ -1903,7 +1856,7 @@ export default function OverallPricingScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text
-                          style={[styles.modalTitle, { color: contrast.textPrimary }]}
+                          style={[styles.modalTitle, { color: appColors.textPrimary }]}
                           numberOfLines={1}
                         >
                           {plan.plan_label || plan.plan_name}
@@ -1913,19 +1866,19 @@ export default function OverallPricingScreen() {
                             style={[
                               styles.modalBadgePill,
                               {
-                                backgroundColor: isDark
-                                  ? 'rgba(255,255,255,0.08)'
-                                  : theme.lightBg,
+                                backgroundColor: mutedChipBg,
+                                borderWidth: 0.2,
+                                borderColor: surfaceBorder,
                               },
                             ]}
                           >
-                            <Text style={[styles.modalBadgeText, { color: activeAccent }]}>
+                            <Text style={[styles.modalBadgeText, { color: appColors.textPrimary }]}>
                               {theme.badge}
                             </Text>
                           </View>
                           {plan.is_popular && (
-                            <View style={styles.modalPopularPill}>
-                              <Text style={styles.modalPopularText}>POPULAR</Text>
+                            <View style={[styles.modalPopularPill, { backgroundColor: primaryBtnBg }]}>
+                              <Text style={[styles.modalPopularText, { color: primaryBtnFg }]}>POPULAR</Text>
                             </View>
                           )}
                         </View>
@@ -1940,45 +1893,50 @@ export default function OverallPricingScreen() {
                       style={({ pressed }) => [
                         styles.modalCloseBtn,
                         {
-                          backgroundColor: isDark
-                            ? 'rgba(255,255,255,0.08)'
-                            : '#F3EFFA',
+                          backgroundColor: mutedChipBg,
+                          borderWidth: 0.2,
+                          borderColor: surfaceBorder,
                           opacity: pressed ? 0.75 : 1,
                         },
                       ]}
                     >
-                      <Ionicons name="close" size={18} color={contrast.textPrimary} />
+                      <Ionicons name="close" size={18} color={appColors.textPrimary} />
                     </Pressable>
                   </View>
 
-                  {/* Gradient Price & Billing Summary Box */}
+                  {/* Price & Billing Summary Box */}
                   <View
                     style={[
                       styles.modalSummaryCard,
                       {
-                        borderColor: isDark ? theme.borderDark : theme.borderLight,
+                        backgroundColor: cardSurface,
+                        borderColor: surfaceBorder,
                       },
                     ]}
                   >
                     <LinearGradient
-                      colors={isDark ? theme.gradientDark : theme.gradientLight}
+                      colors={
+                        isDark
+                          ? (['#121215', '#000000'] as const)
+                          : (['#F6F7F9', '#FFFFFF'] as const)
+                      }
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFill}
                     />
                     <View style={styles.modalPriceTopRow}>
                       <View style={styles.modalPriceCluster}>
-                        <Text style={[styles.modalPriceBig, { color: contrast.textPrimary }]}>
+                        <Text style={[styles.modalPriceBig, { color: appColors.textPrimary }]}>
                           {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount)
                             ? formattedDiscountedPrice
                             : formattedPrice}
                         </Text>
                         {(isPro ? proPricing?.hasDiscount : isEligibleForDiscount) && (
-                          <Text style={[styles.modalPriceStrike, { color: contrast.textMuted }]}>
+                          <Text style={[styles.modalPriceStrike, { color: appColors.textSecondary }]}>
                             {formattedPrice}
                           </Text>
                         )}
-                        <Text style={[styles.modalDuration, { color: activeAccent }]}>
+                        <Text style={[styles.modalDuration, { color: appColors.textSecondary }]}>
                           {isPro ? '/month' : `/${plan.duration || 'monthly'}`}
                         </Text>
                       </View>
@@ -1992,7 +1950,7 @@ export default function OverallPricingScreen() {
                       )}
                     </View>
 
-                    <Text style={[styles.modalBillingNote, { color: contrast.textSecondary }]}>
+                    <Text style={[styles.modalBillingNote, { color: appColors.textSecondary }]}>
                       {isPro && proPricing
                         ? gapProInterval === 'month'
                           ? 'Billed monthly • 30-day renewal cycle'
@@ -2006,7 +1964,7 @@ export default function OverallPricingScreen() {
                     Boolean(plan.included_numbers) ||
                     Boolean(plan.included_channels)) && (
                       <View style={{ gap: 8 }}>
-                        <Text style={[styles.modalSectionEyebrow, { color: contrast.textMuted }]}>
+                        <Text style={[styles.modalSectionEyebrow, { color: appColors.textSecondary }]}>
                           RESOURCE QUOTAS
                         </Text>
                         <View style={styles.quotasWrap}>
@@ -2015,15 +1973,13 @@ export default function OverallPricingScreen() {
                               style={[
                                 styles.quotaChip,
                                 {
-                                  backgroundColor: isDark
-                                    ? 'rgba(168, 85, 247, 0.16)'
-                                    : '#FAF5FF',
-                                  borderColor: 'rgba(168, 85, 247, 0.32)',
+                                  backgroundColor: mutedChipBg,
+                                  borderColor: surfaceBorder,
                                 },
                               ]}
                             >
-                              <Ionicons name="mic" size={13} color="#A855F7" />
-                              <Text style={[styles.quotaChipText, { color: isDark ? '#C084FC' : '#7C3AED' }]}>
+                              <Ionicons name="mic" size={13} color={appColors.textPrimary} />
+                              <Text style={[styles.quotaChipText, { color: appColors.textPrimary }]}>
                                 {plan.included_call_minutes} AI Calling Minutes
                               </Text>
                             </View>
@@ -2089,15 +2045,13 @@ export default function OverallPricingScreen() {
                           style={[
                             styles.modalFeatureCheck,
                             {
-                              backgroundColor: isDark
-                                ? 'rgba(255,255,255,0.08)'
-                                : theme.lightBg,
+                              backgroundColor: mutedChipBg,
                             },
                           ]}
                         >
-                          <Ionicons name="checkmark" size={12} color={activeAccent} />
+                          <Ionicons name="checkmark" size={12} color={appColors.textPrimary} />
                         </View>
-                        <Text style={[styles.modalFeatureText, { color: contrast.textPrimary }]}>
+                        <Text style={[styles.modalFeatureText, { color: appColors.textPrimary }]}>
                           {feat}
                         </Text>
                       </View>
@@ -2156,11 +2110,10 @@ const styles = StyleSheet.create({
   /* ─── 1. Hero Card (Matches ModernHeroBanner & AccountHeader) ──────────── */
   heroCard: {
     borderRadius: HOME_RADIUS.large,
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     overflow: 'hidden',
     padding: HOME_SPACING.md,
     position: 'relative',
-
   },
   heroAmbientGlow: {
     position: 'absolute',
@@ -2243,10 +2196,9 @@ const styles = StyleSheet.create({
   /* ─── 2. Active Banner ────────────────────────────────────────────────── */
   activeBannerCard: {
     borderRadius: HOME_RADIUS.large,
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     overflow: 'hidden',
     padding: 16,
-
   },
   activeBannerRow: {
     flexDirection: 'row',
@@ -2307,9 +2259,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: HOME_RADIUS.pill,
     padding: 5,
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     gap: 5,
-
   },
   tabItem: {
     flex: 1,
@@ -2319,7 +2270,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 10,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     gap: 6,
   },
   tabLabel: {
@@ -2564,14 +2515,13 @@ const styles = StyleSheet.create({
 
   /* ─── Unselected Plan Card ────────────────────────────────────────────── */
   unselectedCard: {
-    borderRadius: 20,
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 0.2,
     padding: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-
   },
   unselectedLeft: {
     flexDirection: 'row',
@@ -2643,7 +2593,7 @@ const styles = StyleSheet.create({
   bottomCheckoutBar: {
     paddingHorizontal: HOME_SPACING.md,
     paddingTop: 12,
-    borderTopWidth: 1,
+    borderTopWidth: 0.2,
   },
   bottomActiveBanner: {
     width: '100%',
@@ -2698,7 +2648,7 @@ const styles = StyleSheet.create({
   /* ─── Detail Modal Sheet ──────────────────────────────────────────────── */
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 4, 18, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
@@ -2783,8 +2733,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalSummaryCard: {
-    borderRadius: 20,
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 0.2,
     padding: 16,
     overflow: 'hidden',
   },

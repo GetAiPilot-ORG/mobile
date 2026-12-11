@@ -4,7 +4,7 @@ import { ProductActions, ProductButton, ProductEmpty, ProductMetrics, ProductRow
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
 import { useTheme } from "@/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import React, { useState } from "react";
 import {
   Platform,

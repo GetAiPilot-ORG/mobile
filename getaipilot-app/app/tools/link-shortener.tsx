@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import QRCode from 'react-native-qrcode-svg';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {

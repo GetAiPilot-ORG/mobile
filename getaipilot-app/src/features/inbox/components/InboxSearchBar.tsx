@@ -3,7 +3,7 @@ import { View, TextInput, Pressable, StyleSheet, Text, Platform } from 'react-na
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Search01Icon, Cancel01Icon } from '@/constants/icons';
 import { SlidersHorizontal } from 'lucide-react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
 
 interface InboxSearchBarProps {

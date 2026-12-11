@@ -8,7 +8,7 @@ import {
   Delete02Icon,
   UserAdd01Icon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
 
 interface InboxHeaderProps {
