@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import GiftIcon from '@hugeicons/core-free-icons/GiftIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useState } from 'react';
 import {
   LayoutChangeEvent,

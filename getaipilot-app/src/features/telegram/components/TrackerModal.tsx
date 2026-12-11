@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { telegramApi } from '../api/telegramApi';
 import { TelegramTrackerBot } from '../types';
 import { getColors, useTheme } from '@/theme';

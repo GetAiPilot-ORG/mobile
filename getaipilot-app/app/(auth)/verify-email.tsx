@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import * as Clipboard from 'expo-clipboard';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';

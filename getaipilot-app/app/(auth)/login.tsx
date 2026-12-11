@@ -5,7 +5,7 @@ import { NetworkStatusScreen } from "@/components/StatusScreen";
 import { getColors, useTheme } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import {

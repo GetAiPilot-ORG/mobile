@@ -4,7 +4,7 @@
  * This file only handles: tab config, routing, shared data fetching, modals.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import {

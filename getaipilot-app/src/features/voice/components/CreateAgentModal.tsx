@@ -1,6 +1,6 @@
 import { getColors, useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 import { ChatBotLogo } from './ChatBotLogo';
 import { ChatWindow } from './ChatWindow';

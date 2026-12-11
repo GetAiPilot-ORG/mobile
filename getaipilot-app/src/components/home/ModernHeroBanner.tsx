@@ -12,7 +12,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
 

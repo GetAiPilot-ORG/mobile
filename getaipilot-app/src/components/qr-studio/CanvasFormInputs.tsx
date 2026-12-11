@@ -18,7 +18,7 @@ import {
   QRType,
 } from './types';
 import { useTheme, getColors } from '@/theme';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 interface FormInputsProps {
   canvasId: CanvasTemplateId;

@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { HOME_RADIUS, HOME_SPACING } from "@/theme/homeTokens";
 
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     paddingHorizontal: HOME_SPACING.md,
-    marginBottom: HOME_SPACING.sm,
+    marginBottom: HOME_SPACING.xs,
   },
   singleCard: {
     marginHorizontal: HOME_SPACING.md,

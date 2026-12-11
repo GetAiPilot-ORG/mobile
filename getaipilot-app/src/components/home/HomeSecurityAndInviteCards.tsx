@@ -5,7 +5,7 @@ import {
 } from '@/constants/icons';
 import { HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,

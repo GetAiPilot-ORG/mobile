@@ -21,7 +21,7 @@ import {
   Rocket01Icon,
 } from '@/constants/icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../../core/api/client';
 import { supabase } from '../../../../lib/supabase';
 import { TrendItem, TrendRemixData } from '../../types';

@@ -13,10 +13,11 @@ import {
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
 import { TabMotion, TabTransitionView } from './TabMotion';
 
@@ -182,30 +183,63 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
     onChangeTab(key);
   };
 
+  const tabBarBackground = isDark ? '#181720' : '#FFFFFF';
+
+  const tabBarShadow = Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: isDark ? 0.65 : 0.20,
+      shadowRadius: 16,
+    },
+    android: {
+      elevation: isDark ? 14 : 10,
+      shadowColor: '#000000',
+    },
+    web: {
+      overflow: 'visible',
+      boxShadow: isDark
+        ? '0 0 28px rgba(0, 0, 0, 0.65)'
+        : '0 0 24px rgba(0, 0, 0, 0.20)',
+    } as ViewStyle,
+    default: {},
+  });
+
   return (
     <View style={styles.dockRoot} pointerEvents="box-none">
       {/* Floating Pill Control Bar */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
         <View
           style={[
-            styles.tabBarContainer,
-            {
-              backgroundColor: isDark
-                ? 'rgba(18, 18, 24, 0.58)'
-                : 'rgba(255, 255, 255, 0.66)',
-              borderWidth: 0.5,
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.20)'
-                : 'rgba(0, 0, 0, 0.14)',
-              ...(Platform.OS === 'web'
-                ? ({
+            styles.tabBarShadowWrapper,
+            Platform.OS === 'android'
+              ? { backgroundColor: tabBarBackground }
+              : undefined,
+            tabBarShadow,
+          ]}
+        >
+          <View
+            style={[
+              styles.tabBarContainer,
+              {
+                backgroundColor: Platform.OS === 'android'
+                  ? tabBarBackground
+                  : isDark
+                    ? 'rgba(24, 23, 32, 0.88)'
+                    : 'rgba(255, 255, 255, 0.88)',
+                borderWidth: 0.5,
+                borderColor: isDark
+                  ? 'rgba(255, 255, 255, 0.20)'
+                  : 'rgba(0, 0, 0, 0.14)',
+                ...(Platform.OS === 'web'
+                  ? ({
                     backdropFilter: 'blur(20px)',
                     WebkitBackdropFilter: 'blur(20px)',
                   } as any)
-                : {}),
-            },
-          ]}
-        >
+                  : {}),
+              },
+            ]}
+          >
           <BlurView
             intensity={isDark ? 45 : 65}
             tint={isDark ? 'dark' : 'light'}
@@ -339,6 +373,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
               );
             })}
           </View>
+        </View>
         </View>
       </View>
 
@@ -532,6 +567,12 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
     zIndex: 10000,
+  },
+  tabBarShadowWrapper: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: 5,
+    overflow: 'visible',
   },
   tabBarContainer: {
     width: '100%',

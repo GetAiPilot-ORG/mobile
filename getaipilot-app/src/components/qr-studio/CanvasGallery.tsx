@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CanvasTemplateId, CANVAS_TEMPLATES, CanvasTemplateMeta, CanvasConfig, QRStyles } from './types';
 import { NativeCanvasTemplate } from './NativeCanvasTemplate';
 import { useTheme, getColors } from '@/theme';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 interface CanvasGalleryProps {
   selectedCanvas: CanvasTemplateId;

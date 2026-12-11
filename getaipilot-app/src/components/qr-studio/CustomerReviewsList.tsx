@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { ReviewFeedback } from './types';
 import { useTheme, getColors } from '@/theme';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 
 interface CustomerReviewsListProps {
   feedbacks: ReviewFeedback[];
