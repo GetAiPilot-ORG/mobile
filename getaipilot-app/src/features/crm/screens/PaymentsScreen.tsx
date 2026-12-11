@@ -172,7 +172,7 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 13, marginTop: 2 },
   createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5, minHeight: 44 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 0.1, padding: 18 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 1, padding: 18 },
   methodIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   paymentMethod: { fontSize: 14, fontWeight: '700' },
   invRef: { fontSize: 12, marginTop: 2 },

@@ -3,15 +3,15 @@ import {
   GiftIcon,
   ShieldCheckIcon,
 } from '@/constants/icons';
-import { HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
+import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from '@/theme/homeTokens';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from '@/utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -63,23 +63,22 @@ export function HomeSecurityAndInviteCards({
           CARD 1: SECURITY & DEVICE SENTINEL
          ======================================================== */}
       <View style={styles.cardWrapper}>
-        <TouchableOpacity
-          activeOpacity={0.85}
+        <Pressable
+          cssInterop={false}
           onPress={handleSecurityPress}
           accessibilityRole="button"
-          accessibilityLabel="Security and Active Devices"
-          style={[
+          accessibilityLabel={`Security. ${deviceSubtitle}`}
+          style={({ pressed }) => [
             styles.twinCard,
-            {
-              borderColor: isDark ? '#26262A' : '#000000',
-            },
+            getHomeCardStyle(isDark, 'sm'),
+            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
           {/* Cyber Emerald Background Gradient */}
           <LinearGradient
             colors={
               isDark
-                ? ['#000000', '#0A0A0C', '#000000']
+                ? ['#121215', '#16161A', '#121215']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
@@ -186,28 +185,8 @@ export function HomeSecurityAndInviteCards({
             </Text>
           </View>
 
-          {/* Bottom Footer Row: Encryption Chip & Arrow Button */}
+          {/* Bottom Footer Row: Chevron Only */}
           <View style={styles.cardFooterRow}>
-            <View
-              style={[
-                styles.techChip,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.07)'
-                    : 'rgba(0, 0, 0, 0.04)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.techChipText,
-                  { color: isDark ? 'rgba(255, 255, 255, 0.75)' : '#2D5A42' },
-                ]}
-              >
-                256-bit AES
-              </Text>
-            </View>
-
             <View
               style={[
                 styles.actionCircleBtn,
@@ -229,32 +208,29 @@ export function HomeSecurityAndInviteCards({
               />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* ========================================================
           CARD 2: INVITE FRIENDS & EARN REWARDS
          ======================================================== */}
       <View style={styles.cardWrapper}>
-        <TouchableOpacity
-          activeOpacity={0.85}
+        <Pressable
+          cssInterop={false}
           onPress={handleReferralPress}
           accessibilityRole="button"
-          accessibilityLabel="Invite friends and earn ₹100 cash rewards"
-          style={[
+          accessibilityLabel="Invite friends. Share your link and earn per referral."
+          style={({ pressed }) => [
             styles.twinCard,
-            {
-              // Enhanced noticeable gradient border and glow
-              borderColor: isDark ? '#26262A' : '#000000',
-              borderWidth: 0.2,
-            },
+            getHomeCardStyle(isDark, 'sm'),
+            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
           {/* Royal Violet / Amethyst Background Gradient */}
           <LinearGradient
             colors={
               isDark
-                ? ['#000000', '#0A0A0C', '#000000']
+                ? ['#121215', '#16161A', '#121215']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
@@ -331,7 +307,7 @@ export function HomeSecurityAndInviteCards({
                   { color: isDark ? '#FDE68A' : '#B45309' },
                 ]}
               >
-                EARN ₹100 CASH
+                EARN ₹100
               </Text>
             </View>
           </View>
@@ -354,32 +330,12 @@ export function HomeSecurityAndInviteCards({
                 { color: isDark ? '#DDD6FE' : '#4C3B68' },
               ]}
             >
-              Share link & earn ₹100 cash every referral
+              Share your link and earn per referral
             </Text>
           </View>
 
-          {/* Bottom Footer Row: Bonus Chip & Arrow Button */}
+          {/* Bottom Footer Row: Chevron Only */}
           <View style={styles.cardFooterRow}>
-            <View
-              style={[
-                styles.techChip,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.04)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.techChipText,
-                  { color: isDark ? 'rgba(255, 255, 255, 0.78)' : '#4C3B68' },
-                ]}
-              >
-                ₹100 Cash
-              </Text>
-            </View>
-
             <View
               style={[
                 styles.actionCircleBtn,
@@ -401,7 +357,7 @@ export function HomeSecurityAndInviteCards({
               />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );
@@ -420,14 +376,13 @@ const styles = StyleSheet.create({
   },
   twinCard: {
     flex: 1,
-    borderRadius: HOME_RADIUS.medium, // 16px normalized
-    borderWidth: 0.2,
-    padding: 15,
-    minHeight: 164,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 1,
+    padding: HOME_SPACING.md,
+    minHeight: 156,
     justifyContent: 'space-between',
     position: 'relative',
     overflow: 'hidden',
-
   },
   securityWatermark: {
     position: 'absolute',
@@ -458,11 +413,10 @@ const styles = StyleSheet.create({
   shieldIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 5,
-    borderWidth: 0.1,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-
   },
   liveStatusDot: {
     position: 'absolute',
@@ -478,17 +432,16 @@ const styles = StyleSheet.create({
   moneyIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 5,
-    borderWidth: 0.1,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-
   },
   microPill: {
-    paddingHorizontal: 7,
+    paddingHorizontal: HOME_SPACING.xs,
     paddingVertical: 3,
-    borderRadius: 5,
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 1,
   },
   microPillText: {
     fontSize: 9,
@@ -513,25 +466,14 @@ const styles = StyleSheet.create({
   cardFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  techChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 5,
-  },
-  techChipText: {
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 0.1,
+    justifyContent: 'flex-end',
   },
   actionCircleBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 5,
-    borderWidth: 0.1,
+    width: 28,
+    height: 28,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-
   },
 });

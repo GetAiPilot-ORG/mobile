@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
     maxHeight: '88%',
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   header: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   stageChipText: {
     fontSize: 12,
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 5,
     marginRight: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   chipText: {
     fontSize: 12,

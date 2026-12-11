@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   card: {
     height: CARD_HEIGHT,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
     position: 'relative',
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.28)',
   },
 });

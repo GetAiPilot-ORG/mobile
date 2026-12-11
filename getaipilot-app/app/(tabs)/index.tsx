@@ -8,6 +8,8 @@ import * as Haptics from "@/utils/haptics";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Platform,
   Pressable,
   RefreshControl,
@@ -16,6 +18,8 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useChatbotScroll } from "../../src/components/chatbot";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { ModernHeroBanner } from "../../src/components/home/ModernHeroBanner";
@@ -30,7 +34,7 @@ import { isExpoGo } from "../../src/services/notificationService";
 import { apiClient } from "../../src/core/api/client";
 import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
 import { supabase } from "../../src/lib/supabase";
-import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, HOME_SHADOWS } from "@/theme/homeTokens";
 import { useAuthStore } from "../../src/core/store/authStore";
 
 interface LoginDevice {
@@ -52,6 +56,11 @@ export default function HomeScreen() {
   const router = useRouter();
   const { isDark } = useTheme();
   const color = getColors(isDark);
+  const insets = useSafeAreaInsets();
+  const chatbotScroll = useChatbotScroll();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + HOME_SPACING.md;
 
   const { user } = useAuth();
   const {
@@ -254,9 +263,26 @@ export default function HomeScreen() {
 
   const section = (title: string, route: string) => {
     return (
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.3, color: color.text }}>{title}</Text>
-        <Pressable onPress={() => open(route)} accessibilityRole="button" accessibilityLabel={`View all ${title.toLowerCase()}`} hitSlop={6} style={{ minHeight: 36, flexDirection: "row", alignItems: "center", gap: 4 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: HOME_SPACING.sm }}>
+        <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.3, color: color.text }} numberOfLines={1}>
+          {title}
+        </Text>
+        <Pressable
+          cssInterop={false}
+          onPress={() => open(route)}
+          accessibilityRole="button"
+          accessibilityLabel={`View all ${title.toLowerCase()}`}
+          hitSlop={6}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            minWidth: 44,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            gap: HOME_SPACING.xxs,
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
           <Text style={{ fontSize: 13, fontWeight: "600", color: color.link }}>View all</Text>
           <HugeiconsIcon icon={ArrowRight01Icon} size={14} color={color.link} strokeWidth={2.2} />
         </Pressable>
@@ -276,13 +302,25 @@ export default function HomeScreen() {
     return <NetworkStatusScreen onRetry={refresh} isChecking={isChecking} />;
   }
 
+  const handleHomeScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const scrolled = e.nativeEvent.contentOffset.y > 6;
+    if (scrolled !== isScrolled) setIsScrolled(scrolled);
+    chatbotScroll.onScroll(e);
+  };
+
   return (
     <AppScreen safeArea={false} backgroundColor={color.background}>
       {/* Pinned Top Bar with Core Plan chip, Settings Gear, and Bell */}
-      <AppTopBar showPlanBadge showSettingsIcon />
+      <AppTopBar showPlanBadge showSettingsIcon isScrolled={isScrolled} />
       <ScrollView
         style={{ flex: 1, backgroundColor: color.background }}
-        contentContainerStyle={{ paddingHorizontal: 0, paddingTop: 12, paddingBottom: 132 }}
+        contentContainerStyle={{
+          paddingHorizontal: 0,
+          paddingTop: HOME_SPACING.sm,
+          paddingBottom: bottomScrollPadding,
+        }}
+        onScroll={handleHomeScroll}
+        scrollEventThrottle={16}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={color.accent} />}
         showsVerticalScrollIndicator={false}
       >
@@ -325,68 +363,75 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* 5. "Room to grow" Plans Banner (Normalized 16px margin, 24px bottom gap) */}
+        {/* 5. Plan Upgrade Banner (Normalized 16px margin, 24px bottom gap) */}
         <Pressable
           cssInterop={false}
           onPress={() => open("/account/plans")}
           accessibilityRole="button"
-          accessibilityLabel={`View plans. Currently on ${planLabel || "Free"} plan`}
-          style={({ pressed }) => ({
-            backgroundColor: isDark ? "#121118" : "#F8F6FF",
-            borderRadius: HOME_RADIUS.large,
-            padding: 18,
-            borderWidth: 0.2,
-            borderColor: isDark ? "#26262A" : "#000000",
-            opacity: pressed ? 0.9 : 1,
-            position: "relative",
-            overflow: "hidden",
-
-            marginHorizontal: HOME_SPACING.md,
-            marginBottom: HOME_SPACING.lg,
-          })}
+          accessibilityLabel="Upgrade your plan. Unlock more limits."
+          style={({ pressed }) => [
+            {
+              backgroundColor: color.card,
+              borderRadius: HOME_RADIUS.card,
+              borderWidth: 0,
+              padding: HOME_SPACING.md,
+              position: "relative",
+              overflow: "hidden",
+              marginHorizontal: HOME_SPACING.md,
+              marginBottom: HOME_SPACING.lg,
+            },
+            !isDark && HOME_SHADOWS.sm,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+          ]}
         >
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
             <View
               style={{
                 width: 44,
                 height: 44,
-                borderRadius: 14,
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.08)",
-                borderWidth: 0.1,
-                borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "rgba(124, 58, 237, 0.14)",
+                borderRadius: HOME_RADIUS.button,
+                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
+                borderWidth: 1,
+                borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "rgba(108, 85, 197, 0.18)",
                 alignItems: "center",
                 justifyContent: "center",
-                marginRight: 12,
+                flexShrink: 0,
               }}
             >
               <HugeiconsIcon
                 icon={CrownIcon}
                 size={22}
-                color={isDark ? "#C4B5FD" : "#6D28D9"}
+                color={color.accent}
                 strokeWidth={2}
               />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 19, lineHeight: 24, fontWeight: "800", letterSpacing: -0.35, color: isDark ? "#FFFFFF" : "#1A1726" }}>
-                Room to grow
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text
+                numberOfLines={2}
+                style={{ fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3, color: color.textPrimary }}
+              >
+                Upgrade your plan
               </Text>
-              <Text style={{ fontSize: 12, color: isDark ? "#C4BEDB" : "#4A4658", marginTop: 2, fontWeight: "500" }}>
-                {planLabel || "Free"} plan • Scale without limits
+              <Text
+                numberOfLines={2}
+                style={{ fontSize: 12.5, lineHeight: 17, color: color.textSecondary, marginTop: 2, fontWeight: "500" }}
+              >
+                Unlock more limits
               </Text>
             </View>
             <View
               style={{
-                borderRadius: 5,
-                overflow: "hidden",
-                marginLeft: 8,
-                backgroundColor: color.buttonPrimary,
+                borderRadius: HOME_RADIUS.button,
+                backgroundColor: isDark ? "#7C3AED" : color.accent,
                 alignItems: "center",
                 justifyContent: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 9,
+                paddingHorizontal: HOME_SPACING.md,
+                paddingVertical: HOME_SPACING.xs + 2,
+                minHeight: 40,
+                flexShrink: 0,
               }}
             >
-              <Text style={{ fontSize: 12, fontWeight: "700", color: color.buttonPrimaryForeground, letterSpacing: -0.2 }}>
+              <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
                 View plans
               </Text>
             </View>

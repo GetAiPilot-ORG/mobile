@@ -602,7 +602,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     {
                       backgroundColor: isDark ? '#252230' : '#F5F3FB',
                       borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-                      borderWidth: 0.1,
+                      borderWidth: 1,
                     },
                   ]}
                 >
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   contactListTitle: {
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   contactExportButton: {
     flexDirection: 'row',
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChipText: {
     fontSize: 12,
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   contactRelationshipPillText: {
     fontSize: 11,
@@ -828,7 +828,7 @@ const styles = StyleSheet.create({
   contactCrmStrip: {
     borderRadius: 8,
     padding: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 4,
   },
   contactCrmIdText: {

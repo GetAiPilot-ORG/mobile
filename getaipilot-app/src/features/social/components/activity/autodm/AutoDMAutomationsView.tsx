@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChipText: {
     fontSize: 12,
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   autodmFunnelContainer: {
     borderRadius: 12,
     padding: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 8,
   },
   autodmStepBlock: {
@@ -696,7 +696,7 @@ const styles = StyleSheet.create({
   autodmCommentBubble: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 4,
   },
   autodmBubbleAuthorRow: {
@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   autodmFunnelBadgeText: {
     fontSize: 9,
@@ -756,7 +756,7 @@ const styles = StyleSheet.create({
   autodmDMBubble: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 6,
   },
   autodmBtnPreviewPill: {
@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   autodmActionBtnText: {
     fontSize: 11,

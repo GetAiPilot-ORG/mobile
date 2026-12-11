@@ -376,7 +376,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 
       {/* Interactive Launch Readiness Banner */}
       <Pressable
-        style={[styles.launchBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 0.1, marginBottom: launchExpanded ? 8 : 16 }]}
+        style={[styles.launchBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, marginBottom: launchExpanded ? 8 : 16 }]}
         onPress={() => {
           safeHapticImpact(Haptics.ImpactFeedbackStyle.Light);
           setLaunchExpanded(!launchExpanded);
@@ -450,7 +450,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 paddingVertical: 8,
                 borderRadius: 5,
                 backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
@@ -488,7 +488,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             paddingVertical: 8,
             borderRadius: 5,
             backgroundColor: colors.card,
-            borderWidth: 0.1,
+            borderWidth: 1,
             borderColor: colors.cardBorder,
           }}
         >
@@ -523,7 +523,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 <View
                   style={{
                     backgroundColor: colors.card,
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: colors.cardBorder,
                     borderRadius: 18,
                     padding: 16,
@@ -575,7 +575,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     </Pressable>
 
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
                       onPress={() => handleCopy(page.url, page.id, 'Checkout link copied')}
                     >
                       <Ionicons name={copiedId === page.id ? 'checkmark' : 'copy-outline'} size={14} color={colors.text} />
@@ -585,7 +585,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     </Pressable>
 
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
                       onPress={() => setSubsModal({ visible: true, pageId: page.id, pageTitle: page.title })}
                     >
                       <Ionicons name="people-outline" size={14} color={colors.text} />
@@ -595,7 +595,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
                       onPress={() => setQrModal({ visible: true, url: page.url, title: page.title })}
                     >
                       <Ionicons name="qr-code-outline" size={14} color={colors.text} />
@@ -603,7 +603,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     </Pressable>
 
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
                       onPress={() => handleCopy(promoText, `promo_${page.id}`, 'Promo text copied')}
                     >
                       <Ionicons name={copiedId === `promo_${page.id}` ? 'checkmark' : 'share-social-outline'} size={14} color={colors.text} />
@@ -613,7 +613,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     </Pressable>
 
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
                       onPress={() => onOpenModal('sub_manager_create', page)}
                     >
                       <Ionicons name="create-outline" size={14} color={colors.text} />
@@ -719,7 +719,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   {
                     flex: 1,
                     backgroundColor: colors.backgroundSecondary,
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: colors.cardBorder,
                     borderRadius: 5,
                     paddingVertical: 11,
@@ -787,7 +787,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   padding: 14,
                   borderRadius: 5,
                   backgroundColor: 'rgba(245,158,11,0.1)',
-                  borderWidth: 0.1,
+                  borderWidth: 1,
                   borderColor: 'rgba(245,158,11,0.25)',
                 }}
               >
@@ -999,7 +999,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   paddingHorizontal: 12,
                   borderRadius: 5,
                   backgroundColor: colors.backgroundSecondary,
-                  borderWidth: 0.1,
+                  borderWidth: 1,
                   borderColor: colors.cardBorder,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1230,7 +1230,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
               <Pressable
                 onPress={() => setManualModalVisible(false)}
-                style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 0.1, borderColor: colors.cardBorder }]}
+                style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
               >
                 <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>Cancel</Text>
               </Pressable>
@@ -1265,7 +1265,7 @@ const styles = StyleSheet.create({
   launchTitle: { fontSize: 13, fontWeight: '700' },
   readyBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   readyBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  launchExpanded: { borderRadius: 16, borderWidth: 0.1, padding: 14, gap: 10 },
+  launchExpanded: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 10 },
   launchItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 2 },
   launchItemText: { fontSize: 13, fontWeight: '600' },
   searchBox: {
@@ -1274,7 +1274,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 14,
     paddingHorizontal: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     minHeight: 44,
   },
   pageBtn: {
@@ -1295,7 +1295,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  sectionCard: { padding: 16, borderRadius: 18, borderWidth: 0.1 },
+  sectionCard: { padding: 16, borderRadius: 18, borderWidth: 1 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '700', flex: 1 },
   finRow: {
@@ -1311,7 +1311,7 @@ const styles = StyleSheet.create({
   kycIconCircle: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   kycLabel: { fontSize: 13, fontWeight: '600' },
   kycSub: { fontSize: 11, marginTop: 1 },
-  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 0.1 },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
   txnRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1356,7 +1356,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   chanActionBtnText: { fontSize: 11, fontWeight: '600' },
   createPageBtn: {
@@ -1381,7 +1381,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     borderRadius: 22,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 20,
     alignItems: 'center',
   },
@@ -1389,11 +1389,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 380,
     borderRadius: 22,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 20,
   },
   manualInput: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,

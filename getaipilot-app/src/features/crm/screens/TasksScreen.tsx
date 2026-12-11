@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 5,
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   tabChipSelectedDark: {
     backgroundColor: 'rgba(108, 85, 197, 0.15)',

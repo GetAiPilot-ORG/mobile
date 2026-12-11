@@ -617,7 +617,7 @@ export default function OnboardingScreen() {
                 style={[
                   styles.navPillBtn,
                   isDark && styles.navPillBtnDark,
-                  { paddingHorizontal: 12, backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : '#EEF2FF', borderColor: isDark ? '#4F46E5' : '#C7D2FE', borderWidth: 0.1 },
+                  { paddingHorizontal: 12, backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : '#EEF2FF', borderColor: isDark ? '#4F46E5' : '#C7D2FE', borderWidth: 1 },
                   loading && { opacity: 0.5 },
                 ]}
               >
@@ -1123,7 +1123,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 5,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(226, 232, 240, 0.8)',
   },
   navPillBtnDark: {
@@ -1192,7 +1192,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.18)',
     marginBottom: 16,
   },
@@ -1208,7 +1208,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 14,
     backgroundColor: 'rgba(37, 99, 235, 0.08)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(37, 99, 235, 0.18)',
     marginBottom: 10,
   },
@@ -1257,7 +1257,7 @@ const styles = StyleSheet.create({
   /* Error Banner */
   errorBanner: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.25)',
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -1405,7 +1405,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
     backgroundColor: '#F8FAFC',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   featurePillDark: {
@@ -1459,7 +1459,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 5,
     backgroundColor: '#FFFFFF',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   backNavBtnDark: {
@@ -1506,7 +1506,7 @@ const styles = StyleSheet.create({
   glassInputCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
   },
@@ -1547,7 +1547,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   categoryChipDark: {
@@ -1581,7 +1581,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 4,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   segmentedWrapperDark: {

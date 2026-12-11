@@ -1,10 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Animated,
-  Easing,
   Image,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -12,10 +9,371 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from '@/utils/haptics';
-import { getAccountPalette, safeHaptic } from './AccountUIComponents';
-import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import {
+  ACCOUNT_SPACING,
+  getAccountPalette,
+  safeHaptic,
+} from './AccountUIComponents';
+
+export interface ProfileHeaderProps {
+  displayName: string;
+  email: string;
+  initials: string;
+  avatarUrl?: string | null;
+  memberSince?: string;
+  connectedAppsCount?: number;
+  deviceCount?: number;
+  isDark: boolean;
+  isUploadingAvatar?: boolean;
+  onEditAvatar?: () => void;
+  onEditProfile?: () => void;
+}
+
+export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
+  displayName,
+  email,
+  initials,
+  avatarUrl,
+  memberSince = 'Oct 2024',
+  connectedAppsCount = 5,
+  deviceCount = 1,
+  isDark,
+  isUploadingAvatar = false,
+  onEditAvatar,
+  onEditProfile,
+}) => {
+  const palette = getAccountPalette(isDark);
+  const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [avatarUrl]);
+
+  const appsLabel = `${connectedAppsCount} ${connectedAppsCount === 1 ? 'app' : 'apps'}`;
+  const devicesLabel = `${deviceCount} ${deviceCount === 1 ? 'device' : 'devices'}`;
+
+  return (
+    <View style={styles.profileSection}>
+      <View style={styles.topRow}>
+        {/* Avatar with subtle ring + camera badge */}
+        <Pressable
+          cssInterop={false}
+          onPress={() => {
+            safeHaptic.impact();
+            onEditAvatar?.();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Change profile picture"
+          style={({ pressed }) => [
+            styles.avatarWrapper,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+          ]}
+        >
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(196, 181, 253, 0.35)', 'rgba(255, 255, 255, 0.12)']
+                : ['rgba(108, 85, 197, 0.30)', 'rgba(15, 23, 42, 0.10)']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientRing}
+          >
+            <View style={[styles.avatarInner, { backgroundColor: palette.primaryLight }]}>
+              {isUploadingAvatar ? (
+                <ActivityIndicator size="small" color={palette.accent} />
+              ) : avatarUrl && !imageError ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <Text style={[styles.avatarText, { color: palette.textPrimary }]}>
+                  {initials}
+                </Text>
+              )}
+            </View>
+          </LinearGradient>
+
+          <View
+            style={[
+              styles.cameraBadge,
+              {
+                backgroundColor: palette.accent,
+                borderColor: palette.card,
+              },
+            ]}
+          >
+            <Ionicons name="camera-outline" size={11} color={palette.accentForeground} />
+          </View>
+        </Pressable>
+
+        {/* User Info Column */}
+        <View style={styles.infoCol}>
+          <View style={styles.nameActionRow}>
+            <Text
+              style={[styles.userName, { color: palette.textPrimary }]}
+              numberOfLines={1}
+            >
+              {displayName}
+            </Text>
+
+            <Pressable
+              cssInterop={false}
+              onPress={() => {
+                safeHaptic.impact();
+                onEditProfile?.();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Edit profile details"
+              style={({ pressed }) => [
+                styles.editBtn,
+                {
+                  backgroundColor: palette.accentSoft,
+                  borderColor: isDark
+                    ? 'rgba(196, 181, 253, 0.32)'
+                    : 'rgba(108, 85, 197, 0.25)',
+                },
+                pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
+              ]}
+            >
+              <Ionicons name="create-outline" size={12} color={palette.accent} />
+              <Text style={[styles.editBtnText, { color: palette.accent }]}>
+                Edit
+              </Text>
+            </Pressable>
+          </View>
+
+          <Text
+            style={[styles.userEmail, { color: palette.textSecondary }]}
+            numberOfLines={1}
+          >
+            {email}
+          </Text>
+
+          <View style={styles.metaRow}>
+            <View
+              style={[
+                styles.verifiedBadge,
+                {
+                  backgroundColor: palette.primaryLight,
+                  borderColor: palette.border,
+                },
+              ]}
+            >
+              <Ionicons name="checkmark-circle-outline" size={12} color={palette.success} />
+              <Text style={[styles.verifiedText, { color: palette.textPrimary }]}>
+                Verified
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Single muted metadata row replacing 3 stat chips */}
+      <Text
+        style={[styles.memberMetaLine, { color: palette.textSecondary }]}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+      >
+        Member since {memberSince} · {appsLabel} · {devicesLabel}
+      </Text>
+    </View>
+  );
+};
+
+export interface PlanCardProps {
+  isActive: boolean;
+  planLabel: string;
+  quotaPercent: number;
+  renewalDateText: string;
+  isDark: boolean;
+  onPressPlan?: () => void;
+}
+
+export const PlanCard: React.FC<PlanCardProps> = ({
+  isActive,
+  planLabel,
+  quotaPercent,
+  renewalDateText,
+  isDark,
+  onPressPlan,
+}) => {
+  const palette = getAccountPalette(isDark);
+  const clampedQuota = Math.min(100, Math.max(0, quotaPercent));
+
+  const resolvedPlanName =
+    isActive && planLabel && planLabel.toLowerCase() !== 'free'
+      ? /^(gap|getaipilot)/i.test(planLabel)
+        ? planLabel
+        : `GAP ${planLabel}`
+      : 'GAP Free';
+
+  const resolvedRenewal =
+    isActive && planLabel && planLabel.toLowerCase() !== 'free'
+      ? renewalDateText
+      : 'Upgrade to Pro';
+
+  return (
+    <Pressable
+      cssInterop={false}
+      onPress={() => {
+        safeHaptic.impact();
+        onPressPlan?.();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`Active plan ${resolvedPlanName}. ${clampedQuota}% of quota used. ${resolvedRenewal}. Tap to manage.`}
+      style={({ pressed }) => [
+        styles.planCard,
+        {
+          backgroundColor: palette.primaryLight,
+          borderColor: isDark
+            ? 'rgba(196, 181, 253, 0.22)'
+            : 'rgba(108, 85, 197, 0.16)',
+        },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+      ]}
+    >
+      <View style={styles.planTopRow}>
+        <View style={styles.planBadgeLeft}>
+          <View
+            style={[
+              styles.diamondCircle,
+              {
+                backgroundColor: palette.accentSoft,
+                borderColor: isDark
+                  ? 'rgba(196, 181, 253, 0.25)'
+                  : 'rgba(108, 85, 197, 0.20)',
+              },
+            ]}
+          >
+            <Ionicons name="diamond-outline" size={15} color={palette.accent} />
+          </View>
+          <View>
+            <Text style={[styles.planTitleSmall, { color: palette.textSecondary }]}>
+              ACTIVE PLAN
+            </Text>
+            <Text style={[styles.planTitleName, { color: palette.textPrimary }]}>
+              {resolvedPlanName}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.planBadgeRight}>
+          <Text style={[styles.planRenewalText, { color: palette.textSecondary }]}>
+            {resolvedRenewal}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color={palette.accent} />
+        </View>
+      </View>
+
+      {/* Brand Purple Quota Meter */}
+      <View style={styles.meterContainer}>
+        <View style={styles.meterHeader}>
+          <Text style={[styles.meterLabel, { color: palette.textSecondary }]}>
+            Monthly AI Quota
+          </Text>
+          <Text style={[styles.meterValue, { color: palette.textPrimary }]}>
+            {clampedQuota}% used
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.meterTrack,
+            {
+              backgroundColor: isDark
+                ? 'rgba(255, 255, 255, 0.10)'
+                : 'rgba(108, 85, 197, 0.12)',
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={isDark ? ['#8B5CF6', '#C4B5FD'] : ['#6C55C5', '#8B5CF6']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={[styles.meterFill, { width: `${clampedQuota}%` }]}
+          />
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
+export interface CompletionRowProps {
+  completeness: number;
+  missingPrompt: string | null;
+  isDark: boolean;
+  onPress?: () => void;
+}
+
+export const CompletionRow: React.FC<CompletionRowProps> = ({
+  completeness,
+  missingPrompt,
+  isDark,
+  onPress,
+}) => {
+  const palette = getAccountPalette(isDark);
+  if (completeness >= 100) return null;
+
+  const actionSubtext = missingPrompt || 'Add phone number';
+
+  return (
+    <Pressable
+      cssInterop={false}
+      onPress={() => {
+        safeHaptic.impact();
+        onPress?.();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`Complete your profile, ${completeness} percent. ${actionSubtext}.`}
+      style={({ pressed }) => [
+        styles.completionRow,
+        {
+          borderTopColor: palette.divider,
+        },
+        pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] },
+      ]}
+    >
+      <View style={styles.completionLeft}>
+        <View style={styles.completionTitleLine}>
+          <Ionicons name="sparkles-outline" size={14} color={palette.accent} />
+          <Text style={[styles.completionTitle, { color: palette.textPrimary }]} numberOfLines={1}>
+            Complete your profile · {completeness}%
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.completionTrack,
+            {
+              backgroundColor: isDark
+                ? 'rgba(255, 255, 255, 0.10)'
+                : 'rgba(15, 23, 42, 0.08)',
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.completionFill,
+              {
+                width: `${completeness}%`,
+                backgroundColor: palette.accent,
+              },
+            ]}
+          />
+        </View>
+
+        <Text style={[styles.completionSubtext, { color: palette.accent }]} numberOfLines={1}>
+          {actionSubtext}
+        </Text>
+      </View>
+
+      <Ionicons name="chevron-forward" size={16} color={palette.textSecondary} />
+    </Pressable>
+  );
+};
 
 export interface AccountHeaderProps {
   displayName: string;
@@ -27,15 +385,16 @@ export interface AccountHeaderProps {
   isAdmin: boolean;
   isActive: boolean;
   planLabel: string;
-  quotaPercent?: number; // e.g. 68
-  renewalDateText?: string; // e.g. "Renews in 24 days"
-  memberSince?: string; // e.g. "Oct 2024"
-  connectedAppsCount?: number; // e.g. 5
-  deviceCount?: number; // e.g. 2
+  quotaPercent?: number;
+  renewalDateText?: string;
+  memberSince?: string;
+  connectedAppsCount?: number;
+  deviceCount?: number;
   isDark: boolean;
   isUploadingAvatar?: boolean;
   onEditAvatar?: () => void;
   onEditProfile?: () => void;
+  onPressCompleteProfile?: () => void;
   onPressPlan?: () => void;
   onPressDevices?: () => void;
   onPressApps?: () => void;
@@ -48,11 +407,10 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
   backupEmail,
   initials,
   avatarUrl,
-  isAdmin,
   isActive,
   planLabel,
   quotaPercent = 68,
-  renewalDateText = 'Renews in 24 days',
+  renewalDateText = 'Renews today',
   memberSince = 'Oct 2024',
   connectedAppsCount = 5,
   deviceCount = 1,
@@ -60,72 +418,19 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
   isUploadingAvatar = false,
   onEditAvatar,
   onEditProfile,
+  onPressCompleteProfile,
   onPressPlan,
-  onPressDevices,
-  onPressApps,
 }) => {
   const palette = getAccountPalette(isDark);
-  const reducedMotion = useReducedMotion();
-  const [imageError, setImageError] = useState(false);
 
-  // Floating animation for Mascot
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const tiltAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const floatLoop = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(floatAnim, {
-            toValue: -6,
-            duration: 2500,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(tiltAnim, {
-            toValue: 1,
-            duration: 2500,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-        Animated.parallel([
-          Animated.timing(floatAnim, {
-            toValue: 2,
-            duration: 2500,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(tiltAnim, {
-            toValue: -1,
-            duration: 2500,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      ])
-    );
-
-    floatLoop.start();
-    return () => floatLoop.stop();
-  }, [floatAnim, tiltAnim, reducedMotion]);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [avatarUrl]);
-
-  // 1. Sanitize Name: Trim trailing punctuation like dots/commas and spaces, fallback to email prefix
   const cleanDisplayName = useMemo(() => {
     if (!displayName) return email ? email.split('@')[0] : 'GetAiPilot User';
     const trimmed = displayName.trim().replace(/[\s.,_-]+$/, '').trim();
     return trimmed || (email ? email.split('@')[0] : 'GetAiPilot User');
   }, [displayName, email]);
 
-  // 2. Profile Completeness Calculation
   const { completeness, missingPrompt } = useMemo(() => {
-    let score = 40; // Base: email and account created
+    let score = 40;
     let missing: string | null = null;
 
     if (cleanDisplayName && cleanDisplayName !== 'User' && cleanDisplayName !== 'GetAiPilot User') {
@@ -150,534 +455,112 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
     };
   }, [cleanDisplayName, phone, backupEmail]);
 
-  const triggerHaptic = () => {
-    safeHaptic.impact();
-  };
-
-  const gradientColors = isDark
-    ? (['#000000', '#000000', '#000000'] as const)
-    : (['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const);
-
-  const cardBorder = isDark ? '#26262A' : '#000000';
-  const neutralChipBg = isDark ? '#121215' : '#F6F7F9';
-  const neutralInk = isDark ? '#FFFFFF' : '#111111';
-  const neutralSubInk = isDark ? '#A1A1AA' : '#6B7280';
-
-  const rotateDeg = tiltAnim.interpolate({
-    inputRange: [-1, 1],
-    outputRange: ['-2.5deg', '2.5deg'],
-  });
-
   return (
     <View
       style={[
         styles.container,
         {
-          backgroundColor: isDark ? '#000000' : '#FFFFFF',
-          borderWidth: 0.1,
-          borderColor: cardBorder,
+          backgroundColor: palette.card,
+          borderColor: palette.border,
+        },
+        !isDark && {
+          shadowColor: '#0F172A',
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 2,
         },
       ]}
     >
-      {/* 1. Monochrome Surface */}
-      <LinearGradient
-        colors={gradientColors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
+      <ProfileHeader
+        displayName={cleanDisplayName}
+        email={email || phone || 'GetAiPilot User'}
+        initials={initials}
+        avatarUrl={avatarUrl}
+        memberSince={memberSince}
+        connectedAppsCount={connectedAppsCount}
+        deviceCount={deviceCount}
+        isDark={isDark}
+        isUploadingAvatar={isUploadingAvatar}
+        onEditAvatar={onEditAvatar}
+        onEditProfile={onEditProfile}
       />
 
-      {/* ─── Main Profile Row ──────────────────────────────────────────────── */}
-      <View style={styles.topRow}>
-        {/* Avatar with monochrome ring + camera edit badge */}
-        <Pressable
-          cssInterop={false}
-          onPress={() => {
-            triggerHaptic();
-            onEditAvatar?.();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Change profile picture"
-          style={styles.avatarWrapper}
-        >
-          <LinearGradient
-            colors={isDark ? ['#26262A', '#3F3F46'] : ['#000000', '#27272A']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientRing}
-          >
-            <View
-              style={[
-                styles.avatarInner,
-                {
-                  backgroundColor: neutralChipBg,
-                },
-              ]}
-            >
-              {isUploadingAvatar ? (
-                <ActivityIndicator size="small" color={neutralInk} />
-              ) : avatarUrl && !imageError ? (
-                <Image
-                  source={{ uri: avatarUrl }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <Text
-                  style={[
-                    styles.avatarText,
-                    { color: neutralInk },
-                  ]}
-                >
-                  {initials}
-                </Text>
-              )}
-            </View>
-          </LinearGradient>
+      <PlanCard
+        isActive={isActive}
+        planLabel={planLabel}
+        quotaPercent={quotaPercent}
+        renewalDateText={renewalDateText}
+        isDark={isDark}
+        onPressPlan={onPressPlan}
+      />
 
-          {/* Small Camera/Edit Badge */}
-          <View
-            style={[
-              styles.cameraBadge,
-              {
-                backgroundColor: neutralInk,
-                borderColor: isDark ? '#000000' : '#FFFFFF',
-              },
-            ]}
-          >
-            <Ionicons name="camera" size={11} color={isDark ? '#000000' : '#FFFFFF'} />
-          </View>
-        </Pressable>
-
-        {/* User Info Column */}
-        <View style={styles.infoCol}>
-          <View style={styles.nameActionRow}>
-            <Text
-              style={[
-                styles.userName,
-                { color: neutralInk },
-              ]}
-              numberOfLines={1}
-            >
-              {cleanDisplayName}
-            </Text>
-
-            {/* Minimal Edit Pill */}
-            <Pressable
-              cssInterop={false}
-              onPress={() => {
-                triggerHaptic();
-                onEditProfile?.();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Edit profile details"
-              style={({ pressed }) => [
-                styles.editBtn,
-                {
-                  backgroundColor: neutralChipBg,
-                  borderWidth: 0.1,
-                  borderColor: cardBorder,
-                  opacity: pressed ? 0.75 : 1,
-                },
-              ]}
-            >
-              <Ionicons name="pencil" size={12} color={neutralInk} />
-              <Text
-                style={[
-                  styles.editBtnText,
-                  { color: neutralInk },
-                ]}
-              >
-                Edit
-              </Text>
-            </Pressable>
-          </View>
-
-          <Text
-            style={[
-              styles.userEmail,
-              { color: neutralSubInk },
-            ]}
-            numberOfLines={1}
-          >
-            {email || phone || 'GetAiPilot User'}
-          </Text>
-
-          {/* Clean Monochrome Status Badges */}
-          <View style={styles.badgesRow}>
-            <View
-              style={[
-                styles.badgePill,
-                {
-                  backgroundColor: neutralChipBg,
-                  borderWidth: 0.1,
-                  borderColor: cardBorder,
-                },
-              ]}
-            >
-              <Ionicons
-                name="checkmark-circle"
-                size={12}
-                color={neutralInk}
-              />
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: neutralInk },
-                ]}
-              >
-                Verified
-              </Text>
-            </View>
-
-            {isAdmin && (
-              <View
-                style={[
-                  styles.badgePill,
-                  {
-                    backgroundColor: neutralChipBg,
-                    borderWidth: 0.1,
-                    borderColor: cardBorder,
-                  },
-                ]}
-              >
-                <Ionicons name="shield-checkmark" size={12} color={neutralInk} />
-                <Text style={[styles.badgeText, { color: neutralInk }]}>Admin</Text>
-              </View>
-            )}
-
-            <View
-              style={[
-                styles.badgePill,
-                {
-                  backgroundColor: neutralChipBg,
-                  borderWidth: 0.1,
-                  borderColor: cardBorder,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.statusDot,
-                  { backgroundColor: isActive ? neutralInk : neutralSubInk },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: isActive ? neutralInk : neutralSubInk },
-                ]}
-              >
-                {isActive ? 'Active' : 'Free'}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Subtle Levitating Pilot Mascot Accent */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.floatingMascotWrapper,
-            {
-              transform: [
-                { translateY: floatAnim },
-                { rotate: rotateDeg },
-              ],
-            },
-          ]}
-        >
-          <Image
-            source={require('../../../../assets/images/mascot-pilot.png')}
-            style={styles.mascotImage}
-            resizeMode="contain"
-          />
-        </Animated.View>
-      </View>
-
-      {/* ─── Profile Completeness Row (Hidden at 100%) ─────────────────────── */}
-      {completeness < 100 && (
-        <Pressable
-          cssInterop={false}
-          onPress={() => {
-            triggerHaptic();
-            onEditProfile?.();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={`Profile completeness: ${completeness}%. ${missingPrompt || 'Complete profile'}. Tap to complete.`}
-          style={({ pressed }) => [
-            styles.completenessBox,
-            {
-              backgroundColor: neutralChipBg,
-              borderWidth: 0.1,
-              borderColor: cardBorder,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <View style={styles.completenessHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="sparkles" size={13} color={neutralInk} />
-              <Text style={[styles.completenessTitle, { color: neutralInk }]}>
-                {missingPrompt || 'Complete your profile'}
-              </Text>
-            </View>
-            <Text style={[styles.completenessPercent, { color: neutralInk }]}>
-              {completeness}% complete
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.completenessTrack,
-              { backgroundColor: isDark ? '#26262A' : '#E5E7EB' },
-            ]}
-          >
-            <View
-              style={[
-                styles.completenessFill,
-                {
-                  width: `${completeness}%`,
-                  backgroundColor: neutralInk,
-                },
-              ]}
-            />
-          </View>
-        </Pressable>
-      )}
-
-      {/* ─── 3 Small Tappable Pills Inside Card ────────────────────────────── */}
-      <View style={styles.metricsPillsRow}>
-        <View
-          style={[
-            styles.metricPill,
-            {
-              backgroundColor: neutralChipBg,
-              borderWidth: 0.1,
-              borderColor: cardBorder,
-            },
-          ]}
-        >
-          <Ionicons name="calendar-outline" size={13} color={neutralSubInk} />
-          <Text style={[styles.metricPillText, { color: neutralSubInk }]} numberOfLines={1}>
-            Since {memberSince}
-          </Text>
-        </View>
-
-        <Pressable
-          cssInterop={false}
-          onPress={() => {
-            triggerHaptic();
-            onPressApps?.();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={`${connectedAppsCount} apps connected. Tap to view.`}
-          style={({ pressed }) => [
-            styles.metricPill,
-            {
-              backgroundColor: neutralChipBg,
-              borderWidth: 0.1,
-              borderColor: cardBorder,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}
-        >
-          <Ionicons name="apps-outline" size={13} color={neutralInk} />
-          <Text style={[styles.metricPillText, { color: neutralInk, fontWeight: '700' }]} numberOfLines={1}>
-            {connectedAppsCount} Apps
-          </Text>
-        </Pressable>
-
-        <Pressable
-          cssInterop={false}
-          onPress={() => {
-            triggerHaptic();
-            onPressDevices?.();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={`${deviceCount} active ${deviceCount === 1 ? 'device' : 'devices'}. Tap to view security sessions.`}
-          style={({ pressed }) => [
-            styles.metricPill,
-            {
-              backgroundColor: neutralChipBg,
-              borderWidth: 0.1,
-              borderColor: cardBorder,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}
-        >
-          <Ionicons name="hardware-chip-outline" size={13} color={neutralInk} />
-          <Text style={[styles.metricPillText, { color: neutralInk, fontWeight: '700' }]} numberOfLines={1}>
-            {deviceCount} {deviceCount === 1 ? 'Device' : 'Devices'}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* ─── Tappable Active Plan Chip with Mini Usage Meter ────────────────── */}
-      <Pressable
-        cssInterop={false}
-        onPress={() => {
-          triggerHaptic();
-          onPressPlan?.();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={`Active plan ${isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}. ${quotaPercent}% of quota used. ${renewalDateText}. Tap to manage.`}
-        style={({ pressed }) => [
-          styles.planChipWrapper,
-          {
-            backgroundColor: neutralChipBg,
-            borderWidth: 0.1,
-            borderColor: cardBorder,
-            opacity: pressed ? 0.88 : 1,
-          },
-        ]}
-      >
-        <View style={styles.planChipTopRow}>
-          <View style={styles.planBadgeLeft}>
-            <View
-              style={[
-                styles.diamondCircle,
-                {
-                  backgroundColor: isDark ? '#000000' : '#FFFFFF',
-                  borderWidth: 0.1,
-                  borderColor: cardBorder,
-                },
-              ]}
-            >
-              <Ionicons name="diamond" size={14} color={neutralInk} />
-            </View>
-            <View>
-              <Text style={[styles.planTitleSmall, { color: neutralSubInk }]}>
-                ACTIVE PLAN
-              </Text>
-              <Text style={[styles.planTitleName, { color: neutralInk }]}>
-                {isActive && planLabel && planLabel.toLowerCase() !== 'free'
-                  ? (/^(gap|getaipilot)/i.test(planLabel) ? planLabel : `GAP ${planLabel}`)
-                  : 'GAP Free'}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.planBadgeRight}>
-            <Text style={[styles.planRenewalText, { color: neutralSubInk }]}>
-              {isActive && planLabel && planLabel.toLowerCase() !== 'free' ? renewalDateText : 'Upgrade to Pro'}
-            </Text>
-            <Ionicons name="chevron-forward" size={16} color={neutralInk} />
-          </View>
-        </View>
-
-        {/* Mini Usage Meter */}
-        <View style={styles.meterContainer}>
-          <View style={styles.meterHeader}>
-            <Text style={[styles.meterLabel, { color: neutralSubInk }]}>
-              Monthly AI Quota
-            </Text>
-            <Text style={[styles.meterValue, { color: neutralInk }]}>
-              {quotaPercent}% used
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.meterTrack,
-              { backgroundColor: isDark ? '#26262A' : '#E5E7EB' },
-            ]}
-          >
-            <View
-              style={[
-                styles.meterFill,
-                {
-                  width: `${Math.min(100, Math.max(0, quotaPercent))}%`,
-                  backgroundColor: neutralInk,
-                },
-              ]}
-            />
-          </View>
-        </View>
-      </Pressable>
+      <CompletionRow
+        completeness={completeness}
+        missingPrompt={missingPrompt}
+        isDark={isDark}
+        onPress={onPressCompleteProfile || onEditProfile}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 5,
-    padding: 18,
-    marginBottom: 14,
-    overflow: 'hidden',
-    position: 'relative',
-
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: ACCOUNT_SPACING.s16,
+    marginBottom: ACCOUNT_SPACING.s12,
+    gap: ACCOUNT_SPACING.s12,
   },
-  specularOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 70,
-  },
-  ambientGlow: {
-    position: 'absolute',
-    top: -30,
-    right: -20,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-  },
-  floatingMascotWrapper: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 2,
-  },
-  mascotImage: {
-    width: 32,
-    height: 32,
+  profileSection: {
+    gap: ACCOUNT_SPACING.s8,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: ACCOUNT_SPACING.s12,
   },
   avatarWrapper: {
     position: 'relative',
-    width: 64,
-    height: 64,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
   gradientRing: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInner: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
   },
   avatarText: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '800',
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   },
   cameraBadge: {
     position: 'absolute',
     bottom: -1,
     right: -1,
-    width: 21,
-    height: 21,
-    borderRadius: 10.5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -689,110 +572,61 @@ const styles = StyleSheet.create({
   nameActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    gap: ACCOUNT_SPACING.s8,
   },
   userName: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800',
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
     flexShrink: 1,
   },
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 5,
+    gap: ACCOUNT_SPACING.s4,
+    paddingHorizontal: ACCOUNT_SPACING.s12,
+    paddingVertical: ACCOUNT_SPACING.s4,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   editBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   userEmail: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '500',
-    marginTop: 1,
   },
-  badgesRow: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 6,
+    marginTop: ACCOUNT_SPACING.s4,
   },
-  badgePill: {
+  verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: HOME_RADIUS.pill,
+    gap: ACCOUNT_SPACING.s4,
+    paddingHorizontal: ACCOUNT_SPACING.s8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    borderWidth: 1,
   },
-  badgeText: {
+  verifiedText: {
     fontSize: 11,
     fontWeight: '600',
   },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  completenessBox: {
-    marginTop: 14,
-    padding: 12,
-    borderRadius: HOME_RADIUS.medium,
-    gap: 8,
-  },
-  completenessHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  completenessTitle: {
+  memberMetaLine: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
-  completenessPercent: {
-    fontSize: 12,
-    fontWeight: '700',
+  planCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: ACCOUNT_SPACING.s12,
+    gap: ACCOUNT_SPACING.s8,
   },
-  completenessTrack: {
-    height: 5,
-    borderRadius: 2.5,
-    overflow: 'hidden',
-  },
-  completenessFill: {
-    height: '100%',
-    borderRadius: 2.5,
-  },
-  metricsPillsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 12,
-  },
-  metricPill: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderRadius: HOME_RADIUS.pill,
-  },
-  metricPillText: {
-    fontSize: 11,
-    letterSpacing: -0.1,
-  },
-  planChipWrapper: {
-    marginTop: 12,
-    borderRadius: 5,
-    padding: 14,
-    gap: 10,
-  },
-  planChipTopRow: {
+  planTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -800,37 +634,37 @@ const styles = StyleSheet.create({
   planBadgeLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: ACCOUNT_SPACING.s8,
   },
   diamondCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   planTitleSmall: {
-    fontSize: 9.5,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
   planTitleName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
   planBadgeRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: ACCOUNT_SPACING.s4,
   },
   planRenewalText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '500',
   },
   meterContainer: {
-    gap: 6,
-    marginTop: 2,
+    gap: ACCOUNT_SPACING.s4,
   },
   meterHeader: {
     flexDirection: 'row',
@@ -838,11 +672,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   meterLabel: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '500',
   },
   meterValue: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   meterTrack: {
@@ -853,5 +687,39 @@ const styles = StyleSheet.create({
   meterFill: {
     height: '100%',
     borderRadius: 3,
+  },
+  completionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: ACCOUNT_SPACING.s12,
+    paddingTop: ACCOUNT_SPACING.s12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  completionLeft: {
+    flex: 1,
+    gap: ACCOUNT_SPACING.s4,
+  },
+  completionTitleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ACCOUNT_SPACING.s4,
+  },
+  completionTitle: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  completionTrack: {
+    height: 3,
+    borderRadius: 1.5,
+    overflow: 'hidden',
+  },
+  completionFill: {
+    height: '100%',
+    borderRadius: 1.5,
+  },
+  completionSubtext: {
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

@@ -1229,7 +1229,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     cardHeaderRow: {
@@ -1278,7 +1278,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       paddingHorizontal: 12,
       paddingVertical: 7,
       borderRadius: 5,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     templateChipText: {
@@ -1296,7 +1296,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
       minHeight: 46,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -1320,7 +1320,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     textArea: {
       minHeight: 74,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -1337,7 +1337,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 5,
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     platformChipActive: {
@@ -1384,7 +1384,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : colors.border,
     },
     cancelBtnText: {
@@ -1397,7 +1397,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     ticketHeader: {
@@ -1519,7 +1519,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.accentSoft,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(108, 85, 197, 0.18)',
       paddingHorizontal: 10,
       paddingVertical: 11,
@@ -1557,7 +1557,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     listHeaderRow: {
@@ -1600,7 +1600,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       padding: 12,
       borderRadius: 16,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : colors.surfaceSecondary,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     savedItemActive: {
@@ -1632,7 +1632,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       paddingVertical: 6,
       borderRadius: 5,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF',
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.border,
     },
     miniActionText: {
@@ -1651,7 +1651,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
       minHeight: 46,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 5,
       paddingHorizontal: 12,
@@ -1678,7 +1678,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.cardBorder,
 
     },
@@ -1744,7 +1744,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 12,
     },
     dayCellToday: {
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: '#059669',
     },
     dayCellSelected: {

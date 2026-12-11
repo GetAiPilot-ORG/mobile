@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 28,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderStyle: 'dashed',
     alignItems: 'center',
     gap: 6,
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   card: {
     padding: 14,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
     gap: 8,
   },

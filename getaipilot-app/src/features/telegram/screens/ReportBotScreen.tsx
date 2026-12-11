@@ -350,7 +350,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
       {/* 3. Action Toolbar & Controls */}
       <View
         className="w-full flex-row items-center justify-between p-3.5 rounded-2xl mb-1"
-        style={{ backgroundColor: colors.card, borderWidth: 0.1, borderColor: colors.cardBorder }}
+        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
       >
         <View className="flex-1 pr-3">
           <Text className="text-xs font-bold" style={{ color: colors.text }}>
@@ -412,7 +412,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                 paddingVertical: 8,
                 borderRadius: 5,
                 backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   btnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   btnDark: { backgroundColor: '#2C2839', borderColor: '#3A3549' },
@@ -1253,7 +1253,7 @@ const styles = StyleSheet.create({
   formCard: {
     padding: 16,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 16,
   },
   formHeaderRow: {
@@ -1285,7 +1285,7 @@ const styles = StyleSheet.create({
   field: { marginBottom: 12 },
   label: { fontSize: 10.5, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3 },
   input: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -1363,12 +1363,12 @@ const styles = StyleSheet.create({
   },
   nativeUploadBtnLight: {
     backgroundColor: '#F0EEF8',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E9E6F2',
   },
   nativeUploadBtnDark: {
     backgroundColor: '#2C2839',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#3A3549',
   },
   nativeUploadBtnTitle: {
@@ -1410,7 +1410,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 10,
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   completedBadgeText: { color: '#10B981', fontSize: 10, fontWeight: '700' },
@@ -1419,7 +1419,7 @@ const styles = StyleSheet.create({
   pdfPaper: {
     borderRadius: 14,
     padding: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 14,
   },
   pdfPaperLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1' },
@@ -1470,7 +1470,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   metricBoxLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   metricBoxDark: { backgroundColor: '#252230', borderColor: '#3A3549' },
@@ -1521,7 +1521,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 8,
   },
   reportItem: {
@@ -1530,7 +1530,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 8,
   },
   itemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
@@ -1624,7 +1624,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 8,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   presetItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   presetItemDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
@@ -1692,7 +1692,7 @@ const styles = StyleSheet.create({
   fullPdfPage: {
     borderRadius: 16,
     padding: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
     position: 'relative',
   },
@@ -1753,7 +1753,7 @@ const styles = StyleSheet.create({
   fullPdfCallTime: { color: '#A7F3D0', fontSize: 9, marginTop: 3 },
   fullPdfMatrix: {
     flexDirection: 'row',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#CBD5E1',
     borderRadius: 10,
     overflow: 'hidden',

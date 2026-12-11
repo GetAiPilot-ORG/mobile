@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   langPillText: {
     fontSize: 11.5,
@@ -1148,7 +1148,7 @@ const styles = StyleSheet.create({
   transcriptBox: {
     padding: 14,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 14,
   },
   transcriptBodyText: {

@@ -7,7 +7,7 @@ interface UsageCardProps { usage?: WhatsAppUsage; isLoading?: boolean; isConnect
 
 export const UsageCard: React.FC<UsageCardProps> = ({ usage, isLoading }) => {
   const colors = useProductPalette();
-  return <View style={{ backgroundColor: colors.lavender, borderRadius: 26, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 22, gap: 18, marginBottom: 26 }}>
+  return <View style={{ backgroundColor: colors.lavender, borderRadius: 26, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, gap: 18, marginBottom: 26 }}>
     <Text style={{ fontSize: 13, color: colors.textSecondary }}>Messaging balance</Text>
     <Text style={{ fontSize: 30, fontWeight: '500', color: colors.text }}>{isLoading ? 'Loading…' : '₹' + (usage?.credits_balance ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
     <View style={{ flexDirection: 'row', gap: 16 }}>

@@ -88,7 +88,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
               styles.hardwareBadge,
               {
                 backgroundColor: palette.primaryLight,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: palette.border,
               },
             ]}
@@ -125,7 +125,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
           <View
             style={[
               styles.iconBox,
-              { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border },
+              { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
             ]}
           >
             <Ionicons
@@ -173,7 +173,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             <View
               style={[
                 styles.timeoutSegment,
-                { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border },
+                { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
               ]}
             >
               {[
@@ -194,7 +194,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                         styles.timeoutBtnActive,
                         {
                           backgroundColor: isDark ? '#000000' : '#FFFFFF',
-                          borderWidth: 0.1,
+                          borderWidth: 1,
                           borderColor: palette.border,
                         },
                       ],
@@ -261,7 +261,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
           <View
             style={[
               styles.iconBox,
-              { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border },
+              { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
             ]}
           >
             <Ionicons name="phone-portrait-outline" size={17} color={palette.primary} />
@@ -297,7 +297,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                     styles.iconBox,
                     {
                       backgroundColor: palette.primaryLight,
-                      borderWidth: 0.1,
+                      borderWidth: 1,
                       borderColor: palette.border,
                     },
                   ]}
@@ -332,7 +332,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                 </View>
 
                 {device.isCurrent ? (
-                  <View style={[styles.currentDevicePill, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
+                  <View style={[styles.currentDevicePill, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
                     <Text style={[styles.currentDeviceText, { color: palette.textPrimary }]}>This device</Text>
                   </View>
                 ) : (
@@ -344,7 +344,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                       styles.signOutDeviceBtn,
                       {
                         backgroundColor: palette.primaryLight,
-                        borderWidth: 0.1,
+                        borderWidth: 1,
                         borderColor: palette.border,
                         opacity: pressed ? 0.75 : 1,
                       },
@@ -391,7 +391,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
               styles.resetBtn,
               {
                 backgroundColor: palette.primaryLight,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: palette.border,
                 opacity: pressed ? 0.75 : 1,
               },
@@ -410,7 +410,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
               Enforce OTP / Magic link verification on sign-in
             </Text>
           </View>
-          <View style={[styles.activePill, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
+          <View style={[styles.activePill, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
             <Text style={[styles.activePillText, { color: palette.textPrimary }]}>Active</Text>
           </View>
         </View>

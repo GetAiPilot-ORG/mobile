@@ -15,6 +15,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from '@/utils/haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme, getColors } from '@/theme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -33,6 +34,7 @@ import { SoundFeedbackDemoModal } from '../../src/components/dev/SoundFeedbackDe
 import { useChatbotScroll } from '../../src/components/chatbot';
 
 import {
+  ACCOUNT_SPACING,
   AccountHeader,
   AccountTabsNav,
   AccountTab,
@@ -65,6 +67,8 @@ export default function AccountScreen() {
   const { isDark, themeMode, setThemeMode } = useTheme();
   const colors = getColors(isDark);
   const palette = getAccountPalette(isDark);
+  const insets = useSafeAreaInsets();
+  const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + ACCOUNT_SPACING.s24;
 
   const { user, signOut } = useAuth();
   const { isAdmin, planLabel, isActive, plan } = usePlatformSubscription();
@@ -951,7 +955,11 @@ export default function AccountScreen() {
       >
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: bottomScrollPadding },
+          ]}
+          stickyHeaderIndices={[1]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           onScroll={chatbotScroll.onScroll}
@@ -960,49 +968,63 @@ export default function AccountScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={handleRefresh}
-              tintColor={palette.primary}
-              colors={[palette.primary]}
+              tintColor={palette.accent}
+              colors={[palette.accent]}
             />
           }
         >
-          {/* Account Profile Card (Header) */}
+          {/* Child 0: Account Profile Card (Header) */}
+          {(() => {
+            const rawProfileEmail = profile?.email && !((profile.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(profile.email)) || profile.email.endsWith('@truecaller.getaipilot.in')) ? profile.email : '';
+            const rawUserEmail = user?.email && !((user.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(user.email)) || user.email.endsWith('@truecaller.getaipilot.in')) ? user.email : '';
+            const resolvedAccountEmail = rawProfileEmail || rawUserEmail;
+            const renewalText = isActive
+              ? daysRemaining <= 0
+                ? 'Renews today'
+                : `Renews in ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'}`
+              : 'Free Sandbox';
+            return (
+              <AccountHeader
+                displayName={displayName}
+                email={resolvedAccountEmail || phone || 'User'}
+                phone={phone}
+                backupEmail={businessEmail}
+                initials={initials}
+                avatarUrl={avatarUrl || profile?.avatar_url}
+                isUploadingAvatar={isUploadingAvatar}
+                isAdmin={Boolean(isAdmin || profile?.is_admin)}
+                isActive={isActive}
+                planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                quotaPercent={68}
+                renewalDateText={renewalText}
+                memberSince="Oct 2024"
+                connectedAppsCount={5}
+                deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
+                isDark={isDark}
+                onEditAvatar={() => setIsAvatarSheetOpen(true)}
+                onEditProfile={() => setIsEditSheetOpen(true)}
+                onPressCompleteProfile={() => setIsEditSheetOpen(true)}
+                onPressPlan={() => router.push('/account/plans' as any)}
+                onPressDevices={() => setActiveTab('security')}
+                onPressApps={() => router.push('/(tabs)/products' as any)}
+              />
+            );
+          })()}
+
+          {/* Child 1: Sticky Segmented Tab Bar */}
+          <AccountTabsNav
+            activeTab={activeTab}
+            onChangeTab={setActiveTab}
+            isDark={isDark}
+          />
+
+          {/* Child 2: Active Tab Content */}
           {(() => {
             const rawProfileEmail = profile?.email && !((profile.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(profile.email)) || profile.email.endsWith('@truecaller.getaipilot.in')) ? profile.email : '';
             const rawUserEmail = user?.email && !((user.email.endsWith('@getaipilot.com') && /^[0-9a-f-]{36}@/i.test(user.email)) || user.email.endsWith('@truecaller.getaipilot.in')) ? user.email : '';
             const resolvedAccountEmail = rawProfileEmail || rawUserEmail;
             return (
-              <>
-                <AccountHeader
-                  displayName={displayName}
-                  email={resolvedAccountEmail || phone || 'User'}
-                  phone={phone}
-                  backupEmail={businessEmail}
-                  initials={initials}
-                  avatarUrl={avatarUrl || profile?.avatar_url}
-                  isUploadingAvatar={isUploadingAvatar}
-                  isAdmin={Boolean(isAdmin || profile?.is_admin)}
-                  isActive={isActive}
-                  planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
-                  quotaPercent={68}
-                  renewalDateText={isActive ? `Renews in ${daysRemaining} days` : 'Free Sandbox'}
-                  memberSince="Oct 2024"
-                  connectedAppsCount={5}
-                  deviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
-                  isDark={isDark}
-                  onEditAvatar={() => setIsAvatarSheetOpen(true)}
-                  onEditProfile={() => setIsEditSheetOpen(true)}
-                  onPressPlan={() => router.push('/account/plans' as any)}
-                  onPressDevices={() => setActiveTab('security')}
-                  onPressApps={() => router.push('/(tabs)/products' as any)}
-                />
-
-                {/* Fixed Segmented Tab Bar (Non-scrollable) */}
-                <AccountTabsNav
-                  activeTab={activeTab}
-                  onChangeTab={setActiveTab}
-                  isDark={isDark}
-                />
-
+              <View>
                 {/* TAB 1: PROFILE / OVERVIEW */}
                 {activeTab === 'overview' && (
                   <Animated.View
@@ -1031,9 +1053,6 @@ export default function AccountScreen() {
                     />
                   </Animated.View>
                 )}
-              </>
-            );
-          })()}
 
           {activeTab !== 'overview' && (
             <Animated.View
@@ -1122,14 +1141,17 @@ export default function AccountScreen() {
               )}
             </Animated.View>
           )}
-
-          {/* Invoice Modal */}
-          <InvoiceReceiptModal
-            invoice={selectedInvoice}
-            onClose={() => setSelectedInvoice(null)}
-            isDark={isDark}
-          />
+              </View>
+            );
+          })()}
         </ScrollView>
+
+        {/* Invoice Modal */}
+        <InvoiceReceiptModal
+          invoice={selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+          isDark={isDark}
+        />
       </KeyboardAvoidingView>
 
       {/* ─── Bottom Sheets & Action Drawers ───────────────────────────────── */}
@@ -1183,8 +1205,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 140, // Clear floating bottom navigation bar
+    paddingHorizontal: ACCOUNT_SPACING.s16,
+    paddingTop: ACCOUNT_SPACING.s12,
   },
 });

@@ -159,7 +159,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 13,
     minHeight: 184,
     justifyContent: 'space-between',
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7.5,
     paddingVertical: 3,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   badgeText: {
     fontSize: 9,

@@ -19,21 +19,36 @@ import { useTheme } from '@/theme';
 const BUTTON_SIZE = 48;
 const EDGE_MARGIN = 14;
 
-/** Global setter (kept as no-op for compatibility; chatbot now stays visible and still). */
-export const setChatbotVisible = (_visible: boolean) => {};
+type ScrollVisibilityListener = (visible: boolean) => void;
+const scrollListeners = new Set<ScrollVisibilityListener>();
+let scrollIdleTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Global setter for showing/hiding the floating assistant bubble. */
+export const setChatbotVisible = (visible: boolean) => {
+  scrollListeners.forEach((listener) => listener(visible));
+};
 
 /**
- * Kept for backwards compatibility with screens that pass scroll props.
- * Chatbot now remains completely still when scrolling.
+ * Auto-hides the floating assistant bubble while the user is actively scrolling
+ * and restores it shortly after scrolling stops, preventing it from obscuring
+ * interactive controls during scroll.
  */
 export const useChatbotScroll = () => {
-  const onScroll = useCallback((_event: NativeSyntheticEvent<NativeScrollEvent>) => {}, []);
+  const onScroll = useCallback((_event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setChatbotVisible(false);
+    if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => {
+      setChatbotVisible(true);
+    }, 650);
+  }, []);
   return { onScroll, scrollEventThrottle: 16 };
 };
 
 export const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isScrollVisible, setIsScrollVisible] = useState(true);
+  const scrollVisibilityAnim = useRef(new Animated.Value(1)).current;
   const { isDark } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -48,6 +63,21 @@ export const Chatbot: React.FC = () => {
   const posRef = useRef({ x: maxX, y: maxY });
   const dragStartRef = useRef({ x: maxX, y: maxY });
   const hasInitializedRef = useRef(false);
+
+  useEffect(() => {
+    const listener: ScrollVisibilityListener = (visible) => {
+      setIsScrollVisible(visible);
+      Animated.timing(scrollVisibilityAnim, {
+        toValue: visible ? 1 : 0,
+        duration: 180,
+        useNativeDriver: false,
+      }).start();
+    };
+    scrollListeners.add(listener);
+    return () => {
+      scrollListeners.delete(listener);
+    };
+  }, [scrollVisibilityAnim]);
 
   useEffect(() => {
     if (!hasInitializedRef.current && width > 0 && height > 0) {
@@ -120,17 +150,33 @@ export const Chatbot: React.FC = () => {
 
   return (
     <>
-      {/* Draggable Floating Chat Button (stays completely still during page scroll) */}
+      {/* Draggable Floating Chat Button (auto-hides during scroll, anchored above tab bar) */}
       <Animated.View
         {...panResponder.panHandlers}
+        pointerEvents={isScrollVisible ? 'auto' : 'none'}
         accessibilityRole="button"
         accessibilityLabel="Open Chatbot AI Assistant"
         style={[
           styles.floatingButtonContainer,
           {
-            transform: pan.getTranslateTransform(),
+            opacity: scrollVisibilityAnim,
+            transform: [
+              ...pan.getTranslateTransform(),
+              {
+                scale: scrollVisibilityAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.85, 1],
+                }),
+              },
+            ],
             backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderColor: isDark ? 'rgba(185, 168, 255, 0.28)' : 'rgba(112, 85, 232, 0.20)',
+          },
+          !isDark && {
+            shadowColor: '#0F172A',
+            shadowOpacity: 0.12,
+            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 3 },
+            elevation: 4,
           },
         ]}
       >
@@ -163,10 +209,8 @@ const styles = StyleSheet.create({
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
     borderRadius: BUTTON_SIZE / 2,
-    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-
   },
 });
 

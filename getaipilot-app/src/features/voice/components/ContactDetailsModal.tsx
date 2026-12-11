@@ -405,12 +405,12 @@ const styles = StyleSheet.create({
   },
   btnLight: {
     backgroundColor: "#F0EEF8",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "#CBD5E1",
   },
   btnDark: {
     backgroundColor: "#2E2B3F",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "#3A3A3C",
   },
   actionBtnText: { fontSize: 12, fontWeight: "700" },

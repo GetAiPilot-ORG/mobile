@@ -103,7 +103,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
   return (
     <Pressable
       className="rounded-[24px] p-3.5 mb-3 active:opacity-85"
-      style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 0.1 }}
+      style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}
       onPress={handlePress}
     >
       {/* Top Row: Icon + Title & Badge */}

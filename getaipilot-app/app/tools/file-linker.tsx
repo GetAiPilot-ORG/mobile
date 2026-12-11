@@ -1415,7 +1415,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 13,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   heroContent: {
@@ -1461,7 +1461,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     padding: 17,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 14,
 
 
@@ -1490,7 +1490,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   stepText: {
@@ -1527,7 +1527,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 13,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   uploadTitle: {
@@ -1593,7 +1593,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   addMoreButtonText: {
@@ -1605,7 +1605,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   clearSelectedButtonText: {
@@ -1618,7 +1618,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 13,
     borderRadius: 13,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   fileIconWrapper: {
@@ -1628,7 +1628,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   fileInfo: {
@@ -1679,7 +1679,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   /*
@@ -1702,7 +1702,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   orText: {
@@ -1726,7 +1726,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 9,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   urlInputWrapper: {
@@ -1736,7 +1736,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   urlInput: {
@@ -1815,7 +1815,7 @@ const styles = StyleSheet.create({
   successCard: {
     borderRadius: 18,
     padding: 17,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 18,
 
 
@@ -1834,7 +1834,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 11,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   successContent: {
@@ -1861,7 +1861,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   linkText: {
@@ -1878,7 +1878,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   actionRow: {
@@ -1894,7 +1894,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   secondaryActionText: {
@@ -1980,7 +1980,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   miniHeaderButtonText: {
@@ -2005,7 +2005,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginLeft: 6,
   },
 
@@ -2015,7 +2015,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   /*
@@ -2040,7 +2040,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   featureText: {

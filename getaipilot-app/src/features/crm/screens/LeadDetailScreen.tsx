@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0.1 },
+    borderWidth: 1 },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusTabText: {
     fontSize: 11,
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   touchpointBtnDisabled: {
     opacity: 0.4,
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0.1 },
+    borderWidth: 1 },
   stepperHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -931,7 +931,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0.1 },
+    borderWidth: 1 },
   scoreTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1030,7 +1030,7 @@ const styles = StyleSheet.create({
   infoCard: {
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0.1 },
+    borderWidth: 1 },
   infoCardTitle: {
     fontSize: 15,
     fontWeight: '700',
@@ -1094,7 +1094,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 12,
     padding: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 16,
   },
   quickNoteInput: {

@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   },
   chartCard: {
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 14,
   },
   cardLight: {

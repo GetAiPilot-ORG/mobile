@@ -18,7 +18,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { soundService } from '../../services/soundFeedbackService';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { HOME_SPACING, HOME_RADIUS } from '@/theme/homeTokens';
+import { HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme/homeTokens';
 
 interface ToolItem {
   id: string;
@@ -50,9 +50,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/QR-code.webp'),
     route: '/tools/qr-code',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#000000', '#0A0A0C'] as const,
-    borderColorLight: '#000000',
-    borderColorDark: '#26262A',
+    gradientDark: ['#121215', '#16161A'] as const,
+    borderColorLight: 'rgba(15, 23, 42, 0.08)',
+    borderColorDark: 'rgba(255, 255, 255, 0.10)',
     accentLight: '#7E22CE',
     accentDark: '#C084FC',
     badgeBgLight: 'rgba(147, 51, 234, 0.12)',
@@ -68,9 +68,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/link-shortner.webp'),
     route: '/tools/link-shortener',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#000000', '#0A0A0C'] as const,
-    borderColorLight: '#000000',
-    borderColorDark: '#26262A',
+    gradientDark: ['#121215', '#16161A'] as const,
+    borderColorLight: 'rgba(15, 23, 42, 0.08)',
+    borderColorDark: 'rgba(255, 255, 255, 0.10)',
     accentLight: '#0284C7',
     accentDark: '#38BDF8',
     badgeBgLight: 'rgba(2, 132, 199, 0.12)',
@@ -86,9 +86,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/bio-template.webp'),
     route: '/tools/bio-templates',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#000000', '#0A0A0C'] as const,
-    borderColorLight: '#000000',
-    borderColorDark: '#26262A',
+    gradientDark: ['#121215', '#16161A'] as const,
+    borderColorLight: 'rgba(15, 23, 42, 0.08)',
+    borderColorDark: 'rgba(255, 255, 255, 0.10)',
     accentLight: '#DB2777',
     accentDark: '#F472B6',
     badgeBgLight: 'rgba(236, 72, 153, 0.12)',
@@ -104,9 +104,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/quick-form.webp'),
     route: '/tools/quick-forms',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#000000', '#0A0A0C'] as const,
-    borderColorLight: '#000000',
-    borderColorDark: '#26262A',
+    gradientDark: ['#121215', '#16161A'] as const,
+    borderColorLight: 'rgba(15, 23, 42, 0.08)',
+    borderColorDark: 'rgba(255, 255, 255, 0.10)',
     accentLight: '#059669',
     accentDark: '#34D399',
     badgeBgLight: 'rgba(16, 185, 129, 0.12)',
@@ -122,9 +122,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/file-linker.webp'),
     route: '/tools/file-linker',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#000000', '#0A0A0C'] as const,
-    borderColorLight: '#000000',
-    borderColorDark: '#26262A',
+    gradientDark: ['#121215', '#16161A'] as const,
+    borderColorLight: 'rgba(15, 23, 42, 0.08)',
+    borderColorDark: 'rgba(255, 255, 255, 0.10)',
     accentLight: '#D97706',
     accentDark: '#FBBF24',
     badgeBgLight: 'rgba(217, 119, 6, 0.12)',
@@ -284,11 +284,11 @@ export function AnimatedCreateSection({
               accessibilityLabel={`${tool.name}: ${tool.desc}`}
               style={({ pressed }) => [
                 styles.card,
+                getHomeCardStyle(isDark, 'sm'),
                 {
                   width: cardWidth,
-                  borderColor: borderColor,
-                  transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
-                  opacity: pressed ? 0.92 : 1,
+                  transform: [{ scale: pressed && !reducedMotion ? 0.98 : 1 }],
+                  opacity: pressed ? 0.85 : 1,
                   marginRight: index === TOOLS_CONFIG.length - 1 ? 0 : CARD_GAP,
                 },
               ]}
@@ -344,25 +344,47 @@ export function AnimatedCreateSection({
                     <Ionicons name={tool.icon} size={16} color={accent} />
                   </View>
 
-                  {/* Right: Pill Badge + Mini Action Arrow */}
+                  {/* Right: Unified Semantic Pill Badge + Mini Action Arrow */}
                   <View style={styles.topRightActions}>
-                    <View
-                      style={[
-                        styles.pillBadge,
-                        {
-                          backgroundColor: isDark
-                            ? 'rgba(255, 255, 255, 0.1)'
-                            : 'rgba(255, 255, 255, 0.75)',
-                          borderColor: isDark
-                            ? 'rgba(255, 255, 255, 0.14)'
-                            : 'rgba(255, 255, 255, 0.9)',
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.badgeText, { color: accent }]}>
-                        {tool.badge}
-                      </Text>
-                    </View>
+                    {(() => {
+                      const isFree = tool.badge.toUpperCase() === 'FREE';
+                      const badgeBg = isFree
+                        ? isDark
+                          ? 'rgba(34, 197, 94, 0.16)'
+                          : 'rgba(22, 163, 74, 0.12)'
+                        : isDark
+                          ? 'rgba(196, 181, 253, 0.16)'
+                          : 'rgba(108, 85, 197, 0.12)';
+                      const badgeBorder = isFree
+                        ? isDark
+                          ? 'rgba(74, 222, 128, 0.30)'
+                          : 'rgba(22, 163, 74, 0.25)'
+                        : isDark
+                          ? 'rgba(196, 181, 253, 0.30)'
+                          : 'rgba(108, 85, 197, 0.25)';
+                      const badgeColor = isFree
+                        ? isDark
+                          ? '#4ADE80'
+                          : '#15803D'
+                        : isDark
+                          ? '#C4B5FD'
+                          : '#6C55C5';
+                      return (
+                        <View
+                          style={[
+                            styles.pillBadge,
+                            {
+                              backgroundColor: badgeBg,
+                              borderColor: badgeBorder,
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.badgeText, { color: badgeColor }]}>
+                            {tool.badge}
+                          </Text>
+                        </View>
+                      );
+                    })()}
 
                     <View
                       style={[
@@ -400,6 +422,7 @@ export function AnimatedCreateSection({
                   </Text>
                   <Text
                     numberOfLines={2}
+                    ellipsizeMode="tail"
                     style={[
                       styles.toolDesc,
                       { color: isDark ? '#C4BEDB' : '#4A4658' },
@@ -454,12 +477,11 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   card: {
-    minHeight: 104,
-    borderRadius: 5,
-    borderWidth: 0.2,
+    height: 132,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 1,
     position: 'relative',
     overflow: 'hidden',
-
   },
   cardContent: {
     flex: 1,
@@ -480,40 +502,40 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   iconBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 5,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
-
+    borderWidth: 1,
   },
   topRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   pillBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 5,
-    borderWidth: 0.1,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 1,
   },
   badgeText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
   actionArrow: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
+    width: 22,
+    height: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   textContainer: {
     marginTop: 8,
+    paddingRight: 72,
   },
   toolTitle: {
     fontSize: 14,

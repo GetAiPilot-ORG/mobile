@@ -199,7 +199,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         { label: 'Channels', value: chats.length, onPress: () => onNavigate('bots') },
         { label: 'Revenue', value: '₹' + realRevenue.toLocaleString(), onPress: () => onNavigate('sub_manager') },
       ]} />
-      <View style={{ backgroundColor: colors.mint, borderRadius: 26, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 22, marginBottom: 26, gap: 18 }}>
+      <View style={{ backgroundColor: colors.mint, borderRadius: 26, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, marginBottom: 26, gap: 18 }}>
         <Text style={{ fontSize: 21, fontWeight: '500', color: colors.text }}>Keep things moving</Text>
         <View style={{ flexDirection: 'row', gap: 24 }}>
           <View style={{ flex: 1, gap: 5 }}><Text style={{ fontSize: 24, color: colors.text }}>{forwardRules.length}</Text><Text style={{ fontSize: 12, color: colors.textSecondary }}>Forwarding rules</Text></View>
@@ -224,7 +224,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       </View>
       <ProductSection title="Your tools">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
-          {CATEGORIES.map((cat) => <Pressable key={cat.key} onPress={() => setSelectedCategory(cat.key)} accessibilityRole="button" accessibilityState={{ selected: selectedCategory === cat.key }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 5, borderWidth: 0.1, borderColor: selectedCategory === cat.key ? colors.accent : colors.cardBorder, backgroundColor: selectedCategory === cat.key ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: selectedCategory === cat.key ? colors.accent : colors.textSecondary }}>{cat.label}</Text></Pressable>)}
+          {CATEGORIES.map((cat) => <Pressable key={cat.key} onPress={() => setSelectedCategory(cat.key)} accessibilityRole="button" accessibilityState={{ selected: selectedCategory === cat.key }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 5, borderWidth: 1, borderColor: selectedCategory === cat.key ? colors.accent : colors.cardBorder, backgroundColor: selectedCategory === cat.key ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: selectedCategory === cat.key ? colors.accent : colors.textSecondary }}>{cat.label}</Text></Pressable>)}
         </ScrollView>
         {filteredTools.map((tool, index) => {
           const isLocked = !hasTelegram;

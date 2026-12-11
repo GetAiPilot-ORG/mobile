@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 8,
   },
   contentDark: {

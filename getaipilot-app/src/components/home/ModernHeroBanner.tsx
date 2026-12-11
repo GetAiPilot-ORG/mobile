@@ -14,7 +14,8 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, HOME_SHADOWS } from "@/theme/homeTokens";
+import { getColors } from "@/theme";
 
 interface ModernHeroBannerProps {
   isDark: boolean;
@@ -78,15 +79,14 @@ export function ModernHeroBanner({
     onExplorePress();
   };
 
-  const cardBorder = isDark
-    ? "#26262A"
-    : "#000000";
-  const titleColor = isDark ? "#FFFFFF" : "#111111";
-  const descColor = isDark ? "#A1A1AA" : "#6B7280";
+  const themeColors = getColors(isDark);
+  const contrast = HOME_CONTRAST_COLORS[isDark ? "dark" : "light"];
+  const titleColor = contrast.textPrimary;
+  const descColor = contrast.textSecondary;
 
   const gradientColors = isDark
-    ? (["#000000", "#0A0A0C", "#000000"] as const)
-    : (["#FFFFFF", "#FFFFFF", "#FFFFFF"] as const);
+    ? ([themeColors.card, "#16161B", themeColors.card] as const)
+    : ([themeColors.card, themeColors.card, themeColors.card] as const);
 
   const rotateDeg = tiltAnim.interpolate({
     inputRange: [-1, 1],
@@ -98,9 +98,8 @@ export function ModernHeroBanner({
       <View
         style={[
           styles.card,
-          {
-            borderColor: cardBorder,
-          },
+          { backgroundColor: themeColors.card },
+          !isDark && HOME_SHADOWS.sm,
         ]}
       >
         {/* 1. Multi-Stop 3D Gradient Surface */}
@@ -173,7 +172,7 @@ export function ModernHeroBanner({
               5 AI engines & 10+ free tools for marketing, leads, messaging & calls.
             </Text>
 
-            {/* CTA Button */}
+            {/* CTA Button (Brand Purple Filled) */}
             <Pressable
               cssInterop={false}
               onPress={handlePress}
@@ -182,9 +181,9 @@ export function ModernHeroBanner({
               style={({ pressed }) => [
                 styles.ctaButton,
                 {
-                  backgroundColor: isDark ? "#7C3AED" : "#1A1726",
-                  transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
-                  opacity: pressed ? 0.9 : 1,
+                  backgroundColor: isDark ? "#7C3AED" : themeColors.accent,
+                  transform: [{ scale: pressed && !reducedMotion ? 0.98 : 1 }],
+                  opacity: pressed ? 0.85 : 1,
                 },
               ]}
             >
@@ -232,12 +231,11 @@ const styles = StyleSheet.create({
     marginBottom: HOME_SPACING.md,      // 16px normalized gap
   },
   card: {
-    borderRadius: HOME_RADIUS.large,     // 24px normalized radius
-    borderWidth: 0.2,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 0,
     overflow: "hidden",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-
+    paddingVertical: HOME_SPACING.md,
+    paddingHorizontal: HOME_SPACING.md,
     position: "relative",
   },
   ambientAuraContainer: {
@@ -271,15 +269,16 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   textContainer: {
-    flex: 1.25,
-    paddingRight: 8,
+    flex: 1,
+    minWidth: 0,
+    paddingRight: HOME_SPACING.sm,
   },
   badge: {
     alignSelf: "flex-start",
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 6,
   },
   badgeText: {
@@ -296,20 +295,20 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   subtext: {
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: "500",
-    marginBottom: 10,
+    marginBottom: HOME_SPACING.sm,
     includeFontPadding: false,
   },
   ctaButton: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 7.5,
-    borderRadius: 5,
-
+    paddingHorizontal: HOME_SPACING.md,
+    paddingVertical: HOME_SPACING.xs + 2,
+    borderRadius: HOME_RADIUS.button,
+    minHeight: 40,
   },
   ctaText: {
     fontSize: 12,
@@ -323,21 +322,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   artworkContainer: {
-    flex: 0.85,
+    width: 96,
+    flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
   floatingMascotWrapper: {
-    width: 108,
-    height: 116,
+    width: 96,
+    height: 104,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
-
   },
   mascotImage: {
-    width: 106,
-    height: 114,
+    width: 94,
+    height: 102,
   },
 });

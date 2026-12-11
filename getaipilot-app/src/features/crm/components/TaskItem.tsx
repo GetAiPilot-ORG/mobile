@@ -38,7 +38,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
         {
           backgroundColor: isDone ? colors.surfaceSecondary : colors.card,
           borderColor: colors.cardBorder,
-          borderWidth: 0.1,
+          borderWidth: 1,
         },
         pressed && { backgroundColor: colors.cardHover },
       ]}

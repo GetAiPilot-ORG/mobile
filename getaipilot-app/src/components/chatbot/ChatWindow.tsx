@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomWidth: 0,
     overflow: 'hidden',
 
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
   privacyCard: {
     padding: 12,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 16,
   },
   privacyTitle: {
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 18,
     borderTopLeftRadius: 3,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   textLineRow: {
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignSelf: 'flex-start',
 
   },
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
     marginLeft: 36,
     padding: 14,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 14,
   },
   leadFormTitle: {
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   leadInput: {
     height: 40,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     fontSize: 13,
     marginBottom: 8,
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 38,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
     borderTopLeftRadius: 2,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   dot: {
     width: 6,
@@ -838,7 +838,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 22,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 14,
     height: 46,
   },

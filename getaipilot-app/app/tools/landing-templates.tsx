@@ -289,7 +289,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   searchInput: {
     backgroundColor: colors.surface,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 14,
@@ -306,7 +306,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 5,
     backgroundColor: colors.card,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
     marginRight: 8,
   },

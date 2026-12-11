@@ -335,7 +335,7 @@ export const ContactsScreen: React.FC = () => {
           borderRadius: 32,
           padding: 4,
           marginBottom: 16,
-          borderWidth: 0.1,
+          borderWidth: 1,
           borderColor: isDark
             ? "rgba(255, 255, 255, 0.08)"
             : colors.cardBorder || "#E9E6F2",
@@ -1019,7 +1019,7 @@ export const ContactsScreen: React.FC = () => {
                             height: 34,
                             borderRadius: 5,
                             backgroundColor: colors.surfaceSecondary,
-                            borderWidth: 0.1,
+                            borderWidth: 1,
                             borderColor: colors.border,
                             alignItems: "center",
                             justifyContent: "center",

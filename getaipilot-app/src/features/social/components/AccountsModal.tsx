@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderStyle: 'dashed',
     marginTop: 6,
     marginBottom: 10,

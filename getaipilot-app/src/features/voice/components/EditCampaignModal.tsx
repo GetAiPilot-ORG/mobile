@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     height: 44,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     justifyContent: "center",
   },
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   optionChipText: {
     fontSize: 12.5,
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 9,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChipText: {
     fontSize: 11,
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 40,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

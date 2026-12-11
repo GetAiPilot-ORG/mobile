@@ -298,13 +298,13 @@ const styles = StyleSheet.create({
   instagramInboundLight: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
   },
   instagramInboundDark: {
     backgroundColor: '#262626',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#363636',
   },
 
@@ -318,14 +318,14 @@ const styles = StyleSheet.create({
   telegramInboundLight: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
 
   },
   telegramInboundDark: {
     backgroundColor: '#182533',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#242F3D',
   },
 
@@ -345,14 +345,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#004c3e',
     borderRadius: 14,
     borderBottomRightRadius: 2,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(0, 168, 132, 0.4)',
   },
   botBubbleLight: {
     backgroundColor: '#cbfcd4',
     borderRadius: 14,
     borderBottomRightRadius: 2,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(0, 168, 132, 0.3)',
   },
   inboundBubbleDark: {
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     padding: 10,
     maxWidth: '92%',
     width: '100%',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   internalNoteBubbleDark: {
     backgroundColor: '#3b200b',

@@ -100,7 +100,7 @@ export function ProductSection({ title, action = 'View all', onAction, children 
 export function ProductMetrics({ items }: { items: { label: string; value: React.ReactNode; onPress?: () => void }[] }) {
   const colors = useProductPalette();
   return (
-    <View style={{ backgroundColor: colors.card, borderRadius: 5, borderWidth: 0.1, borderColor: colors.cardBorder, paddingVertical: 18, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginBottom: 26 }}>
+    <View style={{ backgroundColor: colors.card, borderRadius: 5, borderWidth: 1, borderColor: colors.cardBorder, paddingVertical: 18, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginBottom: 26 }}>
       {items.map((item) => (
         <Pressable key={item.label} disabled={!item.onPress} onPress={item.onPress} accessibilityRole={item.onPress ? 'button' : undefined} accessibilityLabel={`${item.label}: ${item.value}`}
           style={{ width: items.length > 3 ? '46%' : undefined, flex: items.length <= 3 ? 1 : undefined, minWidth: 0, gap: 6, alignItems: 'center', justifyContent: 'center' }}>
@@ -125,7 +125,7 @@ export function ProductActions({ items }: { items: { title: string; icon: any; t
     return <Ionicons name={icon} size={21} color={colors.text} />;
   };
   const children = items.map((item) => <Pressable cssInterop={false} key={item.title} onPress={item.onPress} accessibilityRole="button" accessibilityLabel={item.title}
-    style={({ pressed }) => ({ backgroundColor: colors[item.tone || 'lavender'], flex: compact ? 1 : undefined, width: compact ? undefined : 136, minWidth: 0, minHeight: 120, borderRadius: 5, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 15, gap: 16, justifyContent: 'space-between', opacity: pressed ? 0.72 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
+    style={({ pressed }) => ({ backgroundColor: colors[item.tone || 'lavender'], flex: compact ? 1 : undefined, width: compact ? undefined : 136, minWidth: 0, minHeight: 120, borderRadius: 5, borderWidth: 1, borderColor: colors.cardBorder, padding: 15, gap: 16, justifyContent: 'space-between', opacity: pressed ? 0.72 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
       <View style={{ width: 38, height: 38, borderRadius: 5, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
         {renderItemIcon(item.icon)}
@@ -160,7 +160,7 @@ export function ProductRow({ title, detail, icon, trailing, onPress, tone = 'min
       style={{
         backgroundColor: colors.card,
         borderRadius: 5,
-        borderWidth: 0.1,
+        borderWidth: 1,
         borderColor: colors.cardBorder,
         padding: 16,
         minHeight: 76,
@@ -207,7 +207,7 @@ export function ProductRow({ title, detail, icon, trailing, onPress, tone = 'min
 
 export function ProductEmpty({ title, description, action, onAction }: { title: string; description?: string; action?: string; onAction?: () => void }) {
   const colors = useProductPalette();
-  return <View style={{ backgroundColor: colors.card, borderRadius: 5, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 22, gap: 12 }}>
+  return <View style={{ backgroundColor: colors.card, borderRadius: 5, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, gap: 12 }}>
     <Text style={{ fontSize: 16, color: colors.text, fontWeight: '500' }}>{title}</Text>
     {Boolean(description) ? <Text style={{ fontSize: 13, lineHeight: 20, color: colors.textSecondary }}>{description}</Text> : null}
     {Boolean(action && onAction) ? <ProductButton label={action!} onPress={onAction!} /> : null}
@@ -217,7 +217,7 @@ export function ProductEmpty({ title, description, action, onAction }: { title: 
 export function ProductPageHeader({ title, onBack }: { title: string; onBack: () => void }) {
   const colors = useProductPalette();
   return <View style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-    <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 44, height: 44, borderRadius: 5, borderWidth: 0.1, borderColor: colors.cardBorder, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 44, height: 44, borderRadius: 5, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
       <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color={colors.text} strokeWidth={2} />
     </Pressable>
     <Text style={{ flex: 1, fontSize: 28, lineHeight: 35, fontWeight: '500', letterSpacing: -0.6, color: colors.text }}>{title}</Text>

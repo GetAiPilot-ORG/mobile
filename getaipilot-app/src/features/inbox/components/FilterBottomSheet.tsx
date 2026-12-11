@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusLabel: {
     fontSize: 14,
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   dateChipText: {
     fontSize: 12.5,
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   resetText: {
     fontSize: 13.5,

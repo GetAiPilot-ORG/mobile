@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   autodmPermissionRow: {
     flexDirection: 'row',
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
   profileMetaBox: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   profileMetaLabel: {
     fontSize: 11,
@@ -751,13 +751,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChipText: {
     fontSize: 12,
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   mediaGridTriggerBtnText: {
     fontSize: 10,
@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   profileSwitcherAvatar: {
     width: 18,

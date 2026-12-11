@@ -34,7 +34,7 @@ export const WhatsAppMetricCard: React.FC<WhatsAppMetricCardProps> = ({
         flexBasis: Platform.OS === 'web' ? 'auto' : 0,
         minHeight: Platform.OS === 'web' ? 96 : 88,
         backgroundColor: colors.card,
-        borderWidth: 0.1,
+        borderWidth: 1,
         borderColor: colors.cardBorder,
       }}
     >

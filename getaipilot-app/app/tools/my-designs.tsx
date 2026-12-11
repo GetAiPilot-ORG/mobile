@@ -821,7 +821,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 5,
     marginTop: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   linkChipCopied: {
@@ -896,7 +896,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     gap: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   actionButtonSecondaryText: {

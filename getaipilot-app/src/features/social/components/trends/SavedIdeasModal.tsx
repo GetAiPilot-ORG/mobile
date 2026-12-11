@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   thumb: {
     width: 58,
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   composeText: {
     fontSize: 11,

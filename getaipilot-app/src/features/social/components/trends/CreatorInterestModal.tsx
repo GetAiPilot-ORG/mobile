@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     maxWidth: 620,
     maxHeight: '88%',
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   accentBar: {
@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   catPillText: {
     fontSize: 11.5,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 44,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontSize: 13.5,
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   quickPickText: {
     fontSize: 11,
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 11,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 4,
   },
   switchTopicsText: {

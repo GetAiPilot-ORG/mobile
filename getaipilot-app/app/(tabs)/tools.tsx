@@ -298,7 +298,7 @@ export default function FreeToolsScreen() {
                 paddingVertical: 4,
                 borderRadius: 12,
                 backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : colors.surfaceSecondary,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : colors.cardBorder,
               }}
             >
@@ -328,7 +328,7 @@ export default function FreeToolsScreen() {
             height: 44,
             borderRadius: 14,
             backgroundColor: isDark ? "#1C1A25" : "#FFFFFF",
-            borderWidth: 0.1,
+            borderWidth: 1,
             borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : colors.cardBorder,
             marginBottom: 14,
 
@@ -405,7 +405,7 @@ export default function FreeToolsScreen() {
                       : isDark
                       ? "#1C1A25"
                       : "#FFFFFF",
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: isActive
                       ? colors.primary
                       : isDark
@@ -486,7 +486,7 @@ export default function FreeToolsScreen() {
               paddingHorizontal: 24,
               borderRadius: 20,
               backgroundColor: isDark ? "#1C1A25" : "#FFFFFF",
-              borderWidth: 0.1,
+              borderWidth: 1,
               borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : colors.cardBorder,
               marginTop: 8,
               gap: 12,

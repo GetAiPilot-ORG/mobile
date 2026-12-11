@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   kanbanColumn: {
     width: COLUMN_WIDTH,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 0,
     marginBottom: 8,
   },
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 6,
   },
   stageChipSelectedDark: {

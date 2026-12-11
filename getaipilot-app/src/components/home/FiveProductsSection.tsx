@@ -11,7 +11,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_RADIUS, HOME_SPACING } from "@/theme/homeTokens";
+import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from "@/theme/homeTokens";
 
 interface FiveProductsSectionProps {
   isDark: boolean;
@@ -132,13 +132,13 @@ export function FiveProductsSection({
         style={[
           styles.singleCard,
           {
-            backgroundColor: isDark ? "#000000" : "#FFFFFF",
-            borderColor: isDark ? "#26262A" : "#000000",
+            backgroundColor: isDark ? "#121215" : "#FFFFFF",
           },
+          getHomeCardStyle(isDark, "sm"),
         ]}
       >
         <LinearGradient
-          colors={isDark ? ["#000000", "#0A0A0C"] : ["#FFFFFF", "#FFFFFF"]}
+          colors={isDark ? ["#121215", "#16161A"] : ["#FFFFFF", "#FFFFFF"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -210,8 +210,8 @@ const styles = StyleSheet.create({
   },
   singleCard: {
     marginHorizontal: HOME_SPACING.md,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 0.2,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 12,
     overflow: "hidden",

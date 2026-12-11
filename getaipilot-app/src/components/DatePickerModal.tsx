@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 36,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomWidth: 0,
 
   },
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   presetChipText: {
     fontSize: 12,
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
 
   },
   dayCellToday: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#3B82F6',
   },
   dayText: {
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 48,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
   },
   fieldIcon: {

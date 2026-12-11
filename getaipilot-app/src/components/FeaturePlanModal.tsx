@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 22,
     position: 'relative',
   },
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4.5,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   planBadgeText: {
     fontSize: 10,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   benefitsBox: {
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 14,
     gap: 10,
     marginBottom: 18,

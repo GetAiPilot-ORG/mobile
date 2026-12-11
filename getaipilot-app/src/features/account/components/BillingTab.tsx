@@ -136,7 +136,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
               styles.activeStatusPill,
               {
                 backgroundColor: palette.primaryLight,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: palette.border,
               },
             ]}
@@ -255,7 +255,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
                   >
                     {amountVal}
                   </Text>
-                  <View style={[styles.paidBadge, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
+                  <View style={[styles.paidBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
                     <Text style={[styles.paidBadgeText, { color: palette.textPrimary }]}>
                       {inv.payment_status || 'Paid'}
                     </Text>

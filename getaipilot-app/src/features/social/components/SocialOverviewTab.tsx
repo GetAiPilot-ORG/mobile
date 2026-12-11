@@ -63,7 +63,7 @@ const ChannelAvatar: React.FC<{ account: any; isDark: boolean }> = ({ account, i
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
-        borderWidth: 0.1,
+        borderWidth: 1,
         borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.9)',
       }}
     >
@@ -120,7 +120,7 @@ const ChannelCard: React.FC<{
           minHeight: 128,
           backgroundColor: toneBg,
           borderRadius: 22,
-          borderWidth: 0.1,
+          borderWidth: 1,
           borderColor,
           padding: 14,
           justifyContent: 'space-between',
@@ -185,7 +185,7 @@ const ConnectCard: React.FC<{
           minHeight: 128,
           backgroundColor: cardBg,
           borderRadius: 22,
-          borderWidth: 0.1,
+          borderWidth: 1,
           borderColor: borderSubtle,
           alignItems: 'center',
           justifyContent: 'center',
@@ -255,7 +255,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
           padding: 12,
           borderRadius: 14,
           backgroundColor: colors.card,
-          borderWidth: 0.1,
+          borderWidth: 1,
           borderColor: colors.cardBorder,
           flexDirection: 'row',
           alignItems: 'center',
@@ -358,7 +358,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         {[7, 30, 90].map((days) => <Pressable cssInterop={false} key={days} onPress={() => {
           if (days > historyLimit) { Alert.alert('More history with an upgrade', 'Your current plan includes ' + historyLimit + ' days of history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'View plans', onPress: () => router.push('/products/social/plans' as any) }]); return; }
           onChangeRange(days);
-        }} accessibilityRole="button" accessibilityState={{ selected: days === selectedRange }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 5, borderWidth: 0.1, borderColor: days === selectedRange ? colors.accent : colors.cardBorder, backgroundColor: days === selectedRange ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: days === selectedRange ? colors.accent : colors.textSecondary }}>{days} days</Text></Pressable>)}
+        }} accessibilityRole="button" accessibilityState={{ selected: days === selectedRange }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 5, borderWidth: 1, borderColor: days === selectedRange ? colors.accent : colors.cardBorder, backgroundColor: days === selectedRange ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: days === selectedRange ? colors.accent : colors.textSecondary }}>{days} days</Text></Pressable>)}
       </ScrollView>
       <ProductMetrics items={[{ label: 'Published', value: totalSentCount }, { label: 'Scheduled', value: totalScheduledCount }, { label: 'Success', value: computedSuccessRate }]} />
     </ProductSection>
@@ -458,7 +458,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                   borderRadius: 5,
                   padding: 16,
                   gap: 12,
-                  borderWidth: 0.1,
+                  borderWidth: 1,
                   borderColor: colors.cardBorder,
                   opacity: pressed ? 0.8 : 1,
                   transform: [{ scale: pressed ? 0.99 : 1 }],
@@ -583,7 +583,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         </View>
       )}
     </ProductSection>
-    <View style={{ backgroundColor: colors.pink, borderRadius: 26, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 22, gap: 16, marginBottom: 26 }}>
+    <View style={{ backgroundColor: colors.pink, borderRadius: 26, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, gap: 16, marginBottom: 26 }}>
       <Text style={{ color: colors.text, fontSize: 21, fontWeight: '500' }}>{plan} workspace</Text>
       <Text style={{ fontSize: 13, lineHeight: 20, color: colors.textSecondary }}>{connectedList.length} / {channelLimit} channels · {queueList.length} / {limits.scheduled_queue ?? 10} queued posts</Text>
       {subscription?.current_period_end && <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Renews {new Date(subscription.current_period_end).toLocaleDateString()}</Text>}

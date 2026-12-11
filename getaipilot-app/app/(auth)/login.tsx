@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonDisabledDark: {
     backgroundColor: "#252230",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "#363148",
   },
   primaryButtonText: {
