@@ -269,20 +269,30 @@ export default function WhatsAppLinkGeneratorScreen() {
           <Pressable
             cssInterop={false}
             disabled={isGenerating}
+            accessibilityRole="button"
+            accessibilityLabel="Generate WhatsApp Link"
             style={({ pressed }) => [
               styles.generateBtn,
               { opacity: pressed || isGenerating ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
             ]}
             onPress={handleGenerate}
           >
-            {isGenerating ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <HugeiconsIcon icon={WhatsappIcon} size={18} color="#FFFFFF" strokeWidth={2.2} />
-            )}
-            <Text style={styles.generateBtnText}>
-              {isGenerating ? 'Generating...' : 'Generate WhatsApp Link'}
-            </Text>
+            <View style={styles.generateBtnIconWrap}>
+              {isGenerating ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <HugeiconsIcon icon={WhatsappIcon} size={20} color="#FFFFFF" strokeWidth={2.3} />
+              )}
+            </View>
+            <View style={styles.generateBtnTextCol}>
+              <Text style={styles.generateBtnText}>
+                {isGenerating ? 'Generating Link...' : 'Generate WhatsApp Link'}
+              </Text>
+              <Text style={styles.generateBtnSubText}>
+                Tap to create your shareable wa.me link & QR code
+              </Text>
+            </View>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} color="#FFFFFF" strokeWidth={2.3} />
           </Pressable>
         </View>
 
@@ -575,26 +585,47 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     generateBtn: {
       marginTop: 18,
-      minHeight: 48,
+      minHeight: 56,
       backgroundColor: '#16A34A',
-      paddingVertical: 13,
-      paddingHorizontal: 16,
-      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: '#22C55E',
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+      borderRadius: 16,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
+      justifyContent: 'space-between',
+      gap: 12,
       shadowColor: '#16A34A',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.22,
-      shadowRadius: 10,
-      elevation: 3,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.34,
+      shadowRadius: 12,
+      elevation: 5,
+    },
+    generateBtnIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 11,
+      backgroundColor: 'rgba(255, 255, 255, 0.18)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    generateBtnTextCol: {
+      flex: 1,
     },
     generateBtnText: {
-      fontSize: 14.5,
-      lineHeight: 19,
-      fontWeight: '700',
+      fontSize: 15.5,
+      lineHeight: 20,
+      fontWeight: '800',
       color: '#FFFFFF',
+      includeFontPadding: false,
+    },
+    generateBtnSubText: {
+      fontSize: 11.5,
+      lineHeight: 15,
+      fontWeight: '500',
+      color: 'rgba(255, 255, 255, 0.88)',
+      marginTop: 2,
       includeFontPadding: false,
     },
     previewContainer: {

@@ -286,7 +286,7 @@ export default function ReferralScreen() {
         console.warn("[Referral] Withdrawals fetch error:", withErr);
       }
 
-      // 5. Verify plan purchase eligibility for sharing (GAP Pro plan required)
+      // 5. Verify plan purchase eligibility for sharing (active paid plan required)
       try {
         const elig = await checkUserCanRefer(user.id);
         setEligibility(elig);
@@ -330,10 +330,10 @@ export default function ReferralScreen() {
   const promptPlanRequired = () => {
     showAlert({
       type: "warning",
-      title: "GAP Pro Plan Required",
+      title: "Active Plan Required",
       message:
-        "You must have an active GAP Pro plan before you can share your referral link and earn flat ₹100 cash rewards. Upgrade to GAP Pro to activate your referral link!",
-      buttonText: "Upgrade to GAP Pro",
+        "You must have an active paid plan (GAP Core, GAP Enterprise, or an individual plan) before you can share your referral link and earn flat ₹100 cash rewards. Upgrade your plan to activate your referral link!",
+      buttonText: "View Plans",
       onConfirm: () => {
         router.push("/account/plans");
       },
@@ -647,7 +647,7 @@ export default function ReferralScreen() {
               </Pressable>
             </View>
 
-            {/* Locked Notice if user has not purchased GAP Pro plan */}
+            {/* Locked Notice if user has not purchased a paid plan */}
             {eligibility && !eligibility.canRefer && (
               <View
                 style={[
@@ -671,12 +671,12 @@ export default function ReferralScreen() {
                     <Text style={[styles.lockedNoticeTitle, { color: colors.text }]}>
                       {incomingRef?.hasReferrer
                         ? "5% Referral Welcome Discount Available"
-                        : "GAP Pro Required to Refer & Earn"}
+                        : "Active Plan Required to Refer & Earn"}
                     </Text>
                     <Text style={[styles.lockedNoticeBody, { color: colors.textSecondary }]}>
                       {incomingRef?.hasReferrer
-                        ? `You were invited by ${incomingRef.referrerName || "a friend"}! You get 5% Welcome Discount on all GAP Pro plans. Upgrade now to claim your 5% OFF and start earning flat ₹100 cash per referral.`
-                        : "Upgrade to GAP Pro to unlock your personal referral link and start earning flat ₹100 cash on every friend who joins."}
+                        ? `You were invited by ${incomingRef.referrerName || "a friend"}! You get 5% Welcome Discount on GAP Core, GAP Enterprise, and all individual plans. Upgrade now to claim your 5% OFF and start earning flat ₹100 cash per referral.`
+                        : "Subscribe to GAP Core, GAP Enterprise, or any individual plan to unlock your personal referral link and start earning flat ₹100 cash on every friend who joins."}
                     </Text>
                   </View>
                 </View>
@@ -741,8 +741,8 @@ export default function ReferralScreen() {
                   <Sparkles size={14} color={colors.primaryForeground} />
                   <Text style={[styles.lockedActionBtnText, { color: colors.primaryForeground }]}>
                     {incomingRef?.hasReferrer
-                      ? "Claim 5% Discount on GAP Pro"
-                      : "Upgrade to GAP Pro to Unlock"}
+                      ? "Claim 5% Discount on Plans"
+                      : "Upgrade Plan to Unlock"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -758,22 +758,22 @@ export default function ReferralScreen() {
                 onShare={shareReferral}
                 headline={
                   eligibility && !eligibility.canRefer
-                    ? "GAP Pro Required to Refer & Earn"
+                    ? "Active Plan Required to Refer & Earn"
                     : "Invite Friends & Earn ₹100"
                 }
                 badgeText={
                   eligibility && !eligibility.canRefer
-                    ? "GAP Pro Plan Required"
+                    ? "Active Plan Required"
                     : "Give 5% OFF • Earn ₹100 Cash"
                 }
                 subtitle={
                   eligibility && !eligibility.canRefer
-                    ? "Activate a GAP Pro plan to unlock your personal referral link and earn ₹100 per friend."
-                    : "Friends get 5% off GAP Pro plans. You earn flat ₹100 cash on every subscription."
+                    ? "Activate GAP Core, GAP Enterprise, or any individual plan to unlock your personal referral link and earn ₹100 per friend."
+                    : "Friends get 5% off GAP Core, GAP Enterprise & individual plans. You earn flat ₹100 cash on every subscription."
                 }
                 buttonText={
                   eligibility && !eligibility.canRefer
-                    ? "Get GAP Pro"
+                    ? "View Plans"
                     : "Share Link"
                 }
               />
@@ -1601,7 +1601,7 @@ export default function ReferralScreen() {
                               : "#8B5CF6",
                         }}
                       >
-                        5% OFF GAP Pro
+                        5% OFF All Plans
                       </Text>
                       <Text
                         style={{
@@ -1651,8 +1651,8 @@ export default function ReferralScreen() {
                     ]}
                   >
                     {selectedReferral.status === "completed" || selectedReferral.status === "rewarded"
-                      ? "✓ This friend claimed their 5% welcome discount on GAP Pro. Flat ₹100 cash reward was credited directly to your Available Cash balance."
-                      : "⏳ This friend joined with your referral link and gets 5% OFF on all GAP Pro plans. As soon as they subscribe, ₹100 cash will be credited directly to your Available Cash balance."}
+                      ? "✓ This friend claimed their 5% welcome discount on their plan. Flat ₹100 cash reward was credited directly to your Available Cash balance."
+                      : "⏳ This friend joined with your referral link and gets 5% OFF on GAP Core, GAP Enterprise, and individual plans. As soon as they subscribe, ₹100 cash will be credited directly to your Available Cash balance."}
                   </Text>
                 </View>
               </ScrollView>

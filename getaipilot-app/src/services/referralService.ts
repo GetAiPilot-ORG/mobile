@@ -291,11 +291,14 @@ export const checkUserCanRefer = async (userId: string): Promise<UserReferralEli
       profile?.is_admin ||
       planId.includes("all_in_one") ||
       planId.includes("bundle") ||
+      planId.includes("core") ||
+      planId.includes("gap_core") ||
       planId.includes("pro") ||
       planId.includes("gap_pro") ||
       planId.includes("scale") ||
       planId.includes("enterprise") ||
       planId.includes("gap_max") ||
+      planLabel.includes("core") ||
       planLabel.includes("pro") ||
       planLabel.includes("enterprise") ||
       planLabel.includes("scale")
@@ -309,7 +312,7 @@ export const checkUserCanRefer = async (userId: string): Promise<UserReferralEli
       (expiresAt !== null && expiresAt <= now) ||
       curStatus === "expired" ||
       curStatus === "cancelled";
-    const isActive = !isExpired && (expiresAt === null || expiresAt > now);
+    const isActive = Boolean(sub) && !isExpired && (expiresAt === null || expiresAt > now);
 
     const hasPaymentRecord = Boolean(
       sub?.last_payment_id ||
@@ -360,30 +363,30 @@ export const checkUserCanRefer = async (userId: string): Promise<UserReferralEli
       (!isTrial && (isActive || sub?.started_at !== null))
     );
 
-    // Rule: User must have active GAP Pro plan to refer and earn money
-    const hasActiveProSubscription = !isTrial && isActive && isProPlan;
-    const hasGapPro = Boolean(
+    // Rule: User must have an active paid plan (GAP Core, GAP Enterprise, or an individual plan) to refer and earn
+    const hasActivePaidSubscription = !isTrial && isActive && (curStatus === "active" || hasPaymentRecord);
+    const hasEligiblePlan = Boolean(
       profile?.is_admin ||
-      hasActiveProSubscription ||
-      hasDirectProPayment
+      hasActivePaidSubscription ||
+      hasDirectPayment
     );
 
-    const canRefer = hasGapPro;
+    const canRefer = hasEligiblePlan;
 
     return {
       canRefer,
       isSubscribed: isActive && !isTrial,
       hasPurchased,
-      isPro: isProPlan,
+      isPro: hasEligiblePlan,
       planName: sub?.plan_id || undefined,
       planLabel: profile?.is_admin
-        ? "Admin Access (GAP Pro)"
-        : hasGapPro
-          ? sub?.plan_label || "GAP Pro Active"
-          : sub?.plan_label || (hasPurchased ? "Standard Member" : "Free / Direct Member"),
+        ? "Admin Access"
+        : hasEligiblePlan
+          ? sub?.plan_label || "Active Plan"
+          : sub?.plan_label || (hasPurchased ? "Standard Member" : "Free / Trial Member"),
       reason: canRefer
         ? undefined
-        : "You must have an active GAP Pro plan to unlock your referral link and earn flat ₹100 cash per referral.",
+        : "You must have an active paid plan (GAP Core, GAP Enterprise, or an individual plan) to unlock your referral link and earn flat ₹100 cash per referral.",
     };
   } catch (err) {
     console.error("[Referral] Exception checking referral eligibility:", err);
@@ -813,7 +816,7 @@ export const getActiveReferralDiscount = async (
         discountPercent: 5,
         rewardAmount: 0,
         milestoneTitle: "Referred Member Welcome Perk",
-        bonusPerk: "5% Welcome Referral Discount on GAP Pro",
+        bonusPerk: "5% Welcome Referral Discount on all plans",
         isWelcomeDiscount: true,
       };
     }
@@ -839,8 +842,8 @@ export const getActiveReferralDiscount = async (
 
     const incomingRef = incomingRefs && incomingRefs.length > 0 ? incomingRefs[0] : null;
 
-    // 4. Check if user has already purchased a GAP Pro plan
-    let hasPaidProPlan = false;
+    // 4. Check if user has already purchased a paid plan
+    let hasPaidPlan = false;
     try {
       const { data: paidPayments } = await supabase
         .from("app_subscription_payments")
@@ -850,18 +853,7 @@ export const getActiveReferralDiscount = async (
         .in("payment_status", ["verified", "captured", "success", "paid"]);
 
       if (paidPayments && paidPayments.length > 0) {
-        hasPaidProPlan = paidPayments.some((p: any) => {
-          const pid = (p.plan_id || "").toLowerCase();
-          const pname = (p.plan_name || "").toLowerCase();
-          return (
-            pid.includes("pro") ||
-            pid.includes("gap_pro") ||
-            pid.includes("all_in_one") ||
-            pid.includes("bundle") ||
-            pname.includes("pro") ||
-            pname.includes("all-in-one")
-          );
-        });
+        hasPaidPlan = true;
       }
     } catch (payCheckErr) {
       console.warn("[Referral] Payment check error:", payCheckErr);
@@ -873,33 +865,24 @@ export const getActiveReferralDiscount = async (
       .eq("user_id", userId)
       .maybeSingle();
 
-    const subPlanId = (sub?.plan_id || "").toLowerCase();
-    const subPlanLabel = (sub?.plan_label || "").toLowerCase();
     const subStatus = (sub?.subscription_status || "").toLowerCase();
     const isSubActive =
       subStatus === "active" &&
       subStatus !== "trial" &&
       (!sub?.expires_at || new Date(sub.expires_at).getTime() > Date.now());
 
-    const hasActiveProSub =
-      isSubActive &&
-      (subPlanId.includes("pro") ||
-        subPlanId.includes("all_in_one") ||
-        subPlanId.includes("bundle") ||
-        subPlanLabel.includes("pro"));
-
-    const hasAlreadyPurchasedPro = hasPaidProPlan || hasActiveProSub;
+    const hasAlreadyPurchasedPlan = hasPaidPlan || isSubActive;
 
     // 5. If referred (either via DB incoming referral OR via captured referral link/storage)
-    // and has NOT purchased GAP Pro yet -> User gets 5% Welcome Discount on GAP Pro plan!
+    // and has NOT purchased a paid plan yet -> User gets 5% Welcome Discount on all plans!
     const isReferred = Boolean(incomingRef || hasStorageReferral);
-    if (isReferred && !hasAlreadyPurchasedPro) {
+    if (isReferred && !hasAlreadyPurchasedPlan) {
       return {
         hasDiscount: true,
         discountPercent: 5,
         rewardAmount: 0,
         milestoneTitle: "Referred Member Welcome Perk",
-        bonusPerk: "5% Welcome Referral Discount on GAP Pro",
+        bonusPerk: "5% Welcome Referral Discount on all plans",
         isWelcomeDiscount: true,
       };
     }

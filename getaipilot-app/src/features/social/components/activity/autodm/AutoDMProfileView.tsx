@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { AutoDMAccount, AutoDMInstagramMediaItem } from '../../../types';
+import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 export interface AutoDMProfileViewProps {
@@ -164,7 +165,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
               <Pressable
                 onPress={() => {
                   Haptics.selectionAsync();
-                  Linking.openURL(`https://instagram.com/${profileAccount.username}`);
+                  openUrlInAppBrowser(`https://instagram.com/${profileAccount.username}`);
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}
               >
@@ -232,7 +233,7 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             onPress={() => {
               if (profileAccount?.username) {
                 Haptics.selectionAsync();
-                Linking.openURL(`https://instagram.com/${profileAccount.username}`);
+                openUrlInAppBrowser(`https://instagram.com/${profileAccount.username}`);
               }
             }}
             disabled={!profileAccount?.username}

@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { AutoDMInstagramMediaItem } from '../../../types';
+import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 export interface AutoDMMediaPreviewModalProps {
@@ -159,7 +160,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                 onPress={() => {
                   Haptics.selectionAsync();
                   if (media.permalink) {
-                    Linking.openURL(media.permalink);
+                    openUrlInAppBrowser(media.permalink);
                   }
                 }}
                 style={[

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
+import { openUrlInAppBrowser } from '../../src/features/social/utils/socialHandoff';
 
 interface FaqItem {
   category: 'general' | 'whatsapp' | 'telegram' | 'voice' | 'security';
@@ -103,7 +104,7 @@ export default function HelpCenterScreen() {
 
   const handleOpenDocs = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Linking.openURL('https://getaipilot.in/docs');
+    openUrlInAppBrowser('https://getaipilot.in/docs');
   };
 
   const handleSubmitTicket = () => {

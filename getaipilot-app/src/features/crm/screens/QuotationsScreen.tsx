@@ -392,7 +392,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={styles.headerLeft}>
           <Pressable
             style={{
               width: 36,
@@ -411,6 +411,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
           </Pressable>
           <View style={styles.headerContent}>
             <Text
+              numberOfLines={1}
               style={[
                 styles.title,
                 {
@@ -422,6 +423,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
             </Text>
 
             <Text
+              numberOfLines={1}
               style={[
                 styles.subtitle,
                 {
@@ -601,14 +603,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 12,
   },
 
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+
   headerContent: {
     flex: 1,
-    paddingRight: 12,
+    minWidth: 0,
   },
 
   title: {
@@ -630,6 +641,7 @@ const styles = StyleSheet.create({
   // ---------------------------------------------
 
   createButton: {
+    flexShrink: 0,
     minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
