@@ -21,7 +21,7 @@ import {
   YoutubeChannelAccount,
   YoutubeVideoItem,
 } from '../../types';
-import { openSocialHandoff } from '../../utils/socialHandoff';
+import { openSocialHandoff, openUrlInAppBrowser } from '../../utils/socialHandoff';
 import { useTheme, getColors } from '@/theme';
 
 export interface ActivityYouTubeSubTabProps {
@@ -557,7 +557,7 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
                     <Pressable
                       onPress={() => {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        Linking.openURL(video.videoUrl!);
+                        openUrlInAppBrowser(video.videoUrl!);
                       }}
                       style={styles.ytWatchActionBtn}
                     >

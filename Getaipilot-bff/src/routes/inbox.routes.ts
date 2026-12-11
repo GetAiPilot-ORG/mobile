@@ -102,8 +102,8 @@ export async function inboxRoutes(fastify: FastifyInstance) {
     return reply.send({ success: true, id, unread_count: 0 });
   });
 
-  // GET /mobile/v1/team/members - Organization team members for agent assignment
-  fastify.get('/team/members', { preHandler: [authenticateToken] }, async (request, reply) => {
+  // GET /mobile/v1/inbox/team/members - Organization team members for agent assignment
+  fastify.get('/inbox/team/members', { preHandler: [authenticateToken] }, async (request, reply) => {
     const user = request.user as JWTPayload;
     const members = await InboxService.getTeamMembers(user);
     return reply.send(members);

@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from '@/utils/haptics';
 import { useTheme, getColors } from '@/theme';
+import { openUrlInAppBrowser } from '../utils/socialHandoff';
 import { filterAndNormalizeChannels, formatUserFriendlyError, getChannelMeta } from './activity/socialActivityHelpers';
 
 interface PostDetailsModalProps {
@@ -274,7 +275,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {pinterestPinUrl && (
                       <Pressable
-                        onPress={() => Linking.openURL(pinterestPinUrl)}
+                        onPress={() => openUrlInAppBrowser(pinterestPinUrl)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#e60023" />
@@ -311,7 +312,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {(post.youtube_url || post.youtube_shorts_url) && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.youtube_shorts_url || post.youtube_url)}
+                        onPress={() => openUrlInAppBrowser(post.youtube_shorts_url || post.youtube_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#ef4444" />
@@ -348,7 +349,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.instagram_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.instagram_url)}
+                        onPress={() => openUrlInAppBrowser(post.instagram_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#6C55C5" />
@@ -385,7 +386,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.facebook_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.facebook_url)}
+                        onPress={() => openUrlInAppBrowser(post.facebook_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#1877f2" />
@@ -422,7 +423,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.x_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.x_url)}
+                        onPress={() => openUrlInAppBrowser(post.x_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#38bdf8" />

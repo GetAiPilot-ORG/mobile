@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { ProductHeading, ProductMetrics, ProductSection, ProductActions, ProductRow, ProductButton, ProductEmpty, useProductPalette } from '@/components/ProductUI';
 import { useTheme } from '@/theme';
 import { SocialScreenSkeleton } from '@/components/skeletonScreen';
-import { openSocialHandoff } from '../utils/socialHandoff';
+import { openSocialHandoff, openUrlInAppBrowser } from '../utils/socialHandoff';
 import { filterAndNormalizeChannels } from './activity/socialActivityHelpers';
 
 interface SocialOverviewTabProps {
@@ -375,7 +375,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
     </ProductSection>
     {instagram.length > 0 && <ProductSection title="Instagram growth">
       {instagram.map((account) => <ProductRow key={account.id} title={account.username || account.name || 'Instagram'} detail={(account.followers ?? growth?.summary?.totalFollowers ?? 0).toLocaleString() + ' followers'} icon="logo-instagram" tone="pink" onPress={onOpenAccountsModal} />)}
-      {(growth?.accounts || []).flatMap((account: any) => account.topMedia || []).slice(0, 3).map((media: any, index: number) => <ProductRow key={media.id || index} title={media.caption || 'Instagram post'} detail={(media.likes ?? 0) + ' likes · ' + (media.comments ?? 0) + ' comments'} icon="image-outline" tone="pink" onPress={media.permalink ? () => Linking.openURL(media.permalink) : undefined} />)}
+      {(growth?.accounts || []).flatMap((account: any) => account.topMedia || []).slice(0, 3).map((media: any, index: number) => <ProductRow key={media.id || index} title={media.caption || 'Instagram post'} detail={(media.likes ?? 0) + ' likes · ' + (media.comments ?? 0) + ' comments'} icon="image-outline" tone="pink" onPress={media.permalink ? () => openUrlInAppBrowser(media.permalink) : undefined} />)}
     </ProductSection>}
     {/* SECTION: Recent Activity (Redesigned with Minimal Pastel Palette & Rich Post Cards) */}
     <ProductSection title="Recent activity" action="See all" onAction={() => onNavigateToTab('activity')}>

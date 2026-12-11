@@ -1048,7 +1048,7 @@ export const inboxApi = {
 
   getTeamMembers: async (): Promise<TeamMember[]> => {
     try {
-      const data = await apiClient.get<TeamMember[]>('/mobile/v1/team/members');
+      const data = await apiClient.get<TeamMember[]>('/mobile/v1/inbox/team/members');
       if (Array.isArray(data) && data.length > 0) return data;
     } catch (_) { }
 
