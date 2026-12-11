@@ -188,18 +188,14 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
         {/* Search Bar (Borderless) */}
         <View className="px-4 pt-3 pb-1.5">
           <View
-            className={`flex-row items-center rounded-xl px-3 h-10 shadow-sm ${
+            className={`flex-row items-center rounded-xl px-3 h-10 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-[#F0EEF8] border-[#E9E6F2]"
             }`}
             style={{
               borderWidth: 0,
-              elevation: 1.5,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: isDark ? 0.25 : 0.04,
-              shadowRadius: 3,
+
             }}
           >
             <Ionicons

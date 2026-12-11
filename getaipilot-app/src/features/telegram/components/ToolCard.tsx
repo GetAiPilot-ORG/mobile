@@ -102,8 +102,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
 
   return (
     <Pressable
-      className="rounded-[24px] border-0 p-3.5 mb-3 active:opacity-85  shadow-black/5"
-      style={{ backgroundColor: colors.card, borderColor: colors.border }}
+      className="rounded-[24px] p-3.5 mb-3 active:opacity-85"
+      style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 0.1 }}
       onPress={handlePress}
     >
       {/* Top Row: Icon + Title & Badge */}
@@ -113,7 +113,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
             colors={visual.gradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className="rounded-xl justify-center items-center shadow-sm shadow-black/20"
+            className="rounded-xl justify-center items-center"
             style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 50 }}
           >
             <Ionicons name={visual.icon} size={22} color="#FFFFFF" />

@@ -196,8 +196,6 @@ export const CanvasGallery: React.FC<CanvasGalleryProps> = ({
                     ? '#262435'
                     : '#E2E8F0',
                   borderWidth: isSelected ? 2 : 1,
-                  shadowColor: isSelected ? '#0A4737' : '#000000',
-                  shadowOpacity: isSelected ? 0.18 : 0.05,
                 },
               ]}
             >
@@ -375,11 +373,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 12,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderRadius: 5,
+
   },
   nextButtonText: {
     color: '#FFFFFF',
@@ -393,7 +388,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 12,
   },
   searchInput: {
@@ -408,8 +403,8 @@ const styles = StyleSheet.create({
   categoryChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   categoryText: {
     fontSize: 11,
@@ -424,9 +419,7 @@ const styles = StyleSheet.create({
     width: '48.5%',
     padding: 10,
     borderRadius: 18,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 8,
-    elevation: 2,
+
   },
   badgeRow: {
     flexDirection: 'row',
@@ -462,7 +455,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 196,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginTop: 8,
     alignItems: 'center',
     justifyContent: 'center',

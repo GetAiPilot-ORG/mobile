@@ -692,7 +692,7 @@ export default function ReferralScreen() {
                       paddingHorizontal: 12,
                       borderRadius: 12,
                       marginVertical: 10,
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
                     }}
                   >
@@ -722,7 +722,7 @@ export default function ReferralScreen() {
                         gap: 4,
                         paddingVertical: 5,
                         paddingHorizontal: 10,
-                        borderRadius: 8,
+                        borderRadius: 5,
                         backgroundColor: isDark ? "rgba(217, 119, 6, 0.2)" : "#FEF3C7",
                       }}
                       activeOpacity={0.7}
@@ -878,7 +878,7 @@ export default function ReferralScreen() {
                           ? (isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7")
                           : (isDark ? "rgba(255,255,255,0.08)" : "#E5E7EB"),
                     borderColor: hasPendingWithdrawal && availableBalance < 100 ? "#F59E0B" : "transparent",
-                    borderWidth: hasPendingWithdrawal && availableBalance < 100 ? 1 : 0,
+                    borderWidth: hasPendingWithdrawal && availableBalance < 100 ? 0.1 : 0,
                   },
                 ]}
               >
@@ -1558,7 +1558,7 @@ export default function ReferralScreen() {
                           gap: 4,
                           paddingVertical: 3,
                           paddingHorizontal: 8,
-                          borderRadius: 8,
+                          borderRadius: 5,
                           backgroundColor: colors.primaryMuted,
                         }}
                         activeOpacity={0.7}
@@ -2088,7 +2088,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   retryText: {
     fontSize: 14,
@@ -2103,8 +2103,8 @@ const styles = StyleSheet.create({
   backButton: {
     width: 38,
     height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2125,7 +2125,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   milestoneCard: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 20,
     padding: 16,
     marginBottom: 14,
@@ -2196,7 +2196,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 96,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 12,
   },
   statIcon: {
@@ -2216,7 +2216,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   balanceCard: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 20,
     padding: 16,
     marginBottom: 14,
@@ -2252,7 +2252,7 @@ const styles = StyleSheet.create({
   withdrawBtn: {
     paddingHorizontal: 16,
     paddingVertical: 11,
-    borderRadius: 14,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2264,7 +2264,7 @@ const styles = StyleSheet.create({
   pendingPayoutNotice: {
     flexDirection: "row",
     alignItems: "flex-start",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 16,
     padding: 13,
     marginBottom: 16,
@@ -2320,18 +2320,14 @@ const styles = StyleSheet.create({
     borderRadius: 11,
   },
   tabItemActive: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   tabText: {
     fontSize: 12.5,
   },
   referralItem: {
     minHeight: 72,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 16,
     paddingHorizontal: 13,
     paddingVertical: 12,
@@ -2382,7 +2378,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   emptyContainer: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 20,
     padding: 24,
     alignItems: "center",
@@ -2410,7 +2406,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2427,7 +2423,7 @@ const styles = StyleSheet.create({
   modalSheet: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 20,
     maxHeight: "85%",
   },
@@ -2447,7 +2443,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2456,7 +2452,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   tierBadge: {
     paddingHorizontal: 8,
@@ -2485,7 +2481,7 @@ const styles = StyleSheet.create({
   },
   modalDoneBtn: {
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: "center",
     marginTop: 8,
   },
@@ -2498,7 +2494,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 14,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginTop: 14,
     marginBottom: 12,
   },
@@ -2519,7 +2515,7 @@ const styles = StyleSheet.create({
   },
   detailSectionBox: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 14,
     paddingVertical: 6,
     marginBottom: 12,
@@ -2548,7 +2544,7 @@ const styles = StyleSheet.create({
   detailHintBox: {
     padding: 12,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 10,
   },
   detailHintText: {
@@ -2556,8 +2552,8 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   cancelWithdrawalBtn: {
-    borderWidth: 1,
-    borderRadius: 12,
+    borderWidth: 0.1,
+    borderRadius: 5,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2579,10 +2575,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   bannerCancelBtnText: {
     color: "#EF4444",
@@ -2592,18 +2588,18 @@ const styles = StyleSheet.create({
   bannerDetailBtn: {
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   bannerDetailBtnText: {
     fontSize: 11.5,
     fontWeight: "600",
   },
   inlineCancelBtn: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingVertical: 2,
     paddingHorizontal: 7,
-    borderRadius: 6,
+    borderRadius: 5,
     marginTop: 4,
     alignSelf: "flex-end",
   },
@@ -2623,7 +2619,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 380,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 22,
     alignItems: "center",
   },
@@ -2651,7 +2647,7 @@ const styles = StyleSheet.create({
   cancelModalDetailsBox: {
     width: "100%",
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 12,
     marginBottom: 18,
     gap: 8,
@@ -2669,7 +2665,7 @@ const styles = StyleSheet.create({
   },
   confirmCancelBtn: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: 5,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
@@ -2682,8 +2678,8 @@ const styles = StyleSheet.create({
   },
   dismissCancelBtn: {
     width: "100%",
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2694,7 +2690,7 @@ const styles = StyleSheet.create({
   },
   lockedNoticeCard: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
     marginBottom: 16,
   },
@@ -2720,7 +2716,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 12,
   },
   lockedActionBtnText: {

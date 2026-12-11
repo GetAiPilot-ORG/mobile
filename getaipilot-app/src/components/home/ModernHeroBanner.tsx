@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Animated,
   Easing,
@@ -28,8 +28,8 @@ export function ModernHeroBanner({
   const reducedMotion = useReducedMotion();
 
   // Floating levitation and gentle banking tilt for the 3D Pilot Mascot
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const tiltAnim = useRef(new Animated.Value(0)).current;
+  const [floatAnim] = useState(() => new Animated.Value(0));
+  const [tiltAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -79,14 +79,14 @@ export function ModernHeroBanner({
   };
 
   const cardBorder = isDark
-    ? "rgba(167, 139, 250, 0.35)"
-    : "rgba(147, 51, 234, 0.24)";
-  const titleColor = isDark ? "#FFFFFF" : "#1A1726";
-  const descColor = isDark ? "#C4BEDB" : "#4A4658";
+    ? "#26262A"
+    : "#000000";
+  const titleColor = isDark ? "#FFFFFF" : "#111111";
+  const descColor = isDark ? "#A1A1AA" : "#6B7280";
 
   const gradientColors = isDark
-    ? (["#22163E", "#150D27", "#0C0716"] as const)
-    : (["#FAF5FF", "#F1E7FE", "#E2D0F8"] as const);
+    ? (["#000000", "#0A0A0C", "#000000"] as const)
+    : (["#FFFFFF", "#FFFFFF", "#FFFFFF"] as const);
 
   const rotateDeg = tiltAnim.interpolate({
     inputRange: [-1, 1],
@@ -100,8 +100,6 @@ export function ModernHeroBanner({
           styles.card,
           {
             borderColor: cardBorder,
-            shadowColor: isDark ? "#8B5CF6" : "#6D28D9",
-            shadowOpacity: isDark ? 0.38 : 0.12,
           },
         ]}
       >
@@ -235,13 +233,11 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: HOME_RADIUS.large,     // 24px normalized radius
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     overflow: "hidden",
     paddingVertical: 13,
     paddingHorizontal: 16,
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 18,
-    elevation: 4,
+
     position: "relative",
   },
   ambientAuraContainer: {
@@ -282,8 +278,8 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginBottom: 6,
   },
   badgeText: {
@@ -312,12 +308,8 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: 14,
     paddingVertical: 7.5,
-    borderRadius: 18,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    elevation: 3,
+    borderRadius: 5,
+
   },
   ctaText: {
     fontSize: 12,
@@ -342,10 +334,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
-    shadowColor: "#0284C7",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
+
   },
   mascotImage: {
     width: 106,

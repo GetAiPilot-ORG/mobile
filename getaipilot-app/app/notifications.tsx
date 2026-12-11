@@ -708,12 +708,12 @@ export default function NotificationsScreen() {
                     ? {
                       backgroundColor: isDark ? '#2C2740' : '#E9E3FA',
                       borderColor: colors.accent || '#6366F1',
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                     }
                     : {
                       backgroundColor: isDark ? '#1B1728' : '#F6F2FC',
                       borderColor: isDark ? '#28233A' : '#EAE4F4',
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                     },
                 ]}
               >
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
   headerIconButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: 5,
   },
   tabLabel: {
     fontSize: 13,
@@ -923,7 +923,7 @@ const styles = StyleSheet.create({
   cardContainer: {
     borderRadius: 20,
     padding: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
     position: 'relative',
   },
@@ -1043,11 +1043,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 2,
+
   },
   notificationRightImage: {
     width: 44,
@@ -1094,11 +1090,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderWidth: 2,
     borderColor: 'rgba(167, 139, 250, 0.25)',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 8,
+
   },
   emptyGraphic: {
     width: '100%',

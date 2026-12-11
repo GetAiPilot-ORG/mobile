@@ -13,107 +13,107 @@ export const getColors = (isDark: boolean = false) => ({
   launchOrange: "#b64400",
 
   // BRAND & ACCENT
-  primary: isDark ? "#B9A8FF" : "#17171C",
-  primaryHover: isDark ? "#CBBEFF" : "#6C55C5",
-  primaryPressed: isDark ? "#A18BEF" : "#55419F",
-  primaryForeground: isDark ? "#202027" : "#FFFFFF",
-  primaryMuted: isDark ? "rgba(185, 168, 255, 0.16)" : "#E9E3FA",
+  primary: isDark ? "#FFFFFF" : "#000000",
+  primaryHover: isDark ? "#D8CEFF" : "#6C55C5",
+  primaryPressed: isDark ? "#A996F5" : "#55419F",
+  primaryForeground: isDark ? "#000000" : "#FFFFFF",
+  primaryMuted: isDark ? "rgba(255, 255, 255, 0.10)" : "#F4F4F5",
 
-  accent: isDark ? "#B9A8FF" : "#6C55C5",
-  accentHover: isDark ? "#CBBEFF" : "#55419F",
-  accentForeground: isDark ? "#202027" : "#FFFFFF",
+  accent: isDark ? "#C4B5FD" : "#6C55C5",
+  accentHover: isDark ? "#D8CEFF" : "#55419F",
+  accentForeground: isDark ? "#000000" : "#FFFFFF",
   accentSoft: isDark
-    ? "rgba(185, 168, 255, 0.16)"
-    : "#E9E3FA",
+    ? "rgba(196, 181, 253, 0.14)"
+    : "#F4F4F8",
 
-  // BACKGROUNDS & CANVAS
-  background: isDark ? "#14131B" : "#F5F3FB",
-  canvas: isDark ? "#14131B" : "#F5F3FB",
-  backgroundSecondary: isDark ? "#1C1A25" : "#F0EEF8",
-  backgroundTertiary: isDark ? "#252230" : "#F8F7FC",
+  // BACKGROUNDS & CANVAS (Pure White in Light, Pure Black in Dark)
+  background: isDark ? "#000000" : "#FFFFFF",
+  canvas: isDark ? "#000000" : "#FFFFFF",
+  backgroundSecondary: isDark ? "#121215" : "#F6F7F9",
+  backgroundTertiary: isDark ? "#18181C" : "#FAFAFB",
 
-  backgroundDark: "#14131B",
+  backgroundDark: "#000000",
   backgroundLight: "#FFFFFF",
-  canvasDark: "#14131B",
+  canvasDark: "#000000",
   canvasLight: "#FFFFFF",
 
-  // SURFACES (Gallery White on Studio Mist)
-  surface: isDark ? "#1C1A25" : "#FFFFFF",
-  surfaceSecondary: isDark ? "#252230" : "#F0EEF8",
-  surfaceTertiary: isDark ? "#2C2839" : "#F8F7FC",
-  surfaceGrouped: isDark ? "#252230" : "#F0EEF8",
-  surfaceElevated: isDark ? "#2C2839" : "#FFFFFF",
-  surfaceHover: isDark ? "#1F1F23" : "#F0EEF8",
-  surfacePressed: isDark ? "#26262B" : "#E5E0F1",
-  surfaceDark: "#1C1A25",
+  // SURFACES (White in Light, Black in Dark)
+  surface: isDark ? "#000000" : "#FFFFFF",
+  surfaceSecondary: isDark ? "#121215" : "#F6F7F9",
+  surfaceTertiary: isDark ? "#1A1A1E" : "#FAFAFB",
+  surfaceGrouped: isDark ? "#121215" : "#F6F7F9",
+  surfaceElevated: isDark ? "#121215" : "#FFFFFF",
+  surfaceHover: isDark ? "#18181C" : "#F4F4F5",
+  surfacePressed: isDark ? "#222228" : "#E5E7EB",
+  surfaceDark: "#000000",
   surfaceLight: "#FFFFFF",
 
-  // TYPOGRAPHY (Ink, Slate, Steel)
-  text: isDark ? "#F0EEF8" : "#202027",
-  mutedText: isDark ? "#ACA6BB" : "#696575",
-  foreground: isDark ? "#F0EEF8" : "#202027",
-  foregroundDark: "#F0EEF8",
-  foregroundLight: "#202027",
-  textPrimary: isDark ? "#F0EEF8" : "#202027",
-  textSecondary: isDark ? "#ACA6BB" : "#696575",
-  textTertiary: isDark ? "#A39CB2" : "#716B7C",
-  textMuted: isDark ? "#ACA6BB" : "#696575",
-  textDisabled: isDark ? "#555558" : "#716B7C",
-  textInverse: isDark ? "#202027" : "#FFFFFF",
+  // TYPOGRAPHY (White on Black, Black on White)
+  text: isDark ? "#FFFFFF" : "#111111",
+  mutedText: isDark ? "#A1A1AA" : "#6B7280",
+  foreground: isDark ? "#FFFFFF" : "#111111",
+  foregroundDark: "#FFFFFF",
+  foregroundLight: "#111111",
+  textPrimary: isDark ? "#FFFFFF" : "#111111",
+  textSecondary: isDark ? "#A1A1AA" : "#6B7280",
+  textTertiary: isDark ? "#8E8E93" : "#71717A",
+  textMuted: isDark ? "#A1A1AA" : "#6B7280",
+  textDisabled: isDark ? "#52525B" : "#9CA3AF",
+  textInverse: isDark ? "#000000" : "#FFFFFF",
 
-  // CARDS (28px radius, flat & shadowless, hairline dividers)
-  card: isDark ? "#1C1A25" : "#FFFFFF",
-  cardBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  cardDark: "#1C1A25",
+  // CARDS (White in Light, Black in Dark)
+  card: isDark ? "#000000" : "#FFFFFF",
+  cardBackground: isDark ? "#000000" : "#FFFFFF",
+  cardDark: "#000000",
   cardLight: "#FFFFFF",
-  cardForeground: isDark ? "#F0EEF8" : "#202027",
-  cardBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  cardBorderDark: "#2C2C2E",
-  cardBorderLight: "#E9E6F2",
-  cardHover: isDark ? "#2C2839" : "#F8F7FC",
-  cardShell: isDark ? "#252230" : "#F0EEF8",
-  cardShellBorder: isDark ? "#2C2C2E" : "#E5E0F1",
+  cardForeground: isDark ? "#FFFFFF" : "#111111",
+  cardBorder: isDark ? "#26262A" : "#000000",
+  cardBorderDark: "#26262A",
+  cardBorderLight: "#000000",
+  cardHover: isDark ? "#121215" : "#FAFAFB",
+  cardShell: isDark ? "#121215" : "#F6F7F9",
+  cardShellBorder: isDark ? "#26262A" : "#000000",
 
   // BORDERS & HAIRLINES
-  border: isDark ? "#2C2C2E" : "#E9E6F2",
-  borderDark: "#2C2C2E",
-  borderLight: isDark ? "#1C1C1E" : "#E5E0F1",
-  borderStrong: isDark ? "#3A3A3C" : "#716B7C",
-  divider: isDark ? "#1C1C1E" : "#E9E6F2",
-  focusBorder: isDark ? "#B9A8FF" : "#6C55C5",
+  border: isDark ? "#26262A" : "#000000",
+  borderDark: "#26262A",
+  borderLight: isDark ? "#1F1F24" : "#000000",
+  borderStrong: isDark ? "#3F3F46" : "#000000",
+  divider: isDark ? "#1F1F24" : "#E5E7EB",
+  focusBorder: isDark ? "#C4B5FD" : "#6C55C5",
 
-  // INPUTS (980px pill radius)
-  input: isDark ? "#252230" : "#F8F7FC",
-  inputBackground: isDark ? "#252230" : "#F8F7FC",
-  inputForeground: isDark ? "#F0EEF8" : "#202027",
-  inputPlaceholder: isDark ? "#ACA6BB" : "#716B7C",
-  inputBorder: isDark ? "#3A3A3C" : "#E9E6F2",
-  inputBorderFocus: isDark ? "#B9A8FF" : "#6C55C5",
-  inputDisabled: isDark ? "#1C1C1E" : "#F0EEF8",
-  inputDisabledText: isDark ? "#555558" : "#716B7C",
+  // INPUTS
+  input: isDark ? "#121215" : "#FAFAFB",
+  inputBackground: isDark ? "#121215" : "#FAFAFB",
+  inputForeground: isDark ? "#FFFFFF" : "#111111",
+  inputPlaceholder: isDark ? "#A1A1AA" : "#71717A",
+  inputBorder: isDark ? "#27272A" : "#000000",
+  inputBorderFocus: isDark ? "#C4B5FD" : "#6C55C5",
+  inputDisabled: isDark ? "#121215" : "#F6F7F9",
+  inputDisabledText: isDark ? "#52525B" : "#71717A",
 
-  // BUTTONS (9999px pills, Pricing Blue or transparent outline)
-  buttonPrimary: isDark ? "#B9A8FF" : "#17171C",
-  buttonPrimaryHover: isDark ? "#CBBEFF" : "#6C55C5",
-  buttonPrimaryPressed: isDark ? "#A18BEF" : "#55419F",
-  buttonPrimaryForeground: isDark ? "#202027" : "#FFFFFF",
+  // BUTTONS
+  buttonPrimary: isDark ? "#FFFFFF" : "#000000",
+  buttonPrimaryHover: isDark ? "#E4E4E7" : "#18181B",
+  buttonPrimaryPressed: isDark ? "#D4D4D8" : "#27272A",
+  buttonPrimaryForeground: isDark ? "#000000" : "#FFFFFF",
 
-  buttonSecondary: isDark ? "#1C1C1E" : "#F0EEF8",
-  buttonSecondaryHover: isDark ? "#2C2C2E" : "#E5E0F1",
-  buttonSecondaryPressed: isDark ? "#3A3A3C" : "#E9E6F2",
-  buttonSecondaryForeground: isDark ? "#F0EEF8" : "#202027",
+  buttonSecondary: isDark ? "#141417" : "#F6F7F9",
+  buttonSecondaryHover: isDark ? "#222226" : "#E5E7EB",
+  buttonSecondaryPressed: isDark ? "#27272A" : "#E5E7EB",
+  buttonSecondaryForeground: isDark ? "#FFFFFF" : "#111111",
 
   buttonGhost: "transparent",
   buttonGhostHover: isDark
     ? "rgba(255, 255, 255, 0.08)"
-    : "rgba(29, 29, 31, 0.04)",
+    : "rgba(0, 0, 0, 0.04)",
   buttonGhostPressed: isDark
     ? "rgba(255, 255, 255, 0.12)"
-    : "rgba(29, 29, 31, 0.08)",
-  buttonGhostForeground: isDark ? "#F0EEF8" : "#202027",
+    : "rgba(0, 0, 0, 0.08)",
+  buttonGhostForeground: isDark ? "#FFFFFF" : "#111111",
 
-  buttonDisabled: isDark ? "#1C1C1E" : "#E5E0F1",
-  buttonDisabledForeground: isDark ? "#555558" : "#716B7C",
+  buttonDisabled: isDark ? "#18181C" : "#E5E7EB",
+  buttonDisabledForeground: isDark ? "#52525B" : "#71717A",
 
   // STATUS & LAUNCH TOKENS
   launch: "#B64400",
@@ -149,67 +149,67 @@ export const getColors = (isDark: boolean = false) => ({
     ? "rgba(185, 168, 255, 0.16)"
     : "rgba(0, 102, 204, 0.10)",
 
-  muted: isDark ? "#252230" : "#F0EEF8",
-  mutedHover: isDark ? "#1C1C1E" : "#E5E0F1",
-  mutedForeground: isDark ? "#ACA6BB" : "#696575",
+  muted: isDark ? "#121215" : "#F6F7F9",
+  mutedHover: isDark ? "#1A1A1E" : "#E5E7EB",
+  mutedForeground: isDark ? "#A1A1AA" : "#6B7280",
 
-  secondary: isDark ? "#252230" : "#F0EEF8",
-  secondaryHover: isDark ? "#1C1C1E" : "#E5E0F1",
-  secondaryForeground: isDark ? "#F0EEF8" : "#202027",
+  secondary: isDark ? "#121215" : "#F6F7F9",
+  secondaryHover: isDark ? "#1A1A1E" : "#E5E7EB",
+  secondaryForeground: isDark ? "#FFFFFF" : "#111111",
 
-  // LINKS & TABS (Apple Blue #6C55C5)
-  link: isDark ? "#B9A8FF" : "#6C55C5",
-  linkHover: isDark ? "#CBBEFF" : "#17171C",
+  // LINKS & TABS
+  link: isDark ? "#C4B5FD" : "#6C55C5",
+  linkHover: isDark ? "#FFFFFF" : "#111111",
   linkVisited: isDark ? "#A370F7" : "#681DA8",
 
-  tabBackground: isDark ? "#1C1A25" : "#F8F7FC",
-  tabActive: isDark ? "#B9A8FF" : "#6C55C5",
+  tabBackground: isDark ? "#000000" : "#FFFFFF",
+  tabActive: isDark ? "#FFFFFF" : "#111111",
   tabActiveBackground: isDark
-    ? "rgba(185, 168, 255, 0.14)"
-    : "#E9E3FA",
-  tabInactive: isDark ? "#ACA6BB" : "#696575",
-  tabBorder: isDark ? "#2C2C2E" : "#E9E6F2",
+    ? "#18181C"
+    : "#F4F4F5",
+  tabInactive: isDark ? "#A1A1AA" : "#6B7280",
+  tabBorder: isDark ? "#26262A" : "#000000",
 
-  // NAVIGATION (20px container radius, 44px height)
-  navigationBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  navigationBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  navigationActive: isDark ? "#B9A8FF" : "#6C55C5",
-  navigationInactive: isDark ? "#ACA6BB" : "#696575",
+  // NAVIGATION
+  navigationBackground: isDark ? "#000000" : "#FFFFFF",
+  navigationBorder: isDark ? "#26262A" : "#000000",
+  navigationActive: isDark ? "#FFFFFF" : "#111111",
+  navigationInactive: isDark ? "#A1A1AA" : "#6B7280",
 
   badgePrimary: isDark
-    ? "rgba(185, 168, 255, 0.16)"
-    : "#E9E3FA",
-  badgePrimaryText: isDark ? "#CBBEFF" : "#17171C",
+    ? "#18181C"
+    : "#F4F4F5",
+  badgePrimaryText: isDark ? "#FFFFFF" : "#111111",
 
   badgeSuccess: isDark
-    ? "rgba(48, 209, 88, 0.16)"
-    : "rgba(22, 163, 74, 0.10)",
+    ? "rgba(48, 209, 88, 0.14)"
+    : "rgba(22, 163, 74, 0.08)",
   badgeSuccessText: isDark ? "#5AE37C" : "#15803D",
 
   badgeWarning: isDark
-    ? "rgba(255, 159, 10, 0.16)"
-    : "rgba(182, 68, 0, 0.10)",
+    ? "rgba(255, 159, 10, 0.14)"
+    : "rgba(182, 68, 0, 0.08)",
   badgeWarningText: isDark ? "#FFB340" : "#B64400",
 
   badgeDanger: isDark
-    ? "rgba(255, 69, 58, 0.16)"
-    : "rgba(215, 0, 21, 0.10)",
+    ? "rgba(255, 69, 58, 0.14)"
+    : "rgba(215, 0, 21, 0.08)",
   badgeDangerText: isDark ? "#FF6961" : "#D70015",
 
-  badgeNeutral: isDark ? "#1C1C1E" : "#F0EEF8",
-  badgeNeutralText: isDark ? "#ACA6BB" : "#696575",
+  badgeNeutral: isDark ? "#141417" : "#F6F7F9",
+  badgeNeutralText: isDark ? "#A1A1AA" : "#6B7280",
 
   // OVERLAYS & MODALS
   overlay: isDark
-    ? "rgba(0, 0, 0, 0.78)"
-    : "rgba(29, 29, 31, 0.35)",
-  modalBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  modalBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  modalTitle: isDark ? "#F0EEF8" : "#202027",
-  modalDescription: isDark ? "#ACA6BB" : "#696575",
+    ? "rgba(0, 0, 0, 0.72)"
+    : "rgba(0, 0, 0, 0.25)",
+  modalBackground: isDark ? "#0A0A0C" : "#FFFFFF",
+  modalBorder: isDark ? "#26262A" : "#000000",
+  modalTitle: isDark ? "#FFFFFF" : "#111111",
+  modalDescription: isDark ? "#A1A1AA" : "#6B7280",
 
-  skeleton: isDark ? "#262432" : "#E2E8F0",
-  skeletonHighlight: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.85)",
+  skeleton: isDark ? "#18181C" : "#F1F3F5",
+  skeletonHighlight: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.94)",
 
   // ICONS
   iconPrimary: isDark ? "#F0EEF8" : "#202027",
@@ -232,9 +232,7 @@ export const getColors = (isDark: boolean = false) => ({
   ripple: isDark
     ? "rgba(255, 255, 255, 0.08)"
     : "rgba(29, 29, 31, 0.05)",
-  shadow: isDark
-    ? "rgba(0, 0, 0, 0.40)"
-    : "rgba(0, 0, 0, 0.04)",
+  shadow: "transparent",
   transparent: "transparent",
 
   // PRODUCT ACCENTS
@@ -242,38 +240,38 @@ export const getColors = (isDark: boolean = false) => ({
     whatsapp: "#25D366",
     whatsappDark: "#075E54",
     whatsappSoft: isDark
-      ? "rgba(37, 211, 102, 0.16)"
-      : "rgba(37, 211, 102, 0.10)",
+      ? "rgba(37, 211, 102, 0.14)"
+      : "rgba(37, 211, 102, 0.07)",
 
     telegram: "#229ED9",
     telegramDark: "#0088CC",
     telegramSoft: isDark
-      ? "rgba(34, 158, 217, 0.16)"
-      : "rgba(34, 158, 217, 0.10)",
+      ? "rgba(34, 158, 217, 0.14)"
+      : "rgba(34, 158, 217, 0.07)",
 
     voice: "#A855F7",
     voiceDark: "#7E22CE",
-    voiceHeader: isDark ? "#1C162E" : "#6D28D9",
-    voiceBanner: isDark ? "#151022" : "#3B0764",
-    voiceCard: isDark ? "#1C152C" : "#FFFFFF",
+    voiceHeader: isDark ? "#241C3A" : "#6D28D9",
+    voiceBanner: isDark ? "#1E1730" : "#3B0764",
+    voiceCard: isDark ? "#23232D" : "#FFFFFF",
     voiceSoft: isDark
-      ? "rgba(168, 85, 247, 0.16)"
-      : "rgba(168, 85, 247, 0.10)",
-    voiceMuted: isDark ? "#2E2248" : "#F5F3FF",
+      ? "rgba(168, 85, 247, 0.14)"
+      : "rgba(168, 85, 247, 0.07)",
+    voiceMuted: isDark ? "#302848" : "#F8F6FF",
     voiceAccent: "#9333EA",
-    voiceBorder: isDark ? "rgba(168, 85, 247, 0.20)" : "rgba(168, 85, 247, 0.12)",
+    voiceBorder: isDark ? "rgba(168, 85, 247, 0.22)" : "rgba(168, 85, 247, 0.10)",
 
     social: "#E1306C",
     socialDark: "#C13584",
     socialSoft: isDark
-      ? "rgba(225, 48, 108, 0.16)"
-      : "rgba(225, 48, 108, 0.10)",
+      ? "rgba(225, 48, 108, 0.14)"
+      : "rgba(225, 48, 108, 0.07)",
 
     crm: "#F59E0B",
     crmDark: "#B45309",
     crmSoft: isDark
-      ? "rgba(245, 158, 11, 0.16)"
-      : "rgba(245, 158, 11, 0.10)",
+      ? "rgba(245, 158, 11, 0.14)"
+      : "rgba(245, 158, 11, 0.07)",
   },
 });
 

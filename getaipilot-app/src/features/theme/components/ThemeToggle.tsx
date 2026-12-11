@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     gap: 6,
   },
   buttonLight: {

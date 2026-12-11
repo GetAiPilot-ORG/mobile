@@ -152,17 +152,13 @@ const styles = StyleSheet.create({
   },
   chartCard: {
     borderRadius: 24,
-    borderWidth: 0,
+    borderWidth: 0.1,
     padding: 14,
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E9E6F2',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   cardDark: {
     backgroundColor: '#121212',

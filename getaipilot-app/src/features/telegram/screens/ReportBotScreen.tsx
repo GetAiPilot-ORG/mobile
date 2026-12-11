@@ -350,7 +350,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
       {/* 3. Action Toolbar & Controls */}
       <View
         className="w-full flex-row items-center justify-between p-3.5 rounded-2xl mb-1"
-        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
+        style={{ backgroundColor: colors.card, borderWidth: 0.1, borderColor: colors.cardBorder }}
       >
         <View className="flex-1 pr-3">
           <Text className="text-xs font-bold" style={{ color: colors.text }}>
@@ -363,16 +363,16 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
         <View className="flex-row items-center gap-2">
           <Pressable
-            className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl active:opacity-90 shadow-sm"
-            style={{ backgroundColor: colors.primary }}
+            className="flex-row items-center gap-1.5 px-3 py-2 rounded-[5px] active:opacity-90"
+            style={{ backgroundColor: colors.buttonPrimary }}
             onPress={handleStartBot}
           >
-            <Ionicons name="paper-plane" size={13} color="#FFFFFF" />
-            <Text className="text-white text-xs font-bold">Start Bot</Text>
+            <Ionicons name="paper-plane" size={13} color={colors.buttonPrimaryForeground} />
+            <Text className="text-xs font-bold" style={{ color: colors.buttonPrimaryForeground }}>Start Bot</Text>
           </Pressable>
 
           <Pressable
-            className="w-8 h-8 rounded-xl items-center justify-center active:opacity-80"
+            className="w-8 h-8 rounded-[5px] items-center justify-center active:opacity-80"
             style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.backgroundSecondary }}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -410,22 +410,22 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                 gap: 6,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                borderRadius: 9999,
-                backgroundColor: isSelected ? colors.primary : colors.card,
-                borderWidth: 1,
-                borderColor: isSelected ? colors.primary : colors.cardBorder,
+                borderRadius: 5,
+                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
+                borderWidth: 0.1,
+                borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
               <Ionicons
                 name={tab.icon}
                 size={14}
-                color={isSelected ? '#FFFFFF' : colors.textSecondary}
+                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
               />
               <Text
                 style={{
                   fontSize: 13,
                   fontWeight: '600',
-                  color: isSelected ? '#FFFFFF' : colors.text,
+                  color: isSelected ? colors.buttonPrimaryForeground : colors.text,
                 }}
               >
                 {tab.label}
@@ -477,13 +477,13 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                       </Text>
                       <Text style={styles.sectionSubtitle}>These details appear on every generated research PDF.</Text>
                     </View>
-                    <Pressable style={styles.saveBtn} onPress={handleSave} disabled={isSaving}>
+                    <Pressable style={[styles.saveBtn, { backgroundColor: colors.buttonPrimary }]} onPress={handleSave} disabled={isSaving}>
                       {isSaving ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
+                        <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                       ) : (
                         <>
-                          <Ionicons name="save-outline" size={14} color="#FFFFFF" />
-                          <Text style={styles.saveBtnText}>Save</Text>
+                          <Ionicons name="save-outline" size={14} color={colors.buttonPrimaryForeground} />
+                          <Text style={[styles.saveBtnText, { color: colors.buttonPrimaryForeground }]}>Save</Text>
                         </>
                       )}
                     </Pressable>
@@ -589,9 +589,9 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                       {logoUrl ? (
                         <View style={styles.logoPreviewWrapper}>
                           <Image source={{ uri: logoUrl }} style={styles.logoImagePreview} resizeMode="contain" />
-                          <View style={[styles.changeBadge, { backgroundColor: colors.primary }]}>
-                            <Ionicons name="create-outline" size={10} color="#FFFFFF" />
-                            <Text style={styles.changeBadgeText}>Change</Text>
+                          <View style={[styles.changeBadge, { backgroundColor: colors.buttonPrimary }]}>
+                            <Ionicons name="create-outline" size={10} color={colors.buttonPrimaryForeground} />
+                            <Text style={[styles.changeBadgeText, { color: colors.buttonPrimaryForeground }]}>Change</Text>
                           </View>
                         </View>
                       ) : (
@@ -735,14 +735,14 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
                   {/* Preview CTA Button - Opens Full Interactive PDF Previewer */}
                   <Pressable
-                    style={styles.previewBtn}
+                    style={[styles.previewBtn, { backgroundColor: colors.buttonPrimary }]}
                     onPress={() => {
                       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       setIsPdfPreviewOpen(true);
                     }}
                   >
-                    <Ionicons name="eye" size={16} color="#FFFFFF" />
-                    <Text style={styles.previewBtnText}>Preview My PDF</Text>
+                    <Ionicons name="eye" size={16} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.previewBtnText, { color: colors.buttonPrimaryForeground }]}>Preview My PDF</Text>
                   </Pressable>
                 </View>
               </>
@@ -790,9 +790,9 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                       <Text style={styles.emptyDesc}>
                         Add @ResearchReport233_bot as an Admin to your Telegram trading channel to begin auto-converting calls.
                       </Text>
-                      <Pressable style={[styles.startBotBtn, { marginTop: 12 }]} onPress={handleStartBot}>
-                        <Ionicons name="add" size={16} color="#FFFFFF" />
-                        <Text style={styles.startBotBtnText}>Connect Channel</Text>
+                      <Pressable style={[styles.startBotBtn, { marginTop: 12, backgroundColor: colors.buttonPrimary }]} onPress={handleStartBot}>
+                        <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+                        <Text style={[styles.startBotBtnText, { color: colors.buttonPrimaryForeground }]}>Connect Channel</Text>
                       </Pressable>
                     </View>
                   }
@@ -882,18 +882,18 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
             {/* 📸 PRIMARY NATIVE ACTIONS: GALLERY & CAMERA */}
             <View style={styles.nativeUploadRow}>
               <Pressable
-                style={[styles.nativeUploadBtn, styles.nativeUploadBtnPrimary]}
+                style={[styles.nativeUploadBtn, styles.nativeUploadBtnPrimary, { backgroundColor: colors.buttonPrimary }]}
                 onPress={handlePickFromGallery}
                 disabled={isPickingImage}
               >
                 {isPickingImage ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
                   <>
-                    <Ionicons name="images" size={20} color="#FFFFFF" />
+                    <Ionicons name="images" size={20} color={colors.buttonPrimaryForeground} />
                     <View>
-                      <Text style={styles.nativeUploadBtnTitle}>Choose from Gallery</Text>
-                      <Text style={styles.nativeUploadBtnSub}>Pick logo from photo library</Text>
+                      <Text style={[styles.nativeUploadBtnTitle, { color: colors.buttonPrimaryForeground }]}>Choose from Gallery</Text>
+                      <Text style={[styles.nativeUploadBtnSub, { color: colors.buttonPrimaryForeground, opacity: 0.8 }]}>Pick logo from photo library</Text>
                     </View>
                   </>
                 )}
@@ -925,7 +925,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                   autoCapitalize="none"
                 />
                 <Pressable
-                  style={[styles.applyUrlBtn, !customLogoInput.trim() && { opacity: 0.5 }]}
+                  style={[styles.applyUrlBtn, { backgroundColor: colors.buttonPrimary }, !customLogoInput.trim() && { opacity: 0.5 }]}
                   onPress={() => {
                     if (customLogoInput.trim()) {
                       handleApplyLogoUrl(customLogoInput.trim());
@@ -933,7 +933,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                   }}
                   disabled={!customLogoInput.trim()}
                 >
-                  <Text style={styles.applyUrlBtnText}>Apply</Text>
+                  <Text style={[styles.applyUrlBtnText, { color: colors.buttonPrimaryForeground }]}>Apply</Text>
                 </Pressable>
               </View>
             </View>
@@ -992,14 +992,14 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                 <Ionicons name="share-outline" size={18} color="#6C55C5" />
               </Pressable>
               <Pressable
-                style={styles.viewerActionBtnPrimary}
+                style={[styles.viewerActionBtnPrimary, { backgroundColor: colors.buttonPrimary }]}
                 onPress={() => {
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                   Alert.alert('PDF Ready', 'Report PDF is generated with high-res vector graphics and ready to broadcast.');
                 }}
               >
-                <Ionicons name="download-outline" size={16} color="#FFFFFF" />
-                <Text style={styles.viewerActionBtnPrimaryText}>Save</Text>
+                <Ionicons name="download-outline" size={16} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.viewerActionBtnPrimaryText, { color: colors.buttonPrimaryForeground }]}>Save</Text>
               </Pressable>
             </View>
           </View>
@@ -1127,7 +1127,7 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
 const styles = StyleSheet.create({
   container: { width: '100%', marginBottom: 12 },
-  topCard: { borderRadius: 24, borderWidth: 0, overflow: 'hidden', marginBottom: 14 , shadowOpacity: 0 },
+  topCard: { borderRadius: 24, borderWidth: 0, overflow: 'hidden', marginBottom: 14 },
   cardLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   cardDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
   header: {
@@ -1147,7 +1147,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1170,7 +1170,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   startBotBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   refreshBtn: {
@@ -1179,8 +1179,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   btnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   btnDark: { backgroundColor: '#2C2839', borderColor: '#3A3549' },
@@ -1204,7 +1204,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 7,
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 5,
   },
   tabPillActive: {
     backgroundColor: '#6C55C5',
@@ -1253,7 +1253,7 @@ const styles = StyleSheet.create({
   formCard: {
     padding: 16,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 16,
   },
   formHeaderRow: {
@@ -1271,7 +1271,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 7,
-    borderRadius: 9999,
+    borderRadius: 5,
   },
   saveBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   groupHeading: {
@@ -1285,7 +1285,7 @@ const styles = StyleSheet.create({
   field: { marginBottom: 12 },
   label: { fontSize: 10.5, fontWeight: '700', marginBottom: 5, letterSpacing: 0.3 },
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -1317,7 +1317,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 5,
     marginTop: 6,
   },
   uploadBtnMiniText: { color: '#6C55C5', fontSize: 9, fontWeight: '700' },
@@ -1356,19 +1356,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   nativeUploadBtnPrimary: {
     backgroundColor: '#6C55C5',
   },
   nativeUploadBtnLight: {
     backgroundColor: '#F0EEF8',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E9E6F2',
   },
   nativeUploadBtnDark: {
     backgroundColor: '#2C2839',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#3A3549',
   },
   nativeUploadBtnTitle: {
@@ -1387,15 +1387,11 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 24,
     borderWidth: 0,
-    marginBottom: 16, shadowOpacity: 0 },
+    marginBottom: 16},
   previewCardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
+
   },
   previewCardDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
   previewHeaderRow: {
@@ -1414,7 +1410,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 10,
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   completedBadgeText: { color: '#10B981', fontSize: 10, fontWeight: '700' },
@@ -1423,7 +1419,7 @@ const styles = StyleSheet.create({
   pdfPaper: {
     borderRadius: 14,
     padding: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
   },
   pdfPaperLight: { backgroundColor: '#F5F3FB', borderColor: '#CBD5E1' },
@@ -1474,7 +1470,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   metricBoxLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   metricBoxDark: { backgroundColor: '#252230', borderColor: '#3A3549' },
@@ -1504,7 +1500,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   previewBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 
@@ -1525,7 +1521,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 8,
   },
   reportItem: {
@@ -1534,7 +1530,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 8,
   },
   itemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
@@ -1562,7 +1558,7 @@ const styles = StyleSheet.create({
   downloadBtn: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1581,7 +1577,7 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     borderRadius: 24,
     padding: 20,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   dialogCardLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   dialogCardDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
   dialogHeader: {
@@ -1595,7 +1591,7 @@ const styles = StyleSheet.create({
   dialogCloseBtn: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(148, 163, 184, 0.15)',
@@ -1609,7 +1605,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1628,7 +1624,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 8,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   presetItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   presetItemDark: { backgroundColor: '#1C1A25', borderColor: '#3A3549' },
@@ -1645,7 +1641,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
   },
   removeLogoBtnText: { color: '#EF4444', fontSize: 12, fontWeight: '700' },
@@ -1663,7 +1659,7 @@ const styles = StyleSheet.create({
   viewerCloseBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(148, 163, 184, 0.15)',
@@ -1673,7 +1669,7 @@ const styles = StyleSheet.create({
   viewerActionBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
@@ -1685,7 +1681,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   viewerActionBtnPrimaryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   pdfViewerBody: {
@@ -1696,12 +1692,8 @@ const styles = StyleSheet.create({
   fullPdfPage: {
     borderRadius: 16,
     padding: 20,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    borderWidth: 0.1,
+
     position: 'relative',
   },
   fullPdfPageLight: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1' },
@@ -1761,7 +1753,7 @@ const styles = StyleSheet.create({
   fullPdfCallTime: { color: '#A7F3D0', fontSize: 9, marginTop: 3 },
   fullPdfMatrix: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#CBD5E1',
     borderRadius: 10,
     overflow: 'hidden',

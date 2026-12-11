@@ -261,12 +261,8 @@ const styles = StyleSheet.create({
     height: 58,
     borderRadius: 29,
     paddingHorizontal: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+    borderWidth: 0.1,
+
   },
   tabItem: {
     flex: 1,

@@ -583,30 +583,12 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
       btnBg = palette.accent || colors.buttonPrimary;
       btnTextColor = '#FFFFFF';
       btnBorderColor = palette.accent || 'transparent';
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: '#7C3AED',
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.25,
-          shadowRadius: 5,
-        },
-        android: { elevation: 3 },
-      }) || {};
       defaultIcon = <Share2 size={15} color="#FFFFFF" strokeWidth={2.2} />;
     } else if (isSuccess) {
       // Success task: Save, Done, Confirm
       btnBg = palette.success || '#16A34A';
       btnTextColor = '#FFFFFF';
       btnBorderColor = 'transparent';
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: '#16A34A',
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.25,
-          shadowRadius: 5,
-        },
-        android: { elevation: 3 },
-      }) || {};
       defaultIcon = <Check size={15} color="#FFFFFF" strokeWidth={2.4} />;
     } else if (isSecondary) {
       // Passive/Dismiss task: Cancel, Back, Later
@@ -620,15 +602,6 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
       // Standard Primary task
       btnBg = palette.primary || colors.buttonPrimary;
       btnTextColor = palette.primaryForeground || colors.buttonPrimaryForeground;
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: palette.primary || colors.buttonPrimary,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.2,
-          shadowRadius: 4,
-        },
-        android: { elevation: 2 },
-      }) || {};
     }
 
     const finalBg = btn.backgroundColor || btnBg;
@@ -976,27 +949,13 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: '75%',
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingTop: 24,
     paddingBottom: 20,
     paddingHorizontal: 20,
     alignItems: 'center',
     alignSelf: 'center',
     position: 'relative',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.30,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 10,
-      },
-      web: {
-        boxShadow: '0 16px 40px -8px rgba(0, 0, 0, 0.35)',
-      },
-    }),
   },
   closeButton: {
     position: 'absolute',
@@ -1004,7 +963,7 @@ const styles = StyleSheet.create({
     right: 12,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -1069,7 +1028,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: 5,
     gap: 4,
   },
   copyPillText: {
@@ -1097,7 +1056,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 16,
     gap: 10,
   },
@@ -1132,7 +1091,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 46,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 14,
     fontSize: 15,
   },
@@ -1151,7 +1110,7 @@ const styles = StyleSheet.create({
   },
   buttonBase: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

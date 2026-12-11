@@ -45,6 +45,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   gradMid = '#4C1D95',
   gradEnd = '#2E1065',
   ribbonAccent = '#A855F7',
+  accentSoft,
   accentBorder,
   status = 'operational',
   isEnabled = false,
@@ -77,15 +78,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : 'Locked';
   const statusBackground = isMaintenance
     ? isDark
-      ? 'rgba(245, 158, 11, 0.16)'
-      : '#FEF3C7'
+      ? 'rgba(245, 158, 11, 0.14)'
+      : '#FFFBEB'
     : isEnabled
       ? isDark
-        ? 'rgba(34, 197, 94, 0.16)'
-        : '#E0F1E6'
+        ? 'rgba(34, 197, 94, 0.14)'
+        : '#ECFDF5'
       : isDark
         ? 'rgba(255, 255, 255, 0.08)'
-        : '#F0EEF8';
+        : '#F7F8FB';
   const statusColor = isMaintenance
     ? isDark
       ? '#FBBF24'
@@ -120,7 +121,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const loopOffset = 18;
   const rightFrameX = w - 16;
-  const frameRadius = 18;
+  const frameRadius = 5;
   const gradId = `prodDiag-${name.replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const rightPanelLeft = Math.round(w * 0.62);
@@ -169,7 +170,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <Path
           d={`M ${topDiagX} 0 L ${topDiagX + 11} 0 L ${botDiagX + 12} ${h} L ${botDiagX} ${h} Z`}
           fill="#000000"
-          opacity={0.14}
+          opacity={isDark ? 0.12 : 0.03}
         />
 
         {/* Slanted Top & Bottom Accent Bars */}
@@ -198,11 +199,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           fill="none"
         />
 
-        {/* White Rounded C-Frame Inside Brand Panel */}
+        {/* Clean C-Frame Inside Right Panel */}
         <Path
           d={`M ${xT2 - 1} ${yTop2} L ${rightFrameX - frameRadius} ${yTop2} Q ${rightFrameX} ${yTop2} ${rightFrameX} ${yTop2 + frameRadius} L ${rightFrameX} ${yBot1 - frameRadius} Q ${rightFrameX} ${yBot1} ${rightFrameX - frameRadius} ${yBot1} L ${xB1 - 1} ${yBot1}`}
-          stroke={isDark ? 'rgba(255, 255, 255, 0.92)' : '#FFFFFF'}
-          strokeWidth="6.5"
+          stroke={ribbonAccent}
+          strokeOpacity={isDark ? 0.45 : 0.35}
+          strokeWidth="4.5"
           strokeLinecap="round"
           fill="none"
         />
@@ -233,7 +235,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {
               borderTopColor: isDark
                 ? 'rgba(255, 255, 255, 0.08)'
-                : '#E9E6F2',
+                : colors.border,
             },
           ]}
         >
@@ -264,11 +266,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           },
         ]}
       >
-        <View style={styles.launchCircle}>
+        <View
+          style={[
+            styles.launchCircle,
+            {
+              backgroundColor: accentSoft || (isDark ? '#141417' : '#F6F7F9'),
+              borderColor: ribbonAccent || accentBorder || colors.cardBorder,
+            },
+          ]}
+        >
           <HugeiconsIcon
             icon={ArrowRight01Icon}
             size={18}
-            color="#FFFFFF"
+            color={themeColor}
             strokeWidth={2.4}
           />
         </View>
@@ -280,16 +290,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     height: CARD_HEIGHT,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginBottom: 14,
     overflow: 'hidden',
     position: 'relative',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
+
   },
   leftSection: {
     flex: 1,
@@ -328,7 +334,7 @@ const styles = StyleSheet.create({
   statusPill: {
     paddingHorizontal: 8,
     paddingVertical: 3.5,
-    borderRadius: 10,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -336,7 +342,7 @@ const styles = StyleSheet.create({
   statusDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: 5,
   },
   statusText: {
     fontSize: 10.5,
@@ -351,11 +357,11 @@ const styles = StyleSheet.create({
   launchCircle: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(255, 255, 255, 0.28)',
   },
 });

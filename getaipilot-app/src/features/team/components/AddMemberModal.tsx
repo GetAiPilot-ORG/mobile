@@ -198,8 +198,8 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                       style={[
                         styles.roleChip,
                         {
-                          backgroundColor: isSelected ? '#6C55C5' : isDark ? '#252230' : '#F0EEF8',
-                          borderColor: isSelected ? '#6C55C5' : colors.border,
+                          backgroundColor: isSelected ? colors.buttonPrimary : isDark ? '#252230' : '#F0EEF8',
+                          borderColor: isSelected ? colors.buttonPrimary : colors.border,
                         },
                       ]}
                       onPress={() => setRole(r)}
@@ -207,7 +207,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                       <Text
                         style={[
                           styles.roleText,
-                          { color: isSelected ? '#FFFFFF' : colors.text, fontWeight: isSelected ? '700' : '500' },
+                          { color: isSelected ? colors.buttonPrimaryForeground : colors.text, fontWeight: isSelected ? '700' : '500' },
                         ]}
                       >
                         {r}
@@ -270,16 +270,16 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               <Text style={[styles.cancelBtnText, { color: colors.text }]}>Cancel</Text>
             </Pressable>
             <Pressable
-              style={[styles.submitBtn, { backgroundColor: '#6C55C5', opacity: isLoading ? 0.7 : 1 }]}
+              style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary, opacity: isLoading ? 0.7 : 1 }]}
               onPress={handleSubmit}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="person-add" size={16} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>Add Member</Text>
+                  <Ionicons name="person-add" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Add Member</Text>
                 </>
               )}
             </Pressable>
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     maxHeight: '90%',
   },
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -372,8 +372,8 @@ const styles = StyleSheet.create({
   roleChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   roleText: {
     fontSize: 12,
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   submitBtnText: {
     color: '#FFFFFF',

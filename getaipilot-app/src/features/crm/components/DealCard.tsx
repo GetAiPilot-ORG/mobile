@@ -29,10 +29,11 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
 
   return (
     <Pressable
-      className="rounded-[24px] p-4 mb-3 border-0  shadow-black/5 active:opacity-90 active:scale-[0.99]"
+      className="rounded-[24px] p-4 mb-3 active:opacity-90 active:scale-[0.99]"
       style={{
         backgroundColor: colors.card,
         borderColor: colors.border,
+        borderWidth: 0.1,
       }}
       onPress={onPress}
     >
@@ -59,7 +60,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
         </View>
 
         <Pressable
-          className="flex-row items-center gap-1 px-2 py-1 rounded-lg"
+          className="flex-row items-center gap-1 px-2 py-1 rounded-[5px]"
           style={{ backgroundColor: stageCfg.bg }}
           onPress={onStageChange || onPress}
           hitSlop={6}

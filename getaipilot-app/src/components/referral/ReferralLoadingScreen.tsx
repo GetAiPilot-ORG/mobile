@@ -230,14 +230,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 999,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "rgba(255, 255, 255, 0.28)",
     zIndex: 2,
-    shadowColor: "#7C3AED",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 5,
+
   },
   pillText: {
     color: "#FFFFFF",

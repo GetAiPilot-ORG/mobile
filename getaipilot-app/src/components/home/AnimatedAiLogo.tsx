@@ -311,14 +311,10 @@ const styles = StyleSheet.create({
   },
   synapseRipple: {
     position: 'absolute',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   ambientCoreGlow: {
     position: 'absolute',
-    shadowColor: '#EC4899',
-    shadowOpacity: 0.9,
-    shadowRadius: 18,
-    elevation: 8,
   },
   orbitRingContainer: {
     position: 'absolute',

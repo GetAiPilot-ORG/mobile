@@ -25,6 +25,7 @@
           "googlegmail",
           "ms-outlook",
           "whatsapp",
+          "whatsapp-smb",
           "tg"
         ]
       }

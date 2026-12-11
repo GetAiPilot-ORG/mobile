@@ -179,7 +179,6 @@ export const ChatBotLogo: React.FC<ChatBotLogoProps> = ({
             borderColor: isBlackVariant
               ? 'rgba(255, 255, 255, 0.16)'
               : 'rgba(255, 255, 255, 0.35)',
-            shadowColor: isBlackVariant ? '#000000' : '#6366F1',
           },
           isAnimated ? animatedOrbStyle : undefined,
         ]}
@@ -294,11 +293,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 4,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 5,
-    borderWidth: 1,
+
+    borderWidth: 0.1,
     position: 'relative',
   },
   faceContainer: {
@@ -311,10 +307,7 @@ const styles = StyleSheet.create({
   eyeCapsule: {
     position: 'absolute',
     backgroundColor: '#FFFFFF',
-    shadowColor: '#FFFFFF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 2,
+
   },
   specular: {
     position: 'absolute',

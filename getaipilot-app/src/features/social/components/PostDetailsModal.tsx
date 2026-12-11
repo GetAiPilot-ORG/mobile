@@ -511,14 +511,14 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
               <Pressable
                 onPress={() => onRetry(post.id)}
                 disabled={isActionLoading}
-                style={[styles.actionBtn, styles.retryBtn]}
+                style={[styles.actionBtn, styles.retryBtn, { backgroundColor: colors.buttonPrimary }]}
               >
                 {isActionLoading ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="refresh" size={16} color="#ffffff" />
-                    <Text style={styles.actionBtnText}>Retry Broadcast</Text>
+                    <Ionicons name="refresh" size={16} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Retry Broadcast</Text>
                   </>
                 )}
               </Pressable>
@@ -574,11 +574,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     maxHeight: '90%',
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0,
-    shadowRadius: 16,
-    elevation: 20, borderRadius: 24 , borderWidth: 0 },
+
+ borderRadius: 24 , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -654,7 +651,7 @@ const styles = StyleSheet.create({
   captionCard: {
     borderRadius: 24,
     padding: 14,
-    marginBottom: 14, borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 14, borderWidth: 0 },
   captionText: {
     fontSize: 14,
     lineHeight: 20,
@@ -677,7 +674,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 24,
     alignItems: 'center',
-    gap: 4, borderWidth: 0 , shadowOpacity: 0 },
+    gap: 4, borderWidth: 0 },
   metricValue: {
     fontSize: 15,
     fontWeight: '800',
@@ -697,7 +694,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 8,
     borderWidth: 0,
-    borderColor: 'rgba(148, 163, 184, 0.1)', shadowOpacity: 0 },
+    borderColor: 'rgba(148, 163, 184, 0.1)'},
   deliveryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -764,7 +761,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -788,14 +785,14 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   copyBtnText: {
     fontSize: 11,
     fontWeight: '700',
   },
   closeSecondaryBtn: {
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   closeSecondaryBtnText: {
     fontSize: 13,

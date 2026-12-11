@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   thumb: {
     width: 58,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: 5,
   },
   remixText: {
     fontSize: 11,
@@ -357,8 +357,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   composeText: {
     fontSize: 11,

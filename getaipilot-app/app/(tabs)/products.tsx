@@ -62,13 +62,12 @@ export default function ProductsScreen() {
         'Broadcasts, customer triggers, and Meta Cloud API workflows.',
       logoImage: require('../../assets/images/products/whatsapp.webp'),
       themeColor: isDark ? '#4ADE80' : '#059669',
-      gradStart: '#10B981',
-      gradMid: '#047857',
-      gradEnd: '#064E3B',
-      ribbonAccent: '#34D399',
-      accentBorder: isDark
-        ? 'rgba(74, 222, 128, 0.22)'
-        : 'rgba(16, 185, 129, 0.20)',
+      gradStart: isDark ? '#062C1E' : '#F0FDF4',
+      gradMid: isDark ? '#052217' : '#DCFCE7',
+      gradEnd: isDark ? '#03150E' : '#BBF7D0',
+      ribbonAccent: isDark ? '#22C55E' : '#16A34A',
+      accentSoft: isDark ? 'rgba(34, 197, 94, 0.18)' : '#FFFFFF',
+      accentBorder: isDark ? '#26262A' : '#000000',
       isEnabled: hasWhatsApp,
       route: '/products/whatsapp',
     },
@@ -80,13 +79,12 @@ export default function ProductsScreen() {
         'Forward messages, apply filters, and manage channel workflows.',
       logoImage: require('../../assets/images/products/telegram.webp'),
       themeColor: isDark ? '#38BDF8' : '#0284C7',
-      gradStart: '#0EA5E9',
-      gradMid: '#0369A1',
-      gradEnd: '#0C4A6E',
-      ribbonAccent: '#38BDF8',
-      accentBorder: isDark
-        ? 'rgba(56, 189, 248, 0.22)'
-        : 'rgba(2, 132, 199, 0.20)',
+      gradStart: isDark ? '#08263D' : '#F0F9FF',
+      gradMid: isDark ? '#061D30' : '#E0F2FE',
+      gradEnd: isDark ? '#04121F' : '#BAE6FD',
+      ribbonAccent: isDark ? '#38BDF8' : '#0284C7',
+      accentSoft: isDark ? 'rgba(56, 189, 248, 0.18)' : '#FFFFFF',
+      accentBorder: isDark ? '#26262A' : '#000000',
       isEnabled: hasTelegram,
       route: '/products/telegram',
     },
@@ -97,14 +95,13 @@ export default function ProductsScreen() {
       description:
         'Run conversational calls for leads, support, and bookings.',
       logoImage: require('../../assets/images/products/voice.webp'),
-      themeColor: isDark ? '#C084FC' : '#5B21B6',
-      gradStart: '#6D28D9',
-      gradMid: '#4C1D95',
-      gradEnd: '#2E1065',
-      ribbonAccent: '#A855F7',
-      accentBorder: isDark
-        ? 'rgba(192, 132, 252, 0.22)'
-        : 'rgba(109, 40, 217, 0.20)',
+      themeColor: isDark ? '#C084FC' : '#6D28D9',
+      gradStart: isDark ? '#22153D' : '#F5F3FF',
+      gradMid: isDark ? '#18102C' : '#EDE9FE',
+      gradEnd: isDark ? '#100A1F' : '#DDD6FE',
+      ribbonAccent: isDark ? '#A78BFA' : '#7C3AED',
+      accentSoft: isDark ? 'rgba(167, 139, 250, 0.18)' : '#FFFFFF',
+      accentBorder: isDark ? '#26262A' : '#000000',
       isEnabled: hasVoice,
       route: '/products/voice',
     },
@@ -116,13 +113,12 @@ export default function ProductsScreen() {
         'Schedule and publish content across your connected channels.',
       logoImage: require('../../assets/images/products/social.webp'),
       themeColor: isDark ? '#F472B6' : '#BE185D',
-      gradStart: '#EC4899',
-      gradMid: '#BE185D',
-      gradEnd: '#831843',
-      ribbonAccent: '#F472B6',
-      accentBorder: isDark
-        ? 'rgba(244, 114, 182, 0.22)'
-        : 'rgba(219, 39, 119, 0.20)',
+      gradStart: isDark ? '#381327' : '#FDF2F8',
+      gradMid: isDark ? '#290E1D' : '#FCE7F3',
+      gradEnd: isDark ? '#1B0813' : '#FBCFE8',
+      ribbonAccent: isDark ? '#F472B6' : '#DB2777',
+      accentSoft: isDark ? 'rgba(244, 114, 182, 0.18)' : '#FFFFFF',
+      accentBorder: isDark ? '#26262A' : '#000000',
       isEnabled: hasSocial,
       route: '/products/social',
     },
@@ -134,13 +130,12 @@ export default function ProductsScreen() {
         'Track leads, deals, pipeline stages, and client follow-ups.',
       logoImage: require('../../assets/images/products/crm.webp'),
       themeColor: isDark ? '#FBBF24' : '#B45309',
-      gradStart: '#F59E0B',
-      gradMid: '#D97706',
-      gradEnd: '#78350F',
-      ribbonAccent: '#FBBF24',
-      accentBorder: isDark
-        ? 'rgba(251, 191, 36, 0.22)'
-        : 'rgba(217, 119, 6, 0.20)',
+      gradStart: isDark ? '#332206' : '#FFFBEB',
+      gradMid: isDark ? '#261805' : '#FEF3C7',
+      gradEnd: isDark ? '#191003' : '#FDE68A',
+      ribbonAccent: isDark ? '#FBBF24' : '#D97706',
+      accentSoft: isDark ? 'rgba(251, 191, 36, 0.18)' : '#FFFFFF',
+      accentBorder: isDark ? '#26262A' : '#000000',
       isEnabled: hasCRM,
       route: '/products/crm',
     },
@@ -183,6 +178,7 @@ export default function ProductsScreen() {
               gradMid={product.gradMid}
               gradEnd={product.gradEnd}
               ribbonAccent={product.ribbonAccent}
+              accentSoft={product.accentSoft}
               accentBorder={product.accentBorder}
               status={getStatus(product.key)}
               isEnabled={product.isEnabled}

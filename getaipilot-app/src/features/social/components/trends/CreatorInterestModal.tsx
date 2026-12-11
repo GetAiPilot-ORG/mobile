@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     maxWidth: 620,
     maxHeight: '88%',
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
   },
   accentBar: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   catPillText: {
     fontSize: 11.5,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 44,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontSize: 13.5,
@@ -727,8 +727,8 @@ const styles = StyleSheet.create({
   quickPickChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   quickPickText: {
     fontSize: 11,
@@ -740,8 +740,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 11,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginTop: 4,
   },
   switchTopicsText: {
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#F97316',
     flexShrink: 0,
   },

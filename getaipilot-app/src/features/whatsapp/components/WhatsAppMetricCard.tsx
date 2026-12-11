@@ -29,20 +29,13 @@ export const WhatsAppMetricCard: React.FC<WhatsAppMetricCardProps> = ({
 
   return (
     <View
-      className={`flex-1 w-full min-w-0 rounded-[24px] p-3 sm:p-3.5 border-0 justify-between  ${
-        isDark ? 'bg-[#252230] border-[#3A3549]' : 'bg-white border-transparent'
-      }`}
+      className="flex-1 w-full min-w-0 rounded-[24px] p-3 sm:p-3.5 justify-between"
       style={{
         flexBasis: Platform.OS === 'web' ? 'auto' : 0,
         minHeight: Platform.OS === 'web' ? 96 : 88,
         backgroundColor: colors.card,
-        borderWidth: 0,
-        borderColor: 'transparent',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: isDark ? 0.25 : 0.05,
-        shadowRadius: 4,
+        borderWidth: 0.1,
+        borderColor: colors.cardBorder,
       }}
     >
       {/* Top row with Label & Icon badge */}

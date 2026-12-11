@@ -240,13 +240,13 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             style={({ pressed }) => [
               styles.profileHeroActionBtn,
               {
-                backgroundColor: '#6C55C5',
+                backgroundColor: colors.buttonPrimary,
                 opacity: pressed || !profileAccount?.username ? 0.7 : 1,
               },
             ]}
           >
-            <Ionicons name="logo-instagram" size={15} color="#ffffff" />
-            <Text style={styles.profileHeroActionBtnText}>Open Instagram Profile</Text>
+            <Ionicons name="logo-instagram" size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.profileHeroActionBtnText, { color: colors.buttonPrimaryForeground }]}>Open Instagram Profile</Text>
           </Pressable>
 
           <Pressable cssInterop={false}
@@ -583,15 +583,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
   profileAvatarWrapper: {
     position: 'relative',
   },
@@ -636,7 +632,7 @@ const styles = StyleSheet.create({
   profileAccountTypeChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   profileAccountTypeText: {
     fontSize: 10,
@@ -693,7 +689,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   profileHeroActionBtnText: {
     color: '#ffffff',
@@ -703,10 +699,10 @@ const styles = StyleSheet.create({
   profileHeroSecondaryBtn: {
     width: 42,
     height: 42,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   autodmPermissionRow: {
     flexDirection: 'row',
@@ -739,7 +735,7 @@ const styles = StyleSheet.create({
   profileMetaBox: {
     borderRadius: 10,
     padding: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   profileMetaLabel: {
     fontSize: 11,
@@ -755,13 +751,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   statusChipText: {
     fontSize: 12,
@@ -775,7 +771,7 @@ const styles = StyleSheet.create({
     width: '48%',
     borderRadius: 24,
     borderWidth: 0,
-    overflow: 'hidden', shadowOpacity: 0 },
+    overflow: 'hidden'},
   mediaGridThumbWrapper: {
     width: '100%',
     height: 140,
@@ -856,8 +852,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   mediaGridTriggerBtnText: {
     fontSize: 10,
@@ -880,8 +876,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   profileSwitcherAvatar: {
     width: 18,

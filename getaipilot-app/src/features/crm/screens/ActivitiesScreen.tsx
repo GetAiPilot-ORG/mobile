@@ -62,12 +62,12 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onBack }) =>
         </View>
 
         <Pressable
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => setShowLogModal(true)}
           hitSlop={8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>Log Event</Text>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>Log Event</Text>
         </Pressable>
       </View>
 
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   title: {
     fontSize: 28,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -205,8 +205,8 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   tabChipSelectedDark: {
     backgroundColor: 'rgba(185, 168, 255, 0.16)',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 5,
   },
   emptyBtnText: {
     color: '#FFFFFF',

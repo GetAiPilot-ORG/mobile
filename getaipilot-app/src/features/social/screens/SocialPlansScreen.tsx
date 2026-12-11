@@ -369,18 +369,18 @@ export const SocialPlansScreen: React.FC = () => {
                     styles.intervalChip,
                     {
                       backgroundColor: isSelected
-                        ? '#6C55C5'
+                        ? colors.buttonPrimary
                         : isDark
                           ? '#252230'
                           : '#ffffff',
-                      borderColor: isSelected ? '#6C55C5' : isDark ? '#2E2B3F' : '#E9E6F2',
+                      borderColor: isSelected ? colors.buttonPrimary : isDark ? '#2E2B3F' : '#E9E6F2',
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.intervalChipText,
-                      { color: isSelected ? '#ffffff' : isDark ? '#E9E6F2' : '#696575' },
+                      { color: isSelected ? colors.buttonPrimaryForeground : isDark ? '#E9E6F2' : '#696575' },
                     ]}
                   >
                     {inv.label}
@@ -389,13 +389,13 @@ export const SocialPlansScreen: React.FC = () => {
                     <View
                       style={[
                         styles.discountTag,
-                        { backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : 'rgba(34, 197, 94, 0.15)' },
+                        { backgroundColor: isSelected ? (isDark ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.25)') : 'rgba(34, 197, 94, 0.15)' },
                       ]}
                     >
                       <Text
                         style={[
                           styles.discountTagText,
-                          { color: isSelected ? '#ffffff' : '#22c55e' },
+                          { color: isSelected ? colors.buttonPrimaryForeground : '#22c55e' },
                         ]}
                       >
                         {inv.discountBadge}
@@ -501,11 +501,11 @@ export const SocialPlansScreen: React.FC = () => {
                     onPress={() => handleSelectPlan(plan)}
                     style={[
                       styles.actionBtn,
-                      { backgroundColor: plan.id === 'sgrowth' ? '#8b5cf6' : '#6C55C5' },
+                      { backgroundColor: colors.buttonPrimary },
                     ]}
                   >
-                    <Ionicons name="sparkles" size={15} color="#ffffff" />
-                    <Text style={styles.actionBtnText}>
+                    <Ionicons name="sparkles" size={15} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>
                       {plan.id === 'free' ? 'Select Free Plan' : `Upgrade to ${plan.name}`}
                     </Text>
                   </Pressable>
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   },
   activePlanCard: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 12,
   },
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 18,
+    borderRadius: 5,
     borderWidth: 1.5,
   },
   intervalChipText: {
@@ -829,16 +829,12 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     padding: 18,
     gap: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   planCardTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'flex-start', borderRadius: 24 , borderWidth: 0 },
   planTitle: {
     fontSize: 22,
     fontWeight: '900',
@@ -919,8 +915,8 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(34, 197, 94, 0.15)',
     paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     borderColor: '#22c55e',
   },
   currentActiveBtnText: {
@@ -934,7 +930,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   actionBtnText: {
     color: '#ffffff',
@@ -991,7 +987,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 0,
     padding: 14,
-    gap: 6, shadowOpacity: 0 },
+    gap: 6},
   faqQuestion: {
     fontSize: 13,
     fontWeight: '700',

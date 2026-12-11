@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginBottom: 16,
   },
   backText: {
@@ -160,8 +160,8 @@ const styles = StyleSheet.create({
   colorChip: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   section: {
     marginTop: 12,

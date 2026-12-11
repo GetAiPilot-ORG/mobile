@@ -439,10 +439,10 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
         </View>
         <Pressable
           onPress={handleNewAutomationPress}
-          style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
         >
-          <Ionicons name="add" size={16} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>New Automation</Text>
+          <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>New Automation</Text>
         </Pressable>
       </View>
 
@@ -494,9 +494,9 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 router.push('/products/social/plans' as any);
               }}
-              style={styles.autodmUpgradeBtn}
+              style={[styles.autodmUpgradeBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.autodmUpgradeBtnText}>Upgrade</Text>
+              <Text style={[styles.autodmUpgradeBtnText, { color: colors.buttonPrimaryForeground }]}>Upgrade</Text>
             </Pressable>
           )}
         </View>
@@ -870,8 +870,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
-    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5,
+    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   autodmUpgradeBtnText: {
     color: '#ffffff',
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
   autodmAccountCard: {
     borderWidth: 0,
     borderRadius: 24,
-    padding: 14, shadowOpacity: 0 },
+    padding: 14},
   autodmAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
   autodmRefreshBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -977,11 +977,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   igMetricsGrid: {
     flexDirection: 'row',
@@ -1017,7 +1013,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   autodmCategoryTabActive: {
     backgroundColor: '#6C55C5',
@@ -1070,11 +1066,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     padding: 12,
     gap: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0,
-    shadowRadius: 3,
-    elevation: 2,
+
   },
   accountCardItemSelected: {
     borderWidth: 2,
@@ -1082,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   accountCardHeader: {
     flexDirection: 'row',
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
   accountAvatarWrapper: {
     position: 'relative',
   },
@@ -1113,12 +1105,12 @@ const styles = StyleSheet.create({
   },
   accountCardName: {
     fontSize: 14,
-    fontWeight: '600', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '600', borderRadius: 24 , borderWidth: 0 },
   accountCardHandle: {
     fontSize: 11,
     color: '#6C55C5',
     fontWeight: '600',
-    marginTop: 1, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    marginTop: 1, borderRadius: 24 , borderWidth: 0 },
   selectedCheckBadge: {
     marginLeft: 4,
   },
@@ -1128,14 +1120,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 4,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(148, 163, 184, 0.15)', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    borderTopColor: 'rgba(148, 163, 184, 0.15)', borderRadius: 24 , borderWidth: 0 },
   accountCardStatText: {
     fontSize: 11,
-    fontWeight: '600', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '600', borderRadius: 24 , borderWidth: 0 },
   accountCardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    justifyContent: 'space-between', borderRadius: 24 , borderWidth: 0 },
   accountStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1170,7 +1162,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
-    gap: 8, shadowOpacity: 0 },
+    gap: 8},
   addAccountCircle: {
     width: 38,
     height: 38,

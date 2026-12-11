@@ -338,7 +338,7 @@ export default function BioTemplatesScreen() {
                     backgroundColor: colors.buttonPrimary,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 8,
+                    borderRadius: 5,
                     marginRight: 8,
                   }}
                   onPress={handleOpenBioDashboard}
@@ -367,7 +367,7 @@ export default function BioTemplatesScreen() {
                   backgroundColor: colors.buttonPrimary,
                   paddingHorizontal: 18,
                   paddingVertical: 12,
-                  borderRadius: 10,
+                  borderRadius: 5,
                   marginTop: 16,
                 }}
                 onPress={() => handleOpenEditor({ id: "creators-v1" } as any)}
@@ -565,14 +565,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   previewButton: {
     flex: 1,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
   },
 
   previewButtonText: {
-    color: "#FFFFFF",
+    color: colors.buttonPrimaryForeground,
     fontSize: 13,
     fontWeight: "800",
   },
@@ -580,14 +580,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   editButton: {
     width: 72,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
   },
 
   editButtonText: {
-    color: "#FFFFFF",
+    color: colors.buttonPrimaryForeground,
     fontSize: 13,
     fontWeight: "800",
   },
@@ -595,11 +595,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   deleteButton: {
     width: 90,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.muted,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
   },
 

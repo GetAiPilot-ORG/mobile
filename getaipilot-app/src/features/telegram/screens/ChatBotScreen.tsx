@@ -287,7 +287,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
       {/* 3. Action Toolbar */}
       <View
         className="w-full flex-row items-center justify-between p-3.5 rounded-2xl mb-1"
-        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
+        style={{ backgroundColor: colors.card, borderWidth: 0.1, borderColor: colors.cardBorder }}
       >
         <View className="flex-1 pr-3">
           <Text className="text-xs font-bold" style={{ color: colors.text }}>
@@ -299,8 +299,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
         </View>
 
         <TouchableOpacity
-          className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl shadow-sm"
-          style={{ backgroundColor: colors.primary }}
+          className="flex-row items-center gap-1.5 px-3 py-2 rounded-[5px]"
+          style={{ backgroundColor: colors.buttonPrimary }}
           activeOpacity={0.8}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -315,8 +315,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             }
           }}
         >
-          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color="#FFFFFF" />
-          <Text className="text-white text-xs font-bold">Connect Bot</Text>
+          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color={colors.buttonPrimaryForeground} />
+          <Text className="text-xs font-bold" style={{ color: colors.buttonPrimaryForeground }}>Connect Bot</Text>
         </TouchableOpacity>
       </View>
 
@@ -335,7 +335,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
             Connect an AI assistant to handle your Telegram bot's user queries automatically.
           </Text>
           <TouchableOpacity
-            style={styles.connectBotBtn}
+            style={[styles.connectBotBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               if (!hasTelegram) {
@@ -349,8 +349,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
               }
             }}
           >
-            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color="#FFFFFF" />
-            <Text style={styles.connectBotBtnText}>Connect a Bot</Text>
+            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.connectBotBtnText, { color: colors.buttonPrimaryForeground }]}>Connect a Bot</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -870,8 +870,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             </View>
 
             {/* Save Button */}
-            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.primary }]} onPress={handleSaveConfig}>
-              <Text style={styles.saveSettingsBtnText}>Save Bot Configuration</Text>
+            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.buttonPrimary }]} onPress={handleSaveConfig}>
+              <Text style={[styles.saveSettingsBtnText, { color: colors.buttonPrimaryForeground }]}>Save Bot Configuration</Text>
             </TouchableOpacity>
           </ScrollView>
         </AppScreen>
@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   emptyIconCircle: {
     width: 52,
@@ -952,7 +952,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   connectBotBtnText: {
     color: '#FFFFFF',
@@ -962,18 +962,14 @@ const styles = StyleSheet.create({
 
   botCard: {
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     marginBottom: 16,
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   cardDark: {
     backgroundColor: '#121212',
@@ -1037,7 +1033,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingVertical: 9,
     paddingHorizontal: 8,
     marginBottom: 12,
@@ -1075,8 +1071,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 40,
-    borderRadius: 11,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   chatsBtn: {
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
@@ -1108,8 +1104,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 7.5,
-    borderRadius: 9,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   footerBtnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   footerBtnDark: { backgroundColor: '#1E2430', borderColor: '#27272A' },
@@ -1140,7 +1136,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1165,7 +1161,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   userPillLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   userPillDark: { backgroundColor: '#252230', borderColor: '#27272A' },
@@ -1200,8 +1196,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     borderColor: '#E9E6F2',
   },
   chatActionText: { fontSize: 11, fontWeight: '600' },
@@ -1211,8 +1207,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
   },
@@ -1235,18 +1231,14 @@ const styles = StyleSheet.create({
   msgBubbleBotLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E2E8F0',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomLeftRadius: 2,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   msgBubbleBotDark: {
     backgroundColor: '#1E2430',
     borderColor: '#2A3342',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomLeftRadius: 2,
   },
   msgText: { fontSize: 13.5, lineHeight: 19 },
@@ -1258,7 +1250,7 @@ const styles = StyleSheet.create({
 
   errorBubble: {
     backgroundColor: '#FFFBEB',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#FDE68A',
     padding: 12,
     borderRadius: 12,
@@ -1291,7 +1283,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#024AD8',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   goToPromptText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 
@@ -1314,7 +1306,7 @@ const styles = StyleSheet.create({
   behaviorBadgeText: { fontSize: 9, fontWeight: '800', color: '#8B5CF6' },
 
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1322,7 +1314,7 @@ const styles = StyleSheet.create({
     minHeight: 46,
   },
   inputMulti: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1331,7 +1323,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   inputMultiLarge: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1388,7 +1380,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 10,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   pdfDocItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   pdfDocItemDark: { backgroundColor: '#252230', borderColor: '#27272A' },
@@ -1405,7 +1397,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 12,
   },
@@ -1421,7 +1413,7 @@ const styles = StyleSheet.create({
   saveSettingsBtn: {
     backgroundColor: '#024AD8',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     marginTop: 10,
     marginBottom: 30,

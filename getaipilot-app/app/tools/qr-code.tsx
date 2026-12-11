@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 12,
     padding: 2,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   modeBtn: {
     flexDirection: 'row',
@@ -763,13 +763,10 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 9,
+    borderRadius: 5,
   },
   modeBtnActive: {
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   modeBtnText: {
     fontSize: 11.5,
@@ -788,11 +785,8 @@ const styles = StyleSheet.create({
   wizardContainer: {
     padding: 8,
     borderRadius: 18,
-    borderWidth: 1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
+    borderWidth: 0.1,
+
   },
   wizardRow: {
     flexDirection: 'row',
@@ -801,8 +795,8 @@ const styles = StyleSheet.create({
   stepBtn: {
     flex: 1,
     padding: 10,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   stepTitleRow: {
     flexDirection: 'row',

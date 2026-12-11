@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
     paddingHorizontal: 22,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 5,
   },
   webLaunchBtnText: {
     color: '#FFFFFF',

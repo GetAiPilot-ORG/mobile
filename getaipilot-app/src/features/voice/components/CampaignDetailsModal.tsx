@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
-  card: { borderRadius: 24, padding: 16 , borderWidth: 0 , shadowOpacity: 0 },
+  card: { borderRadius: 24, padding: 16 , borderWidth: 0 },
   cardLight: { backgroundColor: "#FFFFFF" },
   cardDark: { backgroundColor: "#252230" },
   statusRow: {
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   lifecycleBtnText: { fontSize: 12, fontWeight: "700" },
   iconBtnLight: {
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
   metricCard: {
     width: "48.5%",
     borderRadius: 24,
-    padding: 12, borderWidth: 0 , shadowOpacity: 0 },
+    padding: 12, borderWidth: 0 },
   metricLabel: {
     fontSize: 10.5,
     color: "#65656B",

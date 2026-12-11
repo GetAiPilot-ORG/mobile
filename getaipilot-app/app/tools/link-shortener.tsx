@@ -644,7 +644,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 18,
       padding: 14,
       alignItems: 'center',
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     metricLabel: {
@@ -663,7 +663,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     cardHeaderRow: {
@@ -706,7 +706,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     quickPasteBtn: {
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: 5,
       backgroundColor: colors.accentSoft,
     },
     quickPasteText: {
@@ -719,7 +719,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       gap: 8,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -746,7 +746,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       marginTop: 18,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 5,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -762,7 +762,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     resultHeader: {
@@ -793,7 +793,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 9,
       paddingVertical: 4.5,
-      borderRadius: 10,
+      borderRadius: 5,
     },
     qrToggleBtnActive: {
       backgroundColor: colors.accentSoft,
@@ -833,11 +833,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: '#FFFFFF',
       padding: 12,
       borderRadius: 16,
-      shadowColor: '#29213E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 10,
-      elevation: 3,
+
       marginBottom: 8,
     },
     qrScanHint: {
@@ -856,7 +852,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -871,7 +867,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.accentSoft,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -888,7 +884,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnOutlineText: {
       fontSize: 13,
@@ -899,7 +895,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     historyHeader: {
@@ -969,7 +965,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     linkActionBtn: {
       width: 32,
       height: 32,
-      borderRadius: 9,
+      borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,

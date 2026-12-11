@@ -167,7 +167,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
               <Pressable
                 style={[
                   styles.primaryActionBtn,
-                  { backgroundColor: "#6D3CF5" },
+                  { backgroundColor: colors.buttonPrimary },
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -175,8 +175,8 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                   onCall(contact);
                 }}
               >
-                <Ionicons name="call" size={15} color="#FFFFFF" />
-                <Text style={styles.primaryActionBtnText}>Call Contact</Text>
+                <Ionicons name="call" size={15} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Call Contact</Text>
               </Pressable>
 
               <Pressable
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
-  card: { borderRadius: 24, padding: 16, borderWidth: 0, shadowOpacity: 0 },
+  card: { borderRadius: 24, padding: 16, borderWidth: 0},
   cardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
   cardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   contactHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, backgroundColor: '#6D3CF5' , minHeight: 44 },
   primaryActionBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   actionIconBtn: {
     flexDirection: "row",
@@ -401,16 +401,16 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   btnLight: {
     backgroundColor: "#F0EEF8",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "#CBD5E1",
   },
   btnDark: {
     backgroundColor: "#2E2B3F",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "#3A3A3C",
   },
   actionBtnText: { fontSize: 12, fontWeight: "700" },

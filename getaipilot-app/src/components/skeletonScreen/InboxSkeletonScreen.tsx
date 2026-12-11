@@ -249,11 +249,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 0,
     borderWidth: 0,
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+
   },
   inputBar: {
     flexDirection: "row",

@@ -66,7 +66,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <View
             style={[
               styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(112, 85, 232, 0.15)' : '#EEE8FF' },
+              { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border },
             ]}
           >
             <Ionicons name="volume-medium-outline" size={17} color={palette.primary} />
@@ -76,7 +76,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
                 Button & UI Sounds
               </Text>
-              {soundEnabled && <View style={styles.greenDot} />}
+              {soundEnabled && <View style={[styles.greenDot, { backgroundColor: palette.textPrimary }]} />}
             </View>
             <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
               Synthesized audio cues on taps and actions
@@ -86,10 +86,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             value={soundEnabled}
             onValueChange={onToggleSound}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
+              false: isDark ? '#26262A' : '#E5E7EB',
               true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && soundEnabled ? '#000000' : '#FFFFFF'}
           />
         </View>
 
@@ -98,17 +98,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <View
             style={[
               styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(22, 163, 74, 0.15)' : '#DCFCE7' },
+              { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border },
             ]}
           >
-            <Ionicons name="radio-outline" size={17} color="#16A34A" />
+            <Ionicons name="radio-outline" size={17} color={palette.textPrimary} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
                 Haptic Vibrations
               </Text>
-              {hapticsEnabled && <View style={styles.greenDot} />}
+              {hapticsEnabled && <View style={[styles.greenDot, { backgroundColor: palette.textPrimary }]} />}
             </View>
             <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
               Tactile motor feedback on taps and card scrolls
@@ -118,10 +118,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             value={hapticsEnabled}
             onValueChange={onToggleHaptics}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: '#16A34A',
+              false: isDark ? '#26262A' : '#E5E7EB',
+              true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && hapticsEnabled ? '#000000' : '#FFFFFF'}
           />
         </View>
       </AccountCard>
@@ -144,19 +144,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   safeHaptic.impact();
                   onSelectTheme(item.id as any);
                 }}
-                style={({ pressed }) => [
-                  styles.themePill,
-                  {
-                    backgroundColor: isSelected
-                      ? isDark
-                        ? 'rgba(185, 168, 255, 0.2)'
-                        : '#EEE8FF'
-                      : isDark
-                        ? '#252230'
-                        : '#F4F1FA',
-                    opacity: pressed ? 0.75 : 1,
-                  },
-                ]}
+                  style={({ pressed }) => [
+                    styles.themePill,
+                    {
+                      backgroundColor: isSelected
+                        ? (isDark ? '#18181C' : '#F4F4F5')
+                        : palette.primaryLight,
+                      borderWidth: 0.1,
+                      borderColor: palette.border,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
               >
                 <Ionicons
                   name={item.icon}
@@ -195,7 +193,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
                 Push Notifications
               </Text>
-              {pushEnabled && <View style={styles.greenDot} />}
+              {pushEnabled && <View style={[styles.greenDot, { backgroundColor: palette.textPrimary }]} />}
             </View>
             <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
               Receive instant alerts on campaigns, bots, and events
@@ -205,10 +203,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             value={pushEnabled}
             onValueChange={onTogglePush}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
+              false: isDark ? '#26262A' : '#E5E7EB',
               true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && pushEnabled ? '#000000' : '#FFFFFF'}
           />
         </View>
 
@@ -231,10 +229,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             value={emailAlerts}
             onValueChange={onToggleEmailAlerts}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
+              false: isDark ? '#26262A' : '#E5E7EB',
               true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && emailAlerts ? '#000000' : '#FFFFFF'}
           />
         </View>
 
@@ -252,10 +250,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             value={biometricEnabled}
             onValueChange={onToggleBiometric}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: '#16A34A',
+              false: isDark ? '#26262A' : '#E5E7EB',
+              true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && biometricEnabled ? '#000000' : '#FFFFFF'}
           />
         </View>
       </AccountCard>

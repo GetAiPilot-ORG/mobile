@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   noticeCard: {
     backgroundColor: "#ECFDF5",
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: "#A7F3D0",
     borderRadius: 14,
     padding: 14,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#17171C",
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

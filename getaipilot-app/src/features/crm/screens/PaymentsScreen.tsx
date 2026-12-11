@@ -72,7 +72,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 18,
+              borderRadius: 5,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -90,7 +90,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
           </View>
         </View>
         <Pressable
-          style={s.createBtn}
+          style={[s.createBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => {
             if (Platform.OS !== 'web') {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -98,8 +98,8 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
             setShowRecordModal(true);
           }}
         >
-          <Ionicons name="add" size={18} color="#FFF" />
-          <Text style={s.createBtnText}>Record</Text>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[s.createBtnText, { color: colors.buttonPrimaryForeground }]}>Record</Text>
         </Pressable>
       </View>
 
@@ -170,9 +170,9 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 28, fontWeight: '500', letterSpacing: -0.5, lineHeight: 36 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5, minHeight: 44 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 0, padding: 18 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 0.1, padding: 18 },
   methodIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   paymentMethod: { fontSize: 14, fontWeight: '700' },
   invRef: { fontSize: 12, marginTop: 2 },

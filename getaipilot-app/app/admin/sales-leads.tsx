@@ -155,7 +155,7 @@ export default function SalesLeadsScreen() {
                       style={[styles.actionCall, !(lead.phone || lead.mobile_number) && { opacity: 0.45 }]}
                       onPress={() => handleCall(lead.phone || lead.mobile_number)}
                     >
-                      <Text style={styles.actionText}>Call</Text>
+                      <Text style={[styles.actionText, { color: colors.buttonPrimaryForeground }]}>Call</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -209,7 +209,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: colors.border,
     marginBottom: 16,
   },
@@ -289,7 +289,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     borderRadius: 6,
   },
   actionCall: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,

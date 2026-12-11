@@ -49,6 +49,10 @@ import {
   SignOutConfirmSheet,
   CopyToast,
 } from '../../src/features/account/components';
+import {
+  validateProfileEmail,
+  validateProfilePhone,
+} from '../../src/features/account/utils/profileValidation';
 
 interface DeviceSessionsResponse {
   activeDeviceCount: number;
@@ -244,7 +248,7 @@ export default function AccountScreen() {
               mobile_number: authPhone,
             };
           }
-        } catch {}
+        } catch { }
       }
 
       return resolvedProfile;
@@ -281,7 +285,7 @@ export default function AccountScreen() {
       try {
         const invs = await apiClient.get<any[]>('/mobile/v1/user/invoices');
         if (Array.isArray(invs)) return invs;
-      } catch (e) {}
+      } catch (e) { }
       const { data } = await supabase
         .from('app_subscription_payments')
         .select('*')
@@ -301,7 +305,7 @@ export default function AccountScreen() {
       try {
         const bp = await apiClient.get<any>('/mobile/v1/user/billing-profile');
         if (bp) return bp;
-      } catch (e) {}
+      } catch (e) { }
       const { data } = await supabase
         .from('app_billing_profiles')
         .select('*')
@@ -419,7 +423,7 @@ export default function AccountScreen() {
         if (cached) {
           setAvatarUrl((prev) => prev || cached);
         }
-      } catch {}
+      } catch { }
     }
     loadCachedAvatar();
   }, [user?.id]);
@@ -473,7 +477,7 @@ export default function AccountScreen() {
     if (Platform.OS !== 'web') {
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      } catch { }
     }
     if (val) {
       const token = await requestPermissions();
@@ -500,18 +504,40 @@ export default function AccountScreen() {
   // Save Profile Handler (Used by EditProfileSheet and EditProfileTab)
   const handleSaveProfile = async () => {
     if (!user?.id) return;
+
+    const trimmedPhone = phone.trim();
+    const trimmedBusinessEmail = businessEmail.trim().toLowerCase();
+
+    const phoneValidation = validateProfilePhone(trimmedPhone);
+    if (!phoneValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Phone Number', phoneValidation.error || 'Please enter a valid phone number.');
+      return;
+    }
+
+    const emailValidation = validateProfileEmail(trimmedBusinessEmail);
+    if (!emailValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Email Address', emailValidation.error || 'Please enter a valid email address.');
+      return;
+    }
+
     setIsSaving(true);
     try {
       const updates = {
-        full_name: fullName,
-        phone,
-        mobile_number: phone,
-        business_name: businessName,
-        business_email: businessEmail,
+        full_name: fullName.trim(),
+        phone: trimmedPhone,
+        mobile_number: trimmedPhone,
+        business_name: businessName.trim(),
+        business_email: trimmedBusinessEmail,
         category,
         account_type: accountType,
-        website,
-        city,
+        website: website.trim(),
+        city: city.trim(),
         state,
         country,
         instagram_url: instagramUrl,
@@ -550,12 +576,32 @@ export default function AccountScreen() {
   // Save Billing Profile Handler
   const handleSaveBilling = async () => {
     if (!user?.id) return;
+
+    const trimmedBillingEmail = billingEmail.trim().toLowerCase();
+    const emailValidation = validateProfileEmail(trimmedBillingEmail);
+    if (!emailValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Billing Email', emailValidation.error || 'Please enter a valid email address.');
+      return;
+    }
+
+    const phoneValidation = validateProfilePhone(billingPhone);
+    if (!phoneValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Phone Number', phoneValidation.error || 'Please enter a valid phone number.');
+      return;
+    }
+
     setIsSavingBilling(true);
     try {
       const payload = {
         user_id: user.id,
-        billing_name: billingName,
-        billing_email: billingEmail,
+        billing_name: billingName.trim(),
+        billing_email: trimmedBillingEmail,
         company_name: companyName,
         tax_id: taxId,
         phone: billingPhone,
@@ -997,83 +1043,83 @@ export default function AccountScreen() {
               }}
             >
               {/* TAB 2: SECURITY */}
-          {activeTab === 'security' && (
-            <SecurityTab
-              biometricSettings={biometricSettings}
-              isUpdatingBiometrics={isUpdatingBiometrics}
-              onToggleBiometric={handleToggleBiometric}
-              onChangeTimeout={handleChangeTimeout}
-              deviceSessions={deviceSessionsResponse?.devices || []}
-              activeDeviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
-              isLoadingDevices={isLoadingDeviceSessions}
-              isRefreshingDevices={isRefreshingDeviceSessions}
-              onRefreshDevices={refetchDeviceSessions}
-              onSignOutOtherDevice={handleSignOutOtherDevice}
-              signingOutDeviceId={signingOutDeviceId}
-              onPasswordReset={handlePasswordReset}
-              isDark={isDark}
-            />
-          )}
+              {activeTab === 'security' && (
+                <SecurityTab
+                  biometricSettings={biometricSettings}
+                  isUpdatingBiometrics={isUpdatingBiometrics}
+                  onToggleBiometric={handleToggleBiometric}
+                  onChangeTimeout={handleChangeTimeout}
+                  deviceSessions={deviceSessionsResponse?.devices || []}
+                  activeDeviceCount={deviceSessionsResponse?.activeDeviceCount ?? 1}
+                  isLoadingDevices={isLoadingDeviceSessions}
+                  isRefreshingDevices={isRefreshingDeviceSessions}
+                  onRefreshDevices={refetchDeviceSessions}
+                  onSignOutOtherDevice={handleSignOutOtherDevice}
+                  signingOutDeviceId={signingOutDeviceId}
+                  onPasswordReset={handlePasswordReset}
+                  isDark={isDark}
+                />
+              )}
 
-          {/* TAB 3: BILLING */}
-          {activeTab === 'billing' && (
-            <BillingTab
-              subData={subData}
-              planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
-              isActive={isActive}
-              profileSubscription={profile?.subscription || undefined}
-              daysLeft={daysRemaining}
-              invoicesData={invoicesData || []}
-              onSelectInvoice={setSelectedInvoice}
-              billingName={billingName}
-              setBillingName={setBillingName}
-              billingEmail={billingEmail}
-              setBillingEmail={setBillingEmail}
-              taxId={taxId}
-              setTaxId={setTaxId}
-              billingAddress1={billingAddress1}
-              setBillingAddress1={setBillingAddress1}
-              billingCity={billingCity}
-              setBillingCity={setBillingCity}
-              billingPostal={billingPostal}
-              setBillingPostal={setBillingPostal}
-              isSavingBilling={isSavingBilling}
-              onSaveBilling={handleSaveBilling}
-              isDark={isDark}
-            />
-          )}
+              {/* TAB 3: BILLING */}
+              {activeTab === 'billing' && (
+                <BillingTab
+                  subData={subData}
+                  planLabel={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
+                  isActive={isActive}
+                  profileSubscription={profile?.subscription || undefined}
+                  daysLeft={daysRemaining}
+                  invoicesData={invoicesData || []}
+                  onSelectInvoice={setSelectedInvoice}
+                  billingName={billingName}
+                  setBillingName={setBillingName}
+                  billingEmail={billingEmail}
+                  setBillingEmail={setBillingEmail}
+                  taxId={taxId}
+                  setTaxId={setTaxId}
+                  billingAddress1={billingAddress1}
+                  setBillingAddress1={setBillingAddress1}
+                  billingCity={billingCity}
+                  setBillingCity={setBillingCity}
+                  billingPostal={billingPostal}
+                  setBillingPostal={setBillingPostal}
+                  isSavingBilling={isSavingBilling}
+                  onSaveBilling={handleSaveBilling}
+                  isDark={isDark}
+                />
+              )}
 
-          {/* TAB 4: PREFERENCES */}
-          {activeTab === 'preferences' && (
-            <SettingsTab
-              soundEnabled={soundEnabled}
-              onToggleSound={(val) => {
-                setSoundEnabled(val);
-                soundService.setSoundEnabled(val);
-                if (val) soundService.play('pop');
-              }}
-              hapticsEnabled={hapticsEnabled}
-              onToggleHaptics={(val) => {
-                setHapticsEnabled(val);
-                soundService.setHapticsEnabled(val);
-                if (val && Platform.OS !== 'web') {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                }
-              }}
-              themeMode={themeMode}
-              onSelectTheme={async (mode) => {
-                await setThemeMode(mode);
-              }}
-              pushEnabled={pushEnabled}
-              onTogglePush={handleTogglePush}
-              emailAlerts={emailAlerts}
-              onToggleEmailAlerts={(val) => handleTogglePref('@pref_email', val, setEmailAlerts)}
-              biometricEnabled={biometricSettings.enabled}
-              onToggleBiometric={handleToggleBiometric}
-              biometricLabel={biometricSettings.biometricLabel}
-              isDark={isDark}
-            />
-          )}
+              {/* TAB 4: PREFERENCES */}
+              {activeTab === 'preferences' && (
+                <SettingsTab
+                  soundEnabled={soundEnabled}
+                  onToggleSound={(val) => {
+                    setSoundEnabled(val);
+                    soundService.setSoundEnabled(val);
+                    if (val) soundService.play('pop');
+                  }}
+                  hapticsEnabled={hapticsEnabled}
+                  onToggleHaptics={(val) => {
+                    setHapticsEnabled(val);
+                    soundService.setHapticsEnabled(val);
+                    if (val && Platform.OS !== 'web') {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    }
+                  }}
+                  themeMode={themeMode}
+                  onSelectTheme={async (mode) => {
+                    await setThemeMode(mode);
+                  }}
+                  pushEnabled={pushEnabled}
+                  onTogglePush={handleTogglePush}
+                  emailAlerts={emailAlerts}
+                  onToggleEmailAlerts={(val) => handleTogglePref('@pref_email', val, setEmailAlerts)}
+                  biometricEnabled={biometricSettings.enabled}
+                  onToggleBiometric={handleToggleBiometric}
+                  biometricLabel={biometricSettings.biometricLabel}
+                  isDark={isDark}
+                />
+              )}
             </Animated.View>
           )}
 

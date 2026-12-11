@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     width: '48%',
     flexGrow: 1,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
   },
   skeletonThumb: {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   skeletonBtn: {
     height: 34,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 4,
   },
 });
