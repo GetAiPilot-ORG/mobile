@@ -2311,7 +2311,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: 5,
   },
   viewSwitchBtnActive: {},
   viewSwitchText: {
@@ -2536,7 +2536,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: 17,
+    borderRadius: 5,
   },
   segmentedFormatBtnActive: {},
   segmentedFormatText: {
@@ -2584,7 +2584,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 18,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   boardChipText: {
@@ -2648,7 +2648,7 @@ const styles = StyleSheet.create({
   addMediaBtn: {
     width: 76,
     height: 76,
-    borderRadius: 18,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -2684,7 +2684,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 9,
-    borderRadius: 17,
+    borderRadius: 5,
   },
   segmentedTimingBtnActive: {},
   segmentedTimingText: {
@@ -2751,7 +2751,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: 5,
   },
   presetChipText: {
     fontSize: 12,
@@ -2897,7 +2897,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: 48,
-    borderRadius: 24,
+    borderRadius: 5,
   },
   cancelBtnText: {
     fontSize: 14,
@@ -2910,7 +2910,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 5,
   },
   primaryPublishBtnText: {
     fontSize: 14,
@@ -2944,7 +2944,7 @@ const styles = StyleSheet.create({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -2979,7 +2979,7 @@ const styles = StyleSheet.create({
   inModalDialogBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

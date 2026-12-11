@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
   },
   themeSegmentText: {
     fontSize: 12,

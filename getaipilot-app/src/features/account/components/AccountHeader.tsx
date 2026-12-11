@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
   },
   editBtnText: {
     fontSize: 11,

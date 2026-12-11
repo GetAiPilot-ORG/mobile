@@ -75,7 +75,7 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
       >
         {onNavigateToLines && expiredNumbersCount ? (
           <Pressable
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 active:opacity-75 shrink min-w-0"
+            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-[5px] bg-amber-500/10 active:opacity-75 shrink min-w-0"
             onPress={onNavigateToLines}
           >
             <Ionicons name="phone-portrait-outline" size={12} color="#D97706" />
@@ -94,13 +94,13 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
         )}
 
         <Pressable
-          className="flex-row items-center gap-1.5 px-3.5 py-2 rounded-xl active:opacity-80 shrink-0"
-          style={{ backgroundColor: colors.primary }}
+          className="flex-row items-center gap-1.5 px-3.5 py-2 rounded-[5px] active:opacity-80 shrink-0"
+          style={{ backgroundColor: colors.buttonPrimary }}
           onPress={() => openVoiceWebBilling(queryClient, isDark)}
         >
-          <Ionicons name="sparkles" size={12} color="#FFFFFF" />
-          <Text className="text-xs font-bold text-white">Renew Plan</Text>
-          <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
+          <Ionicons name="sparkles" size={12} color={colors.buttonPrimaryForeground} />
+          <Text className="text-xs font-bold" style={{ color: colors.buttonPrimaryForeground }}>Renew Plan</Text>
+          <Ionicons name="arrow-forward" size={12} color={colors.buttonPrimaryForeground} />
         </Pressable>
       </View>
     </View>

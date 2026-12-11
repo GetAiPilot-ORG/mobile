@@ -44,9 +44,7 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
           styles.selectionBar,
           {
             backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderBottomColor: isDark
-              ? 'rgba(255, 255, 255, 0.08)'
-              : 'rgba(0, 0, 0, 0.06)',
+            borderBottomColor: colors.border,
           },
         ]}
       >
@@ -125,7 +123,10 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
           <View
             style={[
               styles.totalUnreadBadge,
-              { backgroundColor: colors.accentSoft },
+              {
+                backgroundColor: colors.accentSoft,
+                borderColor: colors.cardBorder,
+              },
             ]}
           >
             <Text style={[styles.totalUnreadText, { color: colors.accent }]}>
@@ -140,7 +141,8 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
         style={[
           styles.newChatBtn,
           {
-            backgroundColor: colors.buttonPrimary
+            backgroundColor: colors.buttonPrimary,
+            borderColor: colors.cardBorder,
           },
         ]}
         onPress={() => {
@@ -199,6 +201,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 0.1,
   },
   totalUnreadText: {
     fontSize: 11.5,
@@ -207,10 +210,11 @@ const styles = StyleSheet.create({
   newChatBtn: {
     minHeight: 38,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 0.1,
 
     gap: 6,
   },
@@ -225,7 +229,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     height: 52,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.1,
   },
   selectionLeft: {
     flexDirection: 'row',
@@ -246,7 +250,7 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
 });
 

@@ -13,7 +13,7 @@ export const getColors = (isDark: boolean = false) => ({
   launchOrange: "#b64400",
 
   // BRAND & ACCENT
-  primary: isDark ? "#FFFFFF" : "#111111",
+  primary: isDark ? "#FFFFFF" : "#000000",
   primaryHover: isDark ? "#D8CEFF" : "#6C55C5",
   primaryPressed: isDark ? "#A996F5" : "#55419F",
   primaryForeground: isDark ? "#000000" : "#FFFFFF",
@@ -93,9 +93,9 @@ export const getColors = (isDark: boolean = false) => ({
   inputDisabledText: isDark ? "#52525B" : "#71717A",
 
   // BUTTONS
-  buttonPrimary: isDark ? "#FFFFFF" : "#111111",
-  buttonPrimaryHover: isDark ? "#E4E4E7" : "#27272A",
-  buttonPrimaryPressed: isDark ? "#D4D4D8" : "#3F3F46",
+  buttonPrimary: isDark ? "#FFFFFF" : "#000000",
+  buttonPrimaryHover: isDark ? "#E4E4E7" : "#18181B",
+  buttonPrimaryPressed: isDark ? "#D4D4D8" : "#27272A",
   buttonPrimaryForeground: isDark ? "#000000" : "#FFFFFF",
 
   buttonSecondary: isDark ? "#141417" : "#F6F7F9",

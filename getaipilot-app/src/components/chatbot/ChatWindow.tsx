@@ -551,14 +551,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   style={[
                     styles.sendButton,
                     input.trim() && !isLoading
-                      ? styles.sendButtonActive
+                      ? [styles.sendButtonActive, { backgroundColor: colors.buttonPrimary }]
                       : styles.sendButtonDisabled,
                   ]}
                   activeOpacity={0.7}
                 >
                   <Send
                     size={18}
-                    color={input.trim() && !isLoading ? '#FFFFFF' : '#94A3B8'}
+                    color={input.trim() && !isLoading ? colors.buttonPrimaryForeground : '#94A3B8'}
                   />
                 </TouchableOpacity>
               </View>
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   quickActionPill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignSelf: 'flex-start',
 
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   leadSubmitButton: {
     flex: 1,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     overflow: 'hidden',
   },
   leadSubmitGradient: {
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   leadCancelButton: {
     paddingHorizontal: 14,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,

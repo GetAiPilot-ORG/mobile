@@ -239,13 +239,13 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
             style={({ pressed }) => [
               styles.profileHeroActionBtn,
               {
-                backgroundColor: '#6C55C5',
+                backgroundColor: colors.buttonPrimary,
                 opacity: pressed || !profileAccount?.username ? 0.7 : 1,
               },
             ]}
           >
-            <Ionicons name="logo-instagram" size={15} color="#ffffff" />
-            <Text style={styles.profileHeroActionBtnText}>Open Instagram Profile</Text>
+            <Ionicons name="logo-instagram" size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.profileHeroActionBtnText, { color: colors.buttonPrimaryForeground }]}>Open Instagram Profile</Text>
           </Pressable>
 
           <Pressable cssInterop={false}
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
   profileAccountTypeChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   profileAccountTypeText: {
     fontSize: 10,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   profileHeroActionBtnText: {
     color: '#ffffff',
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
   profileHeroSecondaryBtn: {
     width: 42,
     height: 42,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0.1,
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   statusChipText: {
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   mediaGridTriggerBtnText: {
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   profileSwitcherAvatar: {

@@ -69,8 +69,8 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
         </View>
 
         {selected && (
-          <View style={[styles.checkmark, { backgroundColor: colors.primary }]}>
-            <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+          <View style={[styles.checkmark, { backgroundColor: colors.buttonPrimary }]}>
+            <Ionicons name="checkmark" size={12} color={colors.buttonPrimaryForeground} />
           </View>
         )}
       </View>

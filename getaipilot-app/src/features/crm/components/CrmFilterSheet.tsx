@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     fontWeight: '500', lineHeight: 36 , letterSpacing: -0.5 },
   closeBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   scroll: {
     marginBottom: 16,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   chipText: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   resetBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 2,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   skeletonBtn: {
     height: 34,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 4,
   },
 });

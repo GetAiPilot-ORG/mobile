@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -727,7 +727,7 @@ const styles = StyleSheet.create({
   quickPickChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   quickPickText: {
@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
     marginTop: 4,
   },
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#F97316',
     flexShrink: 0,
   },

@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   dismissBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flex: 1.5,
     flexDirection: 'row',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#0A84FF',
     alignItems: 'center',
     justifyContent: 'center',

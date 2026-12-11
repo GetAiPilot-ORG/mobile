@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
 });

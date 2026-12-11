@@ -1,4 +1,6 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -79,12 +81,17 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
   const [pillTranslateX] = useState(() => new Animated.Value(0));
   const pillInitializedRef = useRef(false);
 
-  // Bottom floating offset based on safe area
-  const bottomOffset = Math.max(insets.bottom, 12);
-  const activeColor = accentColor || colors.primary;
-  const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(activeColor);
-  const activePillBg = isHex6 ? `${activeColor}${isDark ? '26' : '18'}` : colors.accentSoft;
-  const activePillBorder = isHex6 ? `${activeColor}${isDark ? '55' : '38'}` : activeColor;
+  // Bottom floating offset based on safe area + generous breathing margin
+  const bottomOffset = Math.max(insets.bottom + 24, 38);
+  const productColor = accentColor || colors.primary;
+  const activeColor = '#000000';
+  const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(productColor);
+  const activePillBg = isHex6
+    ? (isDark ? productColor : `${productColor}1A`)
+    : colors.accentSoft;
+  const activePillBorder = isHex6
+    ? `${productColor}${isDark ? 'FF' : '45'}`
+    : productColor;
 
   const hasOverflow = items.length > 5;
 
@@ -134,7 +141,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
     item.key === '__more__' ? isOverflowActive : item.key === activeKey
   );
   const hasActiveMatch = activeVisibleIndex >= 0;
-  const slotGap = 4;
+  const slotGap = 6;
   const slotCount = visibleItems.length;
   const slotWidth =
     slotsRowWidth > 0 && slotCount > 0
@@ -184,16 +191,49 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
             styles.tabBarContainer,
             {
               backgroundColor: isDark
-                ? 'rgba(20, 19, 28, 0.94)'
-                : 'rgba(255, 255, 255, 0.96)',
-              borderWidth: 0.1,
+                ? 'rgba(18, 18, 24, 0.58)'
+                : 'rgba(255, 255, 255, 0.66)',
+              borderWidth: 0.5,
               borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.12)'
-                : '#000000',
-
+                ? 'rgba(255, 255, 255, 0.20)'
+                : 'rgba(0, 0, 0, 0.14)',
+              ...(Platform.OS === 'web'
+                ? ({
+                    backdropFilter: 'blur(20px)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                  } as any)
+                : {}),
             },
           ]}
         >
+          <BlurView
+            intensity={isDark ? 45 : 65}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
+                : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.glassTopRim,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.22)'
+                  : 'rgba(255, 255, 255, 0.85)',
+              },
+            ]}
+          />
           <View style={styles.slotsRow} onLayout={handleSlotsRowLayout}>
             {slotWidth > 0 && hasActiveMatch && (
               <Animated.View
@@ -265,7 +305,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           <View
                             style={[
                               styles.badgeDot,
-                              { backgroundColor: activeColor },
+                              { backgroundColor: productColor },
                             ]}
                           >
                             <Text style={styles.badgeDotText}>
@@ -349,10 +389,12 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       <View
                         style={[
                           styles.modalHeaderIconBox,
-                          { backgroundColor: `${activeColor}18` },
+                          {
+                            backgroundColor: isHex6 ? `${productColor}18` : colors.accentSoft,
+                          },
                         ]}
                       >
-                        <Ionicons name="grid" size={16} color={activeColor} />
+                        <Ionicons name="grid" size={16} color={productColor} />
                       </View>
                       <Text
                         style={[
@@ -388,7 +430,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           style={[
                             styles.modalItemRow,
                             isItemActive && {
-                              backgroundColor: `${activeColor}15`,
+                              backgroundColor: activePillBg,
                             },
                             idx < overflowItems.length - 1 && {
                               borderBottomWidth: StyleSheet.hairlineWidth,
@@ -404,7 +446,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                               styles.modalItemIconBox,
                               {
                                 backgroundColor: isItemActive
-                                  ? `${activeColor}20`
+                                  ? (isDark ? 'rgba(0, 0, 0, 0.08)' : 'rgba(0, 0, 0, 0.08)')
                                   : isDark
                                     ? 'rgba(255, 255, 255, 0.06)'
                                     : 'rgba(0, 0, 0, 0.04)',
@@ -486,8 +528,8 @@ const styles = StyleSheet.create({
   },
   floatingWrapper: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 16,
+    right: 16,
     alignItems: 'center',
     zIndex: 10000,
   },
@@ -497,20 +539,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    height: 62,
+    height: 64,
     borderRadius: 5,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  glassTopRim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    zIndex: 2,
   },
   slotsRow: {
     flex: 1,
-    height: 50,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     position: 'relative',
-    gap: 4,
+    gap: 6,
+    zIndex: 3,
   },
   slidingPill: {
     position: 'absolute',
@@ -529,11 +581,12 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     width: '100%',
-    height: 50,
+    height: 52,
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     gap: 3,
   },
   tabButtonActive: {

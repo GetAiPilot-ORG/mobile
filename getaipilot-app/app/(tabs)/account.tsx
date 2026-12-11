@@ -49,6 +49,10 @@ import {
   SignOutConfirmSheet,
   CopyToast,
 } from '../../src/features/account/components';
+import {
+  validateProfileEmail,
+  validateProfilePhone,
+} from '../../src/features/account/utils/profileValidation';
 
 interface DeviceSessionsResponse {
   activeDeviceCount: number;
@@ -500,18 +504,40 @@ export default function AccountScreen() {
   // Save Profile Handler (Used by EditProfileSheet and EditProfileTab)
   const handleSaveProfile = async () => {
     if (!user?.id) return;
+
+    const trimmedPhone = phone.trim();
+    const trimmedBusinessEmail = businessEmail.trim().toLowerCase();
+
+    const phoneValidation = validateProfilePhone(trimmedPhone);
+    if (!phoneValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Phone Number', phoneValidation.error || 'Please enter a valid phone number.');
+      return;
+    }
+
+    const emailValidation = validateProfileEmail(trimmedBusinessEmail);
+    if (!emailValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Email Address', emailValidation.error || 'Please enter a valid email address.');
+      return;
+    }
+
     setIsSaving(true);
     try {
       const updates = {
-        full_name: fullName,
-        phone,
-        mobile_number: phone,
-        business_name: businessName,
-        business_email: businessEmail,
+        full_name: fullName.trim(),
+        phone: trimmedPhone,
+        mobile_number: trimmedPhone,
+        business_name: businessName.trim(),
+        business_email: trimmedBusinessEmail,
         category,
         account_type: accountType,
-        website,
-        city,
+        website: website.trim(),
+        city: city.trim(),
         state,
         country,
         instagram_url: instagramUrl,
@@ -550,12 +576,32 @@ export default function AccountScreen() {
   // Save Billing Profile Handler
   const handleSaveBilling = async () => {
     if (!user?.id) return;
+
+    const trimmedBillingEmail = billingEmail.trim().toLowerCase();
+    const emailValidation = validateProfileEmail(trimmedBillingEmail);
+    if (!emailValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Billing Email', emailValidation.error || 'Please enter a valid email address.');
+      return;
+    }
+
+    const phoneValidation = validateProfilePhone(billingPhone);
+    if (!phoneValidation.isValid) {
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      Alert.alert('Invalid Phone Number', phoneValidation.error || 'Please enter a valid phone number.');
+      return;
+    }
+
     setIsSavingBilling(true);
     try {
       const payload = {
         user_id: user.id,
-        billing_name: billingName,
-        billing_email: billingEmail,
+        billing_name: billingName.trim(),
+        billing_email: trimmedBillingEmail,
         company_name: companyName,
         tax_id: taxId,
         phone: billingPhone,

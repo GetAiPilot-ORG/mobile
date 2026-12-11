@@ -110,6 +110,7 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
                 backgroundColor: isDark
                   ? 'rgba(255, 255, 255, 0.08)'
                   : 'rgba(0, 0, 0, 0.05)',
+                borderColor: colors.cardBorder,
               },
             ]}
           >
@@ -148,7 +149,8 @@ const styles = StyleSheet.create({
   clearAllBtn: {
     paddingHorizontal: 10,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 5,
+    borderWidth: 0.1,
     justifyContent: 'center',
     alignItems: 'center',
   },

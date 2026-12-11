@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   loadBtnText: {
     color: '#0A4737',

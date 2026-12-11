@@ -367,17 +367,17 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
             <Pressable
               style={[
                 styles.submitBtn,
-                { backgroundColor: '#6C55C5', opacity: isLoading ? 0.7 : 1 },
+                { backgroundColor: colors.buttonPrimary, opacity: isLoading ? 0.7 : 1 },
               ]}
               onPress={handleSubmit}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="person-add" size={16} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>Create Contact</Text>
+                  <Ionicons name="person-add" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Create Contact</Text>
                 </>
               )}
             </Pressable>
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   submitBtnText: {
     color: '#FFFFFF',

@@ -288,16 +288,16 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                 />
 
                 <Pressable
-                  style={[styles.submitBtn, connectingBot && styles.submitBtnDisabled]}
+                  style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, connectingBot && styles.submitBtnDisabled]}
                   onPress={handleConnectBot}
                   disabled={connectingBot}
                 >
                   {connectingBot ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color="#FFFFFF" />
-                      <Text style={styles.submitBtnText}>Verify & Connect Bot</Text>
+                      <Ionicons name="shield-checkmark-outline" size={16} color={colors.buttonPrimaryForeground} />
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Verify & Connect Bot</Text>
                     </>
                   )}
                 </Pressable>
@@ -472,16 +472,16 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                 />
 
                 <Pressable
-                  style={[styles.submitBtn, creatingLink && styles.submitBtnDisabled]}
+                  style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, creatingLink && styles.submitBtnDisabled]}
                   onPress={handleCreateLink}
                   disabled={creatingLink}
                 >
                   {creatingLink ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-                      <Text style={styles.submitBtnText}>Generate Deep Link</Text>
+                      <Ionicons name="sparkles" size={16} color={colors.buttonPrimaryForeground} />
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Generate Deep Link</Text>
                     </>
                   )}
                 </Pressable>
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   botChip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: 5,
   },
   submitBtn: {
     flexDirection: 'row',
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: '#6C55C5',
-    borderRadius: 28,
+    borderRadius: 5,
     minHeight: 46,
     marginTop: 6,
   },

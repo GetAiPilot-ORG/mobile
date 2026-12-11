@@ -196,7 +196,7 @@ export const VoiceScreen: React.FC = () => {
             <Pressable
               onPress={handleBack}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="w-9 h-9 rounded-full justify-center items-center mr-3 active:opacity-70 active:scale-95"
+              className="w-9 h-9 rounded-[5px] justify-center items-center mr-3 active:opacity-70 active:scale-95"
               style={{
                 backgroundColor: colors.card,
                 borderWidth: 0.1,

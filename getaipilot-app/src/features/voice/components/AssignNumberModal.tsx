@@ -373,16 +373,16 @@ export const AssignNumberModal: React.FC<AssignNumberModalProps> = ({
               disabled={isLoading || !selectedAstId}
               style={[
                 styles.saveBtn,
-                { backgroundColor: colors.primary },
+                { backgroundColor: colors.buttonPrimary },
                 (!selectedAstId || isLoading) && { opacity: 0.5 },
               ]}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="link" size={16} color="#FFFFFF" />
-                  <Text style={styles.saveBtnText}>
+                  <Ionicons name="link" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.saveBtnText, { color: colors.buttonPrimaryForeground }]}>
                     {selectedAstId === currentAssignedId
                       ? "Save Binding"
                       : "Bind to Assistant"}
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   unassignBtnText: {
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 48,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 },
+    borderRadius: 5, backgroundColor: '#6D3CF5' , minHeight: 44 },
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,

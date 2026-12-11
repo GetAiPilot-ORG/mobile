@@ -192,16 +192,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleSendOtp}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Send Verification Code</Text>
-                      <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Send Verification Code</Text>
+                      <Ionicons name="arrow-forward" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -232,16 +232,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleVerifyOtp}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Verify & Authorize</Text>
-                      <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Verify & Authorize</Text>
+                      <Ionicons name="checkmark-circle-outline" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -275,16 +275,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleSubmitPassword}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Submit Password</Text>
-                      <Ionicons name="shield-checkmark-outline" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Submit Password</Text>
+                      <Ionicons name="shield-checkmark-outline" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     fontSize: 15, borderRadius: 22 , borderWidth: 0 , minHeight: 48 },
   actionBtn: {
     backgroundColor: '#6C55C5',
-    borderRadius: 12,
+    borderRadius: 5,
     height: 50,
     flexDirection: 'row',
     alignItems: 'center',

@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 76,
     borderRadius: HOME_RADIUS.medium,
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     position: 'relative',
     overflow: 'hidden',
 

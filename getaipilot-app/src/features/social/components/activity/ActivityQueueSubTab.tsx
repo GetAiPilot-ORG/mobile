@@ -102,9 +102,9 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
             Pending publications automatically firing across channels
           </Text>
         </View>
-        <Pressable onPress={handleSchedulePress} style={styles.primaryActionBtn}>
-          <Ionicons name="calendar-outline" size={14} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>Schedule</Text>
+        <Pressable onPress={handleSchedulePress} style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}>
+          <Ionicons name="calendar-outline" size={14} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Schedule</Text>
         </Pressable>
       </View>
 
@@ -156,9 +156,9 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 router.push('/products/social/plans' as any);
               }}
-              style={styles.queueUpgradeBtn}
+              style={[styles.queueUpgradeBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.queueUpgradeBtnText}>Upgrade</Text>
+              <Text style={[styles.queueUpgradeBtnText, { color: colors.buttonPrimaryForeground }]}>Upgrade</Text>
             </Pressable>
           )}
         </View>
@@ -195,7 +195,7 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                       : isDark
                         ? '#252230'
                         : '#F0EEF8',
-                    borderColor: isSelected ? tab.color : 'transparent',
+                    borderColor: isSelected ? tab.color : colors.cardBorder,
                   },
                 ]}
               >
@@ -254,13 +254,13 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
           {queueStatusFilter !== 'ALL' ? (
             <Pressable
               onPress={() => setQueueStatusFilter('ALL')}
-              style={styles.emptyActionBtn}
+              style={[styles.emptyActionBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.emptyActionBtnText}>Show All Posts</Text>
+              <Text style={[styles.emptyActionBtnText, { color: colors.buttonPrimaryForeground }]}>Show All Posts</Text>
             </Pressable>
           ) : (
-            <Pressable onPress={() => openSocialHandoff('schedule')} style={styles.emptyActionBtn}>
-              <Text style={styles.emptyActionBtnText}>Schedule a Post</Text>
+            <Pressable onPress={() => openSocialHandoff('schedule')} style={[styles.emptyActionBtn, { backgroundColor: colors.buttonPrimary }]}>
+              <Text style={[styles.emptyActionBtnText, { color: colors.buttonPrimaryForeground }]}>Schedule a Post</Text>
             </Pressable>
           )}
         </View>
@@ -331,8 +331,8 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                 style={[
                   styles.card,
                   {
-                    backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                    borderColor: isDark ? '#252230' : '#E9E6F2',
+                    backgroundColor: colors.card,
+                    borderColor: colors.cardBorder,
                   },
                 ]}
               >
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
+    borderRadius: 5,
     alignSelf: 'center', minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 24,
-    borderWidth: 0,
+    borderWidth: 0.1,
     gap: 12,
     marginBottom: 10,
   },
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   queueUpgradeBtnText: {
     color: '#ffffff',
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   statusFilterLabel: {
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0,
+    borderWidth: 0.1,
 
     gap: 12,
   },
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 8,
   },
   emptyActionBtnText: {

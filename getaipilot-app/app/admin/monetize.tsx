@@ -97,7 +97,7 @@ export default function AdminMonetizeScreen() {
       flex: 1,
       paddingVertical: 10,
       alignItems: "center",
-      borderRadius: 8,
+      borderRadius: 5,
     },
     tabButtonActive: {
       backgroundColor: colors.primary,
@@ -224,7 +224,7 @@ export default function AdminMonetizeScreen() {
     submitBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 5,
       alignItems: "center",
       marginTop: 14,
     },
@@ -267,7 +267,7 @@ export default function AdminMonetizeScreen() {
     actionBtn: {
       paddingVertical: 6,
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: 5,
       backgroundColor: colors.secondary,
       borderWidth: 0.1,
       borderColor: colors.border,
@@ -342,7 +342,7 @@ export default function AdminMonetizeScreen() {
     saveBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 5,
       alignItems: "center",
       marginTop: 14,
     },

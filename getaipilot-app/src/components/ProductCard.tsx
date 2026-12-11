@@ -45,6 +45,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   gradMid = '#4C1D95',
   gradEnd = '#2E1065',
   ribbonAccent = '#A855F7',
+  accentSoft,
   accentBorder,
   status = 'operational',
   isEnabled = false,
@@ -201,7 +202,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Clean C-Frame Inside Right Panel */}
         <Path
           d={`M ${xT2 - 1} ${yTop2} L ${rightFrameX - frameRadius} ${yTop2} Q ${rightFrameX} ${yTop2} ${rightFrameX} ${yTop2 + frameRadius} L ${rightFrameX} ${yBot1 - frameRadius} Q ${rightFrameX} ${yBot1} ${rightFrameX - frameRadius} ${yBot1} L ${xB1 - 1} ${yBot1}`}
-          stroke={isDark ? '#26262A' : '#E5E7EB'}
+          stroke={ribbonAccent}
+          strokeOpacity={isDark ? 0.45 : 0.35}
           strokeWidth="4.5"
           strokeLinecap="round"
           fill="none"
@@ -268,8 +270,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           style={[
             styles.launchCircle,
             {
-              backgroundColor: isDark ? '#141417' : '#F6F7F9',
-              borderColor: accentBorder || colors.cardBorder,
+              backgroundColor: accentSoft || (isDark ? '#141417' : '#F6F7F9'),
+              borderColor: ribbonAccent || accentBorder || colors.cardBorder,
             },
           ]}
         >

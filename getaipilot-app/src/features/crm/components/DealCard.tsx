@@ -60,7 +60,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
         </View>
 
         <Pressable
-          className="flex-row items-center gap-1 px-2 py-1 rounded-lg"
+          className="flex-row items-center gap-1 px-2 py-1 rounded-[5px]"
           style={{ backgroundColor: stageCfg.bg }}
           onPress={onStageChange || onPress}
           hitSlop={6}

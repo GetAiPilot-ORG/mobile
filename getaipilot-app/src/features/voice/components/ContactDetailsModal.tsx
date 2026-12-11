@@ -167,7 +167,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
               <Pressable
                 style={[
                   styles.primaryActionBtn,
-                  { backgroundColor: "#6D3CF5" },
+                  { backgroundColor: colors.buttonPrimary },
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -175,8 +175,8 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                   onCall(contact);
                 }}
               >
-                <Ionicons name="call" size={15} color="#FFFFFF" />
-                <Text style={styles.primaryActionBtnText}>Call Contact</Text>
+                <Ionicons name="call" size={15} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Call Contact</Text>
               </Pressable>
 
               <Pressable
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 },
+    borderRadius: 5, backgroundColor: '#6D3CF5' , minHeight: 44 },
   primaryActionBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   actionIconBtn: {
     flexDirection: "row",
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   btnLight: {
     backgroundColor: "#F0EEF8",

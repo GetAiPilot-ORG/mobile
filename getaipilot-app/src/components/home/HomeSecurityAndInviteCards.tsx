@@ -246,7 +246,7 @@ export function HomeSecurityAndInviteCards({
             {
               // Enhanced noticeable gradient border and glow
               borderColor: isDark ? '#26262A' : '#000000',
-              borderWidth: 0.1,
+              borderWidth: 0.2,
             },
           ]}
         >
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   twinCard: {
     flex: 1,
     borderRadius: HOME_RADIUS.medium, // 16px normalized
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     padding: 15,
     minHeight: 164,
     justifyContent: 'space-between',

@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 9,
+    borderRadius: 5,
   },
   modeBtnActive: {
 
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
   stepBtn: {
     flex: 1,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   stepTitleRow: {

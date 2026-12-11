@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#17171C",
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

@@ -488,7 +488,7 @@ export default function SignupScreen() {
               <Pressable
                 style={[
                   styles.primaryButton,
-                  isDark && styles.primaryButtonDark,
+                  { backgroundColor: colors.buttonPrimary },
                   !isPhoneValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
                   loading && { opacity: 0.8 },
                 ]}
@@ -496,11 +496,12 @@ export default function SignupScreen() {
                 disabled={!isPhoneValid || loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} />
                 ) : (
                   <Text
                     style={[
                       styles.primaryButtonText,
+                      { color: colors.buttonPrimaryForeground },
                       !isPhoneValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                     ]}
                   >
@@ -591,7 +592,7 @@ export default function SignupScreen() {
           <Pressable
             style={[
               styles.primaryButton,
-              isDark && styles.primaryButtonDark,
+              { backgroundColor: colors.buttonPrimary },
               !isFormValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
               loading && { opacity: 0.8 },
             ]}
@@ -599,11 +600,12 @@ export default function SignupScreen() {
             disabled={!isFormValid || loading}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <Text
                 style={[
                   styles.primaryButtonText,
+                  { color: colors.buttonPrimaryForeground },
                   !isFormValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                 ]}
               >
@@ -766,7 +768,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#2563EB',
     height: 50,
-    borderRadius: 25,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -799,7 +801,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     height: 48,
-    borderRadius: 24,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -976,7 +978,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 11,
+    borderRadius: 5,
   },
   methodTabActive: {
     backgroundColor: '#FFFFFF',

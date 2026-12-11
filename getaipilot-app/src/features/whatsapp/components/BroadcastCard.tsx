@@ -19,7 +19,7 @@ export const BroadcastCard: React.FC<BroadcastCardProps> = ({ broadcast, onPress
       accessibilityLabel={broadcast.name}
       style={({ pressed }) => ({
         backgroundColor: colors.card,
-        borderRadius: 16,
+        borderRadius: 5,
         paddingHorizontal: 14,
         paddingVertical: 12,
         marginBottom: 8,

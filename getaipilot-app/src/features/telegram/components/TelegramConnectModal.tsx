@@ -209,12 +209,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleStartLogin}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Send Verification Code</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Send Verification Code</Text>
                     )}
                   </Pressable>
                 </View>
@@ -244,12 +244,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleVerifyOtp}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Verify Code</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Verify Code</Text>
                     )}
                   </Pressable>
                 </View>
@@ -279,12 +279,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleVerifyPassword}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Complete Authentication</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Complete Authentication</Text>
                     )}
                   </Pressable>
                 </View>
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     backgroundColor: '#0ea5e9',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#ef4444',
   },

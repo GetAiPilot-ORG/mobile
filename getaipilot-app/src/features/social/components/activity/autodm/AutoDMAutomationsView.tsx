@@ -520,10 +520,10 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               openSocialHandoff('new-automation');
             }}
-            style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5', marginTop: 6 }]}
+            style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary, marginTop: 6 }]}
           >
-            <Ionicons name="add" size={14} color="#ffffff" />
-            <Text style={styles.primaryActionBtnText}>Create Automation</Text>
+            <Ionicons name="add" size={14} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Create Automation</Text>
           </Pressable>
         </View>
       )}
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   statusChipText: {
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   autodmActionBtnText: {
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

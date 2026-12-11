@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     height: 46,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 16,

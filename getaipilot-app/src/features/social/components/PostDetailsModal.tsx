@@ -510,14 +510,14 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
               <Pressable
                 onPress={() => onRetry(post.id)}
                 disabled={isActionLoading}
-                style={[styles.actionBtn, styles.retryBtn]}
+                style={[styles.actionBtn, styles.retryBtn, { backgroundColor: colors.buttonPrimary }]}
               >
                 {isActionLoading ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="refresh" size={16} color="#ffffff" />
-                    <Text style={styles.actionBtnText}>Retry Broadcast</Text>
+                    <Ionicons name="refresh" size={16} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Retry Broadcast</Text>
                   </>
                 )}
               </Pressable>
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   copyBtnText: {
     fontSize: 11,

@@ -469,7 +469,13 @@ export const InboxScreen: React.FC = () => {
       {showScrollTopPill && (
         <Pressable
           onPress={handleScrollToTop}
-          style={[styles.scrollTopPill, { backgroundColor: colors.accent }]}
+          style={[
+            styles.scrollTopPill,
+            {
+              backgroundColor: colors.accent,
+              borderColor: colors.cardBorder,
+            },
+          ]}
         >
           <ArrowUp size={13} color="#FFFFFF" strokeWidth={2.5} style={{ marginRight: 4 }} />
           <Text style={styles.scrollTopPillText}>New messages</Text>
@@ -561,7 +567,10 @@ export const InboxScreen: React.FC = () => {
               <Pressable
                 style={[
                   styles.emptyCtaBtn,
-                  { backgroundColor: colors.buttonPrimary },
+                  {
+                    backgroundColor: colors.buttonPrimary,
+                    borderColor: colors.cardBorder,
+                  },
                 ]}
                 onPress={() => setShowNewChatSheet(true)}
               >
@@ -662,7 +671,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-
+    borderWidth: 0.1,
   },
   scrollTopPillText: {
     color: '#FFFFFF',
@@ -680,7 +689,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     marginBottom: 16,
-    borderWidth: 1.5,
+    borderWidth: 0.1,
 
   },
   emptyTitle: {
@@ -700,7 +709,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   emptyCtaText: {
     fontSize: 13,

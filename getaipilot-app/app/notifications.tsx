@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
   headerIconButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: 5,
   },
   tabLabel: {
     fontSize: 13,

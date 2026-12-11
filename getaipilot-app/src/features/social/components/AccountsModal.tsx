@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, getColors } from '@/theme';
 
 interface AccountsModalProps {
   visible: boolean;
@@ -32,6 +32,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
   onOpenConnectModal,
 }) => {
   const { isDark } = useTheme();
+  const colors = getColors(isDark);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
 
   if (!visible) return null;
@@ -145,10 +146,10 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                       onClose();
                       onOpenConnectModal();
                     }}
-                    style={styles.emptyConnectBtn}
+                    style={[styles.emptyConnectBtn, { backgroundColor: colors.buttonPrimary }]}
                   >
-                    <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
-                    <Text style={styles.emptyConnectBtnText}>Connect a Channel</Text>
+                    <Ionicons name="add-circle-outline" size={18} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.emptyConnectBtnText, { color: colors.buttonPrimaryForeground }]}>Connect a Channel</Text>
                   </Pressable>
                 )}
               </View>
@@ -261,9 +262,9 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                 }
                 onClose();
               }}
-              style={styles.doneBtn}
+              style={[styles.doneBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.doneBtnText}>Done</Text>
+              <Text style={[styles.doneBtnText, { color: colors.buttonPrimaryForeground }]}>Done</Text>
             </Pressable>
           </View>
         </View>
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -352,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 5,
   },
   emptyConnectBtnText: {
     color: '#FFFFFF',
@@ -426,7 +427,7 @@ const styles = StyleSheet.create({
   disconnectBtn: {
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -465,7 +466,7 @@ const styles = StyleSheet.create({
   doneBtn: {
     backgroundColor: '#1C1A25',
     paddingVertical: 13,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
   },
   doneBtnText: {

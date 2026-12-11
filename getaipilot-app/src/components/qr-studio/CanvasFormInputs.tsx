@@ -2014,7 +2014,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     backgroundColor: '#FFFFFF',
   },
@@ -2034,7 +2034,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   typeChipText: {
@@ -2051,7 +2051,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   themeDot: {
@@ -2063,7 +2063,7 @@ const styles = StyleSheet.create({
   selectionChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   selectionChipText: {
     fontSize: 11,
@@ -2090,7 +2090,7 @@ const styles = StyleSheet.create({
   },
   primaryActionBtn: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

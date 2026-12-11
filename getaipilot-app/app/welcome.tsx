@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
   actionButton: {
     width: "100%",
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },

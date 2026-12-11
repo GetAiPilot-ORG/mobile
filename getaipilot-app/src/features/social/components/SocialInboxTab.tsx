@@ -371,19 +371,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'all'
-                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="chatbubbles"
               size={14}
-              color={selectedPlatform === 'all' ? '#ffffff' : isDark ? '#ACA6BB' : '#696575'}
+              color={selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#ACA6BB' : '#696575'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'all' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               All Platforms
@@ -398,19 +398,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'instagram'
-                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="logo-instagram"
               size={14}
-              color={selectedPlatform === 'instagram' ? '#ffffff' : '#e1306c'}
+              color={selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : '#e1306c'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'instagram' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               Instagram
@@ -425,19 +425,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'facebook'
-                ? [styles.channelChipActive, { backgroundColor: '#1877f2' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="logo-facebook"
               size={14}
-              color={selectedPlatform === 'facebook' ? '#ffffff' : '#1877f2'}
+              color={selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : '#1877f2'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'facebook' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               Facebook
@@ -977,14 +977,14 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 styles.sendBtn,
                 {
                   opacity: !replyText.trim() || sendReplyMutation.isPending ? 0.5 : 1,
-                  backgroundColor: '#6C55C5',
+                  backgroundColor: colors.buttonPrimary,
                 },
               ]}
             >
               {sendReplyMutation.isPending ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
-                <Ionicons name="send" size={16} color="#ffffff" />
+                <Ionicons name="send" size={16} color={colors.buttonPrimaryForeground} />
               )}
             </Pressable>
           </View>
@@ -1038,7 +1038,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1048,7 +1048,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   channelsBtnText: {
@@ -1088,7 +1088,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   channelChipActive: {},
   channelChipText: {
@@ -1122,7 +1122,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   statusChipText: {
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   clearSearchBtnText: {
@@ -1341,7 +1341,7 @@ const styles = StyleSheet.create({
   modalHeaderBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1437,7 +1437,7 @@ const styles = StyleSheet.create({
   quickReplyChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   quickReplyText: {
@@ -1466,7 +1466,7 @@ const styles = StyleSheet.create({
   sendBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

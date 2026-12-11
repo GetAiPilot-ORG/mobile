@@ -22,6 +22,7 @@ import {
   TelescopeIcon,
 } from '@/constants/icons';
 import * as Haptics from 'expo-haptics';
+import { getColors } from '@/theme';
 import { TrendItem } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import { formatCompact, getBestMediaUrl, getPlatformMeta } from './trendUtils';
@@ -57,6 +58,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
   isDark,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const colors = getColors(isDark);
   const rawPlatform = (trend.source_platform || trend.platform || '').toLowerCase();
   const isGoogleTrend = rawPlatform === 'google_trends';
   const platform = getPlatformMeta(rawPlatform);
@@ -114,13 +116,13 @@ export const TrendCard: React.FC<TrendCardProps> = ({
             accessibilityLabel={isSaved ? 'Remove from saved' : 'Save idea'}
             style={[
               styles.surgeSaveBtn,
-              isSaved && { backgroundColor: '#6C55C5' },
+              isSaved && { backgroundColor: colors.buttonPrimary },
             ]}
           >
             <HugeiconsIcon
               icon={isSaved ? CheckmarkCircle01Icon : Folder01Icon}
               size={13}
-              color="#FFFFFF"
+              color={isSaved ? colors.buttonPrimaryForeground : '#FFFFFF'}
             />
           </Pressable>
         </View>
@@ -183,11 +185,15 @@ export const TrendCard: React.FC<TrendCardProps> = ({
             accessibilityLabel={`Remix idea: ${trend.title || ''}`}
             style={({ pressed }) => [
               styles.surgeRemixBtn,
-              { opacity: pressed ? 0.8 : 1 },
+              {
+                backgroundColor: colors.buttonPrimary,
+                borderColor: colors.cardBorder,
+                opacity: pressed ? 0.8 : 1,
+              },
             ]}
           >
-            <HugeiconsIcon icon={ShuffleIcon} size={11} color="#FFFFFF" />
-            <Text style={styles.surgeRemixBtnText}>Remix</Text>
+            <HugeiconsIcon icon={ShuffleIcon} size={11} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.surgeRemixBtnText, { color: colors.buttonPrimaryForeground }]}>Remix</Text>
           </Pressable>
 
           <Pressable
@@ -427,13 +433,15 @@ export const TrendCard: React.FC<TrendCardProps> = ({
             style={({ pressed }) => [
               styles.remixBtn,
               {
+                backgroundColor: colors.buttonPrimary,
+                borderColor: colors.cardBorder,
                 opacity: pressed ? 0.8 : 1,
                 transform: [{ scale: pressed ? 0.97 : 1 }],
               },
             ]}
           >
-            <HugeiconsIcon icon={ShuffleIcon} size={11} color="#FFFFFF" />
-            <Text style={styles.remixBtnText}>Remix</Text>
+            <HugeiconsIcon icon={ShuffleIcon} size={11} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.remixBtnText, { color: colors.buttonPrimaryForeground }]}>Remix</Text>
           </Pressable>
 
           <Pressable
@@ -552,7 +560,7 @@ const styles = StyleSheet.create({
     right: 8,
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -660,8 +668,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3.5,
     height: 27,
-    borderRadius: 8,
-    backgroundColor: '#6C55C5',
+    borderRadius: 5,
+    backgroundColor: '#000000',
+    borderWidth: 0.1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   remixBtnText: {
     fontSize: 10.5,
@@ -676,7 +686,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     height: 27,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   useIdeaBtnText: {
@@ -734,7 +744,7 @@ const styles = StyleSheet.create({
   surgeSaveBtn: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -790,8 +800,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3.5,
     height: 27,
-    borderRadius: 8,
-    backgroundColor: '#6C55C5',
+    borderRadius: 5,
+    backgroundColor: '#000000',
+    borderWidth: 0.1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   surgeRemixBtnText: {
     fontSize: 10.5,
@@ -805,7 +817,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3.5,
     height: 27,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 0.1,
     borderColor: 'rgba(199,210,254,0.25)',

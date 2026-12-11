@@ -538,7 +538,7 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
               style={({ pressed }) => [
                 styles.submitBtn,
                 {
-                  backgroundColor: canSubmit ? colors.primary : colors.surfaceAlt,
+                  backgroundColor: canSubmit ? colors.buttonPrimary : colors.surfaceAlt,
                   opacity: canSubmit ? (pressed ? 0.85 : 1) : 0.5,
                 },
               ]}
@@ -546,19 +546,19 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
               onPress={handleLaunch}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
                   <Ionicons
                     name="paper-plane-outline"
                     size={15}
-                    color={canSubmit ? "#FFFFFF" : colors.textSecondary}
+                    color={canSubmit ? colors.buttonPrimaryForeground : colors.textSecondary}
                   />
                   <Text
                     style={[
                       styles.submitBtnText,
                       {
-                        color: canSubmit ? "#FFFFFF" : colors.textSecondary,
+                        color: canSubmit ? colors.buttonPrimaryForeground : colors.textSecondary,
                       },
                     ]}
                   >
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 18,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

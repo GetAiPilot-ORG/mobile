@@ -32,9 +32,7 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
           styles.inputContainer,
           {
             backgroundColor: colors.card,
-            borderColor: isDark
-              ? 'rgba(255, 255, 255, 0.08)'
-              : 'rgba(0, 0, 0, 0.06)',
+            borderColor: colors.cardBorder,
           },
         ]}
       >
@@ -94,9 +92,7 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
               : colors.card,
             borderColor: activeFilterCount > 0
               ? colors.accent
-              : isDark
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(0, 0, 0, 0.06)',
+              : colors.cardBorder,
             transform: [{ scale: pressed ? 0.95 : 1 }],
           },
         ]}
@@ -150,7 +146,7 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 46,
     height: 46,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0.1,

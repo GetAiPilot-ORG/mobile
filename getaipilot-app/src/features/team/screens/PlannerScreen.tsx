@@ -51,7 +51,7 @@ export function PlannerScreen() {
   const card = colors.surface;
   const text = colors.text;
   const sub = colors.textSecondary;
-  const border = isDark ? '#2E2B3F' : '#E9E6F2';
+  const border = colors.border;
 
   const { data: bdayData, isLoading: bdayLoading, refetch: refetchBday, isRefetching: bdayRefetching } = useQuery({
     queryKey: ['team-birthdays'],
@@ -185,14 +185,14 @@ export function PlannerScreen() {
           <Text style={[s.subtitle, { color: sub }]}>Team birthdays & company events</Text>
         </View>
         <Pressable
-          style={s.addBtn}
+          style={[s.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => {
             if (activeTab === 'birthdays') setShowBirthdayModal(true);
             else setShowEventModal(true);
           }}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={s.addBtnText}>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[s.addBtnText, { color: colors.buttonPrimaryForeground }]}>
             {activeTab === 'birthdays' ? 'Birthday' : 'Event'}
           </Text>
         </Pressable>
@@ -203,15 +203,15 @@ export function PlannerScreen() {
         {(['birthdays', 'holidays'] as TabType[]).map((tab) => (
           <Pressable
             key={tab}
-            style={[s.tabBtn, activeTab === tab && s.tabBtnActive]}
+            style={[s.tabBtn, activeTab === tab && [s.tabBtnActive, { backgroundColor: colors.buttonPrimary }]]}
             onPress={() => setActiveTab(tab)}
           >
             <Ionicons
               name={tab === 'birthdays' ? 'gift' : 'sunny'}
               size={16}
-              color={activeTab === tab ? '#FFF' : sub}
+              color={activeTab === tab ? colors.buttonPrimaryForeground : sub}
             />
-            <Text style={[s.tabBtnText, { color: activeTab === tab ? '#FFF' : sub }]}>
+            <Text style={[s.tabBtnText, { color: activeTab === tab ? colors.buttonPrimaryForeground : sub }]}>
               {tab === 'birthdays' ? 'Birthdays' : 'Holidays'}
             </Text>
           </Pressable>
@@ -353,11 +353,11 @@ export function PlannerScreen() {
                     <Pressable
                       style={[
                         s.memberChip,
-                        { backgroundColor: !bdayMemberId ? '#6C55C5' : colors.background, borderColor: border },
+                        { backgroundColor: !bdayMemberId ? colors.buttonPrimary : colors.background, borderColor: border },
                       ]}
                       onPress={() => setBdayMemberId('')}
                     >
-                      <Text style={{ color: !bdayMemberId ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>New Entry</Text>
+                      <Text style={{ color: !bdayMemberId ? colors.buttonPrimaryForeground : text, fontSize: 12, fontWeight: '600' }}>New Entry</Text>
                     </Pressable>
                     {(membersData?.members || []).map((m) => {
                       const selected = bdayMemberId === m.id;
@@ -366,11 +366,11 @@ export function PlannerScreen() {
                           key={m.id}
                           style={[
                             s.memberChip,
-                            { backgroundColor: selected ? '#6C55C5' : colors.background, borderColor: border },
+                            { backgroundColor: selected ? colors.buttonPrimary : colors.background, borderColor: border },
                           ]}
                           onPress={() => setBdayMemberId(m.id)}
                         >
-                          <Text style={{ color: selected ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>{m.name}</Text>
+                          <Text style={{ color: selected ? colors.buttonPrimaryForeground : text, fontSize: 12, fontWeight: '600' }}>{m.name}</Text>
                         </Pressable>
                       );
                     })}
@@ -419,7 +419,7 @@ export function PlannerScreen() {
             </ScrollView>
 
             <Pressable
-              style={[s.saveBtn, { opacity: createBirthdayMutation.isPending ? 0.7 : 1 }]}
+              style={[s.saveBtn, { backgroundColor: colors.buttonPrimary, opacity: createBirthdayMutation.isPending ? 0.7 : 1 }]}
               disabled={createBirthdayMutation.isPending}
               onPress={() => {
                 if (!bdayMemberId && !bdayName.trim()) {
@@ -440,9 +440,9 @@ export function PlannerScreen() {
               }}
             >
               {createBirthdayMutation.isPending ? (
-                <ActivityIndicator size="small" color="#FFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
-                <Text style={s.saveBtnText}>Save Birthday</Text>
+                <Text style={[s.saveBtnText, { color: colors.buttonPrimaryForeground }]}>Save Birthday</Text>
               )}
             </Pressable>
           </View>
@@ -489,11 +489,11 @@ export function PlannerScreen() {
                       key={cat}
                       style={[
                         s.memberChip,
-                        { backgroundColor: eventCategory === cat ? '#6C55C5' : colors.background, borderColor: border },
+                        { backgroundColor: eventCategory === cat ? colors.buttonPrimary : colors.background, borderColor: border },
                       ]}
                       onPress={() => setEventCategory(cat)}
                     >
-                      <Text style={{ color: eventCategory === cat ? '#FFF' : text, fontSize: 12, fontWeight: '600' }}>{cat}</Text>
+                      <Text style={{ color: eventCategory === cat ? colors.buttonPrimaryForeground : text, fontSize: 12, fontWeight: '600' }}>{cat}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -513,7 +513,7 @@ export function PlannerScreen() {
             </ScrollView>
 
             <Pressable
-              style={[s.saveBtn, { opacity: createHolidayMutation.isPending ? 0.7 : 1 }]}
+              style={[s.saveBtn, { backgroundColor: colors.buttonPrimary, opacity: createHolidayMutation.isPending ? 0.7 : 1 }]}
               disabled={createHolidayMutation.isPending}
               onPress={() => {
                 if (!eventTitle.trim()) {
@@ -533,9 +533,9 @@ export function PlannerScreen() {
               }}
             >
               {createHolidayMutation.isPending ? (
-                <ActivityIndicator size="small" color="#FFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
-                <Text style={s.saveBtnText}>Save Event</Text>
+                <Text style={[s.saveBtnText, { color: colors.buttonPrimaryForeground }]}>Save Event</Text>
               )}
             </Pressable>
           </View>
@@ -547,7 +547,7 @@ export function PlannerScreen() {
 
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 24 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5 },
   addBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
   modalCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderWidth: 0.1 },
@@ -556,13 +556,13 @@ const s = StyleSheet.create({
   fieldGroup: { marginBottom: 12 },
   fieldLabel: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
   input: { borderRadius: 12, borderWidth: 0.1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
-  memberChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 0.1, marginRight: 6 },
-  saveBtn: { backgroundColor: '#6C55C5', borderRadius: 24, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  memberChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 5, borderWidth: 0.1, marginRight: 6 },
+  saveBtn: { backgroundColor: '#6C55C5', borderRadius: 5, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
   saveBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 2 },
   tabRow: { flexDirection: 'row', marginHorizontal: 16, borderRadius: 14, padding: 4, borderWidth: 0.1, marginBottom: 12 },
-  tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: 10 },
+  tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: 5 },
   tabBtnActive: { backgroundColor: '#6C55C5' },
   tabBtnText: { fontSize: 14, fontWeight: '700' },
   summaryRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 12 },

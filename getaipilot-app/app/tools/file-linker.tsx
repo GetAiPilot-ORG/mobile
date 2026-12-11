@@ -1546,7 +1546,7 @@ const styles = StyleSheet.create({
   browseButton: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 9,
+    borderRadius: 5,
     marginBottom: 10,
   },
 
@@ -1592,7 +1592,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
 
@@ -1604,7 +1604,7 @@ const styles = StyleSheet.create({
   clearSelectedButton: {
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
 
@@ -1675,7 +1675,7 @@ const styles = StyleSheet.create({
   removeButton: {
     width: 32,
     height: 32,
-    borderRadius: 9,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
@@ -1782,7 +1782,7 @@ const styles = StyleSheet.create({
 
   generateButton: {
     minHeight: 53,
-    borderRadius: 13,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1874,7 +1874,7 @@ const styles = StyleSheet.create({
   copyButton: {
     width: 40,
     height: 40,
-    borderRadius: 9,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
@@ -1979,7 +1979,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
 
@@ -2002,7 +2002,7 @@ const styles = StyleSheet.create({
   deleteItemButton: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 0.1,

@@ -5472,7 +5472,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       flex: 1,
       flexDirection: "row",
       paddingVertical: 9,
-      borderRadius: 9,
+      borderRadius: 5,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -5615,7 +5615,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     modalCloseBtn: {
       padding: 6,
-      borderRadius: 10,
+      borderRadius: 5,
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F1F5F9",
     },
     modalSearchWrap: {
@@ -5771,7 +5771,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
       backgroundColor: isDark ? "#1F1C2C" : "#FFFFFF",
@@ -5784,7 +5784,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     primaryBtnSmall: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
@@ -5797,7 +5797,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     outlineBtnSmall: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: colors.primary,
       backgroundColor: colors.primaryMuted,
@@ -5810,7 +5810,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     dangerBtnSmall: {
       paddingHorizontal: 11,
       paddingVertical: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(248, 113, 113, 0.35)" : "#FECACA",
       backgroundColor: isDark ? "rgba(239, 68, 68, 0.14)" : "#FEF2F2",
@@ -5846,7 +5846,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     primaryBtn: {
       marginTop: 4,
       height: 42,
-      borderRadius: 11,
+      borderRadius: 5,
       backgroundColor: colors.primary,
       flexDirection: "row",
       alignItems: "center",
@@ -5860,7 +5860,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     secondaryBtn: {
       height: 40,
-      borderRadius: 10,
+      borderRadius: 5,
       backgroundColor: colors.accentSoft,
       alignItems: "center",
       justifyContent: "center",
@@ -5873,7 +5873,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     outlineBtn: {
       height: 40,
-      borderRadius: 10,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: colors.primary,
       alignItems: "center",
@@ -5959,7 +5959,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     selectChip: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 16,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
       backgroundColor: isDark ? "#181622" : "#FFFFFF",
@@ -6174,7 +6174,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: "center",
       paddingVertical: 13,
       paddingHorizontal: 16,
-      borderRadius: 14,
+      borderRadius: 5,
       backgroundColor: colors.primary,
       gap: 8,
 
@@ -6197,7 +6197,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       paddingVertical: 13,
       paddingHorizontal: 14,
-      borderRadius: 14,
+      borderRadius: 5,
       backgroundColor: isDark ? "#232032" : "#F1F5F9",
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
@@ -6214,7 +6214,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: "center",
       paddingVertical: 13,
       paddingHorizontal: 16,
-      borderRadius: 14,
+      borderRadius: 5,
       backgroundColor: colors.primary,
       gap: 8,
 
@@ -6912,7 +6912,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 14,
+      borderRadius: 5,
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E2E8F0",
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
@@ -7163,7 +7163,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     linkIconBtn: {
       width: 28,
       height: 28,
-      borderRadius: 8,
+      borderRadius: 5,
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF",
       borderWidth: 0.1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
@@ -7176,7 +7176,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 8,
+      borderRadius: 5,
       backgroundColor: "#0284C7",
     },
     copyPillInvite: {
@@ -7185,7 +7185,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 8,
+      borderRadius: 5,
       backgroundColor: "#059669",
     },
     copyPillDone: {
@@ -7229,7 +7229,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     terminalCopyBtn: {
       paddingHorizontal: 8,
       paddingVertical: 4,
-      borderRadius: 6,
+      borderRadius: 5,
       backgroundColor: "#1E293B",
     },
     terminalCopyText: {
@@ -7322,7 +7322,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     oauthCloseBtn: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       backgroundColor: isDark ? "#232030" : "#E2E8F0",
     },
     oauthCloseBtnText: {

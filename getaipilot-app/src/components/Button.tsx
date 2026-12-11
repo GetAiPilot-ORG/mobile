@@ -54,19 +54,19 @@ export const Button: React.FC<ButtonProps> = ({
 
   const sizeStyles: Record<ButtonSize, { container: string; text: string }> = {
     xs: {
-      container: 'px-md py-sm rounded-sm',
+      container: 'px-md py-sm rounded-[5px]',
       text: 'text-label-sm',
     },
     sm: {
-      container: 'px-lg py-md rounded-md',
+      container: 'px-lg py-md rounded-[5px]',
       text: 'text-label-md',
     },
     md: {
-      container: 'px-xl py-lg rounded-md',
+      container: 'px-xl py-lg rounded-[5px]',
       text: 'text-label-lg',
     },
     lg: {
-      container: 'px-xxl py-xl rounded-lg',
+      container: 'px-xxl py-xl rounded-[5px]',
       text: 'text-body-md',
     },
   };

@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
 
   },
   upgradeBtnText: {

@@ -78,12 +78,12 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ onBack }) => {
         </View>
 
         <Pressable
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => setShowAddTask(true)}
           hitSlop={8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>New Task</Text>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>New Task</Text>
         </Pressable>
       </View>
 
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: '#1C1A25',
   },
   title: {
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 },
+    borderRadius: 5, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   tabChip: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 5,
     alignItems: 'center',
     borderWidth: 0.1,
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   emptyBtnText: {
     color: '#FFFFFF',

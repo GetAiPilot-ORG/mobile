@@ -706,7 +706,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     quickPasteBtn: {
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: 5,
       backgroundColor: colors.accentSoft,
     },
     quickPasteText: {
@@ -746,7 +746,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       marginTop: 18,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: 5,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -793,7 +793,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 9,
       paddingVertical: 4.5,
-      borderRadius: 10,
+      borderRadius: 5,
     },
     qrToggleBtnActive: {
       backgroundColor: colors.accentSoft,
@@ -852,7 +852,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -867,7 +867,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.accentSoft,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -884,7 +884,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnOutlineText: {
       fontSize: 13,
@@ -965,7 +965,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     linkActionBtn: {
       width: 32,
       height: 32,
-      borderRadius: 9,
+      borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,

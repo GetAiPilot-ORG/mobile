@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     fontWeight: '500', lineHeight: 36 , letterSpacing: -0.5 },
   closeBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   stageList: {
     gap: 8,

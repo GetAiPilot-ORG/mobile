@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   quickChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   quickChipText: {
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   auditBtn: {
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
   },
   auditBtnText: {
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   shareReportBtn: {
     marginTop: 16,
     paddingVertical: 13,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
   },
   shareReportText: {

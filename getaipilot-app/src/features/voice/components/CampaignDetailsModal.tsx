@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   lifecycleBtnText: { fontSize: 12, fontWeight: "700" },
   iconBtnLight: {

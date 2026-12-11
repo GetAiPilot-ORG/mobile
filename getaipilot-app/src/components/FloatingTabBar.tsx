@@ -1,4 +1,5 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -116,8 +117,8 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
     profile?.is_admin === true
   );
 
-  // Bottom floating offset based on safe area
-  const bottomOffset = Math.max(insets.bottom, 12);
+  // Bottom floating offset based on safe area + generous breathing margin
+  const bottomOffset = Math.max(insets.bottom + 24, 38);
 
   // Filter visible routes: Home, Inbox, Tools, Activity, and Admin ONLY for admin users
   const visibleRoutes = (state?.routes && descriptors ? state.routes : []).filter((route: any) => {
@@ -215,16 +216,49 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
             styles.tabBarContainer,
             {
               backgroundColor: isDark
-                ? 'rgba(28, 26, 37, 0.88)'
-                : 'rgba(255, 255, 255, 0.90)',
-              borderWidth: 0.1,
+                ? 'rgba(18, 18, 24, 0.58)'
+                : 'rgba(255, 255, 255, 0.66)',
+              borderWidth: 0.5,
               borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.14)'
-                : '#000000',
-
+                ? 'rgba(255, 255, 255, 0.20)'
+                : 'rgba(0, 0, 0, 0.14)',
+              ...(Platform.OS === 'web'
+                ? ({
+                  backdropFilter: 'blur(20px)',
+                  WebkitBackdropFilter: 'blur(20px)',
+                } as any)
+                : {}),
             },
           ]}
         >
+          <BlurView
+            intensity={isDark ? 45 : 65}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
+                : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.glassTopRim,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.22)'
+                  : 'rgba(255, 255, 255, 0.85)',
+              },
+            ]}
+          />
           <View style={styles.slotsRow}>
             {hasPillReady && (
               <Animated.View
@@ -232,7 +266,13 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                 style={[
                   styles.slidingPill,
                   {
-                    backgroundColor: colors.accentSoft,
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.14)'
+                      : colors.accentSoft,
+                    borderWidth: 0.2,
+                    borderColor: isDark
+                      ? 'rgba(255, 255, 255, 0.18)'
+                      : 'rgba(0, 0, 0, 0.08)',
                     left: pillLeft,
                     width: pillWidth,
                   },
@@ -255,15 +295,15 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
 
                 const event = emitter
                   ? emitter.emit({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    })
+                    type: 'tabPress',
+                    target: route.key,
+                    canPreventDefault: true,
+                  })
                   : nav?.emit?.({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    });
+                    type: 'tabPress',
+                    target: route.key,
+                    canPreventDefault: true,
+                  });
 
                 if (!isFocused && !event?.defaultPrevented) {
                   if (navigateToTab) {
@@ -405,21 +445,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    height: 58,
+    height: 62,
     borderRadius: 5,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderWidth: 0,
+    borderWidth: 0.5,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  glassTopRim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    zIndex: 2,
   },
   slotsRow: {
     flex: 1,
-    height: 46,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     position: 'relative',
-    gap: 4,
+    gap: 6,
+    zIndex: 3,
   },
   slidingPill: {
     position: 'absolute',
@@ -434,10 +484,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 46,
+    height: 48,
     paddingHorizontal: 14,
+    paddingVertical: 6,
     borderRadius: 5,
-    gap: 5,
+    gap: 6,
   },
   activeLabel: {
     fontSize: 12.5,
@@ -447,11 +498,12 @@ const styles = StyleSheet.create({
   inactiveButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 46,
-    minWidth: 46,
-    paddingHorizontal: 6,
+    height: 48,
+    minWidth: 50,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 5,
-    gap: 2,
+    gap: 3,
   },
   inactiveLabel: {
     fontSize: 11, // At least 11px for WCAG AA readability as requested

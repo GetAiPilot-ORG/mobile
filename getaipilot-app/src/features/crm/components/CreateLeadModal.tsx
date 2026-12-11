@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   errorBox: {
     flexDirection: 'row',
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   memberChip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 5,
     marginRight: 8,
     borderWidth: 0.1,
   },
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     flex: 2,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

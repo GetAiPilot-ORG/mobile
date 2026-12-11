@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import {
   AccountCard,
@@ -14,7 +15,9 @@ import {
   SecondaryButton,
   SectionHeading,
   getAccountPalette,
+  safeHaptic,
 } from './AccountUIComponents';
+import { validateProfileEmail } from '../utils/profileValidation';
 
 interface BillingTabProps {
   subData: any;
@@ -67,6 +70,29 @@ export const BillingTab: React.FC<BillingTabProps> = ({
 }) => {
   const router = useRouter();
   const palette = getAccountPalette(isDark);
+  const [billingEmailError, setBillingEmailError] = useState<string | undefined>();
+  const [billingEmailTouched, setBillingEmailTouched] = useState(false);
+
+  const handleBillingEmailChange = (val: string) => {
+    setBillingEmail(val);
+    if (billingEmailTouched || billingEmailError) {
+      const res = validateProfileEmail(val);
+      setBillingEmailError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleValidateAndSaveBilling = () => {
+    const emailResult = validateProfileEmail(billingEmail);
+    setBillingEmailTouched(true);
+    setBillingEmailError(emailResult.isValid ? undefined : emailResult.error);
+
+    if (!emailResult.isValid) {
+      safeHaptic.notification(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    onSaveBilling();
+  };
 
   const displayPlanName = isActive
     ? (planLabel && planLabel.toLowerCase() !== 'free'
@@ -268,10 +294,17 @@ export const BillingTab: React.FC<BillingTabProps> = ({
         <InputField
           label="Billing Email"
           value={billingEmail}
-          onChangeText={setBillingEmail}
+          onChangeText={handleBillingEmailChange}
+          onBlur={() => {
+            setBillingEmailTouched(true);
+            const res = validateProfileEmail(billingEmail);
+            setBillingEmailError(res.isValid ? undefined : res.error);
+          }}
+          error={billingEmailError}
           placeholder="billing@example.com"
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           isDark={isDark}
         />
         <InputField
@@ -316,7 +349,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
         <View style={{ marginTop: 6 }}>
           <PrimaryButton
             label="Save Billing Information"
-            onPress={onSaveBilling}
+            onPress={handleValidateAndSaveBilling}
             isLoading={isSavingBilling}
             isDark={isDark}
             icon="checkmark-outline"

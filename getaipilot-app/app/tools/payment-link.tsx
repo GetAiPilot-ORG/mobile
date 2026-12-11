@@ -353,7 +353,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     amountChip: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 10,
+      borderRadius: 5,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
@@ -456,7 +456,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -471,7 +471,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.accentSoft,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -488,7 +488,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnOutlineText: {
       fontSize: 13,

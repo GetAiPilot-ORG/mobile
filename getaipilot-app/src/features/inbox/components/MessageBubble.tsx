@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   templateBtnDark: {
     backgroundColor: 'rgba(0, 0, 0, 0.25)',

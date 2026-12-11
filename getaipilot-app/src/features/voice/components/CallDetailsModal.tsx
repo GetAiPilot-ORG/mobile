@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,

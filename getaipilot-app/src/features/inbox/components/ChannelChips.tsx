@@ -148,9 +148,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     backgroundColor: isSelected ? activeBg : colors.card,
                     borderColor: isSelected
                       ? ch.activeColor
-                      : isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : 'rgba(0, 0, 0, 0.06)',
+                      : colors.cardBorder,
                   },
                 ]}
               >
@@ -244,9 +242,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                         : colors.card,
                       borderColor: isSelected
                         ? '#0284C7'
-                        : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : 'rgba(0, 0, 0, 0.06)',
+                        : colors.cardBorder,
                     },
                   ]}
                 >
@@ -304,7 +300,7 @@ const styles = StyleSheet.create({
   chip: {
     height: 36,
     paddingHorizontal: 13,
-    borderRadius: 18,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 0.1,
@@ -345,7 +341,7 @@ const styles = StyleSheet.create({
   botChip: {
     height: 28,
     paddingHorizontal: 10,
-    borderRadius: 14,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 0.1,

@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: 5,
     backgroundColor: '#D1D5DB',
     justifyContent: 'center',
     alignItems: 'center',
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#17171C',
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: '#F0EEF8',
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,

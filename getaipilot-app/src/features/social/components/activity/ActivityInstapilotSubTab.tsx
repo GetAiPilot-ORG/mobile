@@ -165,10 +165,10 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             openSocialHandoff('builder');
           }}
-          style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
         >
-          <Ionicons name="sparkles" size={14} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>Builder</Text>
+          <Ionicons name="sparkles" size={14} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Builder</Text>
         </Pressable>
       </View>
 
@@ -205,28 +205,28 @@ export const ActivityInstapilotSubTab: React.FC<ActivityInstapilotSubTabProps> =
                       gap: 6,
                       paddingVertical: 5,
                       paddingHorizontal: 10,
-                      borderRadius: 16,
+                      borderRadius: 5,
                       borderWidth: 0.1,
-                      backgroundColor: isSelected ? '#6C55C5' : (isDark ? '#252230' : '#F0EEF8'),
-                      borderColor: isSelected ? '#6C55C5' : (isDark ? '#2E2B3F' : '#E9E6F2'),
+                      backgroundColor: isSelected ? colors.buttonPrimary : (isDark ? '#252230' : '#F0EEF8'),
+                      borderColor: isSelected ? colors.buttonPrimary : (isDark ? '#2E2B3F' : '#E9E6F2'),
                     }}
                   >
                     {avatar ? (
                       <Image source={{ uri: avatar }} style={{ width: 16, height: 16, borderRadius: 8 }} />
                     ) : (
-                      <Ionicons name="logo-instagram" size={12} color={isSelected ? '#ffffff' : '#e1306c'} />
+                      <Ionicons name="logo-instagram" size={12} color={isSelected ? colors.buttonPrimaryForeground : '#e1306c'} />
                     )}
                     <Text
                       style={{
                         fontSize: 11,
                         fontWeight: '700',
-                        color: isSelected ? '#ffffff' : (isDark ? '#F5F3FB' : '#1C1A25'),
+                        color: isSelected ? colors.buttonPrimaryForeground : (isDark ? '#F5F3FB' : '#1C1A25'),
                       }}
                     >
                       @{acc.username || 'Profile'}
                     </Text>
                     {isSelected && (
-                      <Ionicons name="checkmark-circle" size={12} color="#ffffff" />
+                      <Ionicons name="checkmark-circle" size={12} color={colors.buttonPrimaryForeground} />
                     )}
                   </Pressable>
                 );
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
+    borderRadius: 5,
     alignSelf: 'center', minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   linkAccBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: 'rgba(108, 85, 197, 0.3)',
     backgroundColor: 'rgba(108, 85, 197, 0.08)',
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#6C55C5',
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   generateBtnText: {
     color: '#ffffff',
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   useInPostBtnText: {

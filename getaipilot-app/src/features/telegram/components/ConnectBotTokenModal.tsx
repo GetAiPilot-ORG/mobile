@@ -354,6 +354,7 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                 style={({ pressed }) => [
                   styles.submitBtn,
                   {
+                    backgroundColor: colors.buttonPrimary,
                     opacity: !botToken.trim() || isLoading ? 0.65 : pressed ? 0.88 : 1,
                     transform: [{ scale: pressed && botToken.trim() && !isLoading ? 0.98 : 1 }],
                   },
@@ -364,9 +365,9 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                 accessibilityLabel="Submit Integration"
               >
                 {isLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
-                  <Text style={styles.submitBtnText}>Submit Integration</Text>
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Submit Integration</Text>
                 )}
               </Pressable>
             </View>
@@ -434,7 +435,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -485,7 +486,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     width: '100%',
     height: 48,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#7DD3FC', // Matching the soft sky blue from the screenshot
     alignItems: 'center',
     justifyContent: 'center',

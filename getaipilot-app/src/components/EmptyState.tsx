@@ -50,7 +50,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       </Text>
       {actionText && onActionPress && (
         <Pressable
-          className="px-5 py-2.5 rounded-lg active:opacity-80"
+          className="px-5 py-2.5 rounded-[5px] active:opacity-80"
           style={{ backgroundColor: colors.primary }}
           onPress={onActionPress}
         >

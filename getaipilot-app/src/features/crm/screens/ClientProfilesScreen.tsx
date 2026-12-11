@@ -164,7 +164,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
           </Text>
           {!search && (
             <Pressable
-              style={styles.emptyBtn}
+              style={[styles.emptyBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={() => {
                 if (Platform.OS !== 'web') {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -172,8 +172,8 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                 setShowCreateModal(true);
               }}
             >
-              <Ionicons name="add" size={16} color="#FFFFFF" />
-              <Text style={styles.emptyBtnText}>Create Profile</Text>
+              <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.emptyBtnText, { color: colors.buttonPrimaryForeground }]}>Create Profile</Text>
             </Pressable>
           )}
         </View>
@@ -244,7 +244,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                         style={{
                           paddingHorizontal: 8,
                           paddingVertical: 4,
-                          borderRadius: 8,
+                          borderRadius: 5,
                           backgroundColor: isDark ? 'rgba(108,85,197,0.16)' : '#EDE9FE',
                           flexDirection: 'row',
                           alignItems: 'center',
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   titleRow: {
     flexDirection: 'row',
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 },
+    borderRadius: 5, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 24,
-    borderWidth: 0,
+    borderWidth: 0.1,
     padding: 14,
     marginBottom: 10},
   cardHeader: {
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 12,
   },
   emptyBtnText: {

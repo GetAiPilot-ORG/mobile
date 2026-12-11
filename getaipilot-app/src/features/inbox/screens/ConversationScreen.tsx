@@ -1781,7 +1781,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 6,
@@ -1843,7 +1843,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5856D6',
     paddingHorizontal: 10,
     paddingVertical: 5.5,
-    borderRadius: 14,
+    borderRadius: 5,
   },
   crmBtnText: {
     color: '#FFFFFF',
@@ -2038,7 +2038,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    borderRadius: 7,
+    borderRadius: 5,
   },
   segmentTabActiveDark: {
     backgroundColor: '#3A3A3C',
@@ -2106,7 +2106,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF9500',
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 5,
     flex: 1,
   },
   closedSwitchBtnText: {
@@ -2163,7 +2163,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 6,
@@ -2303,7 +2303,7 @@ const styles = StyleSheet.create({
   modalSetModeBtn: {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   modalSetModeBtnDark: {
@@ -2323,7 +2323,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   modalSendBtnText: {
     color: '#FFFFFF',
@@ -2376,7 +2376,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     marginBottom: 8,
     gap: 10,
     borderWidth: 0.1,
@@ -2487,7 +2487,7 @@ const styles = StyleSheet.create({
   guideGotItBtn: {
     backgroundColor: '#007AFF',
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     marginTop: 10,
   },
@@ -2567,7 +2567,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#5856D6',
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   drawerPrimaryBtnText: {
     color: '#FFFFFF',
@@ -2582,7 +2582,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.1,
     borderColor: '#0A84FF',
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   drawerSecondaryBtnDark: {
     backgroundColor: '#3A3549',
@@ -2646,7 +2646,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5856D6',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   confirmBtnText: {
     color: '#FFFFFF',
@@ -2719,7 +2719,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0055D4',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   telegramPromptBtnText: {
     color: '#FFFFFF',
@@ -2761,7 +2761,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 9,
     paddingVertical: 5.5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   headerActionPillLight: {
@@ -2781,7 +2781,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 9,
     paddingVertical: 5.5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   headerActionPillDangerLight: {
@@ -2800,7 +2800,7 @@ const styles = StyleSheet.create({
   closeRoundBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 4,

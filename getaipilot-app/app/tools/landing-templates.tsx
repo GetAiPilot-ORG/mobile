@@ -185,7 +185,7 @@ export default function LandingTemplatesScreen() {
               backgroundColor: colors.buttonPrimary,
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 8,
+              borderRadius: 5,
             }}
             onPress={handleOpenLandingDashboard}
           >
@@ -304,7 +304,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   catChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 5,
     backgroundColor: colors.card,
     borderWidth: 0.1,
     borderColor: colors.border,
@@ -398,7 +398,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   useBtn: {
     paddingVertical: 11,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: "center",
   },
   useBtnText: {

@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 8,

@@ -525,7 +525,7 @@ export const TelegramScreen: React.FC = () => {
               gap: 6,
               paddingVertical: 6,
               paddingHorizontal: 12,
-              borderRadius: 20,
+              borderRadius: 5,
               backgroundColor: isActuallyConnected
                 ? (isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)")
                 : (isDark ? "rgba(108, 85, 197,0.15)" : "rgba(108, 85, 197,0.1)"),
@@ -611,30 +611,30 @@ export const TelegramScreen: React.FC = () => {
                 data={
                   subManagerData
                     ? {
-                        ...subManagerData,
-                        tgConnected: subManagerData.tgConnected || isActuallyConnected,
-                        tgPhone: subManagerData.tgPhone || displayTelegramPhone,
-                      }
+                      ...subManagerData,
+                      tgConnected: subManagerData.tgConnected || isActuallyConnected,
+                      tgPhone: subManagerData.tgPhone || displayTelegramPhone,
+                    }
                     : {
-                        tgConnected: isActuallyConnected,
-                        tgPhone: displayTelegramPhone,
-                        tgChats: [],
-                        communities: [],
-                        pages: [],
-                        linkedAccount: null,
-                        paymentReady: false,
-                        paymentStatus: "",
-                        payments: [],
-                        pendingEarnings: [],
-                        grossSales: realRevenue,
-                        netCreatorShare: Math.round(realRevenue * 0.9),
-                        platformFees: Math.round(realRevenue * 0.1),
-                        availableToWithdraw: 0,
-                        availableBatchesCount: 0,
-                        rollingHold: 0,
-                        activeSubscribers: activeSubscribersCount,
-                        totalSubscribers: activeSubscribersCount,
-                      }
+                      tgConnected: isActuallyConnected,
+                      tgPhone: displayTelegramPhone,
+                      tgChats: [],
+                      communities: [],
+                      pages: [],
+                      linkedAccount: null,
+                      paymentReady: false,
+                      paymentStatus: "",
+                      payments: [],
+                      pendingEarnings: [],
+                      grossSales: realRevenue,
+                      netCreatorShare: Math.round(realRevenue * 0.9),
+                      platformFees: Math.round(realRevenue * 0.1),
+                      availableToWithdraw: 0,
+                      availableBatchesCount: 0,
+                      rollingHold: 0,
+                      activeSubscribers: activeSubscribersCount,
+                      totalSubscribers: activeSubscribersCount,
+                    }
                 }
                 onOpenModal={openModal}
                 onOpenTelegramConnect={() => setIsLoginModalOpen(true)}
@@ -694,8 +694,8 @@ export const TelegramScreen: React.FC = () => {
             activeModal === "tracker_connect"
               ? "connect"
               : activeModal === "tracker_links"
-              ? "links"
-              : "joins"
+                ? "links"
+                : "joins"
           }
           onClose={() => {
             setActiveModal(null);
@@ -761,7 +761,7 @@ export const TelegramScreen: React.FC = () => {
               if (data?.user?.id) {
                 await supabase.from("tg_accounts").update({ is_active: false }).eq("user_id", data.user.id);
               }
-            } catch {}
+            } catch { }
             queryClient.invalidateQueries({ queryKey: ["telegram_all_data"] });
             queryClient.invalidateQueries({ queryKey: ["telegram_session_status"] });
             queryClient.invalidateQueries({ queryKey: ["telegram_submanager_data"] });

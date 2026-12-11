@@ -439,10 +439,10 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
         </View>
         <Pressable
           onPress={handleNewAutomationPress}
-          style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
         >
-          <Ionicons name="add" size={16} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>New Automation</Text>
+          <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>New Automation</Text>
         </Pressable>
       </View>
 
@@ -494,9 +494,9 @@ export const ActivityAutoDMSubTab: React.FC<ActivityAutoDMSubTabProps> = ({
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 router.push('/products/social/plans' as any);
               }}
-              style={styles.autodmUpgradeBtn}
+              style={[styles.autodmUpgradeBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.autodmUpgradeBtnText}>Upgrade</Text>
+              <Text style={[styles.autodmUpgradeBtnText, { color: colors.buttonPrimaryForeground }]}>Upgrade</Text>
             </Pressable>
           )}
         </View>
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
+    borderRadius: 5,
     alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   autodmUpgradeBtnText: {
     color: '#ffffff',
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
   autodmRefreshBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   autodmCategoryTabActive: {
     backgroundColor: '#6C55C5',

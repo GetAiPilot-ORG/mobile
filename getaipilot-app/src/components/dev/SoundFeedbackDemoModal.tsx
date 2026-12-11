@@ -343,9 +343,9 @@ export function SoundFeedbackDemoModal({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onClose}
-            style={styles.doneBtn}
+            style={[styles.doneBtn, { backgroundColor: isDark ? '#FFFFFF' : '#000000' }]}
           >
-            <Text style={styles.doneBtnText}>Close Evaluation Suite</Text>
+            <Text style={[styles.doneBtnText, { color: isDark ? '#000000' : '#FFFFFF' }]}>Close Evaluation Suite</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   soundTestBtn: {
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 0.1,
     gap: 2,
   },
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     backgroundColor: '#8B5CF6',
     paddingVertical: 13,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

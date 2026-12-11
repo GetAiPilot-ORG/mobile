@@ -364,7 +364,7 @@ export default function FreeToolsScreen() {
               hitSlop={8}
               style={{
                 padding: 4,
-                borderRadius: 10,
+                borderRadius: 5,
                 backgroundColor: isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.06)",
               }}
             >
@@ -399,7 +399,7 @@ export default function FreeToolsScreen() {
                     paddingHorizontal: 14,
                     justifyContent: "center",
                     alignItems: "center",
-                    borderRadius: 18,
+                    borderRadius: 5,
                     backgroundColor: isActive
                       ? colors.primary
                       : isDark
@@ -540,7 +540,7 @@ export default function FreeToolsScreen() {
                 marginTop: 6,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                borderRadius: 10,
+                borderRadius: 5,
                 backgroundColor: colors.primary,
               }}
             >

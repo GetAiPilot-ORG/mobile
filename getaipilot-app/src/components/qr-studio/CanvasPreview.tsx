@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   downloadBtn: {
     height: 50,
-    borderRadius: 16,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     height: 44,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 0.1,
     flexDirection: 'row',
     alignItems: 'center',

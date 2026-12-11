@@ -804,7 +804,7 @@ export default function ConnectedPlatformsPage() {
                       paddingHorizontal: 16,
                       justifyContent: "center",
                       alignItems: "center",
-                      borderRadius: 21,
+                      borderRadius: 5,
                       marginRight: 8,
                       backgroundColor: isActive ? color.accentSoft : color.card,
                       borderWidth: 0.1,

@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   actionPill: {
     flex: 1,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',

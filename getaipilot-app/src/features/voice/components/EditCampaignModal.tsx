@@ -350,7 +350,7 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
               style={({ pressed }) => [
                 styles.submitBtn,
                 {
-                  backgroundColor: colors.primary,
+                  backgroundColor: colors.buttonPrimary,
                   opacity: isLoading ? 0.7 : (pressed ? 0.85 : 1),
                 },
               ]}
@@ -358,11 +358,11 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
               onPress={handleSave}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={15} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>Save Changes</Text>
+                  <Ionicons name="checkmark-circle" size={15} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Save Changes</Text>
                 </>
               )}
             </Pressable>
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   optionChipText: {
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 9,
-    borderRadius: 9,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   statusChipText: {
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 18,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

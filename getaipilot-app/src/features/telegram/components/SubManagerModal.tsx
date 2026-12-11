@@ -273,13 +273,13 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                       style={{
                         paddingHorizontal: 14,
                         paddingVertical: 9,
-                        borderRadius: 12,
-                        backgroundColor: active ? colors.primary : colors.backgroundSecondary,
+                        borderRadius: 5,
+                        backgroundColor: active ? colors.buttonPrimary : colors.backgroundSecondary,
                         borderWidth: 0.1,
-                        borderColor: active ? colors.primary : colors.cardBorder,
+                        borderColor: active ? colors.buttonPrimary : colors.cardBorder,
                       }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#FFF' : colors.text }}>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: active ? colors.buttonPrimaryForeground : colors.text }}>
                         {c.title}
                       </Text>
                     </Pressable>
@@ -353,14 +353,14 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                       style={{
                         flex: 1,
                         paddingVertical: 10,
-                        borderRadius: 12,
+                        borderRadius: 5,
                         alignItems: 'center',
-                        backgroundColor: theme === t ? colors.primary : colors.backgroundSecondary,
+                        backgroundColor: theme === t ? colors.buttonPrimary : colors.backgroundSecondary,
                         borderWidth: 0.1,
-                        borderColor: theme === t ? colors.primary : colors.cardBorder,
+                        borderColor: theme === t ? colors.buttonPrimary : colors.cardBorder,
                       }}
                     >
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: theme === t ? '#FFF' : colors.text }}>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: theme === t ? colors.buttonPrimaryForeground : colors.text }}>
                         {t === 'light' ? 'Light' : 'Dark'}
                       </Text>
                     </Pressable>
@@ -454,13 +454,13 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                     style={{
                       paddingHorizontal: 12,
                       paddingVertical: 7,
-                      borderRadius: 999,
-                      backgroundColor: active ? colors.primary : colors.backgroundSecondary,
+                      borderRadius: 5,
+                      backgroundColor: active ? colors.buttonPrimary : colors.backgroundSecondary,
                       borderWidth: 0.1,
-                      borderColor: active ? colors.primary : colors.cardBorder,
+                      borderColor: active ? colors.buttonPrimary : colors.cardBorder,
                     }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: active ? '#FFF' : colors.text }}>
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: active ? colors.buttonPrimaryForeground : colors.text }}>
                       {d.label}
                     </Text>
                   </Pressable>
@@ -476,7 +476,7 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
                 justifyContent: 'center',
                 gap: 6,
                 paddingVertical: 10,
-                borderRadius: 12,
+                borderRadius: 5,
                 borderWidth: 0.1,
                 borderColor: colors.primary,
                 backgroundColor: 'rgba(108,85,197,0.08)',
@@ -491,14 +491,14 @@ export const SubManagerModal: React.FC<SubManagerModalProps> = ({
           <Pressable
             onPress={handleSubmit}
             disabled={saving}
-            style={[styles.submitBtn, { backgroundColor: colors.primary }]}
+            style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }]}
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#FFF" />
+              <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="checkmark-circle-outline" size={18} color="#FFF" />
-                <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFF' }}>
+                <Ionicons name="checkmark-circle-outline" size={18} color={colors.buttonPrimaryForeground} />
+                <Text style={{ fontSize: 14, fontWeight: '800', color: colors.buttonPrimaryForeground }}>
                   {isEditMode ? 'Save Changes' : 'Publish Subscription Page'}
                 </Text>
               </>
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 18, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 34, height: 34, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: 18, borderWidth: 0.1, padding: 16 },
   sectionTitle: { fontSize: 14, fontWeight: '800', marginBottom: 6 },
   label: { fontSize: 11, fontWeight: '700', marginBottom: 4 },
@@ -539,6 +539,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 5,
   },
 });

@@ -299,8 +299,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
         </View>
 
         <TouchableOpacity
-          className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl"
-          style={{ backgroundColor: colors.primary }}
+          className="flex-row items-center gap-1.5 px-3 py-2 rounded-[5px]"
+          style={{ backgroundColor: colors.buttonPrimary }}
           activeOpacity={0.8}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -315,8 +315,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             }
           }}
         >
-          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color="#FFFFFF" />
-          <Text className="text-white text-xs font-bold">Connect Bot</Text>
+          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color={colors.buttonPrimaryForeground} />
+          <Text className="text-xs font-bold" style={{ color: colors.buttonPrimaryForeground }}>Connect Bot</Text>
         </TouchableOpacity>
       </View>
 
@@ -335,7 +335,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
             Connect an AI assistant to handle your Telegram bot's user queries automatically.
           </Text>
           <TouchableOpacity
-            style={styles.connectBotBtn}
+            style={[styles.connectBotBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               if (!hasTelegram) {
@@ -349,8 +349,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
               }
             }}
           >
-            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color="#FFFFFF" />
-            <Text style={styles.connectBotBtnText}>Connect a Bot</Text>
+            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.connectBotBtnText, { color: colors.buttonPrimaryForeground }]}>Connect a Bot</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -870,8 +870,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             </View>
 
             {/* Save Button */}
-            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.primary }]} onPress={handleSaveConfig}>
-              <Text style={styles.saveSettingsBtnText}>Save Bot Configuration</Text>
+            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.buttonPrimary }]} onPress={handleSaveConfig}>
+              <Text style={[styles.saveSettingsBtnText, { color: colors.buttonPrimaryForeground }]}>Save Bot Configuration</Text>
             </TouchableOpacity>
           </ScrollView>
         </AppScreen>
@@ -952,7 +952,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   connectBotBtnText: {
     color: '#FFFFFF',
@@ -1071,7 +1071,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 40,
-    borderRadius: 11,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   chatsBtn: {
@@ -1104,7 +1104,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 7.5,
-    borderRadius: 9,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   footerBtnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
@@ -1136,7 +1136,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1196,7 +1196,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#E9E6F2',
   },
@@ -1207,7 +1207,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
@@ -1283,7 +1283,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#024AD8',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   goToPromptText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 
@@ -1413,7 +1413,7 @@ const styles = StyleSheet.create({
   saveSettingsBtn: {
     backgroundColor: '#024AD8',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     marginTop: 10,
     marginBottom: 30,

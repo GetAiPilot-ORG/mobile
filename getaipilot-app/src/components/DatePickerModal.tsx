@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   presetChipText: {
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   navArrowBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   clearBtnText: {
     fontSize: 14,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#3B82F6',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
 
   },
   confirmBtnText: {

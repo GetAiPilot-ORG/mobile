@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
 
   },
   nextButtonText: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   categoryChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   categoryText: {

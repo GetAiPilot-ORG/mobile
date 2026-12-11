@@ -124,10 +124,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
   const cardBorder = isUnread
     ? isDark
       ? 'rgba(129, 140, 248, 0.32)'
-      : 'rgba(112, 85, 232, 0.22)'
-    : isDark
-    ? 'rgba(255, 255, 255, 0.06)'
-    : 'rgba(0, 0, 0, 0.05)';
+      : '#000000'
+    : colors.cardBorder;
 
   return (
     <Pressable
@@ -517,7 +515,7 @@ const styles = StyleSheet.create({
   botChip: {
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   botChipText: {
@@ -529,7 +527,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   assigneeText: {
     fontSize: 10.5,

@@ -1139,7 +1139,7 @@ const styles = StyleSheet.create({
   outputTabBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   outputTabBtnText: {
     fontSize: 11.5,
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
   },
   actionBtnText: {

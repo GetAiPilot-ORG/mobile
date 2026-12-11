@@ -179,10 +179,10 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             openSocialHandoff('upload-short');
           }}
-          style={[styles.primaryActionBtn, { backgroundColor: '#ff0000' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
         >
-          <Ionicons name="videocam" size={14} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>Upload Short</Text>
+          <Ionicons name="videocam" size={14} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Upload Short</Text>
         </Pressable>
       </View>
 
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
+    borderRadius: 5,
     alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
   linkAccBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     marginRight: 6,
   },
   ytCategoryChipActive: {
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: 'rgba(255, 0, 0, 0.25)',
   },

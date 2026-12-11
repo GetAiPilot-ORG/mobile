@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 4,
-    borderRadius: 9999,
+    borderRadius: 5,
     marginTop: 4,
     gap: 4,
   },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 9999,
+    borderRadius: 5,
   },
   timeoutBtnActive: {},
   timeoutBtnText: {
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 9999,
+    borderRadius: 5,
   },
   signOutDeviceText: {
     color: '#E5484D',
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 9999,
+    borderRadius: 5,
   },
   resetBtnText: {
     fontSize: 12,

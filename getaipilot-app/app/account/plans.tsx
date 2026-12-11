@@ -838,7 +838,9 @@ export default function OverallPricingScreen() {
 
   const pageBg = isDark ? '#0C0716' : '#FAF5FF';
   const cardSurface = isDark ? '#16112C' : '#FFFFFF';
-  const primaryBtnBg = isDark ? '#7C3AED' : '#1A1726';
+  const primaryBtnBg = isDark ? '#FFFFFF' : '#000000';
+  const primaryBtnFg = isDark ? '#000000' : '#FFFFFF';
+  const primaryBtnSubFg = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.85)';
   const accentViolet = isDark ? '#C084FC' : '#7C3AED';
 
   return (
@@ -1447,7 +1449,7 @@ export default function OverallPricingScreen() {
                               <View
                                 style={[
                                   styles.planTagPill,
-                                  { backgroundColor: primaryBtnBg },
+                                  { backgroundColor: accentViolet },
                                 ]}
                               >
                                 <Text style={styles.planTagPillWhiteText}>
@@ -1781,7 +1783,7 @@ export default function OverallPricingScreen() {
             ]}
           >
             <View style={styles.bottomCheckoutTopRow}>
-              <Text style={styles.bottomCheckoutTitle}>
+              <Text style={[styles.bottomCheckoutTitle, { color: primaryBtnFg }]}>
                 {selectedPlan
                   ? `Continue to Purchase · ${isGapProPlan(selectedPlan)
                     ? PricingService.formatPrice(
@@ -1802,11 +1804,11 @@ export default function OverallPricingScreen() {
                   }`
                   : 'Continue to Purchase'}
               </Text>
-              <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+              <Ionicons name="arrow-forward" size={16} color={primaryBtnFg} />
             </View>
             <View style={styles.bottomCheckoutSubRow}>
-              <Ionicons name="shield-checkmark" size={11} color="rgba(255,255,255,0.85)" />
-              <Text style={styles.bottomCheckoutSubtitle}>
+              <Ionicons name="shield-checkmark" size={11} color={primaryBtnSubFg} />
+              <Text style={[styles.bottomCheckoutSubtitle, { color: primaryBtnSubFg }]}>
                 RAZORPAY SECURE SDK · UPI & CARDS
               </Text>
             </View>
@@ -2120,14 +2122,14 @@ export default function OverallPricingScreen() {
                     ]}
                   >
                     <View style={styles.bottomCheckoutTopRow}>
-                      <Text style={styles.bottomCheckoutTitle}>
+                      <Text style={[styles.bottomCheckoutTitle, { color: primaryBtnFg }]}>
                         Purchase Plan · ₹{finalChargedRupees.toLocaleString('en-IN')}
                       </Text>
-                      <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+                      <Ionicons name="arrow-forward" size={16} color={primaryBtnFg} />
                     </View>
                     <View style={styles.bottomCheckoutSubRow}>
-                      <Ionicons name="shield-checkmark" size={11} color="rgba(255,255,255,0.85)" />
-                      <Text style={styles.bottomCheckoutSubtitle}>PAY VIA RAZORPAY SDK</Text>
+                      <Ionicons name="shield-checkmark" size={11} color={primaryBtnSubFg} />
+                      <Text style={[styles.bottomCheckoutSubtitle, { color: primaryBtnSubFg }]}>PAY VIA RAZORPAY SDK</Text>
                     </View>
                   </Pressable>
                 </ScrollView>
@@ -2339,7 +2341,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   filterChipText: {
@@ -2439,7 +2441,7 @@ const styles = StyleSheet.create({
   infoCircleBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2530,7 +2532,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     borderWidth: 0.1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2546,7 +2548,7 @@ const styles = StyleSheet.create({
   cardPayBtn: {
     marginTop: 14,
     paddingVertical: 13,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2664,7 +2666,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: 13,
     marginBottom: 6,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -2776,7 +2778,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2814,7 +2816,7 @@ const styles = StyleSheet.create({
   modalSavePill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     backgroundColor: '#10B981',
   },
   modalSaveText: {
@@ -2843,7 +2845,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   quotaChipText: {
@@ -2872,7 +2874,7 @@ const styles = StyleSheet.create({
   modalPurchaseBtn: {
     width: '100%',
     paddingVertical: 14,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,

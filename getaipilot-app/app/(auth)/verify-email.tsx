@@ -492,17 +492,18 @@ export default function VerifyEmailScreen() {
             <Pressable
               style={[
                 styles.primaryButton,
+                { backgroundColor: colors.buttonPrimary },
                 otpCode.length < 6 && { opacity: 0.6 },
               ]}
               onPress={() => handleVerifyOtp()}
               disabled={otpCode.length < 6 || isVerifyingOtp}
             >
               {isVerifyingOtp ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Text style={styles.primaryButtonText}>Verify Code</Text>
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={18} color="#FFFFFF" strokeWidth={2.5} />
+                  <Text style={[styles.primaryButtonText, { color: colors.buttonPrimaryForeground }]}>Verify Code</Text>
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
                 </>
               )}
             </Pressable>
@@ -687,7 +688,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 4,
     paddingHorizontal: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   copyLabel: {
     fontSize: 12,
@@ -763,7 +764,7 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
     height: 50,
-    borderRadius: 14,
+    borderRadius: 5,
     backgroundColor: '#2563EB',
 
     marginBottom: 10,
@@ -784,7 +785,7 @@ const styles = StyleSheet.create({
     gap: 8,
     width: '100%',
     height: 46,
-    borderRadius: 14,
+    borderRadius: 5,
     backgroundColor: '#EFF6FF',
     borderWidth: 0.1,
     borderColor: '#BFDBFE',
@@ -873,7 +874,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   otpSubmitBtnText: {
     color: '#FFFFFF',

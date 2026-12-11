@@ -145,11 +145,11 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
               onPress={() => onTriggerAutoDM(media)}
               style={[
                 styles.primaryActionBtn,
-                { backgroundColor: '#6C55C5', justifyContent: 'center', paddingVertical: 14 },
+                { backgroundColor: colors.buttonPrimary, justifyContent: 'center', paddingVertical: 14 },
               ]}
             >
-              <Ionicons name="flash" size={16} color="#ffffff" />
-              <Text style={[styles.primaryActionBtnText, { fontSize: 14 }]}>
+              <Ionicons name="flash" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground, fontSize: 14 }]}>
                 Create AutoDM Trigger For This Post
               </Text>
             </Pressable>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

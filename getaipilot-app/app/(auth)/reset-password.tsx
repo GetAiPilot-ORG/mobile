@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     height: 48,
     backgroundColor: '#0A84FF',
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,

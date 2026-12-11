@@ -722,7 +722,7 @@ export default function ReferralScreen() {
                         gap: 4,
                         paddingVertical: 5,
                         paddingHorizontal: 10,
-                        borderRadius: 8,
+                        borderRadius: 5,
                         backgroundColor: isDark ? "rgba(217, 119, 6, 0.2)" : "#FEF3C7",
                       }}
                       activeOpacity={0.7}
@@ -1558,7 +1558,7 @@ export default function ReferralScreen() {
                           gap: 4,
                           paddingVertical: 3,
                           paddingHorizontal: 8,
-                          borderRadius: 8,
+                          borderRadius: 5,
                           backgroundColor: colors.primaryMuted,
                         }}
                         activeOpacity={0.7}
@@ -2088,7 +2088,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   retryText: {
     fontSize: 14,
@@ -2103,7 +2103,7 @@ const styles = StyleSheet.create({
   backButton: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
@@ -2252,7 +2252,7 @@ const styles = StyleSheet.create({
   withdrawBtn: {
     paddingHorizontal: 16,
     paddingVertical: 11,
-    borderRadius: 14,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2406,7 +2406,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2443,7 +2443,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2481,7 +2481,7 @@ const styles = StyleSheet.create({
   },
   modalDoneBtn: {
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: "center",
     marginTop: 8,
   },
@@ -2553,7 +2553,7 @@ const styles = StyleSheet.create({
   },
   cancelWithdrawalBtn: {
     borderWidth: 0.1,
-    borderRadius: 12,
+    borderRadius: 5,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2578,7 +2578,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.1,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   bannerCancelBtnText: {
     color: "#EF4444",
@@ -2588,7 +2588,7 @@ const styles = StyleSheet.create({
   bannerDetailBtn: {
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   bannerDetailBtnText: {
@@ -2599,7 +2599,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.1,
     paddingVertical: 2,
     paddingHorizontal: 7,
-    borderRadius: 6,
+    borderRadius: 5,
     marginTop: 4,
     alignSelf: "flex-end",
   },
@@ -2665,7 +2665,7 @@ const styles = StyleSheet.create({
   },
   confirmCancelBtn: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: 5,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
@@ -2678,7 +2678,7 @@ const styles = StyleSheet.create({
   },
   dismissCancelBtn: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
     paddingVertical: 12,
     alignItems: "center",
@@ -2716,7 +2716,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 12,
   },
   lockedActionBtnText: {

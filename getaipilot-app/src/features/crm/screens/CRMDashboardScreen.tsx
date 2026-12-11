@@ -322,7 +322,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
               }
               style={{
                 backgroundColor: colors.buttonPrimary,
-                borderRadius: 24,
+                borderRadius: 5,
                 paddingVertical: 10,
                 paddingHorizontal: 16,
                 flexDirection: "row",
@@ -448,7 +448,7 @@ const s = StyleSheet.create({
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
@@ -485,7 +485,7 @@ const s = StyleSheet.create({
   iconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
@@ -523,7 +523,7 @@ const s = StyleSheet.create({
     backgroundColor: "#6C55C5",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   heroCtaText: {
     color: "#FFFFFF",

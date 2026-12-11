@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
     right: 12,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: 5,
     gap: 4,
   },
   copyPillText: {
@@ -1110,7 +1110,7 @@ const styles = StyleSheet.create({
   },
   buttonBase: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

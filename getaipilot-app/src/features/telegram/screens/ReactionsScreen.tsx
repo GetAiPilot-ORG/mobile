@@ -376,7 +376,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 style={{
                   width: 28,
                   height: 28,
-                  borderRadius: 14,
+                  borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
@@ -434,22 +434,22 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 gap: 6,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                borderRadius: 9999,
-                backgroundColor: isSelected ? colors.primary : colors.card,
+                borderRadius: 5,
+                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
                 borderWidth: 0.1,
-                borderColor: isSelected ? colors.primary : colors.cardBorder,
+                borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
               <Ionicons
                 name={tab.icon}
                 size={14}
-                color={isSelected ? '#FFFFFF' : colors.textSecondary}
+                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
               />
               <Text
                 style={{
                   fontSize: 13,
                   fontWeight: '600',
-                  color: isSelected ? '#FFFFFF' : colors.text,
+                  color: isSelected ? colors.buttonPrimaryForeground : colors.text,
                 }}
               >
                 {tab.label}
@@ -460,14 +460,16 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                     paddingHorizontal: 6,
                     paddingVertical: 1,
                     borderRadius: 9999,
-                    backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : colors.backgroundSecondary,
+                    backgroundColor: isSelected
+                      ? (isDark ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.22)')
+                      : colors.backgroundSecondary,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 10,
                       fontWeight: '700',
-                      color: isSelected ? '#FFFFFF' : colors.textSecondary,
+                      color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
                     }}
                   >
                     {tab.count}
@@ -512,14 +514,14 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               <Text style={[styles.sectionSub, { color: colors.textSecondary }]}>Automatic emoji booster delivers to every new post.</Text>
             </View>
             <Pressable
-              style={[styles.addChannelBtn, { backgroundColor: colors.primary, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 }]}
+              style={[styles.addChannelBtn, { backgroundColor: colors.buttonPrimary, borderRadius: 5, paddingHorizontal: 12, paddingVertical: 6 }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setIsAddRuleOpen(true);
               }}
             >
-              <Ionicons name="add" size={14} color="#FFFFFF" />
-              <Text style={styles.addChannelBtnText}>Add Channel</Text>
+              <Ionicons name="add" size={14} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.addChannelBtnText, { color: colors.buttonPrimaryForeground }]}>Add Channel</Text>
             </Pressable>
           </View>
 
@@ -581,14 +583,14 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                   Add {botUsername} to your Telegram channel and register it to start automatic reactions.
                 </Text>
                 <Pressable
-                  style={[styles.registerBtn, { backgroundColor: colors.primary, borderRadius: 9999 }]}
+                  style={[styles.registerBtn, { backgroundColor: colors.buttonPrimary, borderRadius: 5 }]}
                   onPress={() => {
                     if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                     setIsAddRuleOpen(true);
                   }}
                 >
-                  <Ionicons name="add" size={16} color="#FFFFFF" />
-                  <Text style={styles.registerBtnText}>Register Channel</Text>
+                  <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.registerBtnText, { color: colors.buttonPrimaryForeground }]}>Register Channel</Text>
                 </Pressable>
               </View>
             }
@@ -612,18 +614,39 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           <Text style={styles.inputLabel}>CAMPAIGN TYPE</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {CAMPAIGN_TYPES.map((c) => (
-                <Pressable
-                  key={c.id}
-                  style={[styles.campaignChip, campaignType === c.id && styles.campaignChipActive]}
-                  onPress={() => setCampaignType(c.id)}
-                >
-                  <Ionicons name={c.icon as any} size={14} color={campaignType === c.id ? '#FFFFFF' : '#6C55C5'} />
-                  <Text style={[styles.campaignChipText, campaignType === c.id && styles.campaignChipTextActive]}>
-                    {c.label}
-                  </Text>
-                </Pressable>
-              ))}
+              {CAMPAIGN_TYPES.map((c) => {
+                const isSelected = campaignType === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    style={[
+                      styles.campaignChip,
+                      {
+                        backgroundColor: isSelected ? colors.buttonPrimary : colors.backgroundSecondary,
+                        borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
+                      },
+                    ]}
+                    onPress={() => setCampaignType(c.id)}
+                  >
+                    <Ionicons
+                      name={c.icon as any}
+                      size={14}
+                      color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
+                    />
+                    <Text
+                      style={[
+                        styles.campaignChipText,
+                        {
+                          color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
+                          fontWeight: isSelected ? '700' : '600',
+                        },
+                      ]}
+                    >
+                      {c.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </ScrollView>
 
@@ -641,15 +664,31 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
           {/* Quantity Selector */}
           <Text style={[styles.inputLabel, { marginTop: 12 }]}>QUANTITY</Text>
           <View style={styles.presetRow}>
-            {QUANTITY_PRESETS.map((q) => (
-              <Pressable
-                key={q}
-                style={[styles.presetChip, quantity === q && styles.presetChipActive]}
-                onPress={() => setQuantity(q)}
-              >
-                <Text style={[styles.presetChipText, quantity === q && styles.presetChipTextActive]}>{q}</Text>
-              </Pressable>
-            ))}
+            {QUANTITY_PRESETS.map((q) => {
+              const isSelected = quantity === q;
+              return (
+                <Pressable
+                  key={q}
+                  style={[
+                    styles.presetChip,
+                    {
+                      backgroundColor: isSelected ? colors.buttonPrimary : colors.backgroundSecondary,
+                      borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
+                    },
+                  ]}
+                  onPress={() => setQuantity(q)}
+                >
+                  <Text
+                    style={[
+                      styles.presetChipText,
+                      { color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary },
+                    ]}
+                  >
+                    {q}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
 
           {/* Emojis Grid (for reactions) */}
@@ -687,13 +726,19 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             </View>
           </View>
 
-          <Pressable style={styles.primaryBtn} onPress={handlePlaceOrderSubmit} disabled={isPlacingOrder}>
+          <Pressable
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
+            onPress={handlePlaceOrderSubmit}
+            disabled={isPlacingOrder}
+          >
             {isPlacingOrder ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="rocket-outline" size={16} color="#FFFFFF" />
-                <Text style={styles.primaryBtnText}>Place Boost Order (₹{orderCost})</Text>
+                <Ionicons name="rocket-outline" size={16} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>
+                  Place Boost Order (₹{orderCost})
+                </Text>
               </>
             )}
           </Pressable>
@@ -712,15 +757,34 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
 
           {/* Filter Pills */}
           <View style={{ flexDirection: 'row', gap: 6, marginVertical: 10 }}>
-            {(['All', 'Completed', 'Canceled'] as const).map((st) => (
-              <Pressable
-                key={st}
-                style={[styles.filterPill, statusFilter === st && styles.filterPillActive]}
-                onPress={() => setStatusFilter(st)}
-              >
-                <Text style={[styles.filterPillText, statusFilter === st && styles.filterPillTextActive]}>{st}</Text>
-              </Pressable>
-            ))}
+            {(['All', 'Completed', 'Canceled'] as const).map((st) => {
+              const isSelected = statusFilter === st;
+              return (
+                <Pressable
+                  key={st}
+                  style={[
+                    styles.filterPill,
+                    {
+                      backgroundColor: isSelected ? colors.buttonPrimary : colors.backgroundSecondary,
+                      borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
+                    },
+                  ]}
+                  onPress={() => setStatusFilter(st)}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      {
+                        color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
+                        fontWeight: isSelected ? '700' : '600',
+                      },
+                    ]}
+                  >
+                    {st}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
 
           <FlatList
@@ -816,11 +880,17 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               <Pressable style={[styles.modalCancelBtn, border]} onPress={() => setIsAddRuleOpen(false)}>
                 <Text style={[styles.modalCancelBtnText, txt]}>Cancel</Text>
               </Pressable>
-              <Pressable style={styles.modalSubmitBtn} onPress={handleCreateRuleSubmit} disabled={isCreatingRule}>
+              <Pressable
+                style={[styles.modalSubmitBtn, { backgroundColor: colors.buttonPrimary }]}
+                onPress={handleCreateRuleSubmit}
+                disabled={isCreatingRule}
+              >
                 {isCreatingRule ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
-                  <Text style={styles.modalSubmitBtnText}>Register Channel</Text>
+                  <Text style={[styles.modalSubmitBtnText, { color: colors.buttonPrimaryForeground }]}>
+                    Register Channel
+                  </Text>
                 )}
               </Pressable>
             </View>
@@ -842,14 +912,16 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               Add funds to your SMM wallet to enable automatic reactions and high-volume post boosting.
             </Text>
             <Pressable
-              style={styles.modalSubmitBtn}
+              style={[styles.modalSubmitBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={() => {
                 setIsTopUpOpen(false);
                 router.push('/account/plans?category=telegram');
               }}
             >
-              <Ionicons name="card-outline" size={16} color="#FFFFFF" />
-              <Text style={styles.modalSubmitBtnText}>View Telegram Plans & Top Up</Text>
+              <Ionicons name="card-outline" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.modalSubmitBtnText, { color: colors.buttonPrimaryForeground }]}>
+                View Telegram Plans & Top Up
+              </Text>
             </Pressable>
             <Pressable
               style={{ marginTop: 10, alignItems: 'center', paddingVertical: 8 }}
@@ -890,11 +962,11 @@ const styles = StyleSheet.create({
   balanceLabel: { fontSize: 10, color: '#64748B', fontWeight: '600' },
   balanceAmount: { fontSize: 16, fontWeight: '800' },
   balanceRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  refreshIconBtn: { width: 30, height: 30, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  refreshIconBtn: { width: 30, height: 30, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5 },
   topUpBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   navBar: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 3, gap: 4 },
-  navTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: 8 },
+  navTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: 5 },
   navTabActive: { backgroundColor: '#27272A' },
   navTabText: { fontSize: 11, fontWeight: '600', color: '#777383' },
   navTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
@@ -910,12 +982,12 @@ const styles = StyleSheet.create({
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '500', lineHeight: 24 },
   sectionSub: { fontSize: 13, color: '#716B7C', marginTop: 1 },
-  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5 },
   addChannelBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 24, borderWidth: 0.1, borderStyle: 'dashed', borderColor: '#27272A', borderRadius: 14, marginVertical: 8 },
   emptyTitle: { fontSize: 14, fontWeight: '800', marginBottom: 4 },
   emptyDesc: { fontSize: 11, color: '#64748B', textAlign: 'center', lineHeight: 16, marginBottom: 12, maxWidth: 280 },
-  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 5 },
   registerBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   ruleCard: { padding: 12, borderRadius: 24, borderWidth: 0.1, marginBottom: 8 },
   itemDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A' },
@@ -938,12 +1010,12 @@ const styles = StyleSheet.create({
   input: { height: 42, borderRadius: 12, borderWidth: 0.1, paddingHorizontal: 12, fontSize: 13, minHeight: 44 },
   inputDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A', color: '#F5F3FB' },
   inputLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2', color: '#1C1A25' },
-  campaignChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 0.1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
+  campaignChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 5, borderWidth: 0.1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
   campaignChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   campaignChipText: { fontSize: 11, color: '#777383', fontWeight: '600' },
   campaignChipTextActive: { color: '#FFFFFF', fontWeight: '700' },
   presetRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  presetChip: { flex: 1, paddingVertical: 8, borderRadius: 8, borderWidth: 0.1, borderColor: '#27272A', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
+  presetChip: { flex: 1, paddingVertical: 8, borderRadius: 5, borderWidth: 0.1, borderColor: '#27272A', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
   presetChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   presetChipText: { fontSize: 12, fontWeight: '700', color: '#777383' },
   presetChipTextActive: { color: '#FFFFFF' },
@@ -951,7 +1023,7 @@ const styles = StyleSheet.create({
   emojiItem: { width: 38, height: 38, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 0.1, borderColor: '#27272A' },
   emojiItemActive: { backgroundColor: 'rgba(108, 85, 197,0.2)', borderColor: '#6C55C5' },
   priceSummaryBox: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: 10, padding: 12, marginVertical: 12, borderWidth: 0.1, borderColor: 'rgba(108, 85, 197,0.2)' },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 28, paddingVertical: 12 , minHeight: 44 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 5, paddingVertical: 12 , minHeight: 44 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   filterPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, borderWidth: 0.1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
   filterPillActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
@@ -965,8 +1037,8 @@ const styles = StyleSheet.create({
   modalCard: { borderRadius: 24, borderWidth: 0.1, padding: 18 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   modalTitle: { fontSize: 16, fontWeight: '800' },
-  modalCancelBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 0.1, alignItems: 'center' },
+  modalCancelBtn: { flex: 1, paddingVertical: 10, borderRadius: 5, borderWidth: 0.1, alignItems: 'center' },
   modalCancelBtnText: { fontSize: 12, fontWeight: '700' },
-  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', paddingVertical: 10, borderRadius: 10 },
+  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', paddingVertical: 10, borderRadius: 5 },
   modalSubmitBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

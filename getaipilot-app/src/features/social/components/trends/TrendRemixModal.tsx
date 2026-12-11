@@ -27,6 +27,7 @@ import { supabase } from '../../../../lib/supabase';
 import { TrendItem, TrendRemixData } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import { getBestMediaUrl } from './trendUtils';
+import { getColors } from '@/theme';
 
 const QUICKPOST_API_URL = 'https://api.getaipilot.in';
 const QUICKPOST_SUPABASE_URL = 'https://oqaysrnncwbtrujnxsdo.supabase.co';
@@ -215,6 +216,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
   onSendToComposer,
   isDark,
 }) => {
+  const colors = getColors(isDark);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [remixData, setRemixData] = useState<TrendRemixData | null>(null);
@@ -484,9 +486,9 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 <Pressable
                   cssInterop={false}
                   onPress={() => void fetchRemix(trend)}
-                  style={styles.primaryBtn}
+                  style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                 >
-                  <Text style={styles.primaryBtnText}>Try Again</Text>
+                  <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Try Again</Text>
                 </Pressable>
               </View>
             ) : !remixData ? null : (
@@ -657,10 +659,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Forward01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Script in Post Composer</Text>
+                      <HugeiconsIcon icon={Forward01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Script in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -717,10 +719,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Forward01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Thread in Post Composer</Text>
+                      <HugeiconsIcon icon={Forward01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Thread in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -785,10 +787,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Layout01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Carousel in Composer</Text>
+                      <HugeiconsIcon icon={Layout01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Carousel in Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -849,10 +851,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={File01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Open in Post Composer</Text>
+                      <HugeiconsIcon icon={File01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Open in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -913,7 +915,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -944,7 +946,7 @@ const styles = StyleSheet.create({
   regenBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   regenText: {
@@ -1027,7 +1029,7 @@ const styles = StyleSheet.create({
   miniUseBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 5,
   },
   miniUseText: {
     fontSize: 11,
@@ -1117,7 +1119,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     height: 44,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',

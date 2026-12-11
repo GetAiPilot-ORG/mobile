@@ -419,10 +419,10 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
           ))}
           <Pressable
             onPress={nextStepAction.onPress}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary, marginTop: 6, paddingVertical: 10, borderRadius: 12 }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, marginTop: 6, paddingVertical: 10, borderRadius: 5 }]}
           >
-            <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{nextStepAction.label}</Text>
-            <Ionicons name="arrow-forward" size={14} color="#FFF" />
+            <Text style={{ color: colors.buttonPrimaryForeground, fontSize: 12, fontWeight: '700' }}>{nextStepAction.label}</Text>
+            <Ionicons name="arrow-forward" size={14} color={colors.buttonPrimaryForeground} />
           </Pressable>
         </View>
       )}
@@ -448,14 +448,14 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 gap: 6,
                 paddingHorizontal: 14,
                 paddingVertical: 8,
-                borderRadius: 9999,
-                backgroundColor: isSelected ? colors.primary : colors.card,
+                borderRadius: 5,
+                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
                 borderWidth: 0.1,
-                borderColor: isSelected ? colors.primary : colors.cardBorder,
+                borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
-              <Ionicons name={tab.icon} size={14} color={isSelected ? '#FFFFFF' : colors.textSecondary} />
-              <Text style={{ fontSize: 13, fontWeight: '600', color: isSelected ? '#FFFFFF' : colors.text }}>
+              <Ionicons name={tab.icon} size={14} color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary} />
+              <Text style={{ fontSize: 13, fontWeight: '600', color: isSelected ? colors.buttonPrimaryForeground : colors.text }}>
                 {tab.label}
               </Text>
               {tab.count !== undefined && tab.count !== null && (
@@ -464,10 +464,12 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     paddingHorizontal: 6,
                     paddingVertical: 1,
                     borderRadius: 9999,
-                    backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : colors.backgroundSecondary,
+                    backgroundColor: isSelected
+                      ? (isDark ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.22)')
+                      : colors.backgroundSecondary,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: isSelected ? '#FFFFFF' : colors.textSecondary }}>
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary }}>
                     {tab.count}
                   </Text>
                 </View>
@@ -484,7 +486,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             gap: 6,
             paddingHorizontal: 14,
             paddingVertical: 8,
-            borderRadius: 9999,
+            borderRadius: 5,
             backgroundColor: colors.card,
             borderWidth: 0.1,
             borderColor: colors.cardBorder,
@@ -565,11 +567,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 
                   <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.primary }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.buttonPrimary }]}
                       onPress={() => Linking.openURL(page.url).catch(() => {})}
                     >
-                      <Ionicons name="open-outline" size={14} color="#FFFFFF" />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFFFFF' }}>Open</Text>
+                      <Ionicons name="open-outline" size={14} color={colors.buttonPrimaryForeground} />
+                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.buttonPrimaryForeground }}>Open</Text>
                     </Pressable>
 
                     <Pressable
@@ -642,11 +644,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
           />
 
           <Pressable
-            style={[styles.primaryBtn, { backgroundColor: colors.primary, borderRadius: 14 }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, borderRadius: 5 }]}
             onPress={() => onOpenModal('sub_manager_create')}
           >
-            <Ionicons name="add" size={16} color="#FFFFFF" />
-            <Text style={styles.primaryBtnText}>Create New Subscription Page</Text>
+            <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Create New Subscription Page</Text>
           </Pressable>
         </View>
       )}
@@ -682,26 +684,26 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   styles.primaryBtn,
                   {
                     flex: 1,
-                    backgroundColor: data.availableToWithdraw > 0 ? '#10B981' : colors.backgroundSecondary,
-                    borderRadius: 12,
+                    backgroundColor: data.availableToWithdraw > 0 ? colors.buttonPrimary : colors.backgroundSecondary,
+                    borderRadius: 5,
                     paddingVertical: 11,
                   },
                 ]}
               >
                 {releasingPayout ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
                   <>
                     <Ionicons
                       name="arrow-down-circle-outline"
                       size={16}
-                      color={data.availableToWithdraw > 0 ? '#FFF' : colors.textSecondary}
+                      color={data.availableToWithdraw > 0 ? colors.buttonPrimaryForeground : colors.textSecondary}
                     />
                     <Text
                       style={{
                         fontSize: 12,
                         fontWeight: '700',
-                        color: data.availableToWithdraw > 0 ? '#FFF' : colors.textSecondary,
+                        color: data.availableToWithdraw > 0 ? colors.buttonPrimaryForeground : colors.textSecondary,
                       }}
                     >
                       Withdraw ₹{Math.round(data.availableToWithdraw).toLocaleString('en-IN')}
@@ -719,7 +721,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     backgroundColor: colors.backgroundSecondary,
                     borderWidth: 0.1,
                     borderColor: colors.cardBorder,
-                    borderRadius: 12,
+                    borderRadius: 5,
                     paddingVertical: 11,
                   },
                 ]}
@@ -783,7 +785,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 onPress={() => setPayoutModalVisible(true)}
                 style={{
                   padding: 14,
-                  borderRadius: 14,
+                  borderRadius: 5,
                   backgroundColor: 'rgba(245,158,11,0.1)',
                   borderWidth: 0.1,
                   borderColor: 'rgba(245,158,11,0.25)',
@@ -827,13 +829,13 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     style={[
                       styles.filterPill,
                       {
-                        backgroundColor: txnFilter === f ? colors.primary : colors.backgroundSecondary,
-                        borderColor: txnFilter === f ? colors.primary : colors.cardBorder,
+                        backgroundColor: txnFilter === f ? colors.buttonPrimary : colors.backgroundSecondary,
+                        borderColor: txnFilter === f ? colors.buttonPrimary : colors.cardBorder,
                       },
                     ]}
                     onPress={() => setTxnFilter(f)}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: txnFilter === f ? '#FFF' : colors.text }}>
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: txnFilter === f ? colors.buttonPrimaryForeground : colors.text }}>
                       {f}
                     </Text>
                   </Pressable>
@@ -925,16 +927,16 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     gap: 5,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 10,
-                    backgroundColor: colors.primary,
+                    borderRadius: 5,
+                    backgroundColor: colors.buttonPrimary,
                   }}
                 >
                   {syncingChats ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="sync" size={14} color="#FFF" />
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFF' }}>Sync</Text>
+                      <Ionicons name="sync" size={14} color={colors.buttonPrimaryForeground} />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Sync</Text>
                     </>
                   )}
                 </Pressable>
@@ -944,11 +946,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   style={{
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 10,
-                    backgroundColor: colors.primary,
+                    borderRadius: 5,
+                    backgroundColor: colors.buttonPrimary,
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFF' }}>Connect</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Connect</Text>
                 </Pressable>
               )}
             </View>
@@ -961,7 +963,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   key={t}
                   style={[
                     styles.chanTab,
-                    { backgroundColor: channelTab === t ? colors.primary : colors.backgroundSecondary },
+                    { backgroundColor: channelTab === t ? colors.buttonPrimary : colors.backgroundSecondary },
                   ]}
                   onPress={() => setChannelTab(t)}
                 >
@@ -969,7 +971,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     style={{
                       fontSize: 12,
                       fontWeight: '700',
-                      color: channelTab === t ? '#FFFFFF' : colors.text,
+                      color: channelTab === t ? colors.buttonPrimaryForeground : colors.text,
                     }}
                   >
                     {t === 'monetized'
@@ -995,7 +997,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 onPress={() => setManualModalVisible(true)}
                 style={{
                   paddingHorizontal: 12,
-                  borderRadius: 12,
+                  borderRadius: 5,
                   backgroundColor: colors.backgroundSecondary,
                   borderWidth: 0.1,
                   borderColor: colors.cardBorder,
@@ -1049,10 +1051,10 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         <Text style={{ fontSize: 11, fontWeight: '600', color: '#EF4444' }}>Remove</Text>
                       </Pressable>
                       <Pressable
-                        style={styles.createPageBtn}
+                        style={[styles.createPageBtn, { backgroundColor: colors.buttonPrimary }]}
                         onPress={() => onOpenModal('sub_manager_create', { community_id: ch.id })}
                       >
-                        <Text style={styles.createPageBtnText}>Create Page →</Text>
+                        <Text style={[styles.createPageBtnText, { color: colors.buttonPrimaryForeground }]}>Create Page →</Text>
                       </Pressable>
                     </View>
                   </View>
@@ -1088,7 +1090,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         </Text>
                       </View>
                       <Pressable
-                        style={styles.createPageBtn}
+                        style={[styles.createPageBtn, { backgroundColor: colors.buttonPrimary }]}
                         onPress={() =>
                           handleVerifyBotAdmin({
                             title: disc.chat_title,
@@ -1099,11 +1101,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         disabled={verifyingChatId === disc.chat_id}
                       >
                         {verifyingChatId === disc.chat_id ? (
-                          <ActivityIndicator size="small" color="#FFF" />
+                          <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                         ) : (
                           <>
-                            <Ionicons name="shield-checkmark-outline" size={13} color="#FFFFFF" />
-                            <Text style={styles.createPageBtnText}>Verify Bot</Text>
+                            <Ionicons name="shield-checkmark-outline" size={13} color={colors.buttonPrimaryForeground} />
+                            <Text style={[styles.createPageBtnText, { color: colors.buttonPrimaryForeground }]}>Verify Bot</Text>
                           </>
                         )}
                       </Pressable>
@@ -1166,9 +1168,9 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             </Text>
             <Pressable
               onPress={() => setQrModal({ visible: false, url: '', title: '' })}
-              style={[styles.primaryBtn, { backgroundColor: colors.primary, width: '100%', marginTop: 16, borderRadius: 12 }]}
+              style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, width: '100%', marginTop: 16, borderRadius: 5 }]}
             >
-              <Text style={styles.primaryBtnText}>Close</Text>
+              <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Close</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -1235,12 +1237,12 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
               <Pressable
                 onPress={handleSaveManualChannel}
                 disabled={savingManual}
-                style={[styles.pageBtn, { backgroundColor: colors.primary }]}
+                style={[styles.pageBtn, { backgroundColor: colors.buttonPrimary }]}
               >
                 {savingManual ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFF' }}>Save Channel</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Save Channel</Text>
                 )}
               </Pressable>
             </View>
@@ -1282,7 +1284,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   primaryBtn: {
     flexDirection: 'row',
@@ -1325,7 +1327,7 @@ const styles = StyleSheet.create({
   txnStatusSuccess: { backgroundColor: 'rgba(16,185,129,0.12)' },
   txnStatusPending: { backgroundColor: 'rgba(245,158,11,0.12)' },
   txnStatusText: { fontSize: 9, fontWeight: '800' },
-  chanTab: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+  chanTab: { flex: 1, paddingVertical: 9, borderRadius: 5, alignItems: 'center' },
   chanCard: { padding: 12, borderRadius: 14 },
   chanAvatar: {
     width: 36,
@@ -1353,7 +1355,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   chanActionBtnText: { fontSize: 11, fontWeight: '600' },
@@ -1361,10 +1363,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#6C55C5',
+    backgroundColor: '#111111',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     marginLeft: 'auto',
   },
   createPageBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },

@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   retryButton: {
     width: "100%",
     height: 50,
-    borderRadius: 15,
+    borderRadius: 5,
     backgroundColor: "#0A84FF",
     flexDirection: "row",
     justifyContent: "center",

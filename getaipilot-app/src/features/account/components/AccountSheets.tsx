@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   Platform,
@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
+import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
 
 // ─── 1. Avatar Action Sheet ───────────────────────────────────────────────────
 interface AvatarActionSheetProps {
@@ -182,15 +183,64 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
   isDark,
 }) => {
   const palette = getAccountPalette(isDark);
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const resetValidationState = () => {
+    setPhoneError(undefined);
+    setEmailError(undefined);
+    setPhoneTouched(false);
+    setEmailTouched(false);
+  };
+
+  const handleClose = () => {
+    resetValidationState();
+    onClose();
+  };
+
+  const handlePhoneChange = (val: string) => {
+    setPhone(val);
+    if (phoneTouched || phoneError) {
+      const res = validateProfilePhone(val);
+      setPhoneError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleEmailChange = (val: string) => {
+    setBusinessEmail(val);
+    if (emailTouched || emailError) {
+      const res = validateProfileEmail(val);
+      setEmailError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleValidateAndSave = async () => {
+    const phoneResult = validateProfilePhone(phone);
+    const emailResult = validateProfileEmail(businessEmail);
+    setPhoneTouched(true);
+    setEmailTouched(true);
+    setPhoneError(phoneResult.isValid ? undefined : phoneResult.error);
+    setEmailError(emailResult.isValid ? undefined : emailResult.error);
+
+    if (!phoneResult.isValid || !emailResult.isValid) {
+      safeHaptic.notification(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    resetValidationState();
+    await onSave();
+  };
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable style={styles.backdrop} onPress={handleClose}>
         <Pressable
           style={[
             styles.sheetContainer,
@@ -215,7 +265,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
             </View>
             <Pressable
               cssInterop={false}
-              onPress={onClose}
+              onPress={handleClose}
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={8}
@@ -235,7 +285,13 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
             <InputField
               label="Phone Number"
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={handlePhoneChange}
+              onBlur={() => {
+                setPhoneTouched(true);
+                const res = validateProfilePhone(phone);
+                setPhoneError(res.isValid ? undefined : res.error);
+              }}
+              error={phoneError}
               placeholder="e.g. +91 98765 43210"
               keyboardType="phone-pad"
               isDark={isDark}
@@ -243,10 +299,17 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
             <InputField
               label="Backup / Business Email"
               value={businessEmail}
-              onChangeText={setBusinessEmail}
+              onChangeText={handleEmailChange}
+              onBlur={() => {
+                setEmailTouched(true);
+                const res = validateProfileEmail(businessEmail);
+                setEmailError(res.isValid ? undefined : res.error);
+              }}
+              error={emailError}
               placeholder="e.g. backup@work.com"
               keyboardType="email-address"
               autoCapitalize="none"
+              autoCorrect={false}
               isDark={isDark}
             />
             <InputField
@@ -268,14 +331,14 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
           <View style={{ gap: 8, marginTop: 4 }}>
             <PrimaryButton
               label={isSaving ? 'Saving Changes...' : 'Save Profile'}
-              onPress={onSave}
+              onPress={handleValidateAndSave}
               isLoading={isSaving}
               isDark={isDark}
               icon="checkmark-outline"
             />
             <SecondaryButton
               label="Cancel"
-              onPress={onClose}
+              onPress={handleClose}
               isDark={isDark}
             />
           </View>
@@ -462,7 +525,7 @@ const styles = StyleSheet.create({
   },
   confirmSignOutBtn: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 0.1,
     flexDirection: 'row',
     alignItems: 'center',

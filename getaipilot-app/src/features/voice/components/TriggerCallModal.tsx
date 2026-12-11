@@ -1,4 +1,4 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
@@ -514,7 +514,7 @@ export const TriggerCallModal: React.FC<TriggerCallModalProps> = ({
           <Pressable cssInterop={false}
             style={({ pressed }) => [
               styles.submitButton,
-              { backgroundColor: colors.primary },
+              { backgroundColor: colors.buttonPrimary },
               !canSubmit && styles.submitButtonDisabled,
               pressed && canSubmit && { opacity: 0.85 },
             ]}
@@ -522,11 +522,11 @@ export const TriggerCallModal: React.FC<TriggerCallModalProps> = ({
             onPress={handleTrigger}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
             ) : (
               <>
-                <Ionicons name="call" size={16} color="#FFFFFF" />
-                <Text style={styles.submitButtonText}>
+                <Ionicons name="call" size={16} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.submitButtonText, { color: colors.buttonPrimaryForeground }]}>
                   {isPlanExpired
                     ? "Plan Expired"
                     : !boundPhoneNumber
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 10,
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 4,
   },
   submitButtonDisabled: {

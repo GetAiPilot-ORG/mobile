@@ -150,9 +150,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                             : 'rgba(0, 0, 0, 0.02)',
                         borderColor: isSelected
                           ? colors.accent
-                          : isDark
-                            ? 'rgba(255, 255, 255, 0.06)'
-                            : 'rgba(0, 0, 0, 0.05)',
+                          : colors.cardBorder,
                       },
                     ]}
                   >
@@ -217,9 +215,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                             : 'rgba(0, 0, 0, 0.04)',
                         borderColor: isSelected
                           ? colors.accent
-                          : isDark
-                            ? 'rgba(255, 255, 255, 0.08)'
-                            : 'rgba(0, 0, 0, 0.06)',
+                          : colors.cardBorder,
                       },
                     ]}
                   >
@@ -271,9 +267,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                         borderColor:
                           draft.assigneeId === 'ALL'
                             ? colors.accent
-                            : isDark
-                              ? 'rgba(255, 255, 255, 0.08)'
-                              : 'rgba(0, 0, 0, 0.06)',
+                            : colors.cardBorder,
                       },
                     ]}
                   >
@@ -315,9 +309,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                                 : 'rgba(0, 0, 0, 0.04)',
                             borderColor: isSelected
                               ? colors.accent
-                              : isDark
-                                ? 'rgba(255, 255, 255, 0.08)'
-                                : 'rgba(0, 0, 0, 0.06)',
+                              : colors.cardBorder,
                           },
                         ]}
                       >
@@ -350,9 +342,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
               style={[
                 styles.resetBtn,
                 {
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
-                    : 'rgba(0, 0, 0, 0.1)',
+                  borderColor: colors.cardBorder,
                 },
               ]}
               accessibilityRole="button"
@@ -457,7 +447,7 @@ const styles = StyleSheet.create({
   dateChip: {
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 0.1,
   },
   dateChipText: {
@@ -473,7 +463,7 @@ const styles = StyleSheet.create({
   resetBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0.1,
@@ -485,7 +475,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 2,
     height: 46,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -194,6 +194,8 @@ export const InputField: React.FC<InputFieldProps> = ({
   isDark,
   error,
   style,
+  onFocus,
+  onBlur,
   ...props
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -218,8 +220,14 @@ export const InputField: React.FC<InputFieldProps> = ({
           style,
         ]}
         placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        onFocus={(e) => {
+          setIsFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setIsFocused(false);
+          onBlur?.(e);
+        }}
         {...props}
       />
       {Boolean(error) && (
@@ -425,7 +433,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 48,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -439,7 +447,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     height: 46,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -452,7 +460,7 @@ const styles = StyleSheet.create({
   },
   dangerBtn: {
     height: 48,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

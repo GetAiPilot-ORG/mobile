@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: HOME_RADIUS.large,     // 24px normalized radius
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     overflow: "hidden",
     paddingVertical: 13,
     paddingHorizontal: 16,
