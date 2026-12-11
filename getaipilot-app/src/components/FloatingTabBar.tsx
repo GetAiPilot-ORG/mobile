@@ -25,6 +25,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
 import { useTheme, getColors } from '@/theme';
@@ -195,6 +196,28 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
     ? ({ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999 } as any)
     : undefined;
 
+  const tabBarBackground = isDark ? '#181720' : '#FFFFFF';
+
+  const tabBarShadow = Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: isDark ? 0.65 : 0.20,
+      shadowRadius: 16,
+    },
+    android: {
+      elevation: isDark ? 14 : 10,
+      shadowColor: '#000000',
+    },
+    web: {
+      overflow: 'visible',
+      boxShadow: isDark
+        ? '0 0 28px rgba(0, 0, 0, 0.65)'
+        : '0 0 24px rgba(0, 0, 0, 0.20)',
+    } as ViewStyle,
+    default: {},
+  });
+
   return (
     <View style={[styles.dockRoot, webRootStyle]} pointerEvents="box-none">
       {/* Soft gradient fade behind floating bottom nav for seamless scroll blending */}
@@ -211,204 +234,217 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
 
       {/* Floating Pill Tab Bar with frosted glassmorphic background */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
+        {/* Keep shadow outside the clipped glass container. */}
         <View
           style={[
-            styles.tabBarContainer,
-            {
-              backgroundColor: isDark
-                ? 'rgba(18, 18, 24, 0.58)'
-                : 'rgba(255, 255, 255, 0.66)',
-              borderWidth: 0.5,
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.20)'
-                : 'rgba(0, 0, 0, 0.14)',
-              ...(Platform.OS === 'web'
-                ? ({
-                  backdropFilter: 'blur(20px)',
-                  WebkitBackdropFilter: 'blur(20px)',
-                } as any)
-                : {}),
-            },
+            styles.tabBarShadowWrapper,
+            Platform.OS === 'android'
+              ? { backgroundColor: tabBarBackground }
+              : undefined,
+            tabBarShadow,
           ]}
         >
-          <BlurView
-            intensity={isDark ? 45 : 65}
-            tint={isDark ? 'dark' : 'light'}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={
-              isDark
-                ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
-                : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
-            }
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
           <View
-            pointerEvents="none"
             style={[
-              styles.glassTopRim,
+              styles.tabBarContainer,
               {
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.22)'
-                  : 'rgba(255, 255, 255, 0.85)',
+                backgroundColor: Platform.OS === 'android'
+                  ? tabBarBackground
+                  : isDark
+                    ? 'rgba(24, 23, 32, 0.88)'
+                    : 'rgba(255, 255, 255, 0.88)',
+                borderWidth: 0.5,
+                borderColor: isDark
+                  ? 'rgba(255, 255, 255, 0.20)'
+                  : 'rgba(0, 0, 0, 0.14)',
+                ...(Platform.OS === 'web'
+                  ? ({
+                    backdropFilter: 'blur(20px)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                  } as any)
+                  : {}),
               },
             ]}
-          />
-          <View style={styles.slotsRow}>
-            {hasPillReady && (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.slidingPill,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(255, 255, 255, 0.14)'
-                      : colors.accentSoft,
-                    borderWidth: 0.2,
-                    borderColor: isDark
-                      ? 'rgba(255, 255, 255, 0.18)'
-                      : 'rgba(0, 0, 0, 0.08)',
-                    left: pillLeft,
-                    width: pillWidth,
-                  },
-                ]}
-              />
-            )}
-            {visibleRoutes.map((route: { key: string; name: string }, index: number) => {
-              const descriptor = descriptors[route.key];
-              const options = descriptor ? descriptor.options : ({} as any);
-              const isFocused = activeVisibleIndex === index;
-              const config = TAB_CONFIG[route.name];
+          >
+            <BlurView
+              intensity={isDark ? 45 : 65}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
+            <LinearGradient
+              colors={
+                isDark
+                  ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
+                  : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
+              }
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
+            <View
+              pointerEvents="none"
+              style={[
+                styles.glassTopRim,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(255, 255, 255, 0.22)'
+                    : 'rgba(255, 255, 255, 0.85)',
+                },
+              ]}
+            />
+            <View style={styles.slotsRow}>
+              {hasPillReady && (
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    styles.slidingPill,
+                    {
+                      backgroundColor: isDark
+                        ? 'rgba(255, 255, 255, 0.14)'
+                        : colors.accentSoft,
+                      borderWidth: 0.2,
+                      borderColor: isDark
+                        ? 'rgba(255, 255, 255, 0.18)'
+                        : 'rgba(0, 0, 0, 0.08)',
+                      left: pillLeft,
+                      width: pillWidth,
+                    },
+                  ]}
+                />
+              )}
+              {visibleRoutes.map((route: { key: string; name: string }, index: number) => {
+                const descriptor = descriptors[route.key];
+                const options = descriptor ? descriptor.options : ({} as any);
+                const isFocused = activeVisibleIndex === index;
+                const config = TAB_CONFIG[route.name];
 
-              const onPress = () => {
-                soundService.play('click');
-                if (Platform.OS !== 'web') {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }
-
-                if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
-
-                const event = emitter
-                  ? emitter.emit({
-                    type: 'tabPress',
-                    target: route.key,
-                    canPreventDefault: true,
-                  })
-                  : nav?.emit?.({
-                    type: 'tabPress',
-                    target: route.key,
-                    canPreventDefault: true,
-                  });
-
-                if (!isFocused && !event?.defaultPrevented) {
-                  if (navigateToTab) {
-                    navigateToTab(route.key);
-                  } else if (nav?.navigate) {
-                    nav.navigate(route.name);
+                const onPress = () => {
+                  soundService.play('click');
+                  if (Platform.OS !== 'web') {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   }
-                }
-              };
 
-              const onLongPress = () => {
-                if (emitter) {
-                  emitter.emit({
-                    type: 'tabLongPress',
-                    target: route.key,
-                  });
-                } else if (nav?.emit) {
-                  nav.emit({
-                    type: 'tabLongPress',
-                    target: route.key,
-                  });
-                }
-              };
+                  if (!reducedMotion) LayoutAnimation.configureNext(tabSpringAnimation);
 
-              const IconComponent = config?.icon || Home01Icon;
+                  const event = emitter
+                    ? emitter.emit({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    })
+                    : nav?.emit?.({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    });
 
-              return (
-                <View
-                  key={route.key}
-                  collapsable={false}
-                  onLayout={(e) => handleSlotLayout(route.key, e.nativeEvent.layout)}
-                  style={styles.tabSlotWrapper}
-                >
-                  <TabMotion active={isFocused}>
-                    {isFocused ? (
-                      <Pressable
-                        cssInterop={false}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: true }}
-                        accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                        testID={options?.tabBarButtonTestID}
-                        onPress={onPress}
-                        onLongPress={onLongPress}
-                        style={({ pressed }) => [
-                          styles.activePill,
-                          {
-                            backgroundColor: hasPillReady ? 'transparent' : colors.accentSoft,
-                            transform: [{ scale: pressed && !reducedMotion ? 0.96 : 1 }],
-                          },
-                        ]}
-                      >
-                        <HugeiconsIcon
-                          icon={IconComponent}
-                          size={18}
-                          color={colors.accent}
-                          strokeWidth={2.2}
-                        />
-                        <Text
-                          style={[
-                            styles.activeLabel,
-                            { color: colors.accent },
+                  if (!isFocused && !event?.defaultPrevented) {
+                    if (navigateToTab) {
+                      navigateToTab(route.key);
+                    } else if (nav?.navigate) {
+                      nav.navigate(route.name);
+                    }
+                  }
+                };
+
+                const onLongPress = () => {
+                  if (emitter) {
+                    emitter.emit({
+                      type: 'tabLongPress',
+                      target: route.key,
+                    });
+                  } else if (nav?.emit) {
+                    nav.emit({
+                      type: 'tabLongPress',
+                      target: route.key,
+                    });
+                  }
+                };
+
+                const IconComponent = config?.icon || Home01Icon;
+
+                return (
+                  <View
+                    key={route.key}
+                    collapsable={false}
+                    onLayout={(e) => handleSlotLayout(route.key, e.nativeEvent.layout)}
+                    style={styles.tabSlotWrapper}
+                  >
+                    <TabMotion active={isFocused}>
+                      {isFocused ? (
+                        <Pressable
+                          cssInterop={false}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: true }}
+                          accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
+                          testID={options?.tabBarButtonTestID}
+                          onPress={onPress}
+                          onLongPress={onLongPress}
+                          style={({ pressed }) => [
+                            styles.activePill,
+                            {
+                              backgroundColor: hasPillReady ? 'transparent' : colors.accentSoft,
+                              transform: [{ scale: pressed && !reducedMotion ? 0.96 : 1 }],
+                            },
                           ]}
-                          numberOfLines={1}
                         >
-                          {config.label}
-                        </Text>
-                      </Pressable>
-                    ) : (
-                      <Pressable
-                        cssInterop={false}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: false }}
-                        accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                        testID={options?.tabBarButtonTestID}
-                        onPress={onPress}
-                        onLongPress={onLongPress}
-                        style={({ pressed }) => [
-                          styles.inactiveButton,
-                          {
-                            backgroundColor: 'transparent',
-                            transform: [{ scale: pressed && !reducedMotion ? 0.94 : 1 }],
-                          },
-                        ]}
-                      >
-                        <HugeiconsIcon
-                          icon={IconComponent}
-                          size={19}
-                          color={isDark ? '#B4AECA' : '#555065'}
-                          strokeWidth={1.8}
-                        />
-                        <Text
-                          style={[
-                            styles.inactiveLabel,
-                            { color: isDark ? '#B4AECA' : '#555065' },
+                          <HugeiconsIcon
+                            icon={IconComponent}
+                            size={18}
+                            color={colors.accent}
+                            strokeWidth={2.2}
+                          />
+                          <Text
+                            style={[
+                              styles.activeLabel,
+                              { color: colors.accent },
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {config.label}
+                          </Text>
+                        </Pressable>
+                      ) : (
+                        <Pressable
+                          cssInterop={false}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: false }}
+                          accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
+                          testID={options?.tabBarButtonTestID}
+                          onPress={onPress}
+                          onLongPress={onLongPress}
+                          style={({ pressed }) => [
+                            styles.inactiveButton,
+                            {
+                              backgroundColor: 'transparent',
+                              transform: [{ scale: pressed && !reducedMotion ? 0.94 : 1 }],
+                            },
                           ]}
-                          numberOfLines={1}
                         >
-                          {config.label}
-                        </Text>
-                      </Pressable>
-                    )}
-                  </TabMotion>
-                </View>
-              );
-            })}
+                          <HugeiconsIcon
+                            icon={IconComponent}
+                            size={19}
+                            color={isDark ? '#B4AECA' : '#555065'}
+                            strokeWidth={1.8}
+                          />
+                          <Text
+                            style={[
+                              styles.inactiveLabel,
+                              { color: isDark ? '#B4AECA' : '#555065' },
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {config.label}
+                          </Text>
+                        </Pressable>
+                      )}
+                    </TabMotion>
+                  </View>
+                );
+              })}
+            </View>
           </View>
         </View>
       </View>
@@ -438,6 +474,12 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
     zIndex: 10000,
+  },
+  tabBarShadowWrapper: {
+    width: '100%',
+    maxWidth: 420,
+    borderRadius: 15,
+    overflow: 'visible',
   },
   tabBarContainer: {
     width: '100%',
