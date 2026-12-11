@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   refreshBtnText: {
     fontSize: 11.5,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 32,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderStyle: 'dashed',
     alignItems: 'center',
     gap: 8,
@@ -208,12 +208,9 @@ const styles = StyleSheet.create({
   feedbackCard: {
     padding: 16,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   cardTopRow: {
     flexDirection: 'row',

@@ -492,17 +492,18 @@ export default function VerifyEmailScreen() {
             <Pressable
               style={[
                 styles.primaryButton,
+                { backgroundColor: colors.buttonPrimary },
                 otpCode.length < 6 && { opacity: 0.6 },
               ]}
               onPress={() => handleVerifyOtp()}
               disabled={otpCode.length < 6 || isVerifyingOtp}
             >
               {isVerifyingOtp ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Text style={styles.primaryButtonText}>Verify Code</Text>
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={18} color="#FFFFFF" strokeWidth={2.5} />
+                  <Text style={[styles.primaryButtonText, { color: colors.buttonPrimaryForeground }]}>Verify Code</Text>
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
                 </>
               )}
             </Pressable>
@@ -579,11 +580,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+
   },
   logoImage: {
     width: 44,
@@ -602,7 +599,6 @@ const styles = StyleSheet.create({
   cardDark: {
     backgroundColor: '#121824',
     borderColor: '#1E293B',
-    shadowOpacity: 0.35,
   },
   iconContainer: {
     width: 90,
@@ -663,7 +659,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#E2E8F0',
   },
   emailPillDark: {
@@ -692,7 +688,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 4,
     paddingHorizontal: 6,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   copyLabel: {
     fontSize: 12,
@@ -707,7 +703,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#A7F3D0',
     borderRadius: 14,
     padding: 12,
@@ -740,12 +736,12 @@ const styles = StyleSheet.create({
   },
   feedbackBannerError: {
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#FECACA',
   },
   feedbackBannerSuccess: {
     backgroundColor: '#F0FDF4',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#BBF7D0',
   },
   feedbackBannerText: {
@@ -768,13 +764,9 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
     height: 50,
-    borderRadius: 14,
+    borderRadius: 5,
     backgroundColor: '#2563EB',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 3,
+
     marginBottom: 10,
   },
   primaryButtonPressed: {
@@ -793,9 +785,9 @@ const styles = StyleSheet.create({
     gap: 8,
     width: '100%',
     height: 46,
-    borderRadius: 14,
+    borderRadius: 5,
     backgroundColor: '#EFF6FF',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#BFDBFE',
     marginBottom: 16,
   },
@@ -882,7 +874,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   otpSubmitBtnText: {
     color: '#FFFFFF',

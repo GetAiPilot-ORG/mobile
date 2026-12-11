@@ -819,7 +819,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 borderRadius: 14,
 
-                borderWidth: 1,
+                borderWidth: 0.1,
 
                 borderColor: isDark ? 'rgba(168, 85, 247, 0.35)' : 'rgba(147, 51, 234, 0.22)',
 
@@ -827,15 +827,11 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 alignSelf: 'center',
 
-                shadowColor: '#8B5CF6',
 
-                shadowOffset: { width: 0, height: 1 },
 
-                shadowOpacity: isDark ? 0.2 : 0.06,
 
-                shadowRadius: 3,
 
-                elevation: 1,
+
 
               }}
 
@@ -920,13 +916,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.85)',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
-                shadowColor: '#000000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: isDark ? 0.2 : 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+
               }}
             >
               <Ionicons
@@ -980,7 +972,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 justifyContent: 'center',
 
-                borderWidth: 1,
+                borderWidth: 0.1,
 
                 borderColor: isDark ? '#2D283E' : '#E8E4F3',
 

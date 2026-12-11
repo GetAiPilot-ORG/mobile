@@ -175,20 +175,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 22,
     position: 'relative',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 10,
-      },
-    }),
   },
   closeBtn: {
     position: 'absolute',
@@ -196,7 +185,7 @@ const styles = StyleSheet.create({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
@@ -227,7 +216,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4.5,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   planBadgeText: {
     fontSize: 10,
@@ -249,7 +238,7 @@ const styles = StyleSheet.create({
   },
   benefitsBox: {
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
     gap: 10,
     marginBottom: 18,
@@ -280,12 +269,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     height: 48,
-    borderRadius: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 3,
+    borderRadius: 5,
+
   },
   upgradeBtnText: {
     color: '#FFFFFF',

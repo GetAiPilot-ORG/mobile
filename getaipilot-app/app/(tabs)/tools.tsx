@@ -298,7 +298,7 @@ export default function FreeToolsScreen() {
                 paddingVertical: 4,
                 borderRadius: 12,
                 backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : colors.surfaceSecondary,
-                borderWidth: StyleSheet.hairlineWidth,
+                borderWidth: 0.1,
                 borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : colors.cardBorder,
               }}
             >
@@ -328,14 +328,10 @@ export default function FreeToolsScreen() {
             height: 44,
             borderRadius: 14,
             backgroundColor: isDark ? "#1C1A25" : "#FFFFFF",
-            borderWidth: StyleSheet.hairlineWidth,
+            borderWidth: 0.1,
             borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : colors.cardBorder,
             marginBottom: 14,
-            shadowColor: "#000000",
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: isDark ? 0.2 : 0.04,
-            shadowRadius: 3,
-            elevation: 1,
+
           }}
         >
           <HugeiconsIcon
@@ -368,7 +364,7 @@ export default function FreeToolsScreen() {
               hitSlop={8}
               style={{
                 padding: 4,
-                borderRadius: 10,
+                borderRadius: 5,
                 backgroundColor: isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.06)",
               }}
             >
@@ -403,13 +399,13 @@ export default function FreeToolsScreen() {
                     paddingHorizontal: 14,
                     justifyContent: "center",
                     alignItems: "center",
-                    borderRadius: 18,
+                    borderRadius: 5,
                     backgroundColor: isActive
                       ? colors.primary
                       : isDark
                       ? "#1C1A25"
                       : "#FFFFFF",
-                    borderWidth: StyleSheet.hairlineWidth,
+                    borderWidth: 0.1,
                     borderColor: isActive
                       ? colors.primary
                       : isDark
@@ -474,9 +470,6 @@ export default function FreeToolsScreen() {
                       ? "rgba(56, 189, 248, 0.34)"
                       : "rgba(2, 132, 199, 0.26)",
                     borderWidth: 1.25,
-                    shadowColor: isDark ? "#38BDF8" : "#0284C7",
-                    shadowOpacity: isDark ? 0.16 : 0.08,
-                    shadowRadius: 8,
                   },
                 ]}
                 onPress={() => void handleToolPress(tool)}
@@ -493,7 +486,7 @@ export default function FreeToolsScreen() {
               paddingHorizontal: 24,
               borderRadius: 20,
               backgroundColor: isDark ? "#1C1A25" : "#FFFFFF",
-              borderWidth: StyleSheet.hairlineWidth,
+              borderWidth: 0.1,
               borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : colors.cardBorder,
               marginTop: 8,
               gap: 12,
@@ -547,7 +540,7 @@ export default function FreeToolsScreen() {
                 marginTop: 6,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                borderRadius: 10,
+                borderRadius: 5,
                 backgroundColor: colors.primary,
               }}
             >

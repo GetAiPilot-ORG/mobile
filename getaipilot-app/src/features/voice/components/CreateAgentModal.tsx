@@ -263,6 +263,8 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
     text: themeColors.text,
     textSecondary: themeColors.textMuted,
     primary: themeColors.products.voice || "#6366F1",
+    buttonPrimary: themeColors.buttonPrimary,
+    buttonPrimaryForeground: themeColors.buttonPrimaryForeground,
     primaryLight: themeColors.products.voiceSoft || (isDark ? "rgba(99, 102, 241, 0.2)" : "#EEF2FF"),
     green: themeColors.success,
   };
@@ -409,26 +411,26 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setActiveTab(tab.key as TabType);
                   }}
-                  style={[
-                    styles.tabItem,
-                    {
-                      backgroundColor: isActive ? colors.primary : colors.surfaceAlt,
-                      borderColor: isActive ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    name={tab.icon as any}
-                    size={14}
-                    color={isActive ? "#FFFFFF" : colors.textSecondary}
-                  />
-                  <Text
-                    numberOfLines={1}
                     style={[
-                      styles.tabItemText,
-                      { color: isActive ? "#FFFFFF" : colors.textSecondary, fontWeight: isActive ? "700" : "600" },
+                      styles.tabItem,
+                      {
+                        backgroundColor: isActive ? colors.buttonPrimary : colors.surfaceAlt,
+                        borderColor: isActive ? colors.buttonPrimary : colors.border,
+                      },
                     ]}
                   >
+                    <Ionicons
+                      name={tab.icon as any}
+                      size={14}
+                      color={isActive ? colors.buttonPrimaryForeground : colors.textSecondary}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.tabItemText,
+                        { color: isActive ? colors.buttonPrimaryForeground : colors.textSecondary, fontWeight: isActive ? "700" : "600" },
+                      ]}
+                    >
                     {tab.label}
                   </Text>
                 </Pressable>
@@ -544,12 +546,12 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                       style={[
                         styles.tempBtn,
                         {
-                          backgroundColor: temperature === t.val ? colors.primary : colors.surfaceAlt,
+                          backgroundColor: temperature === t.val ? colors.buttonPrimary : colors.surfaceAlt,
                           borderColor: colors.border,
                         },
                       ]}
                     >
-                      <Text style={{ color: temperature === t.val ? "#FFFFFF" : colors.text, fontSize: 12, fontWeight: "600" }}>
+                      <Text style={{ color: temperature === t.val ? colors.buttonPrimaryForeground : colors.text, fontSize: 12, fontWeight: "600" }}>
                         {t.label}
                       </Text>
                     </Pressable>
@@ -573,14 +575,14 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                   <Pressable
                     disabled={!topic.trim() || isGenerating}
                     onPress={handleGeneratePrompt}
-                    style={[styles.generateBtn, (!topic.trim() || isGenerating) && { opacity: 0.5 }]}
+                    style={[styles.generateBtn, { backgroundColor: colors.buttonPrimary }, (!topic.trim() || isGenerating) && { opacity: 0.5 }]}
                   >
                     {isGenerating ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
                       <>
-                        <Ionicons name="sparkles" size={14} color="#FFFFFF" />
-                        <Text style={styles.generateBtnText}>Generate</Text>
+                        <Ionicons name="sparkles" size={14} color={colors.buttonPrimaryForeground} />
+                        <Text style={[styles.generateBtnText, { color: colors.buttonPrimaryForeground }]}>Generate</Text>
                       </>
                     )}
                   </Pressable>
@@ -745,12 +747,12 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                       style={[
                         styles.tempBtn,
                         {
-                          backgroundColor: voiceSpeed === s.val ? colors.primary : colors.surfaceAlt,
+                          backgroundColor: voiceSpeed === s.val ? colors.buttonPrimary : colors.surfaceAlt,
                           borderColor: colors.border,
                         },
                       ]}
                     >
-                      <Text style={{ color: voiceSpeed === s.val ? "#FFFFFF" : colors.text, fontSize: 12, fontWeight: "600" }}>
+                      <Text style={{ color: voiceSpeed === s.val ? colors.buttonPrimaryForeground : colors.text, fontSize: 12, fontWeight: "600" }}>
                         {s.label}
                       </Text>
                     </Pressable>
@@ -801,12 +803,12 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                       style={[
                         styles.tempBtn,
                         {
-                          backgroundColor: silenceTimeout === sec ? colors.primary : colors.surfaceAlt,
+                          backgroundColor: silenceTimeout === sec ? colors.buttonPrimary : colors.surfaceAlt,
                           borderColor: colors.border,
                         },
                       ]}
                     >
-                      <Text style={{ color: silenceTimeout === sec ? "#FFFFFF" : colors.text, fontSize: 12, fontWeight: "600" }}>
+                      <Text style={{ color: silenceTimeout === sec ? colors.buttonPrimaryForeground : colors.text, fontSize: 12, fontWeight: "600" }}>
                         {sec} Seconds
                       </Text>
                     </Pressable>
@@ -828,12 +830,12 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
                       style={[
                         styles.tempBtn,
                         {
-                          backgroundColor: maxDurationSeconds === d.sec ? colors.primary : colors.surfaceAlt,
+                          backgroundColor: maxDurationSeconds === d.sec ? colors.buttonPrimary : colors.surfaceAlt,
                           borderColor: colors.border,
                         },
                       ]}
                     >
-                      <Text style={{ color: maxDurationSeconds === d.sec ? "#FFFFFF" : colors.text, fontSize: 12, fontWeight: "600" }}>
+                      <Text style={{ color: maxDurationSeconds === d.sec ? colors.buttonPrimaryForeground : colors.text, fontSize: 12, fontWeight: "600" }}>
                         {d.label}
                       </Text>
                     </Pressable>
@@ -847,14 +849,14 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
           <Pressable
             disabled={!name.trim() || !prompt.trim() || isLoading}
             onPress={handleSave}
-            style={[styles.saveBtn, (!name.trim() || !prompt.trim() || isLoading) && { opacity: 0.5 }]}
+            style={[styles.saveBtn, { backgroundColor: colors.buttonPrimary }, (!name.trim() || !prompt.trim() || isLoading) && { opacity: 0.5 }]}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="cloud-upload" size={18} color="#FFFFFF" />
-                <Text style={styles.saveBtnText}>
+                <Ionicons name="cloud-upload" size={18} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.saveBtnText, { color: colors.buttonPrimaryForeground }]}>
                   {initialAgent ? "Update Assistant" : "Save & Deploy Assistant"}
                 </Text>
               </>
@@ -903,7 +905,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -926,7 +928,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   tabItemText: {
     fontSize: 12,
@@ -944,10 +946,9 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 6,
-    shadowOpacity: 0,
   },
   sectionHeading: {
     fontSize: 15,
@@ -963,7 +964,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 13,
     paddingVertical: 11,
     fontSize: 14,
@@ -983,7 +984,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   providerPillText: {
     fontSize: 13,
@@ -1009,9 +1010,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
-    shadowOpacity: 0,
   },
   modelSelectTitle: {
     fontSize: 14,
@@ -1031,8 +1031,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
-    borderRadius: 11,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   generatorRow: {
     flexDirection: "row",
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
   generatorInput: {
     flex: 1,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 12.5,
@@ -1054,7 +1054,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#6366F1",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   generateBtnText: {
     color: "#FFFFFF",
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
   },
   promptTextArea: {
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 12.5,
@@ -1081,9 +1081,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 8,
-    shadowOpacity: 0,
   },
   langLabel: {
     flex: 1,
@@ -1095,10 +1094,9 @@ const styles = StyleSheet.create({
   },
   voiceCard: {
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 13,
     gap: 6,
-    shadowOpacity: 0,
   },
   voiceHeaderRow: {
     flexDirection: "row",
@@ -1153,7 +1151,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#6D3CF5',
     paddingVertical: 14,
-    borderRadius: 16,
+    borderRadius: 5,
     minHeight: 50,
   },
   saveBtnText: {

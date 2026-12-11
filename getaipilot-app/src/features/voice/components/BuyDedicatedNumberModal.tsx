@@ -238,16 +238,16 @@ export const BuyDedicatedNumberModal: React.FC<
 
           {/* Action Button */}
           <Pressable
-            style={[styles.claimButton, isLoading && styles.btnDisabled]}
+            style={[styles.claimButton, { backgroundColor: colors.buttonPrimary }, isLoading && styles.btnDisabled]}
             onPress={handleClaim}
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="card" size={18} color="#FFFFFF" />
-                <Text style={styles.claimBtnText}>
+                <Ionicons name="card" size={18} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.claimBtnText, { color: colors.buttonPrimaryForeground }]}>
                   Claim Number (?1,499/mo)
                 </Text>
               </>
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   pricingCard: {
     borderRadius: 24,
     padding: 18,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   pricingCardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
   pricingCardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   badgeRow: {
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#6D3CF5",
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 5,
     marginTop: 8,
   },
   claimBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

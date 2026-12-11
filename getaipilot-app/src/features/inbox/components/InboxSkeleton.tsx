@@ -16,9 +16,7 @@ export const InboxSkeleton: React.FC = () => {
             styles.card,
             {
               backgroundColor: colors.card,
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.05)'
-                : 'rgba(0, 0, 0, 0.04)',
+              borderColor: colors.cardBorder,
             },
           ]}
         >
@@ -61,7 +59,7 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   topRow: {
     flexDirection: 'row',

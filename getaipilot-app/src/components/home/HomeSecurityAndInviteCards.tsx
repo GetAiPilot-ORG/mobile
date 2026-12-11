@@ -71,11 +71,7 @@ export function HomeSecurityAndInviteCards({
           style={[
             styles.twinCard,
             {
-              borderColor: isDark
-                ? 'rgba(34, 197, 94, 0.32)'
-                : 'rgba(34, 197, 94, 0.22)',
-              shadowColor: '#22C55E',
-              shadowOpacity: isDark ? 0.28 : 0.08,
+              borderColor: isDark ? '#26262A' : '#000000',
             },
           ]}
         >
@@ -83,8 +79,8 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#0D2419', '#071A12', '#03100A']
-                : ['#F2FBF6', '#E6F8EE', '#D9F5E4']
+                ? ['#000000', '#0A0A0C', '#000000']
+                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -249,14 +245,8 @@ export function HomeSecurityAndInviteCards({
             styles.twinCard,
             {
               // Enhanced noticeable gradient border and glow
-              borderColor: isDark
-                ? 'rgba(192, 132, 252, 0.52)'
-                : 'rgba(147, 51, 234, 0.42)',
-              borderWidth: 0.1,
-              shadowColor: '#A855F7',
-              shadowOpacity: isDark ? 0.46 : 0.18,
-              shadowRadius: 16,
-              elevation: 5,
+              borderColor: isDark ? '#26262A' : '#000000',
+              borderWidth: 0.2,
             },
           ]}
         >
@@ -264,8 +254,8 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#25123E', '#1A0A30', '#100520']
-                : ['#FAF5FF', '#F3E8FF', '#E9D5FF']
+                ? ['#000000', '#0A0A0C', '#000000']
+                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -431,15 +421,13 @@ const styles = StyleSheet.create({
   twinCard: {
     flex: 1,
     borderRadius: HOME_RADIUS.medium, // 16px normalized
-    borderWidth: 0.1,
+    borderWidth: 0.2,
     padding: 15,
     minHeight: 164,
     justifyContent: 'space-between',
     position: 'relative',
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 14,
-    elevation: 4,
+
   },
   securityWatermark: {
     position: 'absolute',
@@ -470,15 +458,11 @@ const styles = StyleSheet.create({
   shieldIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 13,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   liveStatusDot: {
     position: 'absolute',
@@ -494,21 +478,17 @@ const styles = StyleSheet.create({
   moneyIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 13,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+
   },
   microPill: {
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 0.8,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   microPillText: {
     fontSize: 9,
@@ -538,7 +518,7 @@ const styles = StyleSheet.create({
   techChip: {
     paddingHorizontal: 8,
     paddingVertical: 3.5,
-    borderRadius: 7,
+    borderRadius: 5,
   },
   techChipText: {
     fontSize: 10,
@@ -548,14 +528,10 @@ const styles = StyleSheet.create({
   actionCircleBtn: {
     width: 26,
     height: 26,
-    borderRadius: 13,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
 });

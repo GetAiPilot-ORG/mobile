@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 28,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderStyle: 'dashed',
     alignItems: 'center',
     gap: 6,
@@ -208,11 +208,8 @@ const styles = StyleSheet.create({
   card: {
     padding: 14,
     borderRadius: 18,
-    borderWidth: 1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
+    borderWidth: 0.1,
+
     gap: 8,
   },
   cardHeader: {
@@ -258,7 +255,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   loadBtnText: {
     color: '#0A4737',

@@ -266,10 +266,10 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               onRefreshContacts();
             }}
-            style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5', marginTop: 8 }]}
+            style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary, marginTop: 8 }]}
           >
-            <Ionicons name="refresh" size={14} color="#ffffff" />
-            <Text style={styles.primaryActionBtnText}>Refresh Contacts</Text>
+            <Ionicons name="refresh" size={14} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Refresh Contacts</Text>
           </Pressable>
         </View>
       )}
@@ -601,7 +601,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
                     {
                       backgroundColor: isDark ? '#252230' : '#F5F3FB',
                       borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-                      borderWidth: 1,
+                      borderWidth: 0.1,
                     },
                   ]}
                 >
@@ -623,11 +623,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   contactTopExportBar: {
     flexDirection: 'row',
@@ -635,12 +631,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderRadius: 14,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    borderWidth: 0.1,
+
   },
   contactListTitle: {
     fontSize: 16,
@@ -650,7 +642,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   contactExportButton: {
     flexDirection: 'row',
@@ -658,7 +650,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 5,
     alignSelf: 'center',
   },
   contactExportButtonText: {
@@ -669,7 +661,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -683,8 +675,8 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   statusChipText: {
     fontSize: 12,
@@ -695,7 +687,7 @@ const styles = StyleSheet.create({
     paddingVertical: 36,
     paddingHorizontal: 20,
     alignItems: 'center',
-    gap: 8, shadowOpacity: 0 },
+    gap: 8},
   autodmEmptyIconCircle: {
     width: 60,
     height: 60,
@@ -721,7 +713,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -731,7 +723,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 14,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   contactAvatar: {
     width: 44,
     height: 44,
@@ -755,11 +747,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 1,
-    elevation: 1,
+
   },
   contactUsername: {
     fontSize: 14,
@@ -794,7 +782,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   contactRelationshipPillText: {
     fontSize: 11,
@@ -839,7 +827,7 @@ const styles = StyleSheet.create({
   contactCrmStrip: {
     borderRadius: 8,
     padding: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 4,
   },
   contactCrmIdText: {
@@ -860,7 +848,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 5,
   },
   contactActionBtnText: {
     fontSize: 12,

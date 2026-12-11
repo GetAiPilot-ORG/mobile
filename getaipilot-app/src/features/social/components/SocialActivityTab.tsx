@@ -61,7 +61,7 @@ export const SocialActivityTab: React.FC<SocialActivityTabProps> = ({
     <View className="gap-4">
       <ProductHeading title="Your publishing" action="Create a post" onAction={onOpenCreateModal} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
-        {([{ key: 'queue', title: 'Queue' }, { key: 'instapilot', title: 'Instagram' }, { key: 'youtube', title: 'YouTube' }, { key: 'autodm', title: 'Auto replies' }] as const).map((tab) => <Pressable key={tab.key} onPress={() => setActiveSubTab(tab.key)} accessibilityRole="button" accessibilityState={{ selected: activeSubTab === tab.key }} style={{ borderRadius: 24, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', backgroundColor: activeSubTab === tab.key ? colors.lavender : colors.card }}><Text style={{ color: activeSubTab === tab.key ? colors.accent : colors.textSecondary, fontSize: 13 }}>{tab.title}</Text></Pressable>)}
+        {([{ key: 'queue', title: 'Queue' }, { key: 'instapilot', title: 'Instagram' }, { key: 'youtube', title: 'YouTube' }, { key: 'autodm', title: 'Auto replies' }] as const).map((tab) => <Pressable key={tab.key} onPress={() => setActiveSubTab(tab.key)} accessibilityRole="button" accessibilityState={{ selected: activeSubTab === tab.key }} style={{ borderRadius: 5, borderWidth: 0.1, borderColor: activeSubTab === tab.key ? colors.accent : colors.cardBorder, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', backgroundColor: activeSubTab === tab.key ? colors.lavender : colors.card }}><Text style={{ color: activeSubTab === tab.key ? colors.accent : colors.textSecondary, fontSize: 13 }}>{tab.title}</Text></Pressable>)}
       </ScrollView>
 
       {activeSubTab === 'queue' && (

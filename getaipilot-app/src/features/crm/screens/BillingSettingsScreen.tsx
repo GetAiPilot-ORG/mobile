@@ -149,16 +149,16 @@ export function BillingSettingsScreen({ onBack }: BillingSettingsScreenProps = {
           </View>
         </View>
         <Pressable
-          style={[s.saveBtn, { opacity: saveMutation.isPending ? 0.7 : 1 }]}
+          style={[s.saveBtn, { backgroundColor: colors.buttonPrimary, opacity: saveMutation.isPending ? 0.7 : 1 }]}
           disabled={saveMutation.isPending}
           onPress={() => saveMutation.mutate()}
         >
           {saveMutation.isPending ? (
-            <ActivityIndicator size="small" color="#FFF" />
+            <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
           ) : (
             <>
-              <Ionicons name="save-outline" size={16} color="#FFF" />
-              <Text style={s.saveBtnText}>Save</Text>
+              <Ionicons name="save-outline" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[s.saveBtnText, { color: colors.buttonPrimaryForeground }]}>Save</Text>
             </>
           )}
         </Pressable>
@@ -211,15 +211,15 @@ export function BillingSettingsScreen({ onBack }: BillingSettingsScreenProps = {
 
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4 },
   subtitle: { fontSize: 12, marginTop: 2 },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 24 },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5 },
   saveBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 80 },
   sectionTitle: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   fieldGroup: { marginBottom: 12 },
   label: { fontSize: 12, fontWeight: '600', marginBottom: 5 },
-  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  input: { borderRadius: 12, borderWidth: 0.1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   row: { flexDirection: 'row' },
 });

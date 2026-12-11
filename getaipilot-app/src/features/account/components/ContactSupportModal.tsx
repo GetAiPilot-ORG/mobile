@@ -308,15 +308,11 @@ const styles = StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   handleBar: {
     width: 38,
@@ -346,7 +342,7 @@ const styles = StyleSheet.create({
   },
   accordionItem: {
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
   },
   accordionHeader: {
@@ -389,7 +385,7 @@ const styles = StyleSheet.create({
   actionPill: {
     flex: 1,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -403,8 +399,8 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import {
   AccountCard,
   InputField,
   PrimaryButton,
   SectionHeading,
+  safeHaptic,
 } from './AccountUIComponents';
+import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
 
 interface EditProfileTabProps {
   fullName: string;
@@ -46,6 +49,43 @@ export const EditProfileTab: React.FC<EditProfileTabProps> = ({
   onSave,
   isDark,
 }) => {
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const handlePhoneChange = (val: string) => {
+    setPhone(val);
+    if (phoneTouched || phoneError) {
+      const res = validateProfilePhone(val);
+      setPhoneError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleEmailChange = (val: string) => {
+    setBusinessEmail(val);
+    if (emailTouched || emailError) {
+      const res = validateProfileEmail(val);
+      setEmailError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleValidateAndSave = () => {
+    const phoneResult = validateProfilePhone(phone);
+    const emailResult = validateProfileEmail(businessEmail);
+    setPhoneTouched(true);
+    setEmailTouched(true);
+    setPhoneError(phoneResult.isValid ? undefined : phoneResult.error);
+    setEmailError(emailResult.isValid ? undefined : emailResult.error);
+
+    if (!phoneResult.isValid || !emailResult.isValid) {
+      safeHaptic.notification(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    onSave();
+  };
+
   return (
     <View style={styles.container}>
       {/* 1. Personal Information */}
@@ -62,7 +102,13 @@ export const EditProfileTab: React.FC<EditProfileTabProps> = ({
         <InputField
           label="Phone Number"
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={handlePhoneChange}
+          onBlur={() => {
+            setPhoneTouched(true);
+            const res = validateProfilePhone(phone);
+            setPhoneError(res.isValid ? undefined : res.error);
+          }}
+          error={phoneError}
           placeholder="+1 (555) 000-0000"
           keyboardType="phone-pad"
           isDark={isDark}
@@ -83,10 +129,17 @@ export const EditProfileTab: React.FC<EditProfileTabProps> = ({
         <InputField
           label="Business Email"
           value={businessEmail}
-          onChangeText={setBusinessEmail}
+          onChangeText={handleEmailChange}
+          onBlur={() => {
+            setEmailTouched(true);
+            const res = validateProfileEmail(businessEmail);
+            setEmailError(res.isValid ? undefined : res.error);
+          }}
+          error={emailError}
           placeholder="contact@company.com"
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           isDark={isDark}
         />
         <InputField
@@ -131,7 +184,7 @@ export const EditProfileTab: React.FC<EditProfileTabProps> = ({
       <View style={styles.btnWrapper}>
         <PrimaryButton
           label="Save Profile Changes"
-          onPress={onSave}
+          onPress={handleValidateAndSave}
           isLoading={isSaving}
           isDark={isDark}
           icon="checkmark-outline"

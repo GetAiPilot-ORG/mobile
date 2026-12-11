@@ -397,7 +397,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 18,
+              borderRadius: 5,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 11,
+    borderRadius: 5,
     backgroundColor: PRIMARY,
     gap: 5,
   },
@@ -665,8 +665,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
 
   filterText: {
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
     borderRadius: 24,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0.1 },
 
   quotationLeft: {
     flex: 1,
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 42,
     paddingHorizontal: 16,
-    borderRadius: 11,
+    borderRadius: 5,
     backgroundColor: PRIMARY,
     marginTop: 18,
     gap: 5,

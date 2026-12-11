@@ -617,7 +617,7 @@ export default function OnboardingScreen() {
                 style={[
                   styles.navPillBtn,
                   isDark && styles.navPillBtnDark,
-                  { paddingHorizontal: 12, backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : '#EEF2FF', borderColor: isDark ? '#4F46E5' : '#C7D2FE', borderWidth: 1 },
+                  { paddingHorizontal: 12, backgroundColor: isDark ? 'rgba(99,102,241,0.15)' : '#EEF2FF', borderColor: isDark ? '#4F46E5' : '#C7D2FE', borderWidth: 0.1 },
                   loading && { opacity: 0.5 },
                 ]}
               >
@@ -1121,7 +1121,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: 5,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderWidth: 0.1,
     borderColor: 'rgba(226, 232, 240, 0.8)',
@@ -1156,7 +1156,7 @@ const styles = StyleSheet.create({
   stepperSegment: {
     width: 18,
     height: 4,
-    borderRadius: 2,
+    borderRadius: 5,
     backgroundColor: '#E2E8F0',
   },
   stepperSegmentDark: {
@@ -1199,7 +1199,6 @@ const styles = StyleSheet.create({
   aiLogoHaloDark: {
     backgroundColor: 'rgba(28, 29, 41, 0.65)',
     borderColor: 'rgba(96, 165, 250, 0.24)',
-    shadowOpacity: 0.28,
   },
   stepPillBadge: {
     flexDirection: 'row',
@@ -1294,34 +1293,22 @@ const styles = StyleSheet.create({
   accountCardDark: {
     backgroundColor: '#151622',
     borderColor: 'rgba(255, 255, 255, 0.08)',
-    shadowColor: '#000000',
-    shadowOpacity: 0.3,
   },
   accountCardActiveBusiness: {
     borderColor: '#2563EB',
     backgroundColor: '#F8FAFC',
-    shadowColor: '#2563EB',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2,
   },
   accountCardActiveBusinessDark: {
     backgroundColor: '#141829',
     borderColor: '#3B82F6',
-    shadowOpacity: 0.25,
   },
   accountCardActivePersonal: {
     borderColor: '#8B5CF6',
     backgroundColor: '#FAF8FF',
-    shadowColor: '#8B5CF6',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2,
   },
   accountCardActivePersonalDark: {
     backgroundColor: '#1B1429',
     borderColor: '#A855F7',
-    shadowOpacity: 0.25,
   },
 
   cardHeaderRow: {
@@ -1470,7 +1457,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 14,
-    borderRadius: 20,
+    borderRadius: 5,
     backgroundColor: '#FFFFFF',
     borderWidth: 0.1,
     borderColor: '#E2E8F0',
@@ -1559,7 +1546,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: 5,
     borderWidth: 0.1,
     borderColor: '#E2E8F0',
   },
@@ -1605,7 +1592,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 5,
   },
   segmentPillDark: {},
   segmentPillActive: {

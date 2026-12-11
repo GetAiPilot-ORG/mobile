@@ -235,20 +235,20 @@ export const KycRequestModal: React.FC<KycRequestModalProps> = ({
 
           {/* Submit Action */}
           <Pressable
-            style={[styles.submitButton, isLoading && styles.btnDisabled]}
+            style={[styles.submitButton, { backgroundColor: colors.buttonPrimary }, isLoading && styles.btnDisabled]}
             onPress={handleSubmit}
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <>
                 <Ionicons
                   name="checkmark-done-circle"
                   size={18}
-                  color="#FFFFFF"
+                  color={colors.buttonPrimaryForeground}
                 />
-                <Text style={styles.submitBtnText}>Submit KYC Application</Text>
+                <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Submit KYC Application</Text>
               </>
             )}
           </Pressable>
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: 24,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   noticeCardLight: { backgroundColor: "#F3EFFE", borderColor: "#DDD6FE" },
   noticeCardDark: {
     backgroundColor: "rgba(139, 92, 246, 0.1)",
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 1.5,
   },
   docChipLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#6D3CF5",
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 5,
     marginTop: 8,
   },
   submitBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

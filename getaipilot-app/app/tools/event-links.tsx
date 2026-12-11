@@ -903,9 +903,9 @@ export default function EventLinksScreen() {
               onPress={handleSaveEvent}
             >
               {saving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
-                <HugeiconsIcon icon={Calendar01Icon} size={18} color="#FFFFFF" />
+                <HugeiconsIcon icon={Calendar01Icon} size={18} color={colors.buttonPrimaryForeground} />
               )}
               <Text style={styles.saveBtnText}>
                 {saving
@@ -974,7 +974,7 @@ export default function EventLinksScreen() {
                 ]}
                 onPress={() => handleOpenUrl(buildPublicEventUrl(selectedEvent.short_slug))}
               >
-                <HugeiconsIcon icon={Calendar01Icon} size={15} color="#FFFFFF" />
+                <HugeiconsIcon icon={Calendar01Icon} size={15} color={colors.buttonPrimaryForeground} />
                 <Text style={styles.actionBtnPrimaryText} numberOfLines={1}>
                   Open
                 </Text>
@@ -1229,7 +1229,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     cardHeaderRow: {
@@ -1277,8 +1277,8 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 10,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: 5,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     templateChipText: {
@@ -1296,7 +1296,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
       minHeight: 46,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -1320,7 +1320,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     textArea: {
       minHeight: 74,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
@@ -1334,15 +1334,15 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       minHeight: 34,
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 10,
+      borderRadius: 5,
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     platformChipActive: {
-      backgroundColor: '#059669',
-      borderColor: '#059669',
+      backgroundColor: colors.buttonPrimary,
+      borderColor: colors.buttonPrimary,
     },
     platformChipText: {
       fontSize: 12,
@@ -1352,7 +1352,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       includeFontPadding: false,
     },
     platformChipTextActive: {
-      color: '#FFFFFF',
+      color: colors.buttonPrimaryForeground,
       fontWeight: '700',
     },
     submitRow: {
@@ -1363,8 +1363,8 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     saveBtn: {
       minHeight: 48,
-      backgroundColor: '#059669',
-      borderRadius: 14,
+      backgroundColor: colors.buttonPrimary,
+      borderRadius: 5,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -1375,16 +1375,16 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       fontSize: 14.5,
       lineHeight: 19,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.buttonPrimaryForeground,
       includeFontPadding: false,
     },
     cancelBtn: {
       minHeight: 48,
       paddingHorizontal: 16,
-      borderRadius: 14,
+      borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : colors.border,
     },
     cancelBtnText: {
@@ -1397,7 +1397,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 24,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     ticketHeader: {
@@ -1478,11 +1478,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: 'center',
       borderWidth: 4,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : '#F1F5F9',
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: isDark ? 0.28 : 0.08,
-      shadowRadius: 14,
-      elevation: 4,
+
     },
     qrHint: {
       fontSize: 11.5,
@@ -1503,16 +1499,16 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      backgroundColor: '#059669',
+      backgroundColor: colors.buttonPrimary,
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
       lineHeight: 17,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.buttonPrimaryForeground,
       includeFontPadding: false,
     },
     actionBtnSecondary: {
@@ -1523,11 +1519,11 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.accentSoft,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(108, 85, 197, 0.18)',
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -1548,7 +1544,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 14,
+      borderRadius: 5,
     },
     actionBtnOutlineText: {
       fontSize: 13,
@@ -1561,7 +1557,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     listHeaderRow: {
@@ -1604,7 +1600,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       padding: 12,
       borderRadius: 16,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : colors.surfaceSecondary,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
     },
     savedItemActive: {
@@ -1634,9 +1630,9 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     miniActionBtn: {
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 9,
+      borderRadius: 5,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.border,
     },
     miniActionText: {
@@ -1646,7 +1642,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     miniDeleteBtn: {
       padding: 7,
-      borderRadius: 9,
+      borderRadius: 5,
       backgroundColor: isDark ? 'rgba(239, 68, 68, 0.14)' : '#FEE2E2',
     },
     dateSelectorBtn: {
@@ -1655,9 +1651,9 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
       minHeight: 46,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
-      borderRadius: 14,
+      borderRadius: 5,
       paddingHorizontal: 12,
       paddingVertical: 10,
     },
@@ -1682,13 +1678,9 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.cardBorder,
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.25,
-      shadowRadius: 24,
-      elevation: 10,
+
     },
     calendarModalHeader: {
       flexDirection: 'row',
@@ -1704,7 +1696,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     modalCloseBtn: {
       width: 30,
       height: 30,
-      borderRadius: 10,
+      borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.07)' : colors.surfaceSecondary,
@@ -1718,7 +1710,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     calendarNavBtn: {
       width: 34,
       height: 34,
-      borderRadius: 11,
+      borderRadius: 5,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,
@@ -1752,7 +1744,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderRadius: 12,
     },
     dayCellToday: {
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: '#059669',
     },
     dayCellSelected: {
@@ -1783,7 +1775,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     calendarTodayBtn: {
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: 10,
+      borderRadius: 5,
       backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#D1FAE5',
     },
     calendarTodayBtnText: {

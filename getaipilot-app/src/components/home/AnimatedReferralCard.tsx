@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 5,
   },
   copyChipText: {
     fontSize: 11,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 8,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

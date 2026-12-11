@@ -147,7 +147,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                       styles.channelChip,
                       {
                         backgroundColor: isSelected ? ch.bg : isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-                        borderColor: isSelected ? ch.color : isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                        borderColor: isSelected ? ch.color : colors.cardBorder,
                       },
                     ]}
                   >
@@ -180,9 +180,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                 styles.directInputRow,
                 {
                   backgroundColor: colors.background,
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.06)',
+                  borderColor: colors.cardBorder,
                 },
               ]}
             >
@@ -213,9 +211,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                 styles.searchBox,
                 {
                   backgroundColor: colors.background,
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.06)',
+                  borderColor: colors.cardBorder,
                 },
               ]}
             >
@@ -256,9 +252,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                       styles.contactRow,
                       {
                         backgroundColor: colors.card,
-                        borderColor: isDark
-                          ? 'rgba(255, 255, 255, 0.06)'
-                          : 'rgba(0, 0, 0, 0.05)',
+                        borderColor: colors.cardBorder,
                       },
                     ]}
                   >
@@ -357,11 +351,11 @@ const styles = StyleSheet.create({
   channelChip: {
     flex: 1,
     height: 38,
-    borderRadius: 14,
+    borderRadius: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   channelChipText: {
     fontSize: 12,
@@ -372,7 +366,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     height: 44,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 10,
   },
   directInput: {
@@ -383,7 +377,7 @@ const styles = StyleSheet.create({
   directSubmitBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     marginLeft: 6,
   },
   directSubmitText: {
@@ -397,7 +391,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     height: 42,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 12,
   },
   searchInput: {
@@ -413,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 8,
   },
   contactAvatar: {

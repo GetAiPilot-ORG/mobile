@@ -49,7 +49,7 @@ export default function AdminMonetizeScreen() {
       backgroundColor: colors.secondary,
       borderRadius: radius.md,
       marginBottom: spacing.md,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: colors.border,
     },
     backButtonText: {
@@ -64,7 +64,7 @@ export default function AdminMonetizeScreen() {
       paddingVertical: 3,
       borderRadius: 6,
       marginBottom: 6,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: "rgba(22, 184, 130, 0.35)",
     },
     adminBadgeText: {
@@ -90,14 +90,14 @@ export default function AdminMonetizeScreen() {
       borderRadius: 12,
       padding: 4,
       marginBottom: 20,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: colors.border,
     },
     tabButton: {
       flex: 1,
       paddingVertical: 10,
       alignItems: "center",
-      borderRadius: 8,
+      borderRadius: 5,
     },
     tabButtonActive: {
       backgroundColor: colors.primary,
@@ -213,7 +213,7 @@ export default function AdminMonetizeScreen() {
     },
     input: {
       backgroundColor: colors.secondary,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: colors.border,
       borderRadius: 10,
       paddingHorizontal: 12,
@@ -224,7 +224,7 @@ export default function AdminMonetizeScreen() {
     submitBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 5,
       alignItems: "center",
       marginTop: 14,
     },
@@ -267,9 +267,9 @@ export default function AdminMonetizeScreen() {
     actionBtn: {
       paddingVertical: 6,
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: 5,
       backgroundColor: colors.secondary,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: colors.border,
     },
     actionBtnText: {
@@ -285,7 +285,7 @@ export default function AdminMonetizeScreen() {
       borderRadius: 12,
       padding: 14,
       marginBottom: 8,
-      borderWidth: 1,
+      borderWidth: 0.1,
       borderColor: colors.border,
     },
     productName: {
@@ -342,7 +342,7 @@ export default function AdminMonetizeScreen() {
     saveBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 5,
       alignItems: "center",
       marginTop: 14,
     },

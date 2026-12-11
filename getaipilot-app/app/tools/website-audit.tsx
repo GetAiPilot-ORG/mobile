@@ -443,8 +443,8 @@ const styles = StyleSheet.create({
   quickChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   quickChipText: {
     fontSize: 11.5,
@@ -455,12 +455,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
-    borderWidth: 1,
+    borderWidth: 0.1,
     marginBottom: 14,
   },
   auditBtn: {
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
   },
   auditBtnText: {
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 10,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     alignItems: 'center',
   },
   scanStepText: {
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   checkTitle: {
     fontSize: 13,
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   shareReportBtn: {
     marginTop: 16,
     paddingVertical: 13,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
   },
   shareReportText: {

@@ -15,7 +15,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
 }) => {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 24, paddingHorizontal: 16, minHeight: 50, marginBottom: 16, gap: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 5, borderWidth: 0.1, borderColor: colors.cardBorder, paddingHorizontal: 16, minHeight: 50, marginBottom: 16, gap: 10 }}>
       <Ionicons name="search-outline" size={19} color={colors.textSecondary} />
       <TextInput
         style={{ flex: 1, fontSize: 14, color: colors.text, paddingVertical: 12 }}

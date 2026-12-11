@@ -66,7 +66,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                 overflow: 'hidden',
                 height: 280,
                 backgroundColor: isDark ? '#252230' : '#F0EEF8',
-                borderWidth: 1,
+                borderWidth: 0.1,
                 borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
               }}
             >
@@ -145,11 +145,11 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
               onPress={() => onTriggerAutoDM(media)}
               style={[
                 styles.primaryActionBtn,
-                { backgroundColor: '#6C55C5', justifyContent: 'center', paddingVertical: 14 },
+                { backgroundColor: colors.buttonPrimary, justifyContent: 'center', paddingVertical: 14 },
               ]}
             >
-              <Ionicons name="flash" size={16} color="#ffffff" />
-              <Text style={[styles.primaryActionBtnText, { fontSize: 14 }]}>
+              <Ionicons name="flash" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground, fontSize: 14 }]}>
                 Create AutoDM Trigger For This Post
               </Text>
             </Pressable>
@@ -168,7 +168,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                     backgroundColor: isDark ? '#252230' : '#F0EEF8',
                     justifyContent: 'center',
                     paddingVertical: 12,
-                    borderWidth: 1,
+                    borderWidth: 0.1,
                     borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                   },
                 ]}
@@ -209,22 +209,18 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

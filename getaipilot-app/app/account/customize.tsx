@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.md,
     marginBottom: spacing.md,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   backButtonText: {
     fontSize: 13,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     backgroundColor: 'rgba(239, 68, 68, 0.08)',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: 'rgba(239, 68, 68, 0.25)',
     paddingVertical: 14,
     borderRadius: radius.lg,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: radius.xl,
     padding: 14,
-    borderWidth: 0.5,
+    borderWidth: 0.1,
     alignItems: 'center',
     position: 'relative',
     minHeight: 120,

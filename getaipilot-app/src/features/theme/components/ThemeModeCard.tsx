@@ -69,8 +69,8 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
         </View>
 
         {selected && (
-          <View style={[styles.checkmark, { backgroundColor: colors.primary }]}>
-            <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+          <View style={[styles.checkmark, { backgroundColor: colors.buttonPrimary }]}>
+            <Ionicons name="checkmark" size={12} color={colors.buttonPrimaryForeground} />
           </View>
         )}
       </View>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 24,
     padding: 14,
-    borderWidth: 0.5,
+    borderWidth: 0.1,
     minHeight: 140,
     justifyContent: 'space-between',
     position: 'relative',
@@ -157,11 +157,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderWidth: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
+
   },
   pressed: {
     opacity: 0.9,
@@ -202,7 +198,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 6,
     justifyContent: 'space-around',
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   lightPreview: {
     backgroundColor: '#F5F3FB',

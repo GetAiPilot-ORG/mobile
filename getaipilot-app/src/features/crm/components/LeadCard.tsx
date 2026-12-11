@@ -90,7 +90,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
         paddingVertical: 10,
         paddingHorizontal: 12,
         marginBottom: 8,
-        borderWidth: 1,
+        borderWidth: 0.1,
         borderColor: colors.border || 'transparent',
       }}
     >
@@ -202,7 +202,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: 5,
                 backgroundColor: colors.mint,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -220,7 +220,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: 5,
                 backgroundColor: colors.lavender,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -238,7 +238,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: 5,
                 backgroundColor: colors.peach,
                 alignItems: 'center',
                 justifyContent: 'center',

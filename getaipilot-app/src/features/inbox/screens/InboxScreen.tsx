@@ -469,7 +469,13 @@ export const InboxScreen: React.FC = () => {
       {showScrollTopPill && (
         <Pressable
           onPress={handleScrollToTop}
-          style={[styles.scrollTopPill, { backgroundColor: colors.accent }]}
+          style={[
+            styles.scrollTopPill,
+            {
+              backgroundColor: colors.accent,
+              borderColor: colors.cardBorder,
+            },
+          ]}
         >
           <ArrowUp size={13} color="#FFFFFF" strokeWidth={2.5} style={{ marginRight: 4 }} />
           <Text style={styles.scrollTopPillText}>New messages</Text>
@@ -538,7 +544,6 @@ export const InboxScreen: React.FC = () => {
                   styles.emptyImageBox,
                   {
                     borderColor: colors.cardBorder,
-                    shadowColor: colors.accent,
                   },
                 ]}
               >
@@ -562,7 +567,10 @@ export const InboxScreen: React.FC = () => {
               <Pressable
                 style={[
                   styles.emptyCtaBtn,
-                  { backgroundColor: colors.buttonPrimary },
+                  {
+                    backgroundColor: colors.buttonPrimary,
+                    borderColor: colors.cardBorder,
+                  },
                 ]}
                 onPress={() => setShowNewChatSheet(true)}
               >
@@ -663,11 +671,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 6,
+    borderWidth: 0.1,
   },
   scrollTopPillText: {
     color: '#FFFFFF',
@@ -685,11 +689,8 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     marginBottom: 16,
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    elevation: 6,
+    borderWidth: 0.1,
+
   },
   emptyTitle: {
     fontSize: 16,
@@ -708,7 +709,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   emptyCtaText: {
     fontSize: 13,

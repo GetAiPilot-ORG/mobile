@@ -450,14 +450,14 @@ export default function HelpCenterScreen() {
             />
 
             <Pressable
-              style={[styles.submitTicketBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, isSubmitting && { opacity: 0.6 }]}
+              style={[styles.submitTicketBtn, { backgroundColor: colors.buttonPrimary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, isSubmitting && { opacity: 0.6 }]}
               onPress={handleSubmitTicket}
               disabled={isSubmitting}
             >
-              <Text style={styles.submitTicketBtnText}>
+              <Text style={[styles.submitTicketBtnText, { color: colors.buttonPrimaryForeground }]}>
                 {isSubmitting ? 'Dispatching Ticket...' : 'Dispatch Ticket to Engineering'}
               </Text>
-              {!isSubmitting && <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />}
+              {!isSubmitting && <Ionicons name="arrow-forward" size={16} color={colors.buttonPrimaryForeground} />}
             </Pressable>
           </View>
         </View>
@@ -564,10 +564,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   categoryChip: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 99,
+    borderRadius: 5,
   },
   categoryChipText: {
     fontSize: 12,
@@ -636,15 +636,15 @@ const styles = StyleSheet.create({
   topicChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   topicChipText: {
     fontSize: 11.5,
     fontWeight: '600',
   },
   input: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
   submitTicketBtn: {
     backgroundColor: '#10B981',
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },

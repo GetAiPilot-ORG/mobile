@@ -92,11 +92,9 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
         style={[
           styles.tabsTrack,
           {
-            backgroundColor: isDark ? '#16112C' : '#FFFFFF',
-            borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
-            borderColor: 'rgba(255, 255, 255, 0.06)',
-            shadowColor: isDark ? '#000000' : '#6D28D9',
-            shadowOpacity: isDark ? 0.2 : 0.045,
+            backgroundColor: isDark ? '#000000' : '#FFFFFF',
+            borderWidth: 0.1,
+            borderColor: isDark ? '#26262A' : '#000000',
           },
         ]}
       >
@@ -108,9 +106,9 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
               styles.slidingPill,
               {
                 width: tabWidth,
-                backgroundColor: isDark
-                  ? 'rgba(168, 85, 247, 0.24)'
-                  : '#F3E8FF',
+                backgroundColor: isDark ? '#18181C' : '#F4F4F5',
+                borderWidth: 0.1,
+                borderColor: isDark ? '#26262A' : '#000000',
                 transform: [{ translateX: pillTranslateX }],
               },
             ]}
@@ -135,13 +133,13 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
               <Ionicons
                 name={tab.icon}
                 size={14}
-                color={isActive ? (isDark ? '#C084FC' : '#7C3AED') : contrast.textSecondary}
+                color={isActive ? (isDark ? '#FFFFFF' : '#111111') : contrast.textSecondary}
               />
               <Text
                 style={[
                   styles.tabLabel,
                   {
-                    color: isActive ? (isDark ? '#FFFFFF' : '#7C3AED') : contrast.textSecondary,
+                    color: isActive ? (isDark ? '#FFFFFF' : '#111111') : contrast.textSecondary,
                     fontWeight: isActive ? '700' : '500',
                   },
                 ]}
@@ -171,9 +169,7 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: HOME_RADIUS.pill,
     position: 'relative',
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 10,
-    elevation: 2,
+
   },
   slidingPill: {
     position: 'absolute',

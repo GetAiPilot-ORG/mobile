@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 18,
     marginRight: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   text: {
     fontSize: 12,

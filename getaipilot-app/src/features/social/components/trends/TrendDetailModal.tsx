@@ -30,6 +30,7 @@ import {
 } from '@/constants/icons';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
+import { getColors } from '@/theme';
 import { TrendItem } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import {
@@ -71,6 +72,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const colors = getColors(isDark);
 
   if (!trend) return null;
 
@@ -579,11 +581,15 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                   }}
                   style={({ pressed }) => [
                     styles.primaryAiBtn,
-                    { opacity: pressed ? 0.85 : 1 },
+                    {
+                      backgroundColor: colors.buttonPrimary,
+                      borderColor: colors.cardBorder,
+                      opacity: pressed ? 0.85 : 1,
+                    },
                   ]}
                 >
-                  <HugeiconsIcon icon={Rocket01Icon} size={16} color="#FFFFFF" />
-                  <Text style={styles.primaryAiBtnText}>
+                  <HugeiconsIcon icon={Rocket01Icon} size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.primaryAiBtnText, { color: colors.buttonPrimaryForeground }]}>
                     Remix Idea with AI (Hooks & Script)
                   </Text>
                 </Pressable>
@@ -726,7 +732,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -816,7 +822,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     padding: 14,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 12,
   },
   metricCard: {
@@ -859,7 +865,7 @@ const styles = StyleSheet.create({
   aiBox: {
     padding: 16,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 10,
   },
   aiBoxHeader: {
@@ -885,9 +891,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#6C55C5',
+    backgroundColor: '#000000',
+    borderWidth: 0.1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     height: 42,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   primaryAiBtnText: {
     fontSize: 13,
@@ -901,8 +909,8 @@ const styles = StyleSheet.create({
     gap: 5,
     height: 40,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   secondaryAiBtnText: {
     fontSize: 12.5,

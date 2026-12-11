@@ -32,21 +32,17 @@ export const Card: React.FC<CardProps> = ({
 
   const surfaceStyle = {
     backgroundColor: variant === 'outlined' ? 'transparent' : colors.card,
-    borderRadius: 24,
-    borderWidth: variant === 'outlined' ? 1 : 0,
-    borderColor: colors.border,
+    borderRadius: 5,
+    borderWidth: 0.1,
+    borderColor: colors.cardBorder,
     ...(variant === 'elevated' ? {
-      shadowColor: '#29213E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.06,
-      shadowRadius: 14,
-      elevation: 2,
+
     } : {}),
   };
 
   return (
     <View
-      className={`rounded-3xl ${paddingMap[padding]} ${className}`}
+      className={`${paddingMap[padding]} ${className}`}
       style={[surfaceStyle, style]}
       {...props}
     >

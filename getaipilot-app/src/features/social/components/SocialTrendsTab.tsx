@@ -1340,10 +1340,10 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           onPress={() => handleExecuteSearch()}
           style={({ pressed }) => [
             styles.searchGoBtn,
-            { opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <Text style={styles.searchGoText}>Search</Text>
+          <Text style={[styles.searchGoText, { color: colors.buttonPrimaryForeground }]}>Search</Text>
         </Pressable>
       </View>
 
@@ -1416,12 +1416,12 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     styles.searchedHotChip,
                     {
                       backgroundColor: isSelected
-                        ? '#6C55C5'
+                        ? colors.buttonPrimary
                         : isDark
                           ? '#252230'
                           : '#FFFFFF',
                       borderColor: isSelected
-                        ? '#6C55C5'
+                        ? colors.buttonPrimary
                         : isDark
                           ? 'rgba(112,85,232,0.4)'
                           : '#E9E3FA',
@@ -1439,12 +1439,12 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Search01Icon}
                       size={10}
-                      color={isSelected ? '#FFFFFF' : '#6C55C5'}
+                      color={isSelected ? colors.buttonPrimaryForeground : '#6C55C5'}
                     />
                     <Text
                       style={[
                         styles.hotTopicChipText,
-                        { color: isSelected ? '#FFFFFF' : colors.text },
+                        { color: isSelected ? colors.buttonPrimaryForeground : colors.text },
                       ]}
                       numberOfLines={1}
                     >
@@ -1462,7 +1462,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Cancel01Icon}
                       size={11}
-                      color={isSelected ? '#F0EEF8' : colors.textMuted}
+                      color={isSelected ? colors.buttonPrimaryForeground : colors.textMuted}
                     />
                   </Pressable>
                 </View>
@@ -1538,10 +1538,10 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             onPress={handleResetAllFilters}
             style={({ pressed }) => [
               styles.resetBtn,
-              { opacity: pressed ? 0.85 : 1 },
+              { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.resetBtnText}>Reset All Filters</Text>
+            <Text style={[styles.resetBtnText, { color: colors.buttonPrimaryForeground }]}>Reset All Filters</Text>
           </Pressable>
         </View>
       ) : (
@@ -1758,14 +1758,14 @@ const styles = StyleSheet.create({
     gap: 3.5,
     height: 29,
     paddingHorizontal: 7,
-    borderRadius: 9,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   refreshIconBtn: {
     width: 30,
     height: 30,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1785,7 +1785,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 38,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingLeft: 11,
     paddingRight: 5,
     gap: 7,
@@ -1807,7 +1807,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 10,
     height: 28,
-    borderRadius: 8,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1830,7 +1830,7 @@ const styles = StyleSheet.create({
     height: 30,
     paddingHorizontal: 11,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   formatPillText: {
     fontSize: 11.5,
@@ -1865,7 +1865,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   searchedHotChip: {
     flexDirection: 'row',
@@ -1874,8 +1874,8 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: 7,
     paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   searchedHotChipTap: {
     flexDirection: 'row',
@@ -1907,7 +1907,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4.5,
     borderRadius: 9,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   railDismissablePill: {
     flexDirection: 'row',
@@ -1917,7 +1917,7 @@ const styles = StyleSheet.create({
     paddingRight: 7,
     paddingVertical: 4.5,
     borderRadius: 9,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   railSearchInner: {
     flexDirection: 'row',
@@ -1960,7 +1960,7 @@ const styles = StyleSheet.create({
   },
   emptyBox: {
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 28,
     alignItems: 'center',
     gap: 8,
@@ -1980,7 +1980,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   resetBtnText: {
     fontSize: 13,
@@ -1998,7 +1998,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 16,
     gap: 6,
   },

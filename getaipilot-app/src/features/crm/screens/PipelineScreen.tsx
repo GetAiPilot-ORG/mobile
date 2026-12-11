@@ -170,12 +170,12 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
         <View style={styles.headerRight}>
           {/* New Deal Button */}
           <Pressable
-            style={styles.addBtn}
+            style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => handleOpenAddDeal('lead')}
             hitSlop={8}
           >
-            <Ionicons name="add" size={18} color="#FFFFFF" />
-            <Text style={styles.addBtnText}>Deal</Text>
+            <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>Deal</Text>
           </Pressable>
         </View>
       </View>
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   title: {
     fontSize: 22,
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   toggleBtn: {
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   toggleBtnActive: {
     backgroundColor: '#6C55C5',
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   kanbanColumn: {
     width: COLUMN_WIDTH,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.1,
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
@@ -591,18 +591,18 @@ const styles = StyleSheet.create({
   addDealInStageBtn: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   columnCardsScroll: {
-    flex: 1, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    flex: 1, borderRadius: 24 , borderWidth: 0 },
   columnCardsContainer: {
     padding: 12,
     paddingBottom: 40,
-    gap: 10, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 10, borderRadius: 24 , borderWidth: 0 },
   kanbanCardWrapper: {
-    position: 'relative', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    position: 'relative', borderRadius: 24 , borderWidth: 0 },
   advanceStageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -610,8 +610,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     marginTop: 0,
     marginBottom: 8,
   },
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     gap: 6,
   },
   stageChipSelectedDark: {

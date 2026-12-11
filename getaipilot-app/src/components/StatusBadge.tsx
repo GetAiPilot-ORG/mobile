@@ -53,9 +53,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   return (
     <View
       className={`flex-row items-center self-start ${
-        size === 'sm' ? 'px-1.5 py-0.5 rounded' : 'px-2 py-1 rounded-md'
+        size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-1'
       }`}
-      style={{ backgroundColor: bg }}
+      style={{ backgroundColor: bg, borderRadius: 5 }}
     >
       <View
         className="w-1.5 h-1.5 rounded-full mr-1.5"

@@ -67,7 +67,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           </Text>
           <Pressable
             onPress={handleBack}
-            className="mt-4 px-4 py-2 rounded-full bg-[#1C1A25] border border-white/10"
+            className="mt-4 px-4 py-2 rounded-[5px] bg-[#1C1A25] border border-white/10"
           >
             <Text className="text-xs font-semibold text-[#F5F3FB]">Go back</Text>
           </Pressable>
@@ -92,12 +92,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
             Broadcast campaign not found
           </Text>
           <Pressable
-            className={`flex-row items-center px-4 py-2.5 rounded-full mt-3.5 active:opacity-75 shadow-sm ${
+            className={`flex-row items-center px-4 py-2.5 rounded-full mt-3.5 active:opacity-75 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-white border-transparent"
             }`}
-            style={{ borderWidth: 0, elevation: 1 }}
+            style={{ borderWidth: 0}}
             onPress={handleBack}
           >
             <Ionicons
@@ -226,7 +226,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       >
         <View className="flex-row items-center flex-1">
           <Pressable
-            className="w-10 h-10 rounded-full justify-center items-center mr-3 active:opacity-70"
+            className="w-10 h-10 rounded-[5px] justify-center items-center mr-3 active:opacity-70"
             style={{
               backgroundColor: isDark ? "#252230" : "#F0EEF8",
             }}
@@ -264,11 +264,7 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           }`}
           style={{
             borderWidth: 0,
-            elevation: 2,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: isDark ? 0.25 : 0.05,
-            shadowRadius: 4,
+
           }}
         >
           <View className="flex-row justify-between items-center mb-2">
@@ -313,16 +309,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           Delivery Funnel
         </Text>
         <View
-          className={`rounded-2xl border mb-5 shadow-sm overflow-hidden ${
+          className={`rounded-2xl border mb-5 overflow-hidden ${
             isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
           }`}
           style={{
             borderWidth: 0,
-            elevation: 2,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: isDark ? 0.25 : 0.05,
-            shadowRadius: 4,
+
           }}
         >
           {funnelSteps.map((step, index) => (
@@ -371,16 +363,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           Campaign Details
         </Text>
         <View
-          className={`rounded-2xl border mb-8 shadow-sm overflow-hidden ${
+          className={`rounded-2xl border mb-8 overflow-hidden ${
             isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
           }`}
           style={{
             borderWidth: 0,
-            elevation: 2,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: isDark ? 0.25 : 0.05,
-            shadowRadius: 4,
+
           }}
         >
           <View className="flex-row justify-between items-center p-3.5">

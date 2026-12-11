@@ -150,12 +150,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 22,
     alignItems: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 8,
+    borderWidth: 0.1,
+
   },
   containerDark: {
     backgroundColor: '#1E1A29',
@@ -218,7 +214,7 @@ const styles = StyleSheet.create({
   dismissBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -236,7 +232,7 @@ const styles = StyleSheet.create({
     flex: 1.5,
     flexDirection: 'row',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#0A84FF',
     alignItems: 'center',
     justifyContent: 'center',

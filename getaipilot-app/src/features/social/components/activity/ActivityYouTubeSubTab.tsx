@@ -179,10 +179,10 @@ export const ActivityYouTubeSubTab: React.FC<ActivityYouTubeSubTabProps> = ({
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             openSocialHandoff('upload-short');
           }}
-          style={[styles.primaryActionBtn, { backgroundColor: '#ff0000' }]}
+          style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
         >
-          <Ionicons name="videocam" size={14} color="#ffffff" />
-          <Text style={styles.primaryActionBtnText}>Upload Short</Text>
+          <Ionicons name="videocam" size={14} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Upload Short</Text>
         </Pressable>
       </View>
 
@@ -617,8 +617,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28,
-    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5,
+    alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   ytSystemHealthRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -669,11 +669,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
     gap: 12,
   },
   profileRow: {
@@ -723,8 +719,8 @@ const styles = StyleSheet.create({
   linkAccBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
   },
@@ -764,7 +760,7 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
   ytVideosTotalText: {
     fontSize: 12,
     fontWeight: '600',
@@ -772,7 +768,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -792,7 +788,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     marginRight: 6,
   },
   ytCategoryChipActive: {
@@ -833,7 +829,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 12,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   ytVideoMainRow: {
     flexDirection: 'row',
     gap: 10,
@@ -939,8 +935,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     borderColor: 'rgba(255, 0, 0, 0.25)',
   },
   ytWatchActionBtnText: {

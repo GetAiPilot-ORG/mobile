@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon, CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -333,19 +332,15 @@ export default function HomeScreen() {
           accessibilityRole="button"
           accessibilityLabel={`View plans. Currently on ${planLabel || "Free"} plan`}
           style={({ pressed }) => ({
-            backgroundColor: isDark ? "#2C2042" : "#EDE7FA",
+            backgroundColor: isDark ? "#121118" : "#F8F6FF",
             borderRadius: HOME_RADIUS.large,
             padding: 18,
-            borderWidth: 0.1,
-            borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "rgba(147, 51, 234, 0.18)",
+            borderWidth: 0.2,
+            borderColor: isDark ? "#26262A" : "#000000",
             opacity: pressed ? 0.9 : 1,
             position: "relative",
             overflow: "hidden",
-            shadowColor: "#8B5CF6",
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: isDark ? 0.35 : 0.1,
-            shadowRadius: 12,
-            elevation: 4,
+
             marginHorizontal: HOME_SPACING.md,
             marginBottom: HOME_SPACING.lg,
           })}
@@ -356,9 +351,9 @@ export default function HomeScreen() {
                 width: 44,
                 height: 44,
                 borderRadius: 14,
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.22)" : "rgba(124, 58, 237, 0.12)",
-                borderWidth: 1,
-                borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "rgba(124, 58, 237, 0.20)",
+                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.08)",
+                borderWidth: 0.1,
+                borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "rgba(124, 58, 237, 0.14)",
                 alignItems: "center",
                 justifyContent: "center",
                 marginRight: 12,
@@ -381,33 +376,19 @@ export default function HomeScreen() {
             </View>
             <View
               style={{
-                borderRadius: 999,
+                borderRadius: 5,
                 overflow: "hidden",
                 marginLeft: 8,
-                borderWidth: 1,
-                borderColor: "rgba(255, 255, 255, 0.25)",
-                shadowColor: "#7C3AED",
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.3,
-                shadowRadius: 6,
-                elevation: 3,
+                backgroundColor: color.buttonPrimary,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 14,
+                paddingVertical: 9,
               }}
             >
-              <LinearGradient
-                colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7C3AED", "#5B21B6"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  alignItems: "center",
-                  justifyContent: "center",
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
-                  View plans
-                </Text>
-              </LinearGradient>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: color.buttonPrimaryForeground, letterSpacing: -0.2 }}>
+                View plans
+              </Text>
             </View>
           </View>
         </Pressable>

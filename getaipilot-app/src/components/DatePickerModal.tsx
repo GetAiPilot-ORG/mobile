@@ -504,13 +504,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 36,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderBottomWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 10,
+
   },
   grabber: {
     width: 36,
@@ -538,7 +534,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -550,8 +546,8 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
   },
   presetChipText: {
     fontSize: 12,
@@ -567,7 +563,7 @@ const styles = StyleSheet.create({
   navArrowBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -604,14 +600,10 @@ const styles = StyleSheet.create({
   },
   dayCellSelected: {
     backgroundColor: '#3B82F6',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 4,
-    elevation: 3,
+
   },
   dayCellToday: {
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#3B82F6',
   },
   dayText: {
@@ -641,7 +633,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   clearBtnText: {
     fontSize: 14,
@@ -655,12 +647,8 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#3B82F6',
     paddingVertical: 12,
-    borderRadius: 12,
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 4,
+    borderRadius: 5,
+
   },
   confirmBtnText: {
     color: '#FFFFFF',
@@ -680,7 +668,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 48,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 0.1,
     paddingHorizontal: 12,
   },
   fieldIcon: {

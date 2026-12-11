@@ -322,7 +322,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
               }
               style={{
                 backgroundColor: colors.buttonPrimary,
-                borderRadius: 24,
+                borderRadius: 5,
                 paddingVertical: 10,
                 paddingHorizontal: 16,
                 flexDirection: "row",
@@ -448,8 +448,8 @@ const s = StyleSheet.create({
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -475,7 +475,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
   },
   planPillText: {
     fontSize: 11,
@@ -485,14 +485,14 @@ const s = StyleSheet.create({
   iconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 5,
+    borderWidth: 0.1,
     alignItems: "center",
     justifyContent: "center",
   },
   heroCard: {
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 18,
     marginBottom: 18,
   },
@@ -523,7 +523,7 @@ const s = StyleSheet.create({
     backgroundColor: "#6C55C5",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   heroCtaText: {
     color: "#FFFFFF",
@@ -584,7 +584,7 @@ const s = StyleSheet.create({
   },
   bentoCard: {
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
   },
   bentoTop: {
@@ -626,7 +626,7 @@ const s = StyleSheet.create({
   },
   moduleCard: {
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
   },
   moduleTopRow: {
@@ -670,7 +670,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.1,
     padding: 14,
   },
   billingTitle: {

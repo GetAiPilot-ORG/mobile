@@ -62,7 +62,7 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
                 {
                   backgroundColor: colors.surface,
                   borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-                  borderWidth: 1,
+                  borderWidth: 0.1,
                 },
               ]}
               onPress={onBack}
@@ -83,12 +83,12 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
         </View>
 
         <Pressable
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => setShowAddModal(true)}
           hitSlop={8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>New Lead</Text>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>New Lead</Text>
         </Pressable>
       </View>
 
@@ -167,8 +167,8 @@ export const LeadListScreen: React.FC<LeadListScreenProps> = ({ onSelectLead, on
               ? `No contacts found matching "${search}"`
               : 'Add your first lead to start building your sales pipeline.'}
           </Text>
-          <Pressable style={styles.emptyAddBtn} onPress={() => setShowAddModal(true)}>
-            <Text style={styles.emptyAddBtnText}>+ Add New Lead</Text>
+          <Pressable style={[styles.emptyAddBtn, { backgroundColor: colors.buttonPrimary }]} onPress={() => setShowAddModal(true)}>
+            <Text style={[styles.emptyAddBtnText, { color: colors.buttonPrimaryForeground }]}>+ Add New Lead</Text>
           </Pressable>
         </View>
       ) : (
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 5,
     backgroundColor: '#1C1A25',
   },
   titleRow: {
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -308,11 +308,11 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 5,
     backgroundColor: '#1C1A25',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#252230',
   },
   filterBtnActive: {
@@ -328,9 +328,9 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: 5,
     backgroundColor: '#1C1A25',
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderColor: '#2E2B3F',
   },
   tabChipSelectedDark: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: 5, minHeight: 44 },
   emptyAddBtnText: {
     color: '#FFFFFF',
     fontSize: 14,

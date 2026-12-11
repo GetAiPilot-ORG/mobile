@@ -210,15 +210,15 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 17, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 34, height: 34, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 1,
+    borderWidth: 0.1,
     borderRadius: 12,
     paddingHorizontal: 12,
   },
-  rowCard: { borderRadius: 14, borderWidth: 1, padding: 14 },
+  rowCard: { borderRadius: 14, borderWidth: 0.1, padding: 14 },
   center: { paddingVertical: 48, alignItems: 'center', justifyContent: 'center' },
 });
