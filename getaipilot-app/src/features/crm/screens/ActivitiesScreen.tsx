@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   backBtn: {
     padding: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   title: {
     fontSize: 28,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   tabChipSelectedDark: {
     backgroundColor: 'rgba(185, 168, 255, 0.16)',

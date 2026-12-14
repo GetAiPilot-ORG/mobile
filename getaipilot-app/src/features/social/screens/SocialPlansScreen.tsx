@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   },
   activePlanCard: {
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 16,
     gap: 12,
   },
@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.15)',
     paddingVertical: 12,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#22c55e',
   },
   currentActiveBtnText: {

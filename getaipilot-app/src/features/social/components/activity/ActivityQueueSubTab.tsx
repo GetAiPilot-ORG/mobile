@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 12,
     marginBottom: 10,
   },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusFilterLabel: {
     fontSize: 12,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
     padding: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
     gap: 12,
   },
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.2)',
     marginTop: 4,
   },
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E9E6F2',
   },
   actionLinkText: {

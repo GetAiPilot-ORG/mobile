@@ -14,8 +14,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 
 import {
+  ACCOUNT_SPACING,
   AccountCard,
   DangerButton,
+  SAFE_BUBBLE_RIGHT_PADDING,
   SectionHeading,
   getAccountPalette,
   safeHaptic,
@@ -148,8 +150,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               >
                 {email || '—'}
               </Text>
-              <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
-                <Ionicons name="checkmark-circle" size={10} color={palette.textPrimary} />
+              <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                <Ionicons name="checkmark-circle-outline" size={10} color={palette.success} />
                 <Text style={[styles.microBadgeText, { color: palette.textPrimary }]}>Verified</Text>
               </View>
             </View>
@@ -165,10 +167,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               styles.iconActionBtn,
               {
                 backgroundColor: palette.primaryLight,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: palette.border,
-                opacity: pressed ? 0.7 : 1,
               },
+              pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
             ]}
           >
             <Ionicons name="copy-outline" size={15} color={palette.primary} />
@@ -187,17 +189,27 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 {isPhoneRevealed ? (phone || 'Not provided') : maskedPhone}
               </Text>
               {phone ? (
-                <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
-                  <Ionicons name="checkmark-circle" size={10} color={palette.textPrimary} />
+                <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                  <Ionicons name="checkmark-circle-outline" size={10} color={palette.success} />
                   <Text style={[styles.microBadgeText, { color: palette.textPrimary }]}>Verified</Text>
                 </View>
               ) : (
                 <Pressable
                   cssInterop={false}
                   onPress={onEditProfile}
-                  style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}
+                  style={({ pressed }) => [
+                    styles.microBadge,
+                    {
+                      backgroundColor: palette.accentSoft,
+                      borderWidth: 1,
+                      borderColor: isDark
+                        ? 'rgba(196, 181, 253, 0.30)'
+                        : 'rgba(108, 85, 197, 0.25)',
+                    },
+                    pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
+                  ]}
                 >
-                  <Text style={[styles.microBadgeText, { color: palette.textPrimary }]}>+ Add Phone</Text>
+                  <Text style={[styles.microBadgeText, { color: palette.accent }]}>+ Add Phone</Text>
                 </Pressable>
               )}
             </View>
@@ -215,7 +227,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   styles.iconActionBtn,
                   {
                     backgroundColor: palette.primaryLight,
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: palette.border,
                     opacity: pressed ? 0.7 : 1,
                   },
@@ -239,7 +251,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 styles.iconActionBtn,
                 {
                   backgroundColor: palette.primaryLight,
-                  borderWidth: 0.1,
+                  borderWidth: 1,
                   borderColor: palette.border,
                   opacity: pressed ? 0.7 : 1,
                 },
@@ -269,19 +281,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               styles.roleBadge,
               {
                 backgroundColor: palette.primaryLight,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: palette.border,
               },
             ]}
           >
-            {isAdmin && <Ionicons name="shield-checkmark" size={11} color={palette.primary} />}
+            {isAdmin && <Ionicons name="shield-checkmark-outline" size={12} color={palette.accent} />}
             <Text
               style={[
                 styles.roleBadgeText,
-                { color: isAdmin ? palette.primary : palette.textSecondary },
+                { color: isAdmin ? palette.accent : palette.textSecondary },
               ]}
             >
-              {isAdmin ? 'Administrator' : 'Standard Member'}
+              {isAdmin ? 'Admin' : 'Member'}
             </Text>
           </View>
         </View>
@@ -357,7 +369,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         {/* Inline Theme Segmented Control Row */}
         <View style={styles.themeRow}>
-          <View style={[styles.squircleIcon, { backgroundColor: palette.primaryLight, borderWidth: 0.1, borderColor: palette.border }]}>
+          <View style={[styles.squircleIcon, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
             <Ionicons name="moon-outline" size={18} color={palette.textPrimary} />
           </View>
           <View style={{ flex: 1, gap: 1 }}>
@@ -372,7 +384,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             styles.themeSegmentTrack,
             {
               backgroundColor: palette.primaryLight,
-              borderWidth: 0.1,
+              borderWidth: 1,
               borderColor: palette.border,
             },
           ]}
@@ -394,7 +406,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   styles.themeSegmentBtn,
                   isSelected && {
                     backgroundColor: isDark ? '#000000' : '#FFFFFF',
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: palette.border,
                   },
                 ]}
@@ -559,10 +571,10 @@ const SettingsRowItem: React.FC<{
       style={({ pressed }) => [
         styles.navRow,
         !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
-        { opacity: pressed ? 0.75 : 1 },
+        pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] },
       ]}
     >
-      <View style={[styles.squircleIcon, { backgroundColor: iconBg, borderWidth: 0.1, borderColor: palette.border }]}>
+      <View style={[styles.squircleIcon, { backgroundColor: iconBg, borderWidth: 1, borderColor: palette.border }]}>
         <Ionicons name={icon} size={18} color={iconColor} />
       </View>
       <View style={{ flex: 1, gap: 1 }}>
@@ -582,7 +594,7 @@ const SettingsRowItem: React.FC<{
             styles.rightBadgePill,
             {
               backgroundColor: palette.primaryLight,
-              borderWidth: 0.1,
+              borderWidth: 1,
               borderColor: palette.border,
             },
           ]}
@@ -611,7 +623,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: ACCOUNT_SPACING.s12,
+    paddingRight: SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
   },
   infoLabelCol: {
     flex: 1,
@@ -633,7 +646,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: 10,
     borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -672,14 +685,15 @@ const styles = StyleSheet.create({
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
-    gap: 12,
+    paddingVertical: ACCOUNT_SPACING.s12,
+    paddingRight: SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
+    gap: ACCOUNT_SPACING.s12,
     minHeight: 56, // Accessible 56px minimum height
   },
   squircleIcon: {
     width: 40,
     height: 40,
-    borderRadius: 5,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -725,7 +739,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: 10,
   },
   themeSegmentText: {
     fontSize: 12,

@@ -215,10 +215,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
   },
-  rowCard: { borderRadius: 14, borderWidth: 0.1, padding: 14 },
+  rowCard: { borderRadius: 14, borderWidth: 1, padding: 14 },
   center: { paddingVertical: 48, alignItems: 'center', justifyContent: 'center' },
 });

@@ -67,7 +67,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                 overflow: 'hidden',
                 height: 280,
                 backgroundColor: isDark ? '#252230' : '#F0EEF8',
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
               }}
             >
@@ -169,7 +169,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                     backgroundColor: isDark ? '#252230' : '#F0EEF8',
                     justifyContent: 'center',
                     paddingVertical: 12,
-                    borderWidth: 0.1,
+                    borderWidth: 1,
                     borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
                   },
                 ]}

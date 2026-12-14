@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomWidth: 0,
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   accordionItem: {
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   accordionHeader: {
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

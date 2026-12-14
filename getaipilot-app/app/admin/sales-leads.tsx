@@ -209,7 +209,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 16,
   },

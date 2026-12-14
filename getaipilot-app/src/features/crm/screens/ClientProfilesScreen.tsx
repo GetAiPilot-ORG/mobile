@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   countText: {
     fontSize: 12,
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 14,
     marginBottom: 10},
   cardHeader: {

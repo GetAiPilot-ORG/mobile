@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
   headerCard: {
     padding: 16,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 14,
   },
   headerTopRow: {
@@ -1065,7 +1065,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
   },
   statNum: {
@@ -1098,7 +1098,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     padding: 12,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 10,
   },
   searchInputBox: {
@@ -1108,7 +1108,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   searchInput: {
     flex: 1,
@@ -1123,7 +1123,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusChipText: {
     fontSize: 11,
@@ -1175,7 +1175,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: 14,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 12,
   },
   avatarContainer: {
@@ -1405,7 +1405,7 @@ const styles = StyleSheet.create({
   },
   inboundBubble: {
     borderTopLeftRadius: 4,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   outboundBubble: {
     backgroundColor: '#6C55C5',
@@ -1438,7 +1438,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   quickReplyText: {
     fontSize: 12,
@@ -1457,7 +1457,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderWidth: 0.1,
+    borderWidth: 1,
     minHeight: 40,
     maxHeight: 96,
     fontSize: 14,

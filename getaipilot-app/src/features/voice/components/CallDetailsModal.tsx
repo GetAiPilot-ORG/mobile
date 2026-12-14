@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   callIdPillText: {
     fontSize: 10,

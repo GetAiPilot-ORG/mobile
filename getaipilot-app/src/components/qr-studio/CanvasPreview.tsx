@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   viewportCard: {
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     minHeight: 460,
     alignItems: 'center',
     justifyContent: 'center',
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   saveBtn: {
     height: 44,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

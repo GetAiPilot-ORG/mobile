@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     height: 58,
     borderRadius: 29,
     paddingHorizontal: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   tabItem: {

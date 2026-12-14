@@ -27,7 +27,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       style={{
         flexBasis: 0,
         backgroundColor: colors.card,
-        borderWidth: 0.1,
+        borderWidth: 1,
         borderColor: colors.cardBorder,
         borderRadius: 5,
       }}

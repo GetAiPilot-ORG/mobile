@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   topRow: {
     flexDirection: 'row',

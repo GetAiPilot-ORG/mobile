@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     padding: 12,
     minWidth: 125,
     marginRight: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   topRow: {
     flexDirection: 'row',

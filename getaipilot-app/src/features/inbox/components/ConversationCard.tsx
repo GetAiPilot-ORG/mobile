@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   avatarWrapper: {
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   botChipText: {
     fontSize: 10.5,
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 7,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   unassignedText: {
     fontSize: 10,

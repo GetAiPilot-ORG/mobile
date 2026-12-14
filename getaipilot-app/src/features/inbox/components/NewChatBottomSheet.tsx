@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   channelChipText: {
     fontSize: 12,
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     height: 44,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 10,
   },
   directInput: {
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     height: 42,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
   },
   searchInput: {
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 8,
   },
   contactAvatar: {
