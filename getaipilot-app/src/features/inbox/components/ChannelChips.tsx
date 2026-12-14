@@ -126,7 +126,6 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
           renderItem={({ item: ch }) => {
             const isSelected = selectedChannel === ch.id;
             const count = channelCounts[ch.id] || 0;
-            const activeBg = isDark ? ch.activeBgDark : ch.activeBgLight;
 
             return (
               <Pressable
@@ -142,21 +141,25 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${ch.label} channel, ${count} conversations`}
-                style={[
+                style={({ pressed }) => [
                   styles.chip,
                   {
-                    backgroundColor: isSelected ? activeBg : colors.card,
+                    backgroundColor: isSelected
+                      ? colors.inbox.chipActiveBg
+                      : pressed
+                        ? colors.inbox.rowPressedBg
+                        : colors.inbox.chipInactiveBg,
                     borderColor: isSelected
-                      ? ch.activeColor
-                      : colors.cardBorder,
+                      ? colors.inbox.chipActiveBg
+                      : colors.inbox.chipInactiveBorder,
                   },
                 ]}
               >
                 {ch.icon ? (
                   <HugeiconsIcon
                     icon={ch.icon}
-                    size={14}
-                    color={isSelected ? ch.activeColor : colors.textSecondary}
+                    size={15}
+                    color={isSelected ? colors.inbox.chipActiveText : colors.inbox.chipInactiveText}
                     strokeWidth={2}
                     style={{ marginRight: 6 }}
                   />
@@ -166,10 +169,13 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                   style={[
                     styles.chipLabel,
                     {
-                      color: isSelected ? ch.activeColor : colors.textSecondary,
+                      color: isSelected
+                        ? colors.inbox.chipActiveText
+                        : colors.inbox.chipInactiveText,
                       fontWeight: isSelected ? '700' : '600',
                     },
                   ]}
+                  maxFontSizeMultiplier={1.3}
                 >
                   {ch.label}
                 </Text>
@@ -179,18 +185,21 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     styles.countBadge,
                     {
                       backgroundColor: isSelected
-                        ? ch.activeColor
-                        : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : 'rgba(0, 0, 0, 0.06)',
+                        ? colors.inbox.chipActiveCountBg
+                        : colors.inbox.chipInactiveCountBg,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.countText,
-                      { color: isSelected ? '#FFFFFF' : colors.textSecondary },
+                      {
+                        color: isSelected
+                          ? colors.inbox.chipActiveText
+                          : colors.inbox.chipInactiveCountText,
+                      },
                     ]}
+                    maxFontSizeMultiplier={1.3}
                   >
                     {count}
                   </Text>
@@ -200,12 +209,9 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
           }}
         />
 
-        {/* Soft Right-Edge Gradient Fade to indicate horizontal scrollability */}
+        {/* Right-edge fade to indicate horizontal scrollability */}
         <LinearGradient
-          colors={[
-            'transparent',
-            isDark ? 'rgba(13, 11, 20, 0.85)' : 'rgba(247, 246, 251, 0.85)',
-          ]}
+          colors={['transparent', colors.inbox.fadeBg]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.rightFade}
@@ -287,48 +293,48 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 12,
+    marginBottom: 8,
   },
   scrollWrapper: {
     position: 'relative',
   },
   contentContainer: {
-    paddingHorizontal: 16,
-    paddingRight: 32,
+    paddingLeft: 16,
+    paddingRight: 36,
     gap: 8,
   },
   chip: {
-    height: 36,
-    paddingHorizontal: 13,
-    borderRadius: 5,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    gap: 5,
   },
   chipLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     marginRight: 6,
     letterSpacing: -0.1,
   },
   countBadge: {
-    minWidth: 19,
-    height: 19,
-    borderRadius: 9.5,
-    paddingHorizontal: 5,
+    minWidth: 20,
+    minHeight: 20,
+    borderRadius: 10,
+    paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
   },
   rightFade: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
-    width: 28,
+    width: 32,
   },
   botRowWrapper: {
     marginTop: 8,
@@ -339,28 +345,29 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   botChip: {
-    height: 28,
+    minHeight: 32,
     paddingHorizontal: 10,
-    borderRadius: 5,
+    paddingVertical: 5,
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
   },
   botName: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    marginRight: 5,
+    marginRight: 6,
   },
   botCountBadge: {
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 4,
+    minWidth: 18,
+    minHeight: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   botCountText: {
-    fontSize: 9.5,
+    fontSize: 12,
     fontWeight: '700',
   },
 });

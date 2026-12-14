@@ -1,20 +1,26 @@
-import React, { useMemo, useState, useCallback, useRef } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import {
   View,
   Text,
   SectionList,
   Modal,
-  Platform,
   RefreshControl,
   StyleSheet,
   Pressable,
-  Image,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Add01Icon } from '@/constants/icons';
-import { ArrowUp, WifiOff } from 'lucide-react-native';
-import * as Haptics from '@/utils/haptics';
+import {
+  ArrowUp,
+  Inbox as InboxIcon,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  WifiOff,
+} from 'lucide-react-native';
 
 import { AppScreen } from '@/components/AppScreen';
 import { useTheme, getColors } from '@/theme';
@@ -34,7 +40,8 @@ import {
   FilterState,
   ChannelChips,
   ChannelFilterId,
-  ConversationCard,
+  ConversationRow,
+  SectionHeader,
   FilterBottomSheet,
   NewChatBottomSheet,
   InboxSkeleton,
@@ -42,10 +49,15 @@ import {
 
 export const InboxScreen: React.FC = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const { isOnline } = useNetwork();
   const user = useAuthStore((s) => s.user);
+
+  // Floating tab bar height (62) + floating bottom offset + 16px clearance
+  const listBottomPadding = Math.max(insets.bottom + 24, 38) + 62 + 16;
 
   // Chatbot auto-hide scroll listener
   const { onScroll: onChatbotScroll } = useChatbotScroll();
@@ -82,6 +94,7 @@ export const InboxScreen: React.FC = () => {
   const {
     data: conversations,
     isLoading,
+    isError,
     refetch,
     isRefetching,
   } = useQuery({
@@ -196,11 +209,12 @@ export const InboxScreen: React.FC = () => {
     });
   }, [convList, selectedChannel, selectedTelegramBot, filters, user]);
 
-  // Section Grouping: PINNED, TODAY, YESTERDAY, EARLIER
+  // Section Grouping: PINNED, TODAY, YESTERDAY, THIS WEEK, EARLIER
   const sections = useMemo(() => {
     const pinned: NormalizedConversation[] = [];
     const today: NormalizedConversation[] = [];
     const yesterday: NormalizedConversation[] = [];
+    const thisWeek: NormalizedConversation[] = [];
     const earlier: NormalizedConversation[] = [];
 
     const now = new Date();
@@ -211,6 +225,10 @@ export const InboxScreen: React.FC = () => {
 
     const yestDate = new Date(now);
     yestDate.setDate(now.getDate() - 1);
+
+    const startOfWeek = new Date(now);
+    startOfWeek.setHours(0, 0, 0, 0);
+    startOfWeek.setDate(now.getDate() - 6);
 
     filteredConversations.forEach((conv) => {
       if (conv.metadata?.pinned) {
@@ -223,16 +241,19 @@ export const InboxScreen: React.FC = () => {
         today.push(conv);
       } else if (isSameDay(date, yestDate)) {
         yesterday.push(conv);
+      } else if (date >= startOfWeek) {
+        thisWeek.push(conv);
       } else {
         earlier.push(conv);
       }
     });
 
-    const result = [];
-    if (pinned.length > 0) result.push({ title: 'PINNED', data: pinned });
-    if (today.length > 0) result.push({ title: 'TODAY', data: today });
-    if (yesterday.length > 0) result.push({ title: 'YESTERDAY', data: yesterday });
-    if (earlier.length > 0) result.push({ title: 'EARLIER', data: earlier });
+    const result: Array<{ title: string; data: NormalizedConversation[] }> = [];
+    if (pinned.length > 0) result.push({ title: 'Pinned', data: pinned });
+    if (today.length > 0) result.push({ title: 'Today', data: today });
+    if (yesterday.length > 0) result.push({ title: 'Yesterday', data: yesterday });
+    if (thisWeek.length > 0) result.push({ title: 'This week', data: thisWeek });
+    if (earlier.length > 0) result.push({ title: 'Earlier', data: earlier });
 
     return result;
   }, [filteredConversations]);
@@ -251,6 +272,44 @@ export const InboxScreen: React.FC = () => {
   }, [filters]);
 
   // ── Conversation Handlers ──────────────────────────────────────────────────
+  const handleMarkAsRead = (item: NormalizedConversation) => {
+    queryClient.setQueriesData<NormalizedConversation[]>(
+      { queryKey: ['conversations'] },
+      (old) => {
+        if (!old) return old;
+        return old.map((c) => (c.id === item.id ? { ...c, unread_count: 0 } : c));
+      }
+    );
+    inboxApi.markAsRead(item.id);
+  };
+
+  const handleAssignToMe = (item: NormalizedConversation) => {
+    inboxApi.assignAgent(item.id, user?.id || null, user?.name || null);
+    queryClient.setQueriesData<NormalizedConversation[]>(
+      { queryKey: ['conversations'] },
+      (old) => {
+        if (!old) return old;
+        return old.map((c) =>
+          c.id === item.id
+            ? { ...c, assigned_to: user?.id, assigned_agent_name: user?.name }
+            : c
+        );
+      }
+    );
+  };
+
+  const handleArchiveConversation = (item: NormalizedConversation) => {
+    queryClient.setQueriesData<NormalizedConversation[]>(
+      { queryKey: ['conversations'] },
+      (old) => {
+        if (!old) return old;
+        return old.map((c) =>
+          c.id === item.id ? { ...c, status: 'resolved' as const } : c
+        );
+      }
+    );
+  };
+
   const handleOpenConversation = (item: NormalizedConversation) => {
     // 1. Optimistically clear unread_count in cache
     queryClient.setQueriesData<NormalizedConversation[]>(
@@ -403,8 +462,51 @@ export const InboxScreen: React.FC = () => {
     }
   };
 
+  const getEmptyStateConfig = () => {
+    if (searchQuery.trim().length > 0) {
+      return {
+        icon: Search,
+        message: `No conversations match "${searchQuery.trim()}".`,
+        ctaLabel: 'Start a chat',
+        onCta: () => setShowNewChatSheet(true),
+      };
+    }
+    if (activeFilterCount > 0) {
+      return {
+        icon: SlidersHorizontal,
+        message: 'No conversations match your active filters.',
+        ctaLabel: 'Start a chat',
+        onCta: () => setShowNewChatSheet(true),
+      };
+    }
+    if (selectedChannel !== 'all') {
+      const channelLabelMap: Record<string, string> = {
+        whatsapp: 'WhatsApp',
+        telegram: 'Telegram',
+        instagram: 'InstaPilot',
+        facebook: 'Facebook',
+      };
+      const chLabel = channelLabelMap[selectedChannel] || selectedChannel;
+      return {
+        icon: InboxIcon,
+        message: `No ${chLabel} conversations yet.`,
+        ctaLabel: 'Connect a channel',
+        onCta: () => router.push('/(tabs)/communication' as any),
+      };
+    }
+    return {
+      icon: InboxIcon,
+      message: 'Messages from WhatsApp, Telegram, and Instagram appear here.',
+      ctaLabel: 'Connect a channel',
+      onCta: () => router.push('/(tabs)/communication' as any),
+    };
+  };
+
+  const emptyConfig = getEmptyStateConfig();
+  const EmptyStateIcon = emptyConfig.icon;
+
   return (
-    <AppScreen safeArea={false} backgroundColor={colors.background}>
+    <AppScreen safeArea={true} backgroundColor={colors.inbox.pageBg}>
       {/* Offline Notice Banner */}
       {!isOnline && (
         <View style={styles.offlineBanner}>
@@ -485,15 +587,48 @@ export const InboxScreen: React.FC = () => {
       {/* Conversation List with Sticky Timeline Headers */}
       {isLoading && !conversations ? (
         <InboxSkeleton />
+      ) : isError && !conversations ? (
+        <View style={styles.emptyContainer}>
+          <View
+            style={[
+              styles.emptyIconCircle,
+              { backgroundColor: colors.inbox.chipActiveBg },
+            ]}
+          >
+            <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={2} />
+          </View>
+          <Text
+            style={[styles.emptySubtitle, { color: colors.textPrimary }]}
+            maxFontSizeMultiplier={1.3}
+          >
+            Unable to load conversations. Please try again.
+          </Text>
+          <Pressable
+            style={[
+              styles.emptyCtaBtn,
+              { backgroundColor: colors.inbox.purplePrimary },
+            ]}
+            onPress={() => refetch()}
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading conversations"
+          >
+            <Text
+              style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
+              maxFontSizeMultiplier={1.3}
+            >
+              Retry
+            </Text>
+          </Pressable>
+        </View>
       ) : (
         <SectionList
           ref={sectionListRef}
-          style={{ flex: 1 }}
+          style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           sections={sections}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContentContainer}
+          contentContainerStyle={{ paddingBottom: listBottomPadding }}
           onScroll={(e) => {
             onChatbotScroll(e);
             const offsetY = e.nativeEvent.contentOffset.y;
@@ -504,28 +639,24 @@ export const InboxScreen: React.FC = () => {
             }
           }}
           scrollEventThrottle={16}
-          stickySectionHeadersEnabled={false}
+          stickySectionHeadersEnabled={true}
           renderSectionHeader={({ section: { title } }) => (
-            <View style={styles.sectionHeaderContainer}>
-              <Text
-                style={[
-                  styles.sectionHeaderText,
-                  { color: colors.textSecondary },
-                ]}
-              >
-                {title}
-              </Text>
-            </View>
+            <SectionHeader title={title} />
           )}
-          renderItem={({ item }) => (
-            <ConversationCard
+          renderItem={({ item, index, section }) => (
+            <ConversationRow
               conversation={item}
               onPress={() => handleOpenConversation(item)}
-              onLongPress={() => handleStartSelection(item.id)}
+              onAssignToMe={handleAssignToMe}
+              onArchive={handleArchiveConversation}
+              onMarkRead={handleMarkAsRead}
+              onStartSelection={handleStartSelection}
               searchQuery={searchQuery}
               isSelectionMode={isSelectionMode}
               isSelected={selectedIds.has(item.id)}
               onToggleSelect={() => handleToggleSelect(item.id)}
+              showUnassignedLabel={filters.status === 'UNASSIGNED'}
+              showDivider={index < section.data.length - 1}
             />
           )}
           refreshControl={
@@ -534,60 +665,55 @@ export const InboxScreen: React.FC = () => {
               onRefresh={() => {
                 refetch();
               }}
-              tintColor={colors.accent}
+              tintColor={colors.inbox.purplePrimary}
+              colors={[colors.inbox.purplePrimary]}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <View
                 style={[
-                  styles.emptyImageBox,
-                  {
-                    borderColor: colors.cardBorder,
-                  },
+                  styles.emptyIconCircle,
+                  { backgroundColor: colors.inbox.chipActiveBg },
                 ]}
               >
-                <Image
-                  source={require('../../../../assets/images/inbox-empty.webp')}
-                  style={{ width: '100%', height: '100%' }}
-                  resizeMode="cover"
+                <EmptyStateIcon
+                  size={26}
+                  color={colors.inbox.chipActiveText}
+                  strokeWidth={1.9}
                 />
               </View>
-              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-                No conversations found
-              </Text>
               <Text
                 style={[styles.emptySubtitle, { color: colors.textSecondary }]}
+                maxFontSizeMultiplier={1.3}
               >
-                {activeFilterCount > 0 || selectedChannel !== 'all' || searchQuery
-                  ? 'No conversations match your selected filters. Try clearing filters to see all messages.'
-                  : 'Incoming messages from WhatsApp, Telegram, and InstaPilot will arrive here in real time.'}
+                {emptyConfig.message}
               </Text>
 
               <Pressable
                 style={[
                   styles.emptyCtaBtn,
-                  {
-                    backgroundColor: colors.buttonPrimary,
-                    borderColor: colors.cardBorder,
-                  },
+                  { backgroundColor: colors.inbox.purplePrimary },
                 ]}
-                onPress={() => setShowNewChatSheet(true)}
+                onPress={emptyConfig.onCta}
+                accessibilityRole="button"
+                accessibilityLabel={emptyConfig.ctaLabel}
               >
                 <HugeiconsIcon
                   icon={Add01Icon}
-                  size={15}
-                  color={colors.buttonPrimaryForeground}
-                  strokeWidth={2}
+                  size={16}
+                  color={colors.inbox.purplePrimaryText}
+                  strokeWidth={2.2}
                   style={{ marginRight: 6 }}
                 />
                 <Text
                   style={[
                     styles.emptyCtaText,
-                    { color: colors.buttonPrimaryForeground },
+                    { color: colors.inbox.purplePrimaryText },
                   ]}
+                  maxFontSizeMultiplier={1.3}
                 >
-                  Start New Conversation
+                  {emptyConfig.ctaLabel}
                 </Text>
               </Pressable>
             </View>
@@ -643,23 +769,8 @@ const styles = StyleSheet.create({
   },
   offlineText: {
     color: '#FFFFFF',
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
-  },
-  listContentContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 130, // Clears floating bottom nav and floating chat button completely
-  },
-  sectionHeaderContainer: {
-    paddingTop: 8,
-    paddingBottom: 6,
-    paddingHorizontal: 4,
-  },
-  sectionHeaderText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
   scrollTopPill: {
     position: 'absolute',
@@ -669,9 +780,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
+    minHeight: 36,
   },
   scrollTopPillText: {
     color: '#FFFFFF',
@@ -680,40 +792,34 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     paddingHorizontal: 32,
-    paddingVertical: 48,
+    paddingVertical: 56,
     alignItems: 'center',
   },
-  emptyImageBox: {
-    width: 120,
-    height: 120,
-    borderRadius: 28,
-    overflow: 'hidden',
-    marginBottom: 16,
-    borderWidth: 1,
-
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    marginTop: 6,
-    marginBottom: 4,
+  emptyIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
   },
   emptySubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     textAlign: 'center',
-    lineHeight: 19,
-    marginBottom: 16,
+    lineHeight: 20,
+    marginBottom: 18,
   },
   emptyCtaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 5,
-    borderWidth: 1,
+    borderRadius: 12,
   },
   emptyCtaText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 });

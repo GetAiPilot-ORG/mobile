@@ -40,13 +40,13 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
   if (isSelectionMode) {
     return (
       <View
-        style={[
-          styles.selectionBar,
-          {
-            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderBottomColor: colors.border,
-          },
-        ]}
+          style={[
+            styles.selectionBar,
+            {
+              backgroundColor: colors.surface,
+              borderBottomColor: colors.border,
+            },
+          ]}
       >
         <View style={styles.selectionLeft}>
           <Pressable
@@ -118,59 +118,66 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
   return (
     <View style={styles.headerContainer}>
       <View style={styles.titleRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Inbox</Text>
-        {unreadTotal > 0 && (
-          <View
-            style={[
-              styles.totalUnreadBadge,
-              {
-                backgroundColor: colors.accentSoft,
-                borderColor: colors.cardBorder,
-              },
-            ]}
+          <Text
+            style={[styles.title, { color: colors.textPrimary }]}
+            maxFontSizeMultiplier={1.3}
           >
-            <Text style={[styles.totalUnreadText, { color: colors.accent }]}>
-              {unreadTotal > 99 ? '99+' : unreadTotal}
-            </Text>
-          </View>
-        )}
-      </View>
+            Inbox
+          </Text>
+          {unreadTotal > 0 && (
+            <View
+              style={[
+                styles.totalUnreadBadge,
+                {
+                  backgroundColor: colors.inbox.chipActiveBg,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.totalUnreadText, { color: colors.inbox.chipActiveText }]}
+                maxFontSizeMultiplier={1.3}
+              >
+                {unreadTotal > 99 ? '99+' : unreadTotal}
+              </Text>
+            </View>
+          )}
+        </View>
 
-      <TouchableOpacity
-        cssInterop={false}
-        style={[
-          styles.newChatBtn,
-          {
-            backgroundColor: colors.buttonPrimary,
-            borderColor: colors.cardBorder,
-          },
-        ]}
-        onPress={() => {
-          if (Platform.OS !== 'web') {
-            try {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            } catch { }
-          }
-          onNewChat();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel="Start a new chat"
-      >
-        <HugeiconsIcon
-          icon={BubbleChatAddIcon}
-          size={16}
-          color={colors.buttonPrimaryForeground}
-          strokeWidth={2.2}
-        />
-        <Text
+        <TouchableOpacity
+          cssInterop={false}
           style={[
-            styles.newChatText,
-            { color: colors.buttonPrimaryForeground },
+            styles.newChatBtn,
+            {
+              backgroundColor: colors.inbox.purplePrimary,
+            },
           ]}
+          onPress={() => {
+            if (Platform.OS !== 'web') {
+              try {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              } catch { }
+            }
+            onNewChat();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Start a new chat"
         >
-          New chat
-        </Text>
-      </TouchableOpacity>
+          <HugeiconsIcon
+            icon={BubbleChatAddIcon}
+            size={16}
+            color={colors.inbox.purplePrimaryText}
+            strokeWidth={2.2}
+          />
+          <Text
+            style={[
+              styles.newChatText,
+              { color: colors.inbox.purplePrimaryText },
+            ]}
+            maxFontSizeMultiplier={1.3}
+          >
+            New chat
+          </Text>
+        </TouchableOpacity>
     </View>
   );
 };
@@ -180,8 +187,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 40,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     paddingBottom: 10,
   },
   titleRow: {
@@ -198,28 +205,25 @@ const styles = StyleSheet.create({
     minWidth: 24,
     height: 24,
     borderRadius: 12,
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   totalUnreadText: {
-    fontSize: 11.5,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
   },
   newChatBtn: {
-    minHeight: 38,
+    minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-
     gap: 6,
   },
   newChatText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
     letterSpacing: -0.1,
   },
@@ -228,16 +232,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    height: 52,
-    borderBottomWidth: 0.1,
+    minHeight: 56,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   selectionLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
   },
   cancelBtn: {
-    padding: 4,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   selectionCount: {
     fontSize: 15,
@@ -246,11 +253,14 @@ const styles = StyleSheet.create({
   selectionActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 4,
   },
   actionBtn: {
-    padding: 6,
-    borderRadius: 5,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
   },
 });
 

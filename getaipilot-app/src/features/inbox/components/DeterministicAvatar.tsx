@@ -10,7 +10,7 @@ import {
   UserIcon,
 } from '@/constants/icons';
 import { InboxChannel } from '../types';
-import { useTheme } from '@/theme';
+import { useTheme, getColors } from '@/theme';
 
 interface DeterministicAvatarProps {
   name: string;
@@ -20,6 +20,7 @@ interface DeterministicAvatarProps {
   isBotActive?: boolean;
   isDefaultProfile?: boolean;
   size?: number;
+  ringColor?: string;
 }
 
 const PASTEL_PALETTE_LIGHT = [
@@ -85,11 +86,12 @@ export const DeterministicAvatar: React.FC<DeterministicAvatarProps> = ({
   phoneOrHandle,
   avatarUrl,
   channel,
-  isBotActive = false,
   isDefaultProfile = false,
-  size = 46,
+  size = 44,
+  ringColor,
 }) => {
   const { isDark } = useTheme();
+  const colors = getColors(isDark);
   const [imageError, setImageError] = useState<boolean>(false);
 
   // Reset image error state if avatarUrl prop changes
@@ -106,8 +108,8 @@ export const DeterministicAvatar: React.FC<DeterministicAvatarProps> = ({
   }, [name, phoneOrHandle, isDark]);
 
   const channelConfig = CHANNEL_ICONS[channel] || CHANNEL_ICONS.whatsapp;
-  const channelBadgeSize = Math.max(16, Math.round(size * 0.38));
-  const channelIconSize = Math.max(10, Math.round(size * 0.23));
+  const channelBadgeSize = 16;
+  const channelIconSize = 10;
 
   const hasValidImage =
     !!avatarUrl &&
@@ -177,7 +179,7 @@ export const DeterministicAvatar: React.FC<DeterministicAvatarProps> = ({
         </View>
       )}
 
-      {/* Channel Icon Badge (Bottom-Right) */}
+      {/* Channel Icon Badge (Bottom-Right, 16px with 2px page-bg ring) */}
       <View
         style={[
           styles.channelBadge,
@@ -185,8 +187,8 @@ export const DeterministicAvatar: React.FC<DeterministicAvatarProps> = ({
             width: channelBadgeSize,
             height: channelBadgeSize,
             borderRadius: channelBadgeSize / 2,
-            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderColor: isDark ? '#2E2B3D' : '#F1F0F7',
+            backgroundColor: colors.surface,
+            borderColor: ringColor || colors.inbox.pageBg,
           },
         ]}
       >
@@ -197,26 +199,6 @@ export const DeterministicAvatar: React.FC<DeterministicAvatarProps> = ({
           strokeWidth={2}
         />
       </View>
-
-      {/* AI Bot Sparkle Badge (Top-Right, only when AI bot active) */}
-      {isBotActive && (
-        <View
-          style={[
-            styles.botBadge,
-            {
-              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-              borderColor: isDark ? '#2E2B3D' : '#F1F0F7',
-            },
-          ]}
-        >
-          <HugeiconsIcon
-            icon={BotMessageSquareIcon}
-            size={10}
-            color="#7055E8"
-            strokeWidth={2.2}
-          />
-        </View>
-      )}
     </View>
   );
 };
@@ -247,20 +229,7 @@ const styles = StyleSheet.create({
     right: -2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-
-  },
-  botBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 17,
-    height: 17,
-    borderRadius: 8.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-
+    borderWidth: 2,
   },
 });
 
