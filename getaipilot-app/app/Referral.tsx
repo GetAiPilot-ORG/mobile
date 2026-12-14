@@ -45,8 +45,7 @@ import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { supabase } from "@/lib/supabase";
-import { getColors } from "@/theme/colors";
-import { useTheme } from "../src/theme";
+import { getColors, useTheme } from "@/theme";
 import { useThemedDialog } from "@/components";
 import {
   getOrCreateReferralCode,

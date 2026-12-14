@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { useCrmTheme } from '../hooks/useCrmTheme';
-import { getColors } from '@/theme';
+import { useTheme } from '@/theme';
 
 interface LeadFiltersProps {
   selectedStatus: string;
@@ -12,8 +11,8 @@ export const LeadFilters: React.FC<LeadFiltersProps> = ({
   selectedStatus,
   onSelectStatus,
 }) => {
-  const { isDark, accentColor, accentSoft, accentBorder } = useCrmTheme();
-  const colors = getColors(isDark);
+  const { colors } = useTheme();
+  const accentColor = colors.buttonPrimary;
 
   const statuses = [
     { id: 'all', label: 'All Deals' },
@@ -42,7 +41,7 @@ export const LeadFilters: React.FC<LeadFiltersProps> = ({
               style={[
                 styles.text,
                 {
-                  color: isActive ? '#FFFFFF' : colors.textSecondary,
+                  color: isActive ? colors.buttonPrimaryForeground : colors.textSecondary,
                   fontWeight: isActive ? '700' : '600',
                 },
               ]}

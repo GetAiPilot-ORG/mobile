@@ -1,8 +1,7 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useCrmTheme } from '../hooks/useCrmTheme';
-import { getColors } from '@/theme';
+import { useTheme } from '@/theme';
 import { CRMDeal, DealStage } from '../types';
 
 interface DealCardProps {
@@ -21,8 +20,8 @@ const STAGE_CONFIG: Record<DealStage, { label: string; color: string; bg: string
 };
 
 export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange }) => {
-  const { isDark, accentColor } = useCrmTheme();
-  const colors = getColors(isDark);
+  const { isDark, colors } = useTheme();
+  const accentColor = colors.products.crm;
 
   const stageCfg = STAGE_CONFIG[deal.stage] || STAGE_CONFIG.lead;
   const currencySymbol = deal.currency === 'INR' ? '₹' : '$';

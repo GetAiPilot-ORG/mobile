@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, WebViewProps } from 'react-native-webview';
 const TypedWebView = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 import { Ionicons } from '@expo/vector-icons';
+import { getColors, useTheme } from '@/theme';
 import { RazorpayApiService } from '../../core/payments/razorpayService';
 import { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../core/payments/types';
 
@@ -31,6 +32,8 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
   userInfo,
   onClose,
 }) => {
+  const { isDark } = useTheme();
+  const colors = getColors(isDark);
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [keyId, setKeyId] = useState<string>('');
@@ -117,7 +120,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
   const prefillContact = options.prefill?.contact || userInfo?.phone || '';
   const prefillName = options.prefill?.name || userInfo?.name || '';
   const amountInPaise = Math.round(options.amount * 100);
-  const themeColor = options.themeColor || '#8B5CF6';
+  const themeColor = options.themeColor || colors.buttonPrimary;
   const description = options.description || `${options.planName} Subscription`;
 
   const razorpayHtml = `<!DOCTYPE html>
@@ -130,12 +133,12 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
     html, body {
       width: 100%;
       height: 100%;
-      background: #0B0F19;
+      background: ${colors.background};
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #FFFFFF;
+      color: ${colors.textPrimary};
       overflow: hidden;
     }
     .loading-container {
@@ -149,7 +152,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
     .spinner {
       width: 44px;
       height: 44px;
-      border: 3.5px solid rgba(255, 255, 255, 0.15);
+      border: 3.5px solid ${isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)'};
       border-top-color: ${themeColor};
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
@@ -166,7 +169,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
   <div class="loading-container" id="loader">
     <div class="spinner"></div>
     <div style="font-size: 15px; font-weight: 600; letter-spacing: 0.3px;">Opening Razorpay Secure Checkout...</div>
-    <div style="font-size: 12px; color: #94A3B8; margin-top: 6px;">256-bit SSL Encrypted Payment</div>
+    <div style="font-size: 12px; color: ${colors.textSecondary}; margin-top: 6px;">256-bit SSL Encrypted Payment</div>
   </div>
 
   <script>
@@ -295,42 +298,51 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
       transparent={false}
       onRequestClose={handleClose}
     >
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" />
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
         <View style={{ flex: 1 }}>
           {/* Top Navigation Bar */}
-        <View style={styles.header}>
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: colors.background,
+              borderBottomColor: colors.border,
+              borderBottomWidth: 0.2,
+            },
+          ]}
+        >
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Razorpay Checkout</Text>
-            <Text style={styles.headerSubtitle}>
+            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Razorpay Checkout</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
               {options.planName} · ₹{Math.round(options.amount).toLocaleString('en-IN')}
             </Text>
           </View>
 
           <TouchableOpacity
-            style={styles.closeButton}
+            style={[styles.closeButton, { backgroundColor: colors.surfaceSecondary }]}
             onPress={handleClose}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="close" size={22} color="#94A3B8" />
+            <Ionicons name="close" size={22} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
 
         {/* Verification Loader Overlay */}
         {verifying && (
-          <View style={styles.verifyingOverlay}>
-            <ActivityIndicator size="large" color={themeColor} />
-            <Text style={styles.verifyingTitle}>Verifying Payment...</Text>
-            <Text style={styles.verifyingSubtitle}>Activating your subscription</Text>
+          <View style={[styles.verifyingOverlay, { backgroundColor: isDark ? 'rgba(0, 0, 0, 0.94)' : 'rgba(255, 255, 255, 0.94)' }]}>
+            <ActivityIndicator size="large" color={colors.textPrimary} />
+            <Text style={[styles.verifyingTitle, { color: colors.textPrimary }]}>Verifying Payment...</Text>
+            <Text style={[styles.verifyingSubtitle, { color: colors.textSecondary }]}>Activating your subscription</Text>
           </View>
         )}
 
         {/* Official Razorpay WebView */}
         {!initialized ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={themeColor} />
-            <Text style={styles.loadingText}>Preparing Razorpay...</Text>
+          <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+            <ActivityIndicator size="large" color={colors.textPrimary} />
+            <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Preparing Razorpay...</Text>
           </View>
         ) : (
           <TypedWebView
@@ -341,7 +353,7 @@ export const RazorpayOfficialCheckoutModal: React.FC<RazorpayOfficialCheckoutMod
             source={{ html: razorpayHtml }}
             onMessage={handleMessage}
             onLoadEnd={() => setLoading(false)}
-            style={styles.webView}
+            style={[styles.webView, { backgroundColor: colors.background }]}
             setSupportMultipleWindows={false}
             onShouldStartLoadWithRequest={(request: { url: string }) => {
               const url = request.url;

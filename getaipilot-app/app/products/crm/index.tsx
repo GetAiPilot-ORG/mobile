@@ -10,7 +10,7 @@ import { CRMDashboardScreen } from "../../../src/features/crm/screens/CRMDashboa
 import { LeadListScreen } from "../../../src/features/crm/screens/LeadListScreen";
 import { PlannerScreen } from "../../../src/features/team/screens/PlannerScreen";
 import { TeamScreen } from "../../../src/features/team/screens/TeamScreen";
-import { useCrmTheme } from '@/features/crm/hooks/useCrmTheme';
+import { useTheme } from '@/theme';
 
 type CRMTab = "overview" | "leads" | "team" | "planner" | "calendar" | "communication";
 
@@ -47,7 +47,8 @@ const CRM_TABS: ProductTabItem[] = [
 
 export default function CRMIndexRoute() {
   const router = useRouter();
-  const { colors, accentColor } = useCrmTheme();
+  const { colors } = useTheme();
+  const accentColor = colors.products.crm;
   const [activeTab, setActiveTab] = useState<CRMTab>("overview");
 
   useEffect(() => {

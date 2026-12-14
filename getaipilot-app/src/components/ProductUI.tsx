@@ -16,10 +16,10 @@ export function useProductPalette() {
   return {
     ...colors,
     isDark,
-    mint: isDark ? '#26393D' : '#F2FBF9',
-    lavender: isDark ? '#362F48' : '#F7F4FF',
-    peach: isDark ? '#42352C' : '#FFF8F3',
-    pink: isDark ? '#402E38' : '#FFF4F8',
+    mint: colors.surfaceSecondary,
+    lavender: colors.surfaceSecondary,
+    peach: colors.surfaceTertiary,
+    pink: colors.surfaceSecondary,
   };
 }
 
@@ -68,7 +68,7 @@ export function ProductButton({ label, onPress, icon, secondary = false, disable
         borderRadius: 5,
         backgroundColor: secondary ? colors.card : colors.buttonPrimary,
         borderWidth: secondary ? 0.1 : 0,
-        borderColor: colors.isDark ? 'rgba(255, 255, 255, 0.12)' : (colors.cardBorder || '#E9E6F2'),
+        borderColor: colors.cardBorder,
         opacity: disabled ? 0.45 : pressed ? 0.75 : 1
       })}>
       {isLocked ? (

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useCrmTheme } from '../hooks/useCrmTheme';
-import { getColors } from '@/theme';
+import { useTheme } from '@/theme';
 import { PipelineStage as StageType } from '../types';
 
 interface PipelineStageProps {
@@ -15,8 +14,9 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
   isSelected,
   onPress,
 }) => {
-  const { accentColor, accentSoft, isDark } = useCrmTheme();
-  const colors = getColors(isDark);
+  const { colors } = useTheme();
+  const accentColor = colors.products.crm;
+  const accentSoft = colors.products.crmSoft;
   const name = stage.label || stage.name || stage.stage || 'Stage';
   const count = stage.count ?? stage.lead_count ?? 0;
   const val = Number(stage.totalValue ?? stage.total_value ?? 0);
@@ -45,7 +45,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
         <View
           style={[
             styles.countBadge,
-            { backgroundColor: isSelected ? accentColor : isDark ? '#2E2B3F' : '#E9E6F2' },
+            { backgroundColor: isSelected ? accentColor : colors.surfaceSecondary },
           ]}
         >
           <Text
