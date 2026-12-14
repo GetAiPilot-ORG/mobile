@@ -202,16 +202,16 @@ export function FiveProductsSection({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: HOME_SPACING.lg,
+    marginBottom: HOME_SPACING.md,
   },
   headerContainer: {
     paddingHorizontal: HOME_SPACING.md,
-    marginBottom: HOME_SPACING.xs,
+    marginBottom: HOME_SPACING.xxs,
   },
   singleCard: {
     marginHorizontal: HOME_SPACING.md,
     borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
+    borderWidth: 0,
     paddingHorizontal: 10,
     paddingVertical: 12,
     overflow: "hidden",

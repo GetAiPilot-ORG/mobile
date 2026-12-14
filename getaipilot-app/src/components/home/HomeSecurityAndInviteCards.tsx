@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   twinCard: {
     flex: 1,
     borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
+    borderWidth: 0,
     padding: HOME_SPACING.md,
     minHeight: 156,
     justifyContent: 'space-between',

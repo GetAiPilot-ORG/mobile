@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 82,
     borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
+    borderWidth: 0,
     position: 'relative',
     overflow: 'hidden',
   },

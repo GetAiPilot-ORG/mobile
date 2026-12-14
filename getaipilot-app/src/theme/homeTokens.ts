@@ -24,24 +24,24 @@ export const HOME_RADIUS = {
 
 export const HOME_SHADOWS = {
   sm: {
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+    shadowColor: '#1E1B4B',
+    shadowOpacity: 0.045,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
   md: {
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    shadowColor: '#1E1B4B',
+    shadowOpacity: 0.06,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
 } as const;
 
 export function getHomeCardStyle(isDark: boolean, level: 'sm' | 'md' = 'sm') {
   return {
-    borderWidth: 1,
+    borderWidth: isDark ? 1 : 0,
     borderColor: HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'].cardBorder,
     borderRadius: HOME_RADIUS.card,
     ...(isDark ? {} : HOME_SHADOWS[level]),
@@ -60,7 +60,7 @@ export const HOME_CONTRAST_COLORS = {
     textPrimary: '#1A1726',
     textSecondary: '#4A4658', // High contrast WCAG AA (>5:1 on light backgrounds)
     textMuted: '#5B5668',
-    cardBorder: 'rgba(15, 23, 42, 0.08)',
+    cardBorder: 'rgba(15, 23, 42, 0.03)',
     glassSpecular: 'rgba(255, 255, 255, 0.88)',
   },
 } as const;

@@ -172,30 +172,36 @@ export function ModernHeroBanner({
               5 AI engines & 10+ free tools for marketing, leads, messaging & calls.
             </Text>
 
-            {/* CTA Button (Brand Purple Filled) */}
+            {/* CTA Button (Gradient Pill) */}
             <Pressable
               cssInterop={false}
               onPress={handlePress}
               accessibilityRole="button"
               accessibilityLabel="Explore free tools. 10+ tools available."
               style={({ pressed }) => [
-                styles.ctaButton,
+                styles.ctaButtonWrap,
                 {
-                  backgroundColor: isDark ? "#7C3AED" : themeColors.accent,
-                  transform: [{ scale: pressed && !reducedMotion ? 0.98 : 1 }],
-                  opacity: pressed ? 0.85 : 1,
+                  transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
+                  opacity: pressed ? 0.9 : 1,
                 },
               ]}
             >
-              <Text style={styles.ctaText}>Explore Free Tools</Text>
-              <View style={styles.ctaIconWrapper}>
-                <HugeiconsIcon
-                  icon={ArrowRight01Icon}
-                  size={15}
-                  color="#FFFFFF"
-                  strokeWidth={2.4}
-                />
-              </View>
+              <LinearGradient
+                colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7D62E0", "#5F44C2"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.ctaButton}
+              >
+                <Text style={styles.ctaText}>Explore Free Tools</Text>
+                <View style={styles.ctaIconWrapper}>
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={13}
+                    color="#FFFFFF"
+                    strokeWidth={2.5}
+                  />
+                </View>
+              </LinearGradient>
             </Pressable>
           </View>
 
@@ -228,7 +234,7 @@ export function ModernHeroBanner({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingHorizontal: HOME_SPACING.md, // 16px normalized margin
-    marginBottom: HOME_SPACING.md,      // 16px normalized gap
+    marginBottom: HOME_SPACING.sm,      // 12px compact gap
   },
   card: {
     borderRadius: HOME_RADIUS.card,
@@ -301,23 +307,36 @@ const styles = StyleSheet.create({
     marginBottom: HOME_SPACING.sm,
     includeFontPadding: false,
   },
+  ctaButtonWrap: {
+    alignSelf: "flex-start",
+    borderRadius: HOME_RADIUS.pill,
+    shadowColor: "#5F44C2",
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   ctaButton: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
-    paddingHorizontal: HOME_SPACING.md,
-    paddingVertical: HOME_SPACING.xs + 2,
-    borderRadius: HOME_RADIUS.button,
-    minHeight: 40,
+    paddingLeft: 16,
+    paddingRight: 10,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.pill,
+    minHeight: 38,
+    gap: 8,
   },
   ctaText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: -0.2,
-    marginRight: 6,
   },
   ctaIconWrapper: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     alignItems: "center",
     justifyContent: "center",
   },

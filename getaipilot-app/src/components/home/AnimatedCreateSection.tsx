@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   card: {
     height: 132,
     borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
+    borderWidth: 0,
     position: 'relative',
     overflow: 'hidden',
   },

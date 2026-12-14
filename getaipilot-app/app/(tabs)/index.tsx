@@ -263,7 +263,7 @@ export default function HomeScreen() {
 
   const section = (title: string, route: string) => {
     return (
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: HOME_SPACING.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: HOME_SPACING.xxs }}>
         <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.3, color: color.text }} numberOfLines={1}>
           {title}
         </Text>
@@ -274,7 +274,7 @@ export default function HomeScreen() {
           accessibilityLabel={`View all ${title.toLowerCase()}`}
           hitSlop={6}
           style={({ pressed }) => ({
-            minHeight: 44,
+            minHeight: 36,
             minWidth: 44,
             flexDirection: "row",
             alignItems: "center",
@@ -316,7 +316,7 @@ export default function HomeScreen() {
         style={{ flex: 1, backgroundColor: color.background }}
         contentContainerStyle={{
           paddingHorizontal: 0,
-          paddingTop: HOME_SPACING.sm,
+          paddingTop: HOME_SPACING.xs,
           paddingBottom: bottomScrollPadding,
         }}
         onScroll={handleHomeScroll}
@@ -344,8 +344,8 @@ export default function HomeScreen() {
           }}
         />
 
-        {/* 3. 3D Workspace Telemetry Cards: Pages, Forms, Links (Normalized 16px padding, 24px bottom gap) */}
-        <View style={{ paddingHorizontal: HOME_SPACING.md, marginBottom: HOME_SPACING.lg }}>
+        {/* 3. 3D Workspace Telemetry Cards: Pages, Forms, Links */}
+        <View style={{ paddingHorizontal: HOME_SPACING.md, marginBottom: HOME_SPACING.md }}>
           <AnimatedWorkspaceCards
             isDark={isDark}
             color={color}
@@ -355,7 +355,7 @@ export default function HomeScreen() {
         </View>
 
         {/* 4. "Create something" Free Tools Carousel with 3D cards, snap peek & pagination dots */}
-        <View style={{ marginBottom: HOME_SPACING.lg }}>
+        <View style={{ marginBottom: HOME_SPACING.md }}>
           <AnimatedCreateSection
             isDark={isDark}
             onOpen={open}
@@ -378,7 +378,7 @@ export default function HomeScreen() {
               position: "relative",
               overflow: "hidden",
               marginHorizontal: HOME_SPACING.md,
-              marginBottom: HOME_SPACING.lg,
+              marginBottom: HOME_SPACING.md,
             },
             !isDark && HOME_SHADOWS.sm,
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
