@@ -119,7 +119,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
                 {
                   backgroundColor: isDark ? 'rgba(239, 68, 68, 0.08)' : '#FEE2E2',
                   borderColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FECACA',
-                  borderWidth: 0.1,
+                  borderWidth: 1,
                   opacity: pressed ? 0.75 : 1,
                 },
               ]}
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomWidth: 0,
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   confirmSignOutBtn: {
     height: 48,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 22,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   toastText: {

@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   closeSecondaryBtn: {
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   closeSecondaryBtnText: {
     fontSize: 13,

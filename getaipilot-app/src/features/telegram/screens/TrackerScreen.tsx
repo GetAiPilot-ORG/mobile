@@ -303,7 +303,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 6,
-                borderWidth: 0.1,
+                borderWidth: 1,
                 borderColor: isSelected ? colors.primary : colors.cardBorder,
                 backgroundColor: isSelected ? colors.primary : colors.card,
               }}
@@ -479,7 +479,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
                               : '#F4F4F5'
                             : colors.card,
                           borderColor: isChanSelected ? colors.primary : colors.cardBorder,
-                          borderWidth: 0.1,
+                          borderWidth: 1,
                         },
                       ]}
                     >
@@ -1254,7 +1254,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
                               <View
                                 style={{
                                   backgroundColor: colors.card,
-                                  borderWidth: 0.1,
+                                  borderWidth: 1,
                                   borderColor: colors.cardBorder,
                                   paddingHorizontal: 6,
                                   paddingVertical: 2,
@@ -1389,7 +1389,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   mainCategoryText: {
     fontSize: 12.5,
@@ -1398,7 +1398,7 @@ const styles = StyleSheet.create({
   sectionCard: {
     padding: 14,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
   },
   sectionHeader: {
@@ -1425,7 +1425,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1446,7 +1446,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     flexShrink: 0,
   },
   dropdownTriggerText: {
@@ -1456,7 +1456,7 @@ const styles = StyleSheet.create({
   },
   dropdownMenu: {
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
     overflow: 'hidden',
   },
@@ -1484,7 +1484,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   dropdownCountText: {
     fontSize: 11,
@@ -1525,7 +1525,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1541,7 +1541,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   periodPillText: {
     fontSize: 10.5,
@@ -1551,7 +1551,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingVertical: 10,
     paddingHorizontal: 4,
   },
@@ -1581,7 +1581,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   linkPillTitle: {
     fontSize: 11,
@@ -1604,7 +1604,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
     minHeight: 46,
   },
@@ -1617,7 +1617,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   filterPillText: {
     fontSize: 12,
@@ -1629,7 +1629,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 10,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 10,
   },
   userRowLeft: {
@@ -1643,7 +1643,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1667,7 +1667,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   statusPillText: {
     fontSize: 11,
@@ -1676,7 +1676,7 @@ const styles = StyleSheet.create({
   botCard: {
     padding: 14,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   botAvatar: {
     width: 36,
@@ -1712,7 +1712,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 5,
@@ -1753,7 +1753,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 5,
@@ -1774,7 +1774,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 10,
   },
   loadMoreBtnText: {

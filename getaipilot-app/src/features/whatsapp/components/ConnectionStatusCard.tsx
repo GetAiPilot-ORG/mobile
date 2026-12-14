@@ -14,7 +14,7 @@ interface ConnectionStatusCardProps {
 export const ConnectionStatusCard: React.FC<ConnectionStatusCardProps> = ({ connection, isLoading, onConnectPress, onSwitchAccountPress, hasMultipleAccounts }) => {
   const colors = useProductPalette();
   const connected = connection?.connected === true && Boolean(connection.phone_number);
-  return <View style={{ backgroundColor: colors.mint, borderRadius: 26, borderWidth: 0.1, borderColor: colors.cardBorder, padding: 22, marginBottom: 26, gap: 14 }}>
+  return <View style={{ backgroundColor: colors.mint, borderRadius: 26, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, marginBottom: 26, gap: 14 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <Ionicons name="logo-whatsapp" size={30} color={colors.text} />
       <View style={{ flex: 1, gap: 5 }}>

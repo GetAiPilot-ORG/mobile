@@ -49,7 +49,7 @@ export default function AdminMonetizeScreen() {
       backgroundColor: colors.secondary,
       borderRadius: radius.md,
       marginBottom: spacing.md,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     backButtonText: {
@@ -64,7 +64,7 @@ export default function AdminMonetizeScreen() {
       paddingVertical: 3,
       borderRadius: 6,
       marginBottom: 6,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: "rgba(22, 184, 130, 0.35)",
     },
     adminBadgeText: {
@@ -90,7 +90,7 @@ export default function AdminMonetizeScreen() {
       borderRadius: 12,
       padding: 4,
       marginBottom: 20,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     tabButton: {
@@ -213,7 +213,7 @@ export default function AdminMonetizeScreen() {
     },
     input: {
       backgroundColor: colors.secondary,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: colors.border,
       borderRadius: 10,
       paddingHorizontal: 12,
@@ -269,7 +269,7 @@ export default function AdminMonetizeScreen() {
       paddingHorizontal: 12,
       borderRadius: 5,
       backgroundColor: colors.secondary,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     actionBtnText: {
@@ -285,7 +285,7 @@ export default function AdminMonetizeScreen() {
       borderRadius: 12,
       padding: 14,
       marginBottom: 8,
-      borderWidth: 0.1,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     productName: {

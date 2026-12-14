@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
   },
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   inboxSearchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 38,
@@ -936,7 +936,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(255, 0, 0, 0.25)',
   },
   ytWatchActionBtnText: {

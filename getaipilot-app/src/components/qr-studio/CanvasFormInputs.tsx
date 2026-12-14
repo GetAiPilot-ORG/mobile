@@ -1895,7 +1895,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 14,
     padding: 3,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   tabItem: {
     flex: 1,
@@ -1918,7 +1918,7 @@ const styles = StyleSheet.create({
   cardBox: {
     padding: 16,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 12,
   },
   cardHeaderRow: {
@@ -1946,14 +1946,14 @@ const styles = StyleSheet.create({
   input: {
     height: 42,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     fontSize: 13,
   },
   textArea: {
     height: 70,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1992,7 +1992,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    borderWidth: 0.1,
+    borderWidth: 1,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2015,7 +2015,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 38,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     backgroundColor: '#FFFFFF',
   },
   uploadBtnText: {
@@ -2035,7 +2035,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   typeChipText: {
     fontSize: 11.5,
@@ -2052,13 +2052,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   themeDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   selectionChip: {
     paddingHorizontal: 14,

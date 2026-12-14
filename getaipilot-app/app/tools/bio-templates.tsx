@@ -599,7 +599,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.muted,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.border,
   },
 

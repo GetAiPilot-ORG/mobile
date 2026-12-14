@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 16,
     paddingHorizontal: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   input: {
     flex: 1,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
     position: 'relative',
   },
   filterBadge: {

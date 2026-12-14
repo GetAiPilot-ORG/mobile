@@ -33,7 +33,7 @@ export const Card: React.FC<CardProps> = ({
   const surfaceStyle = {
     backgroundColor: variant === 'outlined' ? 'transparent' : colors.card,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: colors.cardBorder,
     ...(variant === 'elevated' ? {
 

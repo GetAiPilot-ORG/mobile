@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 6,
   },
   buttonLight: {

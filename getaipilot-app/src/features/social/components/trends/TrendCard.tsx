@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   cardOuter: {
     width: '100%',
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     overflow: 'hidden',
 
   },
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   matchedTopicText: {
     fontSize: 9.5,
@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
     height: 27,
     borderRadius: 5,
     backgroundColor: '#000000',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   remixBtnText: {
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
     gap: 3,
     height: 27,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   useIdeaBtnText: {
     fontSize: 10.5,
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 18,
     backgroundColor: '#202027',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#4B369D',
     padding: 13,
     gap: 9,
@@ -802,7 +802,7 @@ const styles = StyleSheet.create({
     height: 27,
     borderRadius: 5,
     backgroundColor: '#000000',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   surgeRemixBtnText: {
@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     height: 27,
     borderRadius: 5,
     backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(199,210,254,0.25)',
   },
   surgeUseBtnText: {

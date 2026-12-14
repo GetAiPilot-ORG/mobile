@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 28,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   pillText: {
     fontSize: 11.5,
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 28,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },

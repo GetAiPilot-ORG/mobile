@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 22,
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   containerDark: {

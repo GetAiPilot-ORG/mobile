@@ -51,6 +51,8 @@ export interface AppTopBarProps {
 
   showNotificationIcon?: boolean;
 
+  isScrolled?: boolean;
+
 }
 
 
@@ -243,6 +245,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
   showNotificationIcon,
   showSettingsIcon,
+  isScrolled = false,
 
 }) => {
 
@@ -493,9 +496,25 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
     <View
 
-      className="flex-row items-center justify-between w-full px-4 pb-3.5 shrink-0"
+      className="flex-row items-center justify-between w-full px-4 pb-3 shrink-0"
 
-      style={{ paddingTop: topPadding, backgroundColor: colors.background }}
+      style={{
+        paddingTop: topPadding,
+        backgroundColor: isScrolled
+          ? (isDark ? colors.card : colors.card)
+          : colors.background,
+        borderBottomWidth: isScrolled ? 1 : 0,
+        borderBottomColor: isScrolled ? colors.border : 'transparent',
+        ...(isScrolled && !isDark
+          ? {
+              shadowColor: '#0F172A',
+              shadowOpacity: 0.05,
+              shadowRadius: 6,
+              shadowOffset: { width: 0, height: 2 },
+              elevation: 2,
+            }
+          : {}),
+      }}
 
     >
 
@@ -707,7 +726,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
           ) : (
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
 
               <Text
 
@@ -732,24 +751,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 GetAi<Text style={{ color: isDark ? '#C084FC' : '#7C3AED' }}>Pilot</Text>
 
               </Text>
-
-              <View
-
-                style={{
-
-                  width: 5,
-
-                  height: 5,
-
-                  borderRadius: 2.5,
-
-                  backgroundColor: isDark ? '#C084FC' : '#7C3AED',
-
-                  marginTop: -2,
-
-                }}
-
-              />
 
             </View>
 
@@ -819,7 +820,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 borderRadius: 14,
 
-                borderWidth: 0.1,
+                borderWidth: 1,
 
                 borderColor: isDark ? 'rgba(168, 85, 247, 0.35)' : 'rgba(147, 51, 234, 0.22)',
 
@@ -906,25 +907,33 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="Settings and Account"
-            style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] }]}
+            style={({ pressed }) => [
+              {
+                minWidth: 44,
+                minHeight: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.75 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              },
+            ]}
           >
             <View
               style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.85)',
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: colors.card,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderWidth: 0.1,
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
-
+                borderWidth: 1,
+                borderColor: colors.border,
               }}
             >
               <Ionicons
                 name="settings-outline"
                 size={19}
-                color={isDark ? '#E2E8F0' : '#475569'}
+                color={colors.textPrimary}
               />
             </View>
           </Pressable>
@@ -952,7 +961,16 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
             accessibilityLabel={`Notifications. ${unreadCount} unread`}
 
-            style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] }]}
+            style={({ pressed }) => [
+              {
+                minWidth: 44,
+                minHeight: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.75 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              },
+            ]}
 
           >
 
@@ -960,11 +978,11 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
               style={{
 
-                width: 38,
+                width: 40,
 
-                height: 38,
+                height: 40,
 
-                borderRadius: 19,
+                borderRadius: 20,
 
                 backgroundColor: colors.card,
 
@@ -972,9 +990,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 justifyContent: 'center',
 
-                borderWidth: 0.1,
+                borderWidth: 1,
 
-                borderColor: isDark ? '#2D283E' : '#E8E4F3',
+                borderColor: colors.border,
 
               }}
 

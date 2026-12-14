@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 12,
     padding: 2,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   modeBtn: {
     flexDirection: 'row',
@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
   wizardContainer: {
     padding: 8,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   wizardRow: {
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   stepTitleRow: {
     flexDirection: 'row',

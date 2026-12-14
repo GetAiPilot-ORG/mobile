@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   scrollTopPillText: {
     color: '#FFFFFF',
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     marginBottom: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   emptyTitle: {
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   emptyCtaText: {
     fontSize: 13,

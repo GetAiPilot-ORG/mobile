@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonDisabledDark: {
     backgroundColor: '#252230',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#363148',
   },
   primaryButtonText: {
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
 
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(226, 232, 240, 0.8)',
     marginBottom: 16,
   },
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.2)',
     borderRadius: 14,
     padding: 12,
@@ -922,7 +922,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ECFDF5',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#A7F3D0',
     borderRadius: 14,
     padding: 12,

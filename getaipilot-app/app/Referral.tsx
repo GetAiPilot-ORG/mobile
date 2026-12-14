@@ -692,7 +692,7 @@ export default function ReferralScreen() {
                       paddingHorizontal: 12,
                       borderRadius: 12,
                       marginVertical: 10,
-                      borderWidth: 0.1,
+                      borderWidth: 1,
                       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
                     }}
                   >
@@ -2104,7 +2104,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2125,7 +2125,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   milestoneCard: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 20,
     padding: 16,
     marginBottom: 14,
@@ -2196,7 +2196,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 96,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 12,
   },
   statIcon: {
@@ -2216,7 +2216,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   balanceCard: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 20,
     padding: 16,
     marginBottom: 14,
@@ -2264,7 +2264,7 @@ const styles = StyleSheet.create({
   pendingPayoutNotice: {
     flexDirection: "row",
     alignItems: "flex-start",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 16,
     padding: 13,
     marginBottom: 16,
@@ -2327,7 +2327,7 @@ const styles = StyleSheet.create({
   },
   referralItem: {
     minHeight: 72,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 16,
     paddingHorizontal: 13,
     paddingVertical: 12,
@@ -2378,7 +2378,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   emptyContainer: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 20,
     padding: 24,
     alignItems: "center",
@@ -2423,7 +2423,7 @@ const styles = StyleSheet.create({
   modalSheet: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 20,
     maxHeight: "85%",
   },
@@ -2452,7 +2452,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   tierBadge: {
     paddingHorizontal: 8,
@@ -2494,7 +2494,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 14,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 14,
     marginBottom: 12,
   },
@@ -2515,7 +2515,7 @@ const styles = StyleSheet.create({
   },
   detailSectionBox: {
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 6,
     marginBottom: 12,
@@ -2544,7 +2544,7 @@ const styles = StyleSheet.create({
   detailHintBox: {
     padding: 12,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 10,
   },
   detailHintText: {
@@ -2552,7 +2552,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   cancelWithdrawalBtn: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 5,
     paddingVertical: 12,
     alignItems: "center",
@@ -2575,7 +2575,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 5,
@@ -2589,14 +2589,14 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   bannerDetailBtnText: {
     fontSize: 11.5,
     fontWeight: "600",
   },
   inlineCancelBtn: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingVertical: 2,
     paddingHorizontal: 7,
     borderRadius: 5,
@@ -2619,7 +2619,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 380,
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 22,
     alignItems: "center",
   },
@@ -2647,7 +2647,7 @@ const styles = StyleSheet.create({
   cancelModalDetailsBox: {
     width: "100%",
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 12,
     marginBottom: 18,
     gap: 8,
@@ -2679,7 +2679,7 @@ const styles = StyleSheet.create({
   dismissCancelBtn: {
     width: "100%",
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2690,7 +2690,7 @@ const styles = StyleSheet.create({
   },
   lockedNoticeCard: {
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 14,
     marginBottom: 16,
   },

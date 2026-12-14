@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 32,
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   dragHandle: {
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   colorDot: {
     width: 10,

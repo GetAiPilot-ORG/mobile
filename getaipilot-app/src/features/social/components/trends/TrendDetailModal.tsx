@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     padding: 14,
     borderRadius: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 12,
   },
   metricCard: {
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
   aiBox: {
     padding: 16,
     borderRadius: 18,
-    borderWidth: 0.1,
+    borderWidth: 1,
     gap: 10,
   },
   aiBoxHeader: {
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: '#000000',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.22)',
     height: 42,
     borderRadius: 5,
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
     height: 40,
     paddingHorizontal: 14,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   secondaryAiBtnText: {
     fontSize: 12.5,
