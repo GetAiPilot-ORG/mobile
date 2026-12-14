@@ -85,13 +85,13 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
   // Bottom floating offset based on safe area + generous breathing margin
   const bottomOffset = Math.max(insets.bottom + 24, 38);
   const productColor = accentColor || colors.primary;
-  const activeColor = '#000000';
+  const activeColor = colors.textMuted;
   const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(productColor);
   const activePillBg = isHex6
-    ? (isDark ? productColor : `${productColor}1A`)
+    ? (isDark ? `${productColor}2A` : `${productColor}1A`)
     : colors.accentSoft;
   const activePillBorder = isHex6
-    ? `${productColor}${isDark ? 'FF' : '45'}`
+    ? `${productColor}${isDark ? '66' : '45'}`
     : productColor;
 
   const hasOverflow = items.length > 5;
@@ -350,7 +350,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           <View
                             style={[
                               styles.moreActiveDot,
-                              { backgroundColor: activeColor },
+                              { backgroundColor: productColor },
                             ]}
                           />
                         ) : null}
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   tabBarShadowWrapper: {
     width: '100%',
     maxWidth: 440,
-    borderRadius: 5,
+    borderRadius: 32,
     overflow: 'visible',
   },
   tabBarContainer: {
@@ -581,8 +581,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 64,
-    borderRadius: 5,
-    paddingHorizontal: 10,
+    borderRadius: 32,
+    paddingHorizontal: 8,
     paddingVertical: 6,
     overflow: 'hidden',
     position: 'relative',
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     left: 0,
-    borderRadius: 5,
+    borderRadius: 26,
   },
   tabSlot: {
     flex: 1,
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
   tabButton: {
     width: '100%',
     height: 52,
-    borderRadius: 5,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,

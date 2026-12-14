@@ -393,13 +393,13 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                           <HugeiconsIcon
                             icon={IconComponent}
                             size={18}
-                            color={colors.accent}
+                            color={isDark ? '#A1A1AA' : '#52525B'}
                             strokeWidth={2.2}
                           />
                           <Text
                             style={[
                               styles.activeLabel,
-                              { color: colors.accent },
+                              { color: isDark ? '#A1A1AA' : '#52525B' },
                             ]}
                             numberOfLines={1}
                           >
@@ -426,13 +426,13 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                           <HugeiconsIcon
                             icon={IconComponent}
                             size={19}
-                            color={isDark ? '#B4AECA' : '#555065'}
+                            color={isDark ? '#A1A1AA' : '#52525B'}
                             strokeWidth={1.8}
                           />
                           <Text
                             style={[
                               styles.inactiveLabel,
-                              { color: isDark ? '#B4AECA' : '#555065' },
+                              { color: isDark ? '#A1A1AA' : '#52525B' },
                             ]}
                             numberOfLines={1}
                           >
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   tabBarShadowWrapper: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 5,
+    borderRadius: 31,
     overflow: 'visible',
   },
   tabBarContainer: {
@@ -488,8 +488,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 62,
-    borderRadius: 5,
-    paddingHorizontal: 10,
+    borderRadius: 31,
+    paddingHorizontal: 8,
     paddingVertical: 6,
     borderWidth: 0.5,
     overflow: 'hidden',
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: 5,
+    borderRadius: 25,
   },
   tabSlotWrapper: {
     zIndex: 1,
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: 25,
     gap: 6,
   },
   activeLabel: {
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
     minWidth: 50,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: 25,
     gap: 3,
   },
   inactiveLabel: {
