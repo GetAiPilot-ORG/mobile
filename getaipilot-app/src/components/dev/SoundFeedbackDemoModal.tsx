@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Cancel01Icon } from '@/constants/icons';
 import { soundService, SoundType } from '../../services/soundFeedbackService';
+import { HOME_RADIUS } from '@/theme';
 
 interface SoundDemoModalProps {
   visible: boolean;
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxHeight: '90%',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1.2,
     padding: 18,
 
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(139, 92, 246, 0.18)',
     borderWidth: 1,
     borderColor: 'rgba(139, 92, 246, 0.35)',
@@ -407,7 +408,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -415,7 +416,7 @@ const styles = StyleSheet.create({
     maxHeight: 520,
   },
   controlsCard: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     marginBottom: 14,
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 14,
   },
@@ -474,7 +475,7 @@ const styles = StyleSheet.create({
   },
   soundTestBtn: {
     padding: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     gap: 2,
   },
@@ -501,7 +502,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(139, 92, 246, 0.15)',
     alignSelf: 'center',
   },
@@ -510,7 +511,7 @@ const styles = StyleSheet.create({
     color: '#A78BFA',
   },
   rationaleCard: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     padding: 12,
     gap: 4,
@@ -525,7 +526,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   recommendationCard: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.2,
     padding: 14,
     gap: 4,
@@ -548,7 +549,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     backgroundColor: '#8B5CF6',
     paddingVertical: 13,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

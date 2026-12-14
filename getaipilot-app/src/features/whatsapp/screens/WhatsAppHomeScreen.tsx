@@ -23,7 +23,7 @@ ProductTabItem,
 TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { WhatsAppHomeSkeleton } from "../../../components/skeletonScreen";
-import { getColors,useTheme } from "../../../theme";
+import { getColors, useTheme, HOME_RADIUS } from "../../../theme";
 import {
 ConnectionStatusCard,
 UsageCard
@@ -350,13 +350,14 @@ export const WhatsAppHomeScreen: React.FC = () => {
       >
         <View className="flex-1 bg-black/60 justify-end sm:justify-center items-center p-4">
           <View
-            className={`w-full max-w-[420px] rounded-3xl p-5 ${
+            className={`w-full max-w-[420px] p-5 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-white border-transparent"
             }`}
             style={{
               borderWidth: 0,
+              borderRadius: HOME_RADIUS.large,
             }}
           >
             <View className="flex-row justify-between items-center mb-4">
@@ -378,9 +379,10 @@ export const WhatsAppHomeScreen: React.FC = () => {
               </View>
               <Pressable
                 onPress={() => setShowAccountSwitcher(false)}
-                className={`w-7 h-7 rounded-full items-center justify-center ${
+                className={`w-7 h-7 items-center justify-center ${
                   isDark ? "bg-[#3A3549]" : "bg-[#F0EEF8]"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.pill }}
               >
                 <Ionicons
                   name="close"
@@ -396,7 +398,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
                 return (
                   <Pressable
                     key={account.id}
-                    className={`flex-row items-center p-3 rounded-2xl active:opacity-75 ${
+                    className={`flex-row items-center p-3 active:opacity-75 ${
                       isSelected
                         ? isDark
                           ? "bg-[#25D366]/20"
@@ -405,7 +407,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
                         ? "bg-[#3A3549] border-transparent"
                         : "bg-[#F5F3FB] border-transparent"
                     }`}
-                    style={{ borderWidth: 0 }}
+                    style={{ borderWidth: 0, borderRadius: HOME_RADIUS.large }}
                     onPress={() => {
                       if (Platform.OS !== "web") {
                         Haptics.selectionAsync();
@@ -415,9 +417,10 @@ export const WhatsAppHomeScreen: React.FC = () => {
                     }}
                   >
                     <View
-                      className={`w-9 h-9 rounded-xl items-center justify-center mr-3 ${
+                      className={`w-9 h-9 items-center justify-center mr-3 ${
                         isDark ? "bg-[#3A3A3C]" : "bg-white"
                       }`}
+                      style={{ borderRadius: HOME_RADIUS.card }}
                     >
                       <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
                     </View>

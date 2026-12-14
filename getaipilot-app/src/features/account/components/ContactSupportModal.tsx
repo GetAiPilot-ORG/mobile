@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { getAccountPalette, safeHaptic } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 export interface ContactSupportModalProps {
   visible: boolean;
@@ -306,8 +307,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     padding: 20,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   accordionItem: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -359,7 +360,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
   actionPill: {
     flex: 1,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

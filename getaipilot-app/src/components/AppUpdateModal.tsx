@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import {
   checkForAppUpdate,
   openPlayStore,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     maxWidth: 360,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 22,
     alignItems: 'center',
     borderWidth: 1,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(10, 132, 255, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 20,
   },
   versionPillDark: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   dismissBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flex: 1.5,
     flexDirection: 'row',
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#0A84FF',
     alignItems: 'center',
     justifyContent: 'center',

@@ -27,7 +27,7 @@ import {
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { TabMotion } from './TabMotion';
 
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   tabBarShadowWrapper: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 31,
+    borderRadius: HOME_RADIUS.pill,
     overflow: 'visible',
   },
   tabBarContainer: {
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 62,
-    borderRadius: 31,
+    borderRadius: HOME_RADIUS.pill,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderWidth: 0.5,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.pill,
   },
   tabSlotWrapper: {
     zIndex: 1,
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.pill,
     gap: 6,
   },
   activeLabel: {
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
     minWidth: 50,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.pill,
     gap: 3,
   },
   inactiveLabel: {

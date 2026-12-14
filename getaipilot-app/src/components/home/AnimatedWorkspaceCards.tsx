@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   arrowBadge: {
     width: 22,
     height: 22,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

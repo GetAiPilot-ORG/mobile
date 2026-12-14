@@ -1,8 +1,13 @@
+import { getColors } from '../features/theme/constants/colors';
+
 /**
  * GetAiPilot Home Screen Design Tokens
  * Strictly preserves the authentic glassmorphic, 3D aesthetic,
- * while standardizing spacing, radii, color gradients, and WCAG AA contrast.
+ * while sourcing color tokens from the global theme palette.
  */
+
+const lightTheme = getColors(false);
+const darkTheme = getColors(true);
 
 export const HOME_SPACING = {
   xxs: 4,
@@ -13,14 +18,32 @@ export const HOME_SPACING = {
   xl: 32,
 } as const;
 
-export const HOME_RADIUS = {
-  sm: 8,
-  button: 10,
-  card: 12,
-  medium: 12, // cards
-  large: 12,  // hero & container cards
-  pill: 999,
-} as const;
+/** Change this single base value (in px) to dynamically scale all HOME_RADIUS tokens. */
+export const BASE_RADIUS = 12;
+
+export interface HomeRadius {
+  sm: number;
+  button: number;
+  card: number;
+  medium: number;
+  large: number;
+  pill: number;
+}
+
+export function getHomeRadius(base: number = BASE_RADIUS): HomeRadius {
+  const safeBase = Math.max(0, base);
+  const compact = Math.round(safeBase * (5 / 6));
+  return {
+    sm: compact,
+    button: compact,
+    card: safeBase,
+    medium: safeBase, // cards
+    large: safeBase,  // hero & container cards
+    pill: 999,
+  };
+}
+
+export const HOME_RADIUS: HomeRadius = getHomeRadius(BASE_RADIUS);
 
 export const HOME_SHADOWS = {
   sm: {
@@ -50,130 +73,133 @@ export function getHomeCardStyle(isDark: boolean, level: 'sm' | 'md' = 'sm') {
 
 export const HOME_CONTRAST_COLORS = {
   dark: {
-    textPrimary: '#FFFFFF',
-    textSecondary: '#C4BEDB', // High contrast WCAG AA (>5:1 on dark backgrounds)
-    textMuted: '#B4AEC9',
-    cardBorder: 'rgba(255, 255, 255, 0.10)',
-    glassSpecular: 'rgba(255, 255, 255, 0.14)',
+    textPrimary: darkTheme.textPrimary,
+    textSecondary: darkTheme.textSecondary,
+    textMuted: darkTheme.textTertiary,
+    cardBorder: darkTheme.cardBorder,
+    glassSpecular: 'rgba(255, 255, 255, 0.10)',
   },
   light: {
-    textPrimary: '#1A1726',
-    textSecondary: '#4A4658', // High contrast WCAG AA (>5:1 on light backgrounds)
-    textMuted: '#5B5668',
-    cardBorder: 'rgba(15, 23, 42, 0.03)',
+    textPrimary: lightTheme.textPrimary,
+    textSecondary: lightTheme.textSecondary,
+    textMuted: lightTheme.textMuted,
+    cardBorder: lightTheme.cardBorder,
     glassSpecular: 'rgba(255, 255, 255, 0.88)',
   },
 } as const;
 
+const cardLightSurface = [lightTheme.card, lightTheme.card] as const;
+const cardDarkSurface = [darkTheme.surfaceSecondary, darkTheme.surfaceHover] as const;
+
 export const CATEGORY_GRADIENTS = {
-  // AI Products (White in Light, Black in Dark)
+  // AI Products (sourced from global theme)
   telegram: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#0284C7',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.telegram,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   whatsapp: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#10B981',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.whatsapp,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   social: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#EC4899',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.social,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   voice: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#8B5CF6',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.voice,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   crm: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#F59E0B',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.crm,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
 
   // Stat Cards (Pages, Forms, Links)
   pages: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accentLight: '#7C3AED',
-    accentDark: '#C084FC',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accentLight: lightTheme.accent,
+    accentDark: darkTheme.accent,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   forms: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accentLight: '#D97706',
-    accentDark: '#FBBF24',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accentLight: lightTheme.warning,
+    accentDark: darkTheme.warning,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   links: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accentLight: '#0284C7',
-    accentDark: '#38BDF8',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accentLight: lightTheme.products.telegram,
+    accentDark: darkTheme.products.telegram,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
 
   // Free Tools
   quickForms: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#059669',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.success,
   },
   speechToText: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#7C3AED',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.accent,
   },
   qrCode: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#7E22CE',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.accent,
   },
   linkShortener: {
-    light: ['#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A'] as const,
-    accent: '#0284C7',
+    light: cardLightSurface,
+    dark: cardDarkSurface,
+    accent: lightTheme.products.telegram,
   },
 
   // Bottom Promos
   inviteFriends: {
-    light: ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A', '#16161A'] as const,
-    accent: '#A855F7',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: [lightTheme.card, lightTheme.card, lightTheme.card] as const,
+    dark: [darkTheme.surfaceSecondary, darkTheme.surfaceHover, darkTheme.surfaceHover] as const,
+    accent: lightTheme.products.voice,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
   security: {
-    light: ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const,
-    dark: ['#121215', '#16161A', '#16161A'] as const,
-    accent: '#10B981',
-    borderLight: 'rgba(15, 23, 42, 0.08)',
-    borderDark: 'rgba(255, 255, 255, 0.10)',
+    light: [lightTheme.card, lightTheme.card, lightTheme.card] as const,
+    dark: [darkTheme.surfaceSecondary, darkTheme.surfaceHover, darkTheme.surfaceHover] as const,
+    accent: lightTheme.success,
+    borderLight: lightTheme.cardBorder,
+    borderDark: darkTheme.cardBorder,
     shadow: '#000000',
   },
 } as const;

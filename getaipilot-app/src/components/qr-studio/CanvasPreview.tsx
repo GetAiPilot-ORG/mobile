@@ -14,7 +14,7 @@ import * as Haptics from '@/utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { CanvasConfig, CanvasTemplateId, QRStyles, QRType } from './types';
 import { buildCanvasHtml } from './htmlCanvasRenderer';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface CanvasPreviewProps {
   canvasId: CanvasTemplateId;
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   viewportCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     minHeight: 460,
     alignItems: 'center',
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   webViewContainer: {
     width: '100%',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
   },
   webView: {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   downloadBtn: {
     height: 50,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     height: 44,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',

@@ -16,7 +16,7 @@ import * as Haptics from '@/utils/haptics';
 
 import { NormalizedConversation } from '../types';
 import { DeterministicAvatar } from './DeterministicAvatar';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import {
   formatSmartTime,
   renderHighlightedText,
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   checkboxCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   unreadBadge: {
     minWidth: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',

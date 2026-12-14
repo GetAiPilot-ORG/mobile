@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import {
   AttendanceRecord,
   CRMMember,
@@ -1279,7 +1279,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
 
   createBtnText: {
@@ -1307,7 +1307,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
 
@@ -1340,7 +1340,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 13,
@@ -1368,7 +1368,7 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
 
   deleteButton: {
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
 
   magicLinkPill: {
@@ -1386,7 +1386,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginTop: 8,
   },
@@ -1401,7 +1401,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     flexShrink: 0,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1439,7 +1439,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
 
   roleText: {
@@ -1474,7 +1474,7 @@ const styles = StyleSheet.create({
   emptyIcon: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -1501,7 +1501,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 12,
   },

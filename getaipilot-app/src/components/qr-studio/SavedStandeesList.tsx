@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SavedQRCode } from './types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import * as Haptics from '@/utils/haptics';
 
 interface SavedStandeesListProps {
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 28,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 14,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
 
     gap: 8,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 4,
   },
   badgeText: {
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   loadBtnText: {
     color: '#0A4737',

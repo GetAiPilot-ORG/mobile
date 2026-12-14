@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import * as Haptics from '@/utils/haptics';
 import { Link2, X } from 'lucide-react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface TelegramBotInfo {
   id: number;
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 22,
     paddingTop: 22,
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 46,
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   infoText: {
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   input: {
     width: '100%',
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.2,
     paddingHorizontal: 14,
     fontSize: 14,
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     width: '100%',
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#7DD3FC', // Matching the soft sky blue from the screenshot
     alignItems: 'center',
     justifyContent: 'center',

@@ -15,7 +15,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { CrmListSkeleton } from "../../../components/skeletonScreen";
 import { useAuthStore } from "../../../core/store/authStore";
 import { inboxApi } from "../../inbox/api/inboxApi";
@@ -188,14 +188,14 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
         {/* Search Bar (Borderless) */}
         <View className="px-4 pt-3 pb-1.5">
           <View
-            className={`flex-row items-center rounded-xl px-3 h-10 ${
+            className={`flex-row items-center px-3 h-10 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-[#F0EEF8] border-[#E9E6F2]"
             }`}
             style={{
               borderWidth: 0,
-
+              borderRadius: HOME_RADIUS.card,
             }}
           >
             <Ionicons
@@ -243,7 +243,7 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
               return (
                 <Pressable
                   key={tab.id}
-                  className={`px-4 py-1.5 rounded-full border items-center justify-center active:opacity-80 ${
+                  className={`px-4 py-1.5 border items-center justify-center active:opacity-80 ${
                     isSelected
                       ? isDark
                         ? "bg-[#25D366]/15 border-[#25D366]/40"
@@ -252,6 +252,7 @@ export const WhatsAppContactsScreen: React.FC<WhatsAppContactsScreenProps> = ({
                       ? "bg-[#1C1A25] border-[#2E2B3F]"
                       : "bg-[#F0EEF8] border-[#E9E6F2]"
                   }`}
+                  style={{ borderRadius: HOME_RADIUS.pill }}
                   onPress={() => {
                     if (Platform.OS !== "web") {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

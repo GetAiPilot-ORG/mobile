@@ -12,7 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { VoiceCall } from "../api/voiceApi";
 
 interface CallDetailsModalProps {
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   callIdPill: {
     paddingHorizontal: 6,
     paddingVertical: 1.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   callIdPillText: {
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
   outcomePill: {
     paddingHorizontal: 7,
     paddingVertical: 1.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   outcomePillText: {
     fontSize: 10,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 28,
     height: 28,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   audioBarLeft: {
     flexDirection: "row",
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   summaryCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 10,
     gap: 7, borderWidth: 0 },
   summaryHeaderRow: {
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
   },
   summaryInnerBox: {
     padding: 9,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   summaryBodyText: {
     fontSize: 12,
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   transcriptContainer: {
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 10,
     gap: 8,
   },
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   avatarDarkCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "#1C1A25",
     alignItems: "center",
     justifyContent: "center",
@@ -641,14 +641,14 @@ const styles = StyleSheet.create({
   avatarEmeraldCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "#047857",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,
   },
   chatBubble: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 9,
     paddingVertical: 7,
     maxWidth: "80%",
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
   metaGridCard: {
     width: "48.5%",
     padding: 9,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     gap: 2, borderWidth: 0 },
   metaGridLabel: {
     fontSize: 9.5,

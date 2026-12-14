@@ -39,7 +39,7 @@ import {
 
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 
 type SelectedFile = {
   name: string;
@@ -1411,7 +1411,7 @@ const styles = StyleSheet.create({
   heroIcon: {
     width: 52,
     height: 52,
-    borderRadius: 15,
+    borderRadius: HOME_RADIUS.large,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 13,
@@ -1440,7 +1440,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
 
   proBadgeText: {
@@ -1459,7 +1459,7 @@ const styles = StyleSheet.create({
    */
 
   card: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     padding: 17,
     borderWidth: 1,
     marginBottom: 14,
@@ -1487,7 +1487,7 @@ const styles = StyleSheet.create({
   stepBadge: {
     width: 30,
     height: 26,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -1505,7 +1505,7 @@ const styles = StyleSheet.create({
   uploadArea: {
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderRadius: 15,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 28,
     paddingHorizontal: 18,
     alignItems: "center",
@@ -1523,7 +1523,7 @@ const styles = StyleSheet.create({
   uploadIconContainer: {
     width: 58,
     height: 58,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 13,
@@ -1546,7 +1546,7 @@ const styles = StyleSheet.create({
   browseButton: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginBottom: 10,
   },
 
@@ -1592,7 +1592,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 
@@ -1604,7 +1604,7 @@ const styles = StyleSheet.create({
   clearSelectedButton: {
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 
@@ -1617,14 +1617,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 13,
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
 
   fileIconWrapper: {
     width: 50,
     height: 50,
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
@@ -1675,7 +1675,7 @@ const styles = StyleSheet.create({
   removeButton: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
@@ -1701,7 +1701,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
 
@@ -1722,7 +1722,7 @@ const styles = StyleSheet.create({
   smallIcon: {
     width: 34,
     height: 34,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 9,
@@ -1731,7 +1731,7 @@ const styles = StyleSheet.create({
 
   urlInputWrapper: {
     minHeight: 48,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 13,
     flexDirection: "row",
     alignItems: "center",
@@ -1782,7 +1782,7 @@ const styles = StyleSheet.create({
 
   generateButton: {
     minHeight: 53,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1813,7 +1813,7 @@ const styles = StyleSheet.create({
    */
 
   successCard: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     padding: 17,
     borderWidth: 1,
     marginBottom: 18,
@@ -1830,7 +1830,7 @@ const styles = StyleSheet.create({
   successIcon: {
     width: 43,
     height: 43,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 11,
@@ -1854,7 +1854,7 @@ const styles = StyleSheet.create({
 
   linkBox: {
     minHeight: 53,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     paddingLeft: 12,
     paddingRight: 6,
     paddingVertical: 6,
@@ -1874,7 +1874,7 @@ const styles = StyleSheet.create({
   copyButton: {
     width: 40,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
@@ -1889,7 +1889,7 @@ const styles = StyleSheet.create({
   secondaryAction: {
     flex: 1,
     height: 45,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1905,7 +1905,7 @@ const styles = StyleSheet.create({
   primaryAction: {
     flex: 1,
     height: 45,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1959,7 +1959,7 @@ const styles = StyleSheet.create({
   countBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
 
   countBadgeText: {
@@ -1979,7 +1979,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 
@@ -2002,7 +2002,7 @@ const styles = StyleSheet.create({
   deleteItemButton: {
     width: 28,
     height: 28,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -2012,7 +2012,7 @@ const styles = StyleSheet.create({
   iconAction: {
     width: 45,
     height: 45,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -2036,7 +2036,7 @@ const styles = StyleSheet.create({
   featureIcon: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 6,

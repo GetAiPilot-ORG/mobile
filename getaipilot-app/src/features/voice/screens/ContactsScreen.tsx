@@ -7,7 +7,7 @@ import {
   ProductSection,
 } from "@/components/ProductUI";
 import { ArrowRight01Icon } from "@/constants/icons";
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -332,7 +332,7 @@ export const ContactsScreen: React.FC = () => {
           flexDirection: "row",
           alignItems: "center",
           backgroundColor: colors.card,
-          borderRadius: 32,
+          borderRadius: HOME_RADIUS.pill,
           padding: 4,
           marginBottom: 16,
           borderWidth: 1,
@@ -351,7 +351,7 @@ export const ContactsScreen: React.FC = () => {
             justifyContent: "center",
             paddingVertical: 10,
             paddingHorizontal: 6,
-            borderRadius: 5,
+            borderRadius: HOME_RADIUS.sm,
             gap: 5,
             backgroundColor:
               activeSubTab === "contacts"
@@ -395,7 +395,7 @@ export const ContactsScreen: React.FC = () => {
             style={{
               paddingHorizontal: 6,
               paddingVertical: 1.5,
-              borderRadius: 10,
+              borderRadius: HOME_RADIUS.button,
               minWidth: 18,
               alignItems: "center",
               justifyContent: "center",
@@ -435,7 +435,7 @@ export const ContactsScreen: React.FC = () => {
             justifyContent: "center",
             paddingVertical: 10,
             paddingHorizontal: 6,
-            borderRadius: 5,
+            borderRadius: HOME_RADIUS.sm,
             gap: 5,
             backgroundColor:
               activeSubTab === "numbers"
@@ -483,7 +483,7 @@ export const ContactsScreen: React.FC = () => {
             style={{
               paddingHorizontal: 6,
               paddingVertical: 1.5,
-              borderRadius: 10,
+              borderRadius: HOME_RADIUS.button,
               minWidth: 18,
               alignItems: "center",
               justifyContent: "center",
@@ -517,7 +517,7 @@ export const ContactsScreen: React.FC = () => {
               style={{
                 paddingHorizontal: 5,
                 paddingVertical: 1.5,
-                borderRadius: 10,
+                borderRadius: HOME_RADIUS.button,
                 backgroundColor: colors.amberLight,
               }}
             >
@@ -543,7 +543,7 @@ export const ContactsScreen: React.FC = () => {
             justifyContent: "center",
             paddingVertical: 10,
             paddingHorizontal: 6,
-            borderRadius: 5,
+            borderRadius: HOME_RADIUS.sm,
             gap: 5,
             backgroundColor:
               activeSubTab === "assistants"
@@ -587,7 +587,7 @@ export const ContactsScreen: React.FC = () => {
             style={{
               paddingHorizontal: 6,
               paddingVertical: 1.5,
-              borderRadius: 10,
+              borderRadius: HOME_RADIUS.button,
               minWidth: 18,
               alignItems: "center",
               justifyContent: "center",
@@ -668,7 +668,7 @@ export const ContactsScreen: React.FC = () => {
               flexDirection: "row",
               alignItems: "center",
               backgroundColor: colors.card,
-              borderRadius: 20,
+              borderRadius: HOME_RADIUS.large,
               paddingHorizontal: 16,
               height: 48,
               marginBottom: 16,
@@ -750,7 +750,7 @@ export const ContactsScreen: React.FC = () => {
                           style={{
                             width: 38,
                             height: 38,
-                            borderRadius: 5,
+                            borderRadius: HOME_RADIUS.sm,
                             backgroundColor: colors.primaryLight,
                             alignItems: "center",
                             justifyContent: "center",
@@ -811,7 +811,7 @@ export const ContactsScreen: React.FC = () => {
             onPress={() => openVoicePhoneNumbersSSO(queryClient, isDark)}
             style={({ pressed }) => ({
               backgroundColor: colors.card,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.sm,
               padding: 16,
               flexDirection: "row",
               alignItems: "center",
@@ -824,7 +824,7 @@ export const ContactsScreen: React.FC = () => {
               style={{
                 width: 44,
                 height: 44,
-                borderRadius: 16,
+                borderRadius: HOME_RADIUS.large,
                 backgroundColor: colors.lavender,
                 alignItems: "center",
                 justifyContent: "center",
@@ -832,7 +832,7 @@ export const ContactsScreen: React.FC = () => {
             >
               <Image
                 source={require("../../../../assets/images/logobag.webp")}
-                style={{ width: 24, height: 24, borderRadius: 6 }}
+                style={{ width: 24, height: 24, borderRadius: HOME_RADIUS.sm }}
                 resizeMode="contain"
               />
             </View>
@@ -893,7 +893,7 @@ export const ContactsScreen: React.FC = () => {
                           style={{
                             paddingHorizontal: 10,
                             paddingVertical: 5,
-                            borderRadius: 14,
+                            borderRadius: HOME_RADIUS.card,
                             backgroundColor: isExpired
                               ? colors.amberLight
                               : isAssigned
@@ -1017,7 +1017,7 @@ export const ContactsScreen: React.FC = () => {
                           style={{
                             width: 34,
                             height: 34,
-                            borderRadius: 5,
+                            borderRadius: HOME_RADIUS.sm,
                             backgroundColor: colors.surfaceSecondary,
                             borderWidth: 1,
                             borderColor: colors.border,
@@ -1045,7 +1045,7 @@ export const ContactsScreen: React.FC = () => {
                             backgroundColor: colors.primary,
                             paddingHorizontal: 12,
                             paddingVertical: 7,
-                            borderRadius: 5,
+                            borderRadius: HOME_RADIUS.sm,
                           }}
                           onPress={(e) => {
                             e.stopPropagation();

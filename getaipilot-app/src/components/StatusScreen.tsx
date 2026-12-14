@@ -11,7 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface NetworkStatusScreenProps {
   onRetry?: () => void;
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   iconOuter: {
     width: 130,
     height: 130,
-    borderRadius: 65,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 30,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   iconInner: {
     width: 96,
     height: 96,
-    borderRadius: 48,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "rgba(255,69,58,0.12)",
     justifyContent: "center",
     alignItems: "center",
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   statusCard: {
     width: "100%",
     minHeight: 70,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     flexDirection: "row",
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   statusIcon: {
     width: 42,
     height: 42,
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: "rgba(255,69,58,0.12)",
     justifyContent: "center",
     alignItems: "center",
@@ -279,14 +279,14 @@ const styles = StyleSheet.create({
   dot: {
     width: 9,
     height: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: "#FF453A",
   },
 
   retryButton: {
     width: "100%",
     height: 50,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: "#0A84FF",
     flexDirection: "row",
     justifyContent: "center",

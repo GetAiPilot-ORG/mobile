@@ -2191,7 +2191,7 @@ const styles = StyleSheet.create({
     top: -20,
     width: 150,
     height: 150,
-    borderRadius: 75,
+    borderRadius: HOME_RADIUS.pill,
   },
   heroContentRow: {
     flexDirection: 'row',
@@ -2285,7 +2285,7 @@ const styles = StyleSheet.create({
   activeBannerSquircle: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2364,7 +2364,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     ...Platform.select({
       ios: {
@@ -2455,7 +2455,7 @@ const styles = StyleSheet.create({
   planSquircleIcon: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2494,7 +2494,7 @@ const styles = StyleSheet.create({
   infoCircleBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2502,7 +2502,7 @@ const styles = StyleSheet.create({
   selectedCheckCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2528,7 +2528,7 @@ const styles = StyleSheet.create({
   featureCheckCircle: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2560,7 +2560,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2585,7 +2585,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2602,7 +2602,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingVertical: 11,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2634,7 +2634,7 @@ const styles = StyleSheet.create({
   unselectedIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2685,7 +2685,7 @@ const styles = StyleSheet.create({
   unselectedChevronCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2728,7 +2728,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: 13,
     marginBottom: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -2765,8 +2765,8 @@ const styles = StyleSheet.create({
   },
   modalSheet: {
     maxHeight: '88%',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 0.2,
     borderLeftWidth: 0.2,
     borderRightWidth: 0.2,
@@ -2801,7 +2801,7 @@ const styles = StyleSheet.create({
   modalSquircleIcon: {
     width: 48,
     height: 48,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2840,7 +2840,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2878,7 +2878,7 @@ const styles = StyleSheet.create({
   modalSavePill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#10B981',
   },
   modalSaveText: {
@@ -2907,7 +2907,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   quotaChipText: {
@@ -2922,7 +2922,7 @@ const styles = StyleSheet.create({
   modalFeatureCheck: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -2936,7 +2936,7 @@ const styles = StyleSheet.create({
   modalPurchaseBtn: {
     width: '100%',
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,

@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { getColors, useTheme } from "../../theme";
+import { HOME_RADIUS } from '@/theme';
 
 interface ReferralLoadingScreenProps {
   minDurationMs?: number;
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
   pillBadge: {
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.28)",
     zIndex: 2,

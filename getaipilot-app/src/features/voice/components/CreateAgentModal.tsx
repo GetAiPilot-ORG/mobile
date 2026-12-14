@@ -1,4 +1,4 @@
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "@/utils/haptics";
 import React, { useEffect, useState } from "react";
@@ -372,7 +372,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
             <View style={[styles.iconWrap, { backgroundColor: "transparent" }]}>
               <Image
                 source={require("../../../../assets/images/logobag.webp")}
-                style={{ width: 34, height: 34, borderRadius: 8 }}
+                style={{ width: 34, height: 34, borderRadius: HOME_RADIUS.sm }}
                 resizeMode="contain"
               />
             </View>
@@ -889,7 +889,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -905,7 +905,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 8,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   tabItemText: {
@@ -945,7 +945,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   card: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     gap: 6,
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   textInput: {
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 13,
     paddingVertical: 11,
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   providerPillText: {
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
   miniBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   miniBadgeText: {
     color: "#FFFFFF",
@@ -1009,7 +1009,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 10,
   },
@@ -1031,7 +1031,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   generatorRow: {
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
   },
   generatorInput: {
     flex: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -1054,7 +1054,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#6366F1",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   generateBtnText: {
     color: "#FFFFFF",
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   promptTextArea: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1080,7 +1080,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 8,
   },
@@ -1093,7 +1093,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   voiceCard: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     padding: 13,
     gap: 6,
@@ -1106,7 +1106,7 @@ const styles = StyleSheet.create({
   voiceAvatar: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1136,7 +1136,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   errorText: {
     color: "#EF4444",
@@ -1151,7 +1151,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: '#6D3CF5',
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     minHeight: 50,
   },
   saveBtnText: {

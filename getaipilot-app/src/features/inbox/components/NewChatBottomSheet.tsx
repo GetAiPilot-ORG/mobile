@@ -22,7 +22,7 @@ import {
   Add01Icon,
 } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { ContactItem, InboxChannel, MetaTemplate } from '../types';
 
 interface NewChatBottomSheetProps {
@@ -317,8 +317,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   channelChip: {
     flex: 1,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   directInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 44,
     borderWidth: 1,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   directSubmitBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginLeft: 6,
   },
   directSubmitText: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 42,
     borderWidth: 1,
@@ -406,14 +406,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 8,
   },
   contactAvatar: {
     width: 38,
     height: 38,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

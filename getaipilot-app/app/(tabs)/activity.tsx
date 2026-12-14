@@ -1,4 +1,4 @@
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";
@@ -804,7 +804,7 @@ export default function ConnectedPlatformsPage() {
                       paddingHorizontal: 16,
                       justifyContent: "center",
                       alignItems: "center",
-                      borderRadius: 5,
+                      borderRadius: HOME_RADIUS.sm,
                       marginRight: 8,
                       backgroundColor: isActive ? color.accentSoft : color.card,
                       borderWidth: 1,
@@ -833,13 +833,14 @@ export default function ConnectedPlatformsPage() {
 
           {/* Telemetry Widget Card */}
           <View
-            className="rounded-[20px] p-4 mb-5"
+            className="p-4 mb-5"
             style={{
               backgroundColor: color.card,
               borderWidth: 1,
               borderColor: isDark
                 ? "rgba(255, 255, 255, 0.08)"
                 : color.cardBorder,
+              borderRadius: HOME_RADIUS.large,
             }}
           >
             {/* Card Header: Squircle Icon + Info + Live Pill */}
@@ -848,7 +849,7 @@ export default function ConnectedPlatformsPage() {
                 style={{
                   width: 44,
                   height: 44,
-                  borderRadius: 14,
+                  borderRadius: HOME_RADIUS.card,
                   justifyContent: "center",
                   alignItems: "center",
                   backgroundColor: isDark
@@ -867,7 +868,7 @@ export default function ConnectedPlatformsPage() {
                 ) : (
                   <Image
                     source={currentPlatformMeta.logoImage}
-                    style={{ width: 32, height: 32, borderRadius: 8 }}
+                    style={{ width: 32, height: 32, borderRadius: HOME_RADIUS.sm }}
                     resizeMode="contain"
                   />
                 )}
@@ -904,14 +905,15 @@ export default function ConnectedPlatformsPage() {
                 </Text>
               </View>
               <View
-                className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full"
+                className="flex-row items-center gap-1.5 px-2.5 py-1"
                 style={{
                   backgroundColor: `${currentPlatformMeta.color}18`,
+                  borderRadius: HOME_RADIUS.pill,
                 }}
               >
                 <View
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: currentPlatformMeta.color }}
+                  className="w-1.5 h-1.5"
+                  style={{ backgroundColor: currentPlatformMeta.color, borderRadius: HOME_RADIUS.pill }}
                 />
                 <Text
                   style={{
@@ -1293,7 +1295,7 @@ export default function ConnectedPlatformsPage() {
                 style={{
                   width: 24,
                   height: 24,
-                  borderRadius: 12,
+                  borderRadius: HOME_RADIUS.pill,
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: color.primaryMuted,
@@ -1319,8 +1321,8 @@ export default function ConnectedPlatformsPage() {
                 Recent Ecosystem Telemetry
               </Text>
               <View
-                className="px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: color.accentSoft }}
+                className="px-2 py-0.5"
+                style={{ backgroundColor: color.accentSoft, borderRadius: HOME_RADIUS.pill }}
               >
                 <Text
                   style={{
@@ -1335,8 +1337,11 @@ export default function ConnectedPlatformsPage() {
             </View>
 
             <View
-              className="flex-row items-center gap-1.5 px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: isDark ? "rgba(34, 197, 94, 0.15)" : "#DCFCE7" }}
+              className="flex-row items-center gap-1.5 px-2 py-0.5"
+              style={{
+                backgroundColor: isDark ? "rgba(34, 197, 94, 0.15)" : "#DCFCE7",
+                borderRadius: HOME_RADIUS.pill,
+              }}
             >
               <View
                 style={{
@@ -1369,13 +1374,14 @@ export default function ConnectedPlatformsPage() {
             />
           ) : (
             <View
-              className="rounded-[20px] overflow-hidden"
+              className="overflow-hidden"
               style={{
                 backgroundColor: color.card,
                 borderWidth: 1,
                 borderColor: isDark
                   ? "rgba(255, 255, 255, 0.08)"
                   : color.cardBorder,
+                borderRadius: HOME_RADIUS.large,
               }}
             >
               {filteredActivities.map((item, idx, arr) => (
@@ -1397,7 +1403,7 @@ export default function ConnectedPlatformsPage() {
                         style={{
                           width: 38,
                           height: 38,
-                          borderRadius: 12,
+                          borderRadius: HOME_RADIUS.card,
                           justifyContent: "center",
                           alignItems: "center",
                           backgroundColor: `${item.color}15`,
@@ -1407,7 +1413,7 @@ export default function ConnectedPlatformsPage() {
                       >
                         <Image
                           source={item.logo}
-                          style={{ width: 26, height: 26, borderRadius: 7 }}
+                          style={{ width: 26, height: 26, borderRadius: HOME_RADIUS.sm }}
                           resizeMode="contain"
                         />
                       </View>
@@ -1432,7 +1438,7 @@ export default function ConnectedPlatformsPage() {
                               style={{
                                 paddingHorizontal: 6,
                                 paddingVertical: 1.5,
-                                borderRadius: 6,
+                                borderRadius: HOME_RADIUS.sm,
                                 backgroundColor:
                                   item.statusType === "error"
                                     ? isDark

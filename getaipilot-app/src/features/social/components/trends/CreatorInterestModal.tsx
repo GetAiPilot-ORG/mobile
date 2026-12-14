@@ -39,6 +39,7 @@ import {
 } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
 import { TOPIC_CATEGORIES, TREND_INTEREST_TOPICS, TrendInterestTopic } from './trendUtils';
+import { HOME_RADIUS } from '@/theme';
 
 function getTopicIconConfig(topic: TrendInterestTopic): {
   icon: any;
@@ -602,7 +603,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 620,
     maxHeight: '88%',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -626,7 +627,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -645,7 +646,7 @@ const styles = StyleSheet.create({
   catPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   catPillText: {
@@ -668,13 +669,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.25,
   },
   topicIconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -686,7 +687,7 @@ const styles = StyleSheet.create({
   checkCircle: {
     width: 19,
     height: 19,
-    borderRadius: 9.5,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
   },
   tuneScroll: {
@@ -708,7 +709,7 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 13,
     paddingVertical: 10,
@@ -727,7 +728,7 @@ const styles = StyleSheet.create({
   quickPickChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   quickPickText: {
@@ -740,7 +741,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginTop: 4,
   },
@@ -808,7 +809,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#F97316',
     flexShrink: 0,
   },

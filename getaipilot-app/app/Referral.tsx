@@ -45,8 +45,7 @@ import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { supabase } from "@/lib/supabase";
-import { getColors } from "@/theme/colors";
-import { useTheme } from "../src/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { useThemedDialog } from "@/components";
 import {
   getOrCreateReferralCode,
@@ -690,7 +689,7 @@ export default function ReferralScreen() {
                       backgroundColor: isDark ? "rgba(0,0,0,0.25)" : "#FFFFFF",
                       paddingVertical: 8,
                       paddingHorizontal: 12,
-                      borderRadius: 12,
+                      borderRadius: HOME_RADIUS.card,
                       marginVertical: 10,
                       borderWidth: 1,
                       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
@@ -722,7 +721,7 @@ export default function ReferralScreen() {
                         gap: 4,
                         paddingVertical: 5,
                         paddingHorizontal: 10,
-                        borderRadius: 5,
+                        borderRadius: HOME_RADIUS.sm,
                         backgroundColor: isDark ? "rgba(217, 119, 6, 0.2)" : "#FEF3C7",
                       }}
                       activeOpacity={0.7}
@@ -1185,7 +1184,7 @@ export default function ReferralScreen() {
                         : (isDark ? "rgba(139, 92, 246, 0.2)" : "#F5F3FF"),
                       paddingHorizontal: 6,
                       paddingVertical: 1,
-                      borderRadius: 6,
+                      borderRadius: HOME_RADIUS.sm,
                     }}
                   >
                     <Text
@@ -1558,7 +1557,7 @@ export default function ReferralScreen() {
                           gap: 4,
                           paddingVertical: 3,
                           paddingHorizontal: 8,
-                          borderRadius: 5,
+                          borderRadius: HOME_RADIUS.sm,
                           backgroundColor: colors.primaryMuted,
                         }}
                         activeOpacity={0.7}
@@ -1588,7 +1587,7 @@ export default function ReferralScreen() {
                             : (isDark ? "rgba(139, 92, 246, 0.2)" : "#F5F3FF"),
                         paddingHorizontal: 8,
                         paddingVertical: 3,
-                        borderRadius: 8,
+                        borderRadius: HOME_RADIUS.sm,
                       }}
                     >
                       <Text
@@ -2088,7 +2087,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   retryText: {
     fontSize: 14,
@@ -2103,7 +2102,7 @@ const styles = StyleSheet.create({
   backButton: {
     width: 38,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -2120,13 +2119,13 @@ const styles = StyleSheet.create({
   headerIcon: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: "center",
     alignItems: "center",
   },
   milestoneCard: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 14,
   },
@@ -2142,7 +2141,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#10B981",
     paddingHorizontal: 9,
     paddingVertical: 4.5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   milestoneBadgeText: {
     color: "#FFFFFF",
@@ -2195,14 +2194,14 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minHeight: 96,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 12,
   },
   statIcon: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 8,
@@ -2217,7 +2216,7 @@ const styles = StyleSheet.create({
   },
   balanceCard: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 14,
     flexDirection: "row",
@@ -2252,7 +2251,7 @@ const styles = StyleSheet.create({
   withdrawBtn: {
     paddingHorizontal: 16,
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2265,7 +2264,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     padding: 13,
     marginBottom: 16,
   },
@@ -2277,7 +2276,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.2)",
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   inReviewPillText: {
     fontSize: 10,
@@ -2305,7 +2304,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: "row",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 14,
     gap: 4,
@@ -2317,7 +2316,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 9,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
   },
   tabItemActive: {
 
@@ -2328,7 +2327,7 @@ const styles = StyleSheet.create({
   referralItem: {
     minHeight: 72,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 13,
     paddingVertical: 12,
     flexDirection: "row",
@@ -2338,7 +2337,7 @@ const styles = StyleSheet.create({
   referralIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2359,7 +2358,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   statusBadge: {
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     paddingHorizontal: 7,
     paddingVertical: 4,
   },
@@ -2379,14 +2378,14 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: "center",
   },
   emptyIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
@@ -2406,7 +2405,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2421,8 +2420,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 20,
     maxHeight: "85%",
@@ -2443,7 +2442,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2451,13 +2450,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   tierBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   tierBadgeText: {
     color: "#FFFFFF",
@@ -2481,7 +2480,7 @@ const styles = StyleSheet.create({
   },
   modalDoneBtn: {
     paddingVertical: 13,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     marginTop: 8,
   },
@@ -2493,7 +2492,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginTop: 14,
     marginBottom: 12,
@@ -2501,7 +2500,7 @@ const styles = StyleSheet.create({
   detailAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2514,7 +2513,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   detailSectionBox: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -2543,7 +2542,7 @@ const styles = StyleSheet.create({
   },
   detailHintBox: {
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 10,
   },
@@ -2553,7 +2552,7 @@ const styles = StyleSheet.create({
   },
   cancelWithdrawalBtn: {
     borderWidth: 1,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2578,7 +2577,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   bannerCancelBtnText: {
     color: "#EF4444",
@@ -2588,7 +2587,7 @@ const styles = StyleSheet.create({
   bannerDetailBtn: {
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   bannerDetailBtnText: {
@@ -2599,7 +2598,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 2,
     paddingHorizontal: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 4,
     alignSelf: "flex-end",
   },
@@ -2618,7 +2617,7 @@ const styles = StyleSheet.create({
   cancelModalContent: {
     width: "100%",
     maxWidth: 380,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 22,
     alignItems: "center",
@@ -2626,7 +2625,7 @@ const styles = StyleSheet.create({
   cancelModalHeaderIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     justifyContent: "center",
     alignItems: "center",
@@ -2646,7 +2645,7 @@ const styles = StyleSheet.create({
   },
   cancelModalDetailsBox: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     padding: 12,
     marginBottom: 18,
@@ -2665,7 +2664,7 @@ const styles = StyleSheet.create({
   },
   confirmCancelBtn: {
     width: "100%",
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
@@ -2678,7 +2677,7 @@ const styles = StyleSheet.create({
   },
   dismissCancelBtn: {
     width: "100%",
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingVertical: 12,
     alignItems: "center",
@@ -2689,7 +2688,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   lockedNoticeCard: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     marginBottom: 16,
@@ -2697,7 +2696,7 @@ const styles = StyleSheet.create({
   lockedIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2716,7 +2715,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 12,
   },
   lockedActionBtnText: {

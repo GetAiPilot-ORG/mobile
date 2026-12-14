@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "@/utils/haptics";
 import { VoiceCampaign } from "../api/voiceApi";
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
   },
   bannerText: {
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   },
   inputWrap: {
     height: 44,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     justifyContent: "center",
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   optionChipText: {
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 18,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

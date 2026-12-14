@@ -14,6 +14,7 @@ import {
   safeHaptic,
 } from './AccountUIComponents';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { HOME_RADIUS } from '@/theme';
 
 export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     padding: ACCOUNT_SPACING.s4,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     position: 'relative',
   },
   slidingPill: {
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
     top: ACCOUNT_SPACING.s4,
     bottom: ACCOUNT_SPACING.s4,
     left: ACCOUNT_SPACING.s4,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     overflow: 'hidden',
     justifyContent: 'flex-end',
     alignItems: 'center',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: ACCOUNT_SPACING.s4,
     paddingVertical: ACCOUNT_SPACING.s8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     minHeight: 44,
     zIndex: 1,
   },

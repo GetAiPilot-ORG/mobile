@@ -18,7 +18,7 @@ import {
   ProductTabItem,
   TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
-import { useTheme, getColors } from "../../../theme";
+import { useTheme, getColors, HOME_RADIUS } from "../../../theme";
 import { voiceApi } from "../api/voiceApi";
 import {
   CreateAgentModal,
@@ -196,11 +196,12 @@ export const VoiceScreen: React.FC = () => {
             <Pressable
               onPress={handleBack}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="w-9 h-9 rounded-[5px] justify-center items-center mr-3 active:opacity-70 active:scale-95"
+              className="w-9 h-9 justify-center items-center mr-3 active:opacity-70 active:scale-95"
               style={{
                 backgroundColor: colors.card,
                 borderWidth: 1,
                 borderColor: colors.border,
+                borderRadius: HOME_RADIUS.button,
               }}
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -239,14 +240,15 @@ export const VoiceScreen: React.FC = () => {
 
           {/* Right Live Gateway Status Pill */}
           <View
-            className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0"
+            className="flex-row items-center gap-1.5 px-2.5 py-1 shrink-0"
             style={{
               backgroundColor: colors.card,
               borderWidth: 1,
               borderColor: colors.border,
+              borderRadius: HOME_RADIUS.pill,
             }}
           >
-            <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <View className="w-1.5 h-1.5 bg-emerald-500" style={{ borderRadius: HOME_RADIUS.pill }} />
             <Text
               className="text-[11px] font-semibold"
               style={{ color: colors.text }}

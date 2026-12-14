@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { AutoDMInstagramMediaItem } from '../../../types';
 import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface AutoDMMediaPreviewModalProps {
   visible: boolean;
@@ -63,7 +63,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
           {(media.thumbnail_url || media.media_url) && (
             <View
               style={{
-                borderRadius: 16,
+                borderRadius: HOME_RADIUS.large,
                 overflow: 'hidden',
                 height: 280,
                 backgroundColor: isDark ? '#252230' : '#F0EEF8',
@@ -207,21 +207,21 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '700', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: HOME_RADIUS.button, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,

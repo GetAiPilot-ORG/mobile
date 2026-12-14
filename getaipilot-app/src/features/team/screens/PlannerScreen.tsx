@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -547,35 +547,35 @@ export function PlannerScreen() {
 
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: HOME_RADIUS.button },
   addBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
-  modalCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, borderWidth: 1 },
+  modalCard: { borderTopLeftRadius: HOME_RADIUS.large, borderTopRightRadius: HOME_RADIUS.large, padding: 20, borderWidth: 1 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, marginBottom: 14, borderBottomWidth: 1 },
   modalTitle: { fontSize: 18, fontWeight: '700' },
   fieldGroup: { marginBottom: 12 },
   fieldLabel: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
-  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
-  memberChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 5, borderWidth: 1, marginRight: 6 },
-  saveBtn: { backgroundColor: '#6C55C5', borderRadius: 5, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  input: { borderRadius: HOME_RADIUS.card, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  memberChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: HOME_RADIUS.button, borderWidth: 1, marginRight: 6 },
+  saveBtn: { backgroundColor: '#6C55C5', borderRadius: HOME_RADIUS.button, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
   saveBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  tabRow: { flexDirection: 'row', marginHorizontal: 16, borderRadius: 14, padding: 4, borderWidth: 1, marginBottom: 12 },
-  tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: 5 },
+  tabRow: { flexDirection: 'row', marginHorizontal: 16, borderRadius: HOME_RADIUS.card, padding: 4, borderWidth: 1, marginBottom: 12 },
+  tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: HOME_RADIUS.button },
   tabBtnActive: { backgroundColor: '#6C55C5' },
   tabBtnText: { fontSize: 14, fontWeight: '700' },
   summaryRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 12 },
-  summaryCard: { flex: 1, borderRadius: 20, borderWidth: 1, padding: 12, alignItems: 'center' },
+  summaryCard: { flex: 1, borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 12, alignItems: 'center' },
   summaryValue: { fontSize: 24, fontWeight: '800' },
   summaryLabel: { fontSize: 11, marginTop: 2, fontWeight: '600' },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: 1, padding: 14 },
-  dateBox: { width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 14 },
+  dateBox: { width: 52, height: 52, borderRadius: HOME_RADIUS.card, alignItems: 'center', justifyContent: 'center' },
   dateDay: { fontSize: 20, fontWeight: '800' },
   dateMonth: { fontSize: 10, fontWeight: '600', marginTop: -2 },
   name: { fontSize: 14, fontWeight: '700' },
   roleText: { fontSize: 12, marginTop: 2 },
-  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: HOME_RADIUS.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   emptyText: { fontSize: 15, fontWeight: '600' },
 });

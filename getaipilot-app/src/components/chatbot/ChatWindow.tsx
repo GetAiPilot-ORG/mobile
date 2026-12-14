@@ -19,7 +19,7 @@ import { X, Send, Maximize2, Minimize2 } from 'lucide-react-native';
 
 import { ChatBotLogo } from './ChatBotLogo';
 import { useChatbot } from './useChatbot';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 const MOCK_ACTIONS = [
   'What is GetAIPilot?',
@@ -588,8 +588,8 @@ const styles = StyleSheet.create({
   },
   windowContainer: {
     width: '100%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: 'hidden',
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
   },
   privacyCard: {
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 16,
   },
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderBottomRightRadius: 3,
 
   },
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderTopLeftRadius: 3,
     borderWidth: 1,
 
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   quickActionPill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignSelf: 'flex-start',
 
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   leadFormCard: {
     marginLeft: 36,
     padding: 14,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 14,
   },
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   },
   leadInput: {
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     fontSize: 13,
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   leadSubmitButton: {
     flex: 1,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     overflow: 'hidden',
   },
   leadSubmitGradient: {
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   leadCancelButton: {
     paddingHorizontal: 14,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderTopLeftRadius: 2,
     borderWidth: 1,
   },
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     height: 46,
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,

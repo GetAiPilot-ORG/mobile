@@ -50,6 +50,7 @@ import { ReactionsScreen } from "./ReactionsScreen";
 import { ReportBotScreen } from "./ReportBotScreen";
 import { SubManagerScreen } from "./SubManagerScreen";
 import { TrackerScreen } from "./TrackerScreen";
+import { HOME_RADIUS } from '@/theme';
 
 // ── Tab definitions ───────────────────────────────────────────────────────────
 type TelegramTab =
@@ -525,7 +526,7 @@ export const TelegramScreen: React.FC = () => {
               gap: 6,
               paddingVertical: 6,
               paddingHorizontal: 12,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.sm,
               backgroundColor: isActuallyConnected
                 ? (isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)")
                 : (isDark ? "rgba(108, 85, 197,0.15)" : "rgba(108, 85, 197,0.1)"),

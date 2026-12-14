@@ -9,6 +9,7 @@ View
 } from 'react-native';
 import { useAuthStore } from '../../../core/store/authStore';
 import { TelegramToolKey } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 interface Props {
   chats?: any[];
@@ -45,7 +46,7 @@ export const BroadcastScreen: React.FC<Props> = () => {
   return (
     <View>
       <ProductHeading title="A message for everyone" />
-      <View style={{ backgroundColor: colors.mint, borderRadius: 26, padding: 26, gap: 22, marginBottom: 26 }}>
+      <View style={{ backgroundColor: colors.mint, borderRadius: HOME_RADIUS.large, padding: 26, gap: 22, marginBottom: 26 }}>
         <Ionicons name="megaphone-outline" size={46} color={colors.text} />
         <Text style={{ color: colors.text, fontSize: 23, fontWeight: '500' }}>Telegram broadcasts</Text>
         <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 22 }}>Open the bot to send announcements to your subscribers.</Text>

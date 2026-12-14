@@ -33,7 +33,7 @@ import ShieldCheckIcon from '@hugeicons/core-free-icons/ShieldCheckIcon';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { supabase } from '../../src/lib/supabase';
 import { useAuthStore } from '../../src/core/store/authStore';
 
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   logoWrapper: {
     width: 64,
     height: 64,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
@@ -611,13 +611,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(37,99,235,0.22)',
   },
   iconBadge: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#EFF6FF',
     borderWidth: 1.5,
     borderColor: '#BFDBFE',
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
     backgroundColor: '#F1F5F9',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 16,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 4,
     paddingHorizontal: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   copyLabel: {
     fontSize: 12,
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     width: '100%',
     marginBottom: 16,
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 14,
   },
   feedbackBannerError: {
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
     height: 50,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#2563EB',
 
     marginBottom: 10,
@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
     gap: 8,
     width: '100%',
     height: 46,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#EFF6FF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 16,
     height: 54,
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   otpSubmitBtnText: {
     color: '#FFFFFF',

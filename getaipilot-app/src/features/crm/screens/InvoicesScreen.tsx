@@ -9,6 +9,7 @@ import * as Haptics from '@/utils/haptics';
 import { crmApi } from '../api/crm.api';
 import { CreateInvoiceModal } from '../components/CreateInvoiceModal';
 import { CRMInvoice, InvoiceStatus } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 const WEB_APP_URL = 'https://getaipilot.in';
 
@@ -105,7 +106,7 @@ export function InvoicesScreen({ onBack }: InvoicesScreenProps = {}) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.sm,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -192,21 +193,21 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 28, fontWeight: '500', letterSpacing: -0.5, lineHeight: 36 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5, minHeight: 44 },
+  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: HOME_RADIUS.button, minHeight: 44 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   filterRow: { marginBottom: 12 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 5, borderWidth: 1 },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: HOME_RADIUS.button, borderWidth: 1 },
   filterChipActive: {},
   filterChipText: { fontSize: 13, fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 100, gap: 8 },
-  row: { flexDirection: 'row', borderRadius: 14, borderWidth: 1, padding: 14, alignItems: 'flex-start', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', borderRadius: HOME_RADIUS.card, borderWidth: 1, padding: 14, alignItems: 'flex-start', justifyContent: 'space-between' },
   rowLeft: { flex: 1 },
   invNum: { fontSize: 14, fontWeight: '700' },
   invContact: { fontSize: 12, marginTop: 2 },
   invDate: { fontSize: 11, marginTop: 4 },
   rowRight: { alignItems: 'flex-end' },
   invAmount: { fontSize: 16, fontWeight: '800' },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, marginTop: 4 },
+  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: HOME_RADIUS.sm, marginTop: 4 },
   statusText: { fontSize: 11, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: '700' },

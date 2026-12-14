@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { WhatsAppBroadcastsSkeleton } from "../../../components/skeletonScreen";
 import { BroadcastCard } from "../components";
 import { useWhatsAppBroadcasts } from "../hooks/useWhatsAppBroadcasts";
@@ -91,7 +91,7 @@ export const WhatsAppBroadcastsScreen: React.FC<
             return (
               <Pressable
                 key={tab.id}
-                className={`px-3.5 py-1.5 rounded-full border active:opacity-80 ${
+                className={`px-3.5 py-1.5 border active:opacity-80 ${
                   isSelected
                     ? isDark
                       ? "bg-[#25D366]/15 border-[#25D366]/40"
@@ -100,6 +100,7 @@ export const WhatsAppBroadcastsScreen: React.FC<
                     ? "bg-[#1C1A25] border-[#2E2B3F]"
                     : "bg-[#F0EEF8] border-[#E9E6F2]"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.pill }}
                 onPress={() => handleStatusSelect(tab.id)}
               >
                 <Text

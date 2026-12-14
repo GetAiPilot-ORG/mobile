@@ -1,8 +1,7 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useCrmTheme } from '../hooks/useCrmTheme';
-import { getColors } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import { CRMDeal, DealStage } from '../types';
 
 interface DealCardProps {
@@ -21,19 +20,20 @@ const STAGE_CONFIG: Record<DealStage, { label: string; color: string; bg: string
 };
 
 export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange }) => {
-  const { isDark, accentColor } = useCrmTheme();
-  const colors = getColors(isDark);
+  const { isDark, colors } = useTheme();
+  const accentColor = colors.products.crm;
 
   const stageCfg = STAGE_CONFIG[deal.stage] || STAGE_CONFIG.lead;
   const currencySymbol = deal.currency === 'INR' ? '₹' : '$';
 
   return (
     <Pressable
-      className="rounded-[24px] p-4 mb-3 active:opacity-90 active:scale-[0.99]"
+      className="p-4 mb-3 active:opacity-90 active:scale-[0.99]"
       style={{
         backgroundColor: colors.card,
         borderColor: colors.border,
         borderWidth: 1,
+        borderRadius: HOME_RADIUS.large,
       }}
       onPress={onPress}
     >
@@ -60,8 +60,8 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
         </View>
 
         <Pressable
-          className="flex-row items-center gap-1 px-2 py-1 rounded-[5px]"
-          style={{ backgroundColor: stageCfg.bg }}
+          className="flex-row items-center gap-1 px-2 py-1"
+          style={{ backgroundColor: stageCfg.bg, borderRadius: HOME_RADIUS.button }}
           onPress={onStageChange || onPress}
           hitSlop={6}
         >
@@ -79,8 +79,11 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
         </Text>
         {deal.probability !== undefined && deal.probability !== null ? (
           <View
-            className="px-2 py-1 rounded-md"
-            style={{ backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)' }}
+            className="px-2 py-1"
+            style={{
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
+              borderRadius: HOME_RADIUS.sm,
+            }}
           >
             <Text className="text-[11px] font-medium" style={{ color: colors.textSecondary }}>
               {deal.probability}% Win Prob

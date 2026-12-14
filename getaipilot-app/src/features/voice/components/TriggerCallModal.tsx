@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { voiceApi } from "../api/voiceApi";
 
 interface TriggerCallModalProps {
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 10,
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   noticeText: {
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
   fieldInputWrap: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 10,
     height: 42,
@@ -645,14 +645,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 10,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     gap: 10,
   },
   agentItemIcon: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -687,14 +687,14 @@ const styles = StyleSheet.create({
   radioIndicator: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
   emptyBox: {
     padding: 14,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: "center",
   },
@@ -707,7 +707,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   callerIdNoticeText: {
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     height: 44,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 4,
   },
   submitButtonDisabled: {

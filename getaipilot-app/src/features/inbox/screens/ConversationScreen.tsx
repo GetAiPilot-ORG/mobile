@@ -28,7 +28,7 @@ import { MessageBubble } from '../components';
 import { useInboxWebSocket } from '../hooks/useInboxWebSocket';
 import { NormalizedConversation, NormalizedMessage, TeamMember } from '../types';
 import { ConversationSkeleton } from '../../../components/skeletonScreen';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 const CUSTOMER_SERVICE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 Hours Meta Window
 
@@ -525,14 +525,14 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       return {
         backgroundColor: isDark ? '#1F2937' : '#F3F4F6',
         borderColor: isDark ? '#374151' : '#E5E7EB',
-        borderRadius: 24,
+        borderRadius: HOME_RADIUS.large,
       };
     }
     if (isTelegram) {
       return {
         backgroundColor: isDark ? '#1F2937' : '#F1F5F9',
         borderColor: isDark ? '#374151' : '#E2E8F0',
-        borderRadius: 24,
+        borderRadius: HOME_RADIUS.large,
       };
     }
     return isDark ? styles.inputRowDark : styles.inputRowLight;
@@ -1753,7 +1753,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
   },
   backPillText: {
     color: '#FFFFFF',
@@ -1781,7 +1781,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 6,
@@ -1801,7 +1801,7 @@ const styles = StyleSheet.create({
   headerAvatar: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#0A84FF',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1843,7 +1843,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5856D6',
     paddingHorizontal: 10,
     paddingVertical: 5.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   crmBtnText: {
     color: '#FFFFFF',
@@ -1863,7 +1863,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   subBadgeOpen: {
     backgroundColor: 'rgba(52, 199, 89, 0.12)',
@@ -1902,7 +1902,7 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
@@ -1951,7 +1951,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
 
   },
@@ -1974,7 +1974,7 @@ const styles = StyleSheet.create({
   floatingModeIconWrap: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
@@ -1988,7 +1988,7 @@ const styles = StyleSheet.create({
   floatingActionIconBadge: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 4,
@@ -2002,7 +2002,7 @@ const styles = StyleSheet.create({
   floatingQuickFab: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -2022,7 +2022,7 @@ const styles = StyleSheet.create({
   },
   segmentContainer: {
     flexDirection: 'row',
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     padding: 2,
     marginBottom: 6,
   },
@@ -2038,7 +2038,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   segmentTabActiveDark: {
     backgroundColor: '#3A3A3C',
@@ -2061,7 +2061,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   closedCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     borderWidth: 1,
   },
@@ -2106,7 +2106,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF9500',
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     flex: 1,
   },
   closedSwitchBtnText: {
@@ -2127,7 +2127,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderWidth: 1,
@@ -2163,7 +2163,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 6,
@@ -2183,15 +2183,15 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   agentModalBox: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     padding: 18,
     maxHeight: '75%',
     borderWidth: 1,
   },
   replyNoteModalBox: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     padding: 20,
     maxHeight: '85%',
     borderWidth: 1,
@@ -2200,7 +2200,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 12,
   },
@@ -2227,7 +2227,7 @@ const styles = StyleSheet.create({
   modeOptionIconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2244,7 +2244,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 149, 0, 0.2)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   modeExpiredBadgeText: {
     fontSize: 10,
@@ -2255,7 +2255,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 149, 0, 0.2)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   modePrivateBadgeText: {
     fontSize: 10,
@@ -2265,7 +2265,7 @@ const styles = StyleSheet.create({
   modalComposeBox: {
     marginTop: 10,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   modalComposeBoxDark: {
@@ -2303,7 +2303,7 @@ const styles = StyleSheet.create({
   modalSetModeBtn: {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   modalSetModeBtnDark: {
@@ -2323,7 +2323,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   modalSendBtnText: {
     color: '#FFFFFF',
@@ -2331,21 +2331,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   guideModalBox: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
     margin: 20,
     maxHeight: '80%',
     borderWidth: 1,
   },
   contactDrawerBox: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     padding: 20,
     maxHeight: '80%',
     borderWidth: 1,
   },
   crmModalBox: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     padding: 20,
     margin: 20,
     borderWidth: 1,
@@ -2376,7 +2376,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginBottom: 8,
     gap: 10,
     borderWidth: 1,
@@ -2392,7 +2392,7 @@ const styles = StyleSheet.create({
   agentAvatarPill: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(10, 132, 255, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -2428,7 +2428,7 @@ const styles = StyleSheet.create({
   memberAvatar: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#5856D6',
     justifyContent: 'center',
     alignItems: 'center',
@@ -2450,7 +2450,7 @@ const styles = StyleSheet.create({
   memberRoleTag: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   roleTagDark: {
     backgroundColor: '#3A3549',
@@ -2464,7 +2464,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   guideCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     marginBottom: 10,
   },
@@ -2487,7 +2487,7 @@ const styles = StyleSheet.create({
   guideGotItBtn: {
     backgroundColor: '#007AFF',
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     marginTop: 10,
   },
@@ -2510,7 +2510,7 @@ const styles = StyleSheet.create({
   drawerAvatar: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#0A84FF',
     justifyContent: 'center',
     alignItems: 'center',
@@ -2567,7 +2567,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#5856D6',
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   drawerPrimaryBtnText: {
     color: '#FFFFFF',
@@ -2582,7 +2582,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#0A84FF',
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   drawerSecondaryBtnDark: {
     backgroundColor: '#3A3549',
@@ -2606,7 +2606,7 @@ const styles = StyleSheet.create({
   },
   readOnlyInput: {
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   inputDark: {
@@ -2624,7 +2624,7 @@ const styles = StyleSheet.create({
   },
   editableInput: {
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     fontSize: 14,
     fontWeight: '600',
@@ -2646,7 +2646,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5856D6',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   confirmBtnText: {
     color: '#FFFFFF',
@@ -2674,7 +2674,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   instaEncryptedPillLight: {
@@ -2697,7 +2697,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 8,
     borderWidth: 1,
   },
@@ -2719,7 +2719,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0055D4',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   telegramPromptBtnText: {
     color: '#FFFFFF',
@@ -2739,7 +2739,7 @@ const styles = StyleSheet.create({
   quickReplyPill: {
     paddingHorizontal: 12,
     paddingVertical: 6.5,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   quickReplyPillLight: {
@@ -2761,7 +2761,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 9,
     paddingVertical: 5.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   headerActionPillLight: {
@@ -2781,7 +2781,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 9,
     paddingVertical: 5.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   headerActionPillDangerLight: {
@@ -2800,7 +2800,7 @@ const styles = StyleSheet.create({
   closeRoundBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 4,

@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { AutoDMContactItem } from '../../../types';
 import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface AutoDMContactsViewProps {
   dynamicContacts: AutoDMContactItem[];
@@ -621,7 +621,7 @@ export const AutoDMContactsView: React.FC<AutoDMContactsViewProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
 
   },
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
   contactCountBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   contactExportButton: {
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignSelf: 'center',
   },
   contactExportButtonText: {
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 10,
     height: 38,
     gap: 6,
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   },
   autodmEmptyCard: {
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 36,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   autodmEmptyIconCircle: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -714,27 +714,27 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: HOME_RADIUS.button, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
     fontWeight: '800',
   },
   contactCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 0,
     gap: 10},
   contactAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#00000010',
   },
   contactAvatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -744,7 +744,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   contactSyncedText: {
     fontSize: 10,
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   contactRelationshipPillText: {
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     gap: 2,
   },
   contactStatVal: {
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   contactCrmStrip: {
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     padding: 8,
     borderWidth: 1,
     gap: 4,
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   contactActionBtnText: {
     fontSize: 12,

@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { useState } from 'react';
@@ -490,19 +490,19 @@ const styles = StyleSheet.create({
   contactCardWhatsApp: {
     flex: 1,
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
   },
   contactCardEmail: {
     flex: 1,
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
   },
   contactIconCircleWhatsApp: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   contactIconCircleEmail: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -530,14 +530,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     gap: 12,
   },
   docsIconCircle: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   categoryChipText: {
     fontSize: 12,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   },
   faqCard: {
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
   },
   faqHeaderRow: {
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
   faqToggleIconBox: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
   },
   ticketCard: {
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
   },
   inputLabel: {
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   topicChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   topicChipText: {
@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 13,
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   submitTicketBtn: {
     backgroundColor: '#10B981',
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

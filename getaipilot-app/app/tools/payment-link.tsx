@@ -26,7 +26,7 @@ import {
 } from '@/constants/icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors, AppColors } from '@/theme';
+import { useTheme, getColors, AppColors, HOME_RADIUS } from '@/theme';
 
 const QUICK_AMOUNTS = ['199', '499', '999', '1499', '2999', '4999'];
 
@@ -291,7 +291,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
       marginBottom: 14,
       borderWidth: 1,
@@ -306,7 +306,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     headerIconBubble: {
       width: 40,
       height: 40,
-      borderRadius: 13,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: colors.accentSoft,
       alignItems: 'center',
       justifyContent: 'center',
@@ -336,7 +336,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       paddingHorizontal: 12,
       paddingVertical: Platform.OS === 'ios' ? 12 : 9,
     },
@@ -353,7 +353,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     amountChip: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
@@ -372,7 +372,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     passCard: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 20,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
@@ -398,7 +398,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.accentSoft,
       paddingHorizontal: 9,
       paddingVertical: 4,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
     },
     upiBadgeText: {
       fontSize: 10,
@@ -432,7 +432,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     qrChassis: {
       backgroundColor: '#FFFFFF',
       padding: 14,
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       alignItems: 'center',
       alignSelf: 'center',
 
@@ -456,7 +456,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 12,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -471,7 +471,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.accentSoft,
       paddingVertical: 12,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -488,7 +488,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingVertical: 12,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnOutlineText: {
       fontSize: 13,

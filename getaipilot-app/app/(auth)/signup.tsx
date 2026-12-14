@@ -30,7 +30,7 @@ import { useAuthStore } from '../../src/core/store/authStore';
 import { PhoneInputField } from '../../src/components/auth/PhoneInputField';
 import { WhatsAppOtpVerification } from '../../src/components/auth/WhatsAppOtpVerification';
 import { sendWhatsAppOtp, verifyWhatsAppOtp } from '../../src/lib/phoneAuthService';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { savePendingReferralCode, getPendingReferralCode } from '../../src/services/referralService';
 
@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 18,
   },
   feedbackBannerError: {
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     backgroundColor: '#F0EEF8',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     marginBottom: 16,
   },
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#2563EB',
     height: 50,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
   /* Verification Card Styles */
   verifyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: 'center',
 
@@ -836,7 +836,7 @@ const styles = StyleSheet.create({
   verifyIconBadge: {
     width: 68,
     height: 68,
-    borderRadius: 34,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(37, 99, 235, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.2)',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     gap: 10,
     marginBottom: 16,
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     marginBottom: 16,
   },
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
   referralBannerIconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(16, 185, 129, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
   methodSwitcher: {
     flexDirection: 'row',
     backgroundColor: '#EAE7F5',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 16,
     gap: 4,
@@ -978,7 +978,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   methodTabActive: {
     backgroundColor: '#FFFFFF',

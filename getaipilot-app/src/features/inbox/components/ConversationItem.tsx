@@ -5,7 +5,7 @@ import { UserIcon } from '@/constants/icons';
 import { NormalizedConversation } from '../types';
 import { ChannelBadge } from './ChannelBadge';
 import { resolveContactProfile } from '../utils/inboxHelpers';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface ConversationItemProps {
   conversation: NormalizedConversation;
@@ -90,7 +90,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({ conversation
                   backgroundColor: isDark ? 'rgba(2, 132, 199, 0.15)' : '#E0F2FE',
                   paddingHorizontal: 6,
                   paddingVertical: 1.5,
-                  borderRadius: 5,
+                  borderRadius: HOME_RADIUS.sm,
                 }}
               >
                 <Text style={{ fontSize: 9.5, fontWeight: '700', color: isDark ? '#38BDF8' : '#0284C7' }}>
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 8,
     borderWidth: 1,
   },
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     backgroundColor: '#6366f1',
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 6,
     paddingVertical: 2,
     marginLeft: 8,

@@ -1,5 +1,5 @@
 import { ProductButton, ProductMetrics } from "@/components/ProductUI";
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from '@/utils/haptics';
@@ -297,7 +297,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
                 setTrackerSection(cat.key);
               }}
               style={{
-                borderRadius: 5,
+                borderRadius: HOME_RADIUS.sm,
                 paddingHorizontal: 14,
                 paddingVertical: 9,
                 flexDirection: 'row',
@@ -1258,7 +1258,7 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
                                   borderColor: colors.cardBorder,
                                   paddingHorizontal: 6,
                                   paddingVertical: 2,
-                                  borderRadius: 5,
+                                  borderRadius: HOME_RADIUS.sm,
                                 }}
                               >
                                 <Text
@@ -1388,7 +1388,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   mainCategoryText: {
@@ -1397,7 +1397,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     padding: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginBottom: 12,
   },
@@ -1424,7 +1424,7 @@ const styles = StyleSheet.create({
   sectionIconCircle: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1445,7 +1445,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     flexShrink: 0,
   },
@@ -1455,7 +1455,7 @@ const styles = StyleSheet.create({
     maxWidth: 96,
   },
   dropdownMenu: {
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginBottom: 12,
     overflow: 'hidden',
@@ -1483,7 +1483,7 @@ const styles = StyleSheet.create({
   dropdownCountBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   dropdownCountText: {
@@ -1496,7 +1496,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexShrink: 0,
   },
   addMiniBtnText: {
@@ -1504,7 +1504,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   chanCard: {
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     padding: 14,
   },
   chanCardHeader: {
@@ -1524,7 +1524,7 @@ const styles = StyleSheet.create({
   chanIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1540,7 +1540,7 @@ const styles = StyleSheet.create({
   periodPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   periodPillText: {
@@ -1550,7 +1550,7 @@ const styles = StyleSheet.create({
   chanStats: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     paddingVertical: 10,
     paddingHorizontal: 4,
@@ -1580,7 +1580,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   linkPillTitle: {
@@ -1591,7 +1591,7 @@ const styles = StyleSheet.create({
   linkPillBadge: {
     paddingHorizontal: 5,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   linkPillBadgeText: {
     fontSize: 9.5,
@@ -1601,7 +1601,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderWidth: 1,
@@ -1616,7 +1616,7 @@ const styles = StyleSheet.create({
   filterPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   filterPillText: {
@@ -1628,7 +1628,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     gap: 10,
   },
@@ -1642,7 +1642,7 @@ const styles = StyleSheet.create({
   userAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1666,7 +1666,7 @@ const styles = StyleSheet.create({
   statusPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusPillText: {
@@ -1675,13 +1675,13 @@ const styles = StyleSheet.create({
   },
   botCard: {
     padding: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   botAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1701,7 +1701,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16,185,129,0.15)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   activePillText: {
     fontSize: 9.5,
@@ -1715,7 +1715,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     flexShrink: 0,
   },
   createLinkBtnText: {
@@ -1742,7 +1742,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(5,150,105,0.1)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   channelTagText: {
     fontSize: 11,
@@ -1756,7 +1756,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   statPillLabel: {
     fontSize: 10.5,
@@ -1773,7 +1773,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginTop: 10,
   },
@@ -1787,7 +1787,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     minHeight: 44,
   },
   primaryBtnText: {
@@ -1798,7 +1798,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   emptyCardTitle: {
     fontSize: 14,

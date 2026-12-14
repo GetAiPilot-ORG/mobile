@@ -17,6 +17,7 @@ import {
   DEFAULT_COUNTRY,
   validatePhoneNumber,
 } from "../../lib/phoneUtils";
+import { HOME_RADIUS } from '@/theme';
 
 interface PhoneInputFieldProps {
   value: string;
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#F0EEF8",
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     minHeight: 52,
     paddingRight: 14,
     overflow: "hidden",
@@ -298,8 +299,8 @@ const styles = StyleSheet.create({
   },
   modalSheet: {
     backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: "75%",
     paddingTop: 16,
   },
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     paddingHorizontal: 12,
     height: 42,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: "#F3F4F6",
   },
   searchBoxDark: {

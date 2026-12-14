@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { useProductPalette, ProductTone, ProductRow, ProductButton } from '@/components/ProductUI';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import { apiClient } from '../../../core/api/client';
 import { openDirectSocialConnect, openUrlInAppBrowser } from '../utils/socialHandoff';
 
@@ -554,8 +554,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
+    borderTopLeftRadius: HOME_RADIUS.pill,
+    borderTopRightRadius: HOME_RADIUS.pill,
     maxHeight: '85%',
     paddingHorizontal: 20,
     paddingTop: 22,
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
   comingSoonBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   inlineErrorText: {
     flex: 1,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 });

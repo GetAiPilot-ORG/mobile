@@ -21,7 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
 import { useThemedDialog } from '@/components';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 // expo-sharing requires a new APK build to link native module — using RN built-in Share instead
 
 const LANGUAGES = [
@@ -1039,7 +1039,7 @@ const styles = StyleSheet.create({
   micWebViewContainer: {
     width: 96,
     height: 96,
-    borderRadius: 48,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -1055,7 +1055,7 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
     marginBottom: 16,
     borderWidth: 0,
@@ -1089,7 +1089,7 @@ const styles = StyleSheet.create({
   langPill: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   langPillText: {
@@ -1114,7 +1114,7 @@ const styles = StyleSheet.create({
   micCircleBtn: {
     width: 90,
     height: 90,
-    borderRadius: 45,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
 
@@ -1134,12 +1134,12 @@ const styles = StyleSheet.create({
   outputTabs: {
     flexDirection: 'row',
     padding: 3,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   outputTabBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   outputTabBtnText: {
     fontSize: 11.5,
@@ -1147,7 +1147,7 @@ const styles = StyleSheet.create({
   },
   transcriptBox: {
     padding: 14,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 14,
   },
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   actionBtnText: {

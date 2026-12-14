@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export type ToolBadgeVariant = 'Free' | 'Pro' | 'New' | 'Popular';
 
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   badge: {
     height: 22,
     paddingHorizontal: 8,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

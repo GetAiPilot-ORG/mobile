@@ -465,7 +465,7 @@ export const DangerButton: React.FC<{
 
 const styles = StyleSheet.create({
   cardOuter: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: ACCOUNT_SPACING.s12,
   },
   sectionHeaderRow: {
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   squircleIcon: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     height: 46,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     fontSize: 14,
   },
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     height: 46,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
   },
   dangerBtn: {
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

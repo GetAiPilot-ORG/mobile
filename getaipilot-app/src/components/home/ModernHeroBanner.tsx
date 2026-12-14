@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     bottom: 18,
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: HOME_RADIUS.pill,
   },
   violetHaloGlow: {
     position: "absolute",
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     top: 18,
     width: 110,
     height: 110,
-    borderRadius: 55,
+    borderRadius: HOME_RADIUS.pill,
   },
   contentRow: {
     flexDirection: "row",
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginBottom: 6,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   ctaIconWrapper: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "rgba(255, 255, 255, 0.2)",
     alignItems: "center",
     justifyContent: "center",

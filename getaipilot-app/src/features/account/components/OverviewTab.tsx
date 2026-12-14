@@ -646,7 +646,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   squircleIcon: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   themeSegmentText: {
     fontSize: 12,
