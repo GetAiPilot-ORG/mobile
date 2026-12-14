@@ -14,9 +14,9 @@ export const HOME_SPACING = {
 
 export const HOME_RADIUS = {
   sm: 5,
-  medium: 5, // small cards
-  large: 5,  // large cards & hero
-  pill: 5,
+  medium: 10, // small cards
+  large: 15,  // large cards & hero
+  pill: 20,
 } as const;
 
 export const HOME_CONTRAST_COLORS = {
