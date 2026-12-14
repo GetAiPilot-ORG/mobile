@@ -24,6 +24,7 @@ import {
   CheckmarkCircle01Icon,
   BubbleChatIcon,
   SmartPhone01Icon,
+  ArrowUpRight01Icon,
 } from '@/constants/icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';

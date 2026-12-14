@@ -9,7 +9,7 @@ export interface SlaInfo {
 }
 
 /**
- * Returns formatted smart time: '2m', '1h', 'Yesterday', 'Oct 23'
+ * Returns formatted smart time: '4:12 PM', 'Yesterday', 'Dec 4'
  */
 export function formatSmartTime(dateStr?: string): string {
   if (!dateStr) return '';
@@ -17,22 +17,13 @@ export function formatSmartTime(dateStr?: string): string {
   if (isNaN(date.getTime())) return '';
 
   const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffSec = Math.floor(diffMs / 1000);
-  const diffMin = Math.floor(diffSec / 60);
-  const diffHours = Math.floor(diffMin / 60);
-
-  if (diffSec < 45) return 'Just now';
-  if (diffMin < 60) return `${diffMin}m`;
-
   const isToday =
     date.getDate() === now.getDate() &&
     date.getMonth() === now.getMonth() &&
     date.getFullYear() === now.getFullYear();
 
   if (isToday) {
-    if (diffHours < 12) return `${diffHours}h`;
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
 
   const yesterday = new Date(now);
@@ -46,10 +37,10 @@ export function formatSmartTime(dateStr?: string): string {
 
   const isThisYear = date.getFullYear() === now.getFullYear();
   if (isThisYear) {
-    return date.toLocaleDateString([], { day: 'numeric', month: 'short' });
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
   }
 
-  return date.toLocaleDateString([], { day: 'numeric', month: 'short', year: '2-digit' });
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: '2-digit' });
 }
 
 /**

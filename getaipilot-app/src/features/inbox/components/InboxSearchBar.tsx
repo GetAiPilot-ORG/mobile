@@ -31,8 +31,8 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
         style={[
           styles.inputContainer,
           {
-            backgroundColor: colors.card,
-            borderColor: colors.cardBorder,
+            backgroundColor: colors.inbox.searchBg,
+            borderColor: colors.inbox.searchBorder,
           },
         ]}
       >
@@ -51,6 +51,7 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
           onChangeText={onChangeText}
           returnKeyType="search"
           autoCorrect={false}
+          maxFontSizeMultiplier={1.3}
           accessibilityLabel="Search conversations by name, handle, or message content"
         />
         {value.length > 0 && (
@@ -71,7 +72,7 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
         )}
       </View>
 
-      {/* Filter Button with Count Badge */}
+      {/* Filter Button (same 44px height, radius, border; purple dot when filters active) */}
       <Pressable
         cssInterop={false}
         onPress={() => {
@@ -87,30 +88,30 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
         style={({ pressed }) => [
           styles.filterBtn,
           {
-            backgroundColor: activeFilterCount > 0
-              ? colors.accentSoft
-              : colors.card,
-            borderColor: activeFilterCount > 0
-              ? colors.accent
-              : colors.cardBorder,
-            transform: [{ scale: pressed ? 0.95 : 1 }],
+            backgroundColor: pressed
+              ? colors.inbox.rowPressedBg
+              : activeFilterCount > 0
+                ? colors.inbox.chipActiveBg
+                : colors.inbox.searchBg,
+            borderColor: colors.inbox.searchBorder,
           },
         ]}
       >
         <SlidersHorizontal
-          size={16}
-          color={activeFilterCount > 0 ? colors.accent : colors.textPrimary}
+          size={17}
+          color={activeFilterCount > 0 ? colors.inbox.chipActiveText : colors.textPrimary}
           strokeWidth={2.2}
         />
         {activeFilterCount > 0 && (
           <View
             style={[
-              styles.filterBadge,
-              { backgroundColor: colors.accent },
+              styles.activeFilterDot,
+              {
+                backgroundColor: colors.inbox.purplePrimary,
+                borderColor: colors.inbox.pageBg,
+              },
             ]}
-          >
-            <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
-          </View>
+          />
         )}
       </Pressable>
     </View>
@@ -127,10 +128,10 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flex: 1,
-    height: 46,
+    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
   },
@@ -141,32 +142,28 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   clearBtn: {
-    padding: 4,
+    minWidth: 32,
+    minHeight: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   filterBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 5,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     position: 'relative',
   },
-  filterBadge: {
+  activeFilterDot: {
     position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  filterBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '800',
+    top: 7,
+    right: 7,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 1.5,
   },
 });
 
