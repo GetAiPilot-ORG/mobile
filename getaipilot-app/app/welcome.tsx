@@ -20,7 +20,7 @@ import Svg, { Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { soundService } from "../src/services/soundFeedbackService";
 import { useAuthStore } from "../src/core/store/authStore";
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 
 export const HAS_SEEN_TOUR_KEY = "@gap_has_seen_app_tour";
 
@@ -666,12 +666,12 @@ const styles = StyleSheet.create({
   waveHandleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
   },
   waveHandleCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
   actionButton: {
     width: "100%",
     paddingVertical: 15,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },

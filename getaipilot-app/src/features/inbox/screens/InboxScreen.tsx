@@ -23,7 +23,7 @@ import {
 } from 'lucide-react-native';
 
 import { AppScreen } from '@/components/AppScreen';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { useAuthStore } from '@/core/store/authStore';
 import { useNetwork } from '@/contexts/NetworkContext';
 import { useChatbotScroll } from '@/components/chatbot';
@@ -781,7 +781,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     minHeight: 36,
   },
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   emptyCtaText: {
     fontSize: 14,

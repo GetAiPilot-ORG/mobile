@@ -18,7 +18,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { TabMotion, TabTransitionView } from './TabMotion';
 
 export { TabTransitionView };
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   tabBarShadowWrapper: {
     width: '100%',
     maxWidth: 440,
-    borderRadius: 32,
+    borderRadius: HOME_RADIUS.pill,
     overflow: 'visible',
   },
   tabBarContainer: {
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     height: 64,
-    borderRadius: 32,
+    borderRadius: HOME_RADIUS.pill,
     paddingHorizontal: 8,
     paddingVertical: 6,
     overflow: 'hidden',
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     left: 0,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
   },
   tabSlot: {
     flex: 1,
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
   tabButton: {
     width: '100%',
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -9,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     minWidth: 15,
     height: 15,
     paddingHorizontal: 3,
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     maxWidth: 380,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     padding: 16,
     maxHeight: 340,
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
   modalHeaderIconBox: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -724,13 +724,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     gap: 10,
   },
   modalItemIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

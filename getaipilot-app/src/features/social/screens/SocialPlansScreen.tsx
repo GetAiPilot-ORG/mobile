@@ -20,7 +20,7 @@ import { AppTopBar } from '../../../components/AppTopBar';
 import { apiClient } from '../../../core/api/client';
 import { useRazorpay } from '../../../contexts/RazorpayContext';
 import { BillingInterval, SocialPlan } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 const BILLING_INTERVALS: { key: BillingInterval; label: string; discountBadge?: string }[] = [
   { key: 'month', label: 'Monthly' },
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   activePlanCard: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     gap: 12,
@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
   activeIconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   activeDot: {
     width: 6,
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   quotaPillText: {
     fontSize: 11,
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0.2,
   },
   intervalChipText: {
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   discountTag: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   discountTagText: {
     fontSize: 9,
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   planCard: {
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 0.2,
     padding: 18,
     gap: 14,
@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   popularPillText: {
     color: '#ffffff',
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#22c55e',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   activePillText: {
     color: '#ffffff',
@@ -911,7 +911,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(34, 197, 94, 0.15)',
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     borderColor: '#22c55e',
   },
@@ -926,7 +926,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   actionBtnText: {
     color: '#ffffff',
@@ -980,7 +980,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   faqCard: {
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 0.2,
     padding: 14,
     gap: 6,

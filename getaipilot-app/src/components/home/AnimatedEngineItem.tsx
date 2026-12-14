@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { HOME_RADIUS } from '@/theme';
 
 interface EngineItemData {
   id: string;
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
     minHeight: 74,
     paddingHorizontal: 2,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
     overflow: 'hidden',
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
   },
   logoImage: {
     width: 32,

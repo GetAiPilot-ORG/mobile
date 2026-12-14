@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "@/utils/haptics";
 import { VoiceContact } from "../api/voiceApi";
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "rgba(239, 68, 68, 0.1)",
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   errorText: { color: "#EF4444", fontSize: 12.5, fontWeight: "600", flex: 1 },
   fieldGroup: { gap: 6 },
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 48,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 14,
     fontSize: 14,
     borderWidth: 0, minHeight: 48 },
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#6D3CF5",
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 8,
   },
   saveBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

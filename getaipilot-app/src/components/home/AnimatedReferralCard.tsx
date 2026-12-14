@@ -17,6 +17,7 @@ import Svg, {
   Path,
   Stop,
 } from 'react-native-svg';
+import { HOME_RADIUS } from '@/theme';
 
 interface AnimatedReferralCardProps {
   isDark: boolean;
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -359,7 +360,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   copyChipText: {
     fontSize: 11,
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 8,
     height: 44,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

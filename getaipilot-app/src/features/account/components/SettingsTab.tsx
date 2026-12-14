@@ -15,6 +15,7 @@ import {
   getAccountPalette,
   safeHaptic,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 interface SettingsTabProps {
   soundEnabled: boolean;
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 44,
     paddingVertical: ACCOUNT_SPACING.s8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   themePillText: {
     fontSize: 12.5,

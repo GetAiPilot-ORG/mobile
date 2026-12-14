@@ -16,7 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../core/api/client';
 import { supabase } from '../lib/supabase';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 import React, { useEffect } from 'react';
 
@@ -538,9 +538,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
             <View
 
-              className="w-11 h-11 rounded-full justify-center items-center mr-3"
+              className="w-11 h-11 justify-center items-center mr-3"
 
-              style={{ backgroundColor: colors.card }}
+              style={{ backgroundColor: colors.card, borderRadius: HOME_RADIUS.pill }}
 
             >
 
@@ -590,7 +590,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 height: 40,
 
-                borderRadius: 20,
+                borderRadius: HOME_RADIUS.pill,
 
                 alignItems: 'center',
 
@@ -616,7 +616,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                   source={{ uri: avatarUrl }}
 
-                  style={{ width: '100%', height: '100%', borderRadius: 18 }}
+                  style={{ width: '100%', height: '100%', borderRadius: HOME_RADIUS.large }}
 
                   contentFit='cover'
 
@@ -634,7 +634,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                     height: '100%',
 
-                    borderRadius: 18,
+                    borderRadius: HOME_RADIUS.large,
 
                     backgroundColor: isDark ? '#382052' : '#EDE4FB',
 
@@ -818,7 +818,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 paddingHorizontal: 9,
 
-                borderRadius: 14,
+                borderRadius: HOME_RADIUS.card,
 
                 borderWidth: 1,
 
@@ -922,7 +922,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
               style={{
                 width: 40,
                 height: 40,
-                borderRadius: 20,
+                borderRadius: HOME_RADIUS.pill,
                 backgroundColor: colors.card,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -982,7 +982,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 height: 40,
 
-                borderRadius: 20,
+                borderRadius: HOME_RADIUS.pill,
 
                 backgroundColor: colors.card,
 
@@ -1024,7 +1024,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                     height: 16,
 
-                    borderRadius: 8,
+                    borderRadius: HOME_RADIUS.sm,
 
                     backgroundColor: '#EF4444',
 

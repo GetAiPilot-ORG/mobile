@@ -1,7 +1,7 @@
 import React from 'react';
 import { Appearance, View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getColors } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 function detectIsDark(): boolean {
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   badgeText: {
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   },
   stackBox: {
     backgroundColor: '#181B26',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 14,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: '#FFFFFF',
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
 

@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { filterAndNormalizeChannels, formatUserFriendlyError, getChannelMeta, getStatusMeta } from './socialActivityHelpers';
 import { openSocialHandoff, openUrlInAppBrowser } from '../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface ActivityQueueSubTabProps {
   queueLoading: boolean;
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     alignSelf: 'center', minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 12,
     marginBottom: 10,
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   queueUpgradeBtnText: {
     color: '#ffffff',
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusFilterLabel: {
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   statusCountBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     minWidth: 18,
     alignItems: 'center',
     justifyContent: 'center',
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 1,
 
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6, borderRadius: 24 , borderWidth: 0 },
+    gap: 6, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   channelsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(236, 72, 153, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   chBadgeText: {
     fontSize: 11,
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignSelf: 'flex-start',
   },
   statusBadgeText: {
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   queueThumbContainer: {
     width: 64,
     height: 64,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#00000015',
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
     bottom: 4,
     right: 4,
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     width: 18,
     height: 18,
     alignItems: 'center',
@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.2)',
     marginTop: 4,
@@ -671,13 +671,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     flexWrap: 'wrap',
-    marginTop: 4, borderRadius: 24 , borderWidth: 0 },
+    marginTop: 4, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   actionLink: {
     flex: 1,
     minWidth: 110,
     alignItems: 'center',
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     borderColor: '#E9E6F2',
   },
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 8,
   },
   emptyActionBtnText: {

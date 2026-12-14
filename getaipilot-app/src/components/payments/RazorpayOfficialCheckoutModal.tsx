@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, WebViewProps } from 'react-native-webview';
 const TypedWebView = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 import { Ionicons } from '@expo/vector-icons';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { RazorpayApiService } from '../../core/payments/razorpayService';
 import { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../core/payments/types';
 
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',

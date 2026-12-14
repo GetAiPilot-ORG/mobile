@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Skeleton, SkeletonCard, SkeletonCircle, SkeletonRow, SkeletonText } from "../Skeleton";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function SocialScreenSkeleton() {
   const { isDark } = useTheme();
@@ -28,7 +28,7 @@ export function SocialScreenSkeleton() {
             style={{
               flex: 1,
               minHeight: 128,
-              borderRadius: 22,
+              borderRadius: HOME_RADIUS.large,
               padding: 14,
               marginBottom: 0,
               justifyContent: "space-between",
@@ -50,7 +50,7 @@ export function SocialScreenSkeleton() {
         <Skeleton width={82} height={42} borderRadius={21} />
         <Skeleton width={82} height={42} borderRadius={21} />
       </SkeletonRow>
-      <SkeletonCard style={{ borderRadius: 22, padding: 16, marginBottom: 24 }}>
+      <SkeletonCard style={{ borderRadius: HOME_RADIUS.large, padding: 16, marginBottom: 24 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           {[1, 2, 3].map((i) => (
             <View key={i} style={{ flex: 1, alignItems: "center", gap: 6 }}>
@@ -63,7 +63,7 @@ export function SocialScreenSkeleton() {
 
       {/* Section 3: Your next post (ProductRow) */}
       <SkeletonText width={115} height={16} style={styles.mb12} />
-      <SkeletonCard style={{ borderRadius: 20, padding: 14, marginBottom: 24 }}>
+      <SkeletonCard style={{ borderRadius: HOME_RADIUS.large, padding: 14, marginBottom: 24 }}>
         <SkeletonRow>
           <Skeleton width={40} height={40} borderRadius={12} style={{ marginRight: 12 }} />
           <View style={{ flex: 1, gap: 6 }}>
@@ -82,7 +82,7 @@ export function SocialScreenSkeleton() {
             style={{
               flex: 1,
               height: 92,
-              borderRadius: 20,
+              borderRadius: HOME_RADIUS.large,
               padding: 12,
               marginBottom: 0,
               justifyContent: "space-between",
@@ -100,7 +100,7 @@ export function SocialScreenSkeleton() {
         <SkeletonText width={46} height={13} />
       </SkeletonRow>
       {[1, 2].map((i) => (
-        <SkeletonCard key={i} style={{ borderRadius: 22, padding: 16, marginBottom: 10, gap: 12 }}>
+        <SkeletonCard key={i} style={{ borderRadius: HOME_RADIUS.large, padding: 16, marginBottom: 10, gap: 12 }}>
           <SkeletonRow style={{ justifyContent: "space-between" }}>
             <SkeletonRow style={{ gap: 6 }}>
               <SkeletonCircle size={26} />

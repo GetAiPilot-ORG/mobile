@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import { PipelineStage as StageType } from '../types';
 
 interface PipelineStageProps {
@@ -67,7 +67,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     minWidth: 125,
     marginRight: 8,
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   countBadge: {
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     paddingHorizontal: 6,
     paddingVertical: 1,
   },

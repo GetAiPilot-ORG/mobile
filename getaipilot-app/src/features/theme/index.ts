@@ -7,7 +7,6 @@ export * from './types';
 export * from './constants/colors';
 export * from './constants/typography';
 export * from './constants/spacing';
-export * from './constants/radius';
 export * from './constants/shadows';
 
 // Context & Provider

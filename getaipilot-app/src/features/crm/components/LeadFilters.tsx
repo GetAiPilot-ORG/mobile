@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 interface LeadFiltersProps {
   selectedStatus: string;
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   pill: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     marginRight: 8,
     borderWidth: 1,
   },

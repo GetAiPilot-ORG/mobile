@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { useQuery } from '@tanstack/react-query';
@@ -244,7 +244,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                         style={{
                           paddingHorizontal: 8,
                           paddingVertical: 4,
-                          borderRadius: 5,
+                          borderRadius: HOME_RADIUS.sm,
                           backgroundColor: isDark ? 'rgba(108,85,197,0.16)' : '#EDE9FE',
                           flexDirection: 'row',
                           alignItems: 'center',
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   titleRow: {
     flexDirection: 'row',
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   countBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   countText: {
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5, minHeight: 44 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginHorizontal: 16,
@@ -422,18 +422,18 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     marginBottom: 10},
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12, borderRadius: 24 , borderWidth: 0 },
+    gap: 12, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   avatar: {
     width: 42,
     height: 42,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
   },
   cardMain: {
     flex: 1,
-    minWidth: 0, borderRadius: 24 , borderWidth: 0 },
+    minWidth: 0, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8, borderRadius: 24 , borderWidth: 0 },
+    gap: 8, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   name: {
     fontSize: 15,
     fontWeight: '700',
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeText: {
     fontSize: 11,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 12,
   },
   emptyBtnText: {

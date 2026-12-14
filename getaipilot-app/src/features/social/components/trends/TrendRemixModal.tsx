@@ -27,7 +27,7 @@ import { supabase } from '../../../../lib/supabase';
 import { TrendItem, TrendRemixData } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import { getBestMediaUrl } from './trendUtils';
-import { getColors } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 const QUICKPOST_API_URL = 'https://api.getaipilot.in';
 const QUICKPOST_SUPABASE_URL = 'https://oqaysrnncwbtrujnxsdo.supabase.co';
@@ -879,8 +879,8 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxHeight: '88%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     overflow: 'hidden',
   },
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
   contextThumb: {
     width: 42,
     height: 36,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   contextPlatform: {
     fontSize: 9.5,
@@ -946,7 +946,7 @@ const styles = StyleSheet.create({
   regenBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   regenText: {
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
   },
   itemBox: {
     padding: 13,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 6,
   },
@@ -1029,7 +1029,7 @@ const styles = StyleSheet.create({
   miniUseBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   miniUseText: {
     fontSize: 11,
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
     padding: 11,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   pointNum: {
@@ -1089,7 +1089,7 @@ const styles = StyleSheet.create({
   slideBadge: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1119,7 +1119,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     height: 44,
     paddingHorizontal: 20,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
@@ -1134,7 +1134,7 @@ const styles = StyleSheet.create({
   fallbackNote: {
     paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginBottom: 10,
   },

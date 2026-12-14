@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Facebook01Icon, InstagramIcon, TelegramIcon, WhatsappIcon } from '@/constants/icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { InboxChannel } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 interface ChannelBadgeProps {
   channel: InboxChannel;
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   label: {
     fontSize: 10,

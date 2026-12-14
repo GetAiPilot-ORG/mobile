@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import { View, ViewProps } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 export type CardVariant = 'default' | 'elevated' | 'outlined';
 
@@ -32,7 +32,7 @@ export const Card: React.FC<CardProps> = ({
 
   const surfaceStyle = {
     backgroundColor: variant === 'outlined' ? 'transparent' : colors.card,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     borderColor: colors.cardBorder,
     ...(variant === 'elevated' ? {

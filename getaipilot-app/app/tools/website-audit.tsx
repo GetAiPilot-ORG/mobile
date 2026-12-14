@@ -14,7 +14,7 @@ import * as Haptics from '@/utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface MetricCheck {
   title: string;
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
     marginBottom: 16,
     borderWidth: 0,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   quickChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   quickChipText: {
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   input: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   auditBtn: {
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   auditBtnText: {
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   scanStepBox: {
     marginTop: 12,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
     borderWidth: 0,
   },
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   heroGradeText: {
     color: '#10B981',
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   overallScoreCircle: {
     width: 76,
     height: 76,
-    borderRadius: 38,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 4,
     justifyContent: 'center',
     alignItems: 'center',
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   },
   pillarCard: {
     flex: 1,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     alignItems: 'center',
     borderWidth: 0,
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   checkTitle: {
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   shareReportBtn: {
     marginTop: 16,
     paddingVertical: 13,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   shareReportText: {

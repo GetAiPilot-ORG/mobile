@@ -22,6 +22,7 @@ import { useCreateDeal } from "../hooks/useDeals";
 import { useCreateLead } from "../hooks/useLeads";
 import { useCreateTask,useToggleTask } from "../hooks/useTasks";
 import { CRMTask } from "../types";
+import { HOME_RADIUS } from '@/theme';
 
 
 interface CRMHomeScreenProps {
@@ -82,7 +83,7 @@ export const CRMHomeScreen: React.FC<CRMHomeScreenProps> = ({
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.accent} />}>
         <ProductHeading title={"Good relationships.\nBetter business."} />
         {isLoading && !dashboard ? <CrmHomeSkeleton /> : <>
-          <View style={{ backgroundColor: colors.peach, borderRadius: 26, padding: 22, gap: 14, marginBottom: 26 }}>
+          <View style={{ backgroundColor: colors.peach, borderRadius: HOME_RADIUS.large, padding: 22, gap: 14, marginBottom: 26 }}>
             <Text style={{ fontSize: 13, color: colors.textSecondary }}>Your open pipeline</Text>
             <Text style={{ fontSize: 34, fontWeight: "500", color: colors.text }}>{formatCurrency(Number(stats?.totalDealValue || 0))}</Text>
             <Text style={{ fontSize: 13, color: colors.textSecondary }}>{stats?.openDeals ?? 0} open deals</Text>
@@ -113,7 +114,7 @@ export const CRMHomeScreen: React.FC<CRMHomeScreenProps> = ({
           </ProductSection>
           <ProductSection title="Pipeline stages" onAction={() => onNavigateTab?.("pipeline")}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-              {pipelineSummary.map((stage) => <Pressable key={stage.stage} onPress={() => onNavigateTab?.("pipeline")} accessibilityRole="button" style={{ minWidth: 130, backgroundColor: colors.card, borderRadius: 22, padding: 18, gap: 12 }}>
+              {pipelineSummary.map((stage) => <Pressable key={stage.stage} onPress={() => onNavigateTab?.("pipeline")} accessibilityRole="button" style={{ minWidth: 130, backgroundColor: colors.card, borderRadius: HOME_RADIUS.large, padding: 18, gap: 12 }}>
                 <Text style={{ fontSize: 25, color: colors.text }}>{stage.count}</Text>
                 <Text style={{ fontSize: 13, color: colors.textSecondary }}>{stage.label}</Text>
               </Pressable>)}

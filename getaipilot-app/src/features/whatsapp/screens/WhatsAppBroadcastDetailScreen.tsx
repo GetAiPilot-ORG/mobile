@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getColors, useTheme } from "../../../theme";
+import { getColors, useTheme, HOME_RADIUS } from "../../../theme";
 import { useWhatsAppBroadcasts } from "../hooks/useWhatsAppBroadcasts";
 import { WhatsAppBroadcast } from "../types";
 
@@ -67,7 +67,8 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           </Text>
           <Pressable
             onPress={handleBack}
-            className="mt-4 px-4 py-2 rounded-[5px] bg-[#1C1A25] border border-white/10"
+            className="mt-4 px-4 py-2 bg-[#1C1A25] border border-white/10"
+            style={{ borderRadius: HOME_RADIUS.button }}
           >
             <Text className="text-xs font-semibold text-[#F5F3FB]">Go back</Text>
           </Pressable>
@@ -92,12 +93,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
             Broadcast campaign not found
           </Text>
           <Pressable
-            className={`flex-row items-center px-4 py-2.5 rounded-full mt-3.5 active:opacity-75 ${
+            className={`flex-row items-center px-4 py-2.5 mt-3.5 active:opacity-75 ${
               isDark
                 ? "bg-[#252230] border-[#3A3549]"
                 : "bg-white border-transparent"
             }`}
-            style={{ borderWidth: 0}}
+            style={{ borderWidth: 0, borderRadius: HOME_RADIUS.pill }}
             onPress={handleBack}
           >
             <Ionicons
@@ -226,9 +227,10 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       >
         <View className="flex-row items-center flex-1">
           <Pressable
-            className="w-10 h-10 rounded-[5px] justify-center items-center mr-3 active:opacity-70"
+            className="w-10 h-10 justify-center items-center mr-3 active:opacity-70"
             style={{
               backgroundColor: isDark ? "#252230" : "#F0EEF8",
+              borderRadius: HOME_RADIUS.button,
             }}
             onPress={handleBack}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -259,12 +261,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
       >
         {/* Campaign Summary Card (Borderless) */}
         <View
-          className={`rounded-[24px] p-4 border-0 mb-4  ${
+          className={`p-4 border-0 mb-4  ${
             isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
           }`}
           style={{
             borderWidth: 0,
-
+            borderRadius: HOME_RADIUS.large,
           }}
         >
           <View className="flex-row justify-between items-center mb-2">
@@ -275,7 +277,10 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
             >
               Execution Status
             </Text>
-            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: statusBg }}>
+            <View
+              className="px-2.5 py-1"
+              style={{ backgroundColor: statusBg, borderRadius: HOME_RADIUS.pill }}
+            >
               <Text className="text-xs font-semibold" style={{ color: statusText }}>
                 {broadcast.status.charAt(0).toUpperCase() +
                   broadcast.status.slice(1).toLowerCase()}
@@ -309,20 +314,20 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           Delivery Funnel
         </Text>
         <View
-          className={`rounded-2xl border mb-5 overflow-hidden ${
+          className={`border mb-5 overflow-hidden ${
             isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
           }`}
           style={{
             borderWidth: 0,
-
+            borderRadius: HOME_RADIUS.large,
           }}
         >
           {funnelSteps.map((step, index) => (
             <React.Fragment key={step.label}>
               <View className="flex-row items-center p-3.5">
                 <View
-                  className="w-9 h-9 rounded-xl items-center justify-center mr-3"
-                  style={{ backgroundColor: step.bgColor }}
+                  className="w-9 h-9 items-center justify-center mr-3"
+                  style={{ backgroundColor: step.bgColor, borderRadius: HOME_RADIUS.card }}
                 >
                   <Ionicons name={step.icon} size={18} color={step.iconColor} />
                 </View>
@@ -363,12 +368,12 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
           Campaign Details
         </Text>
         <View
-          className={`rounded-2xl border mb-8 overflow-hidden ${
+          className={`border mb-8 overflow-hidden ${
             isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
           }`}
           style={{
             borderWidth: 0,
-
+            borderRadius: HOME_RADIUS.large,
           }}
         >
           <View className="flex-row justify-between items-center p-3.5">

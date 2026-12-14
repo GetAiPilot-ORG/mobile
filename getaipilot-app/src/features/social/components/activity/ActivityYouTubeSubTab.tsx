@@ -22,7 +22,7 @@ import {
   YoutubeVideoItem,
 } from '../../types';
 import { openSocialHandoff, openUrlInAppBrowser } from '../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface ActivityYouTubeSubTabProps {
   youtubeAccounts?: YoutubeChannelAccount[];
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   ytSystemHealthCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 0},
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   ytOperationalBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   ytOperationalBadgeText: {
     fontSize: 10,
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
   profileAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
   linkAccBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: '#E9E6F2',
     alignSelf: 'center',
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '700', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   ytVideosTotalText: {
     fontSize: 12,
     fontWeight: '600',
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 10,
     height: 38,
     gap: 6,
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginRight: 6,
   },
   ytCategoryChipActive: {
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
   ytCategoryCountPill: {
     paddingHorizontal: 5,
     paddingVertical: 1,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   ytCategoryCountText: {
     fontSize: 10,
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   ytVideoCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     borderWidth: 0,
     gap: 10},
@@ -838,7 +838,7 @@ const styles = StyleSheet.create({
   ytThumbWrapper: {
     width: 90,
     height: 60,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#00000015',
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignSelf: 'flex-start',
   },
   statusBadgeText: {
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: 'rgba(255, 0, 0, 0.25)',
   },

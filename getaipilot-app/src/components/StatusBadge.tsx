@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 export type StatusVariant =
   | 'operational'
@@ -55,11 +55,11 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       className={`flex-row items-center self-start ${
         size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-1'
       }`}
-      style={{ backgroundColor: bg, borderRadius: 5 }}
+      style={{ backgroundColor: bg, borderRadius: HOME_RADIUS.sm }}
     >
       <View
-        className="w-1.5 h-1.5 rounded-full mr-1.5"
-        style={{ backgroundColor: textColor }}
+        className="w-1.5 h-1.5 mr-1.5"
+        style={{ backgroundColor: textColor, borderRadius: HOME_RADIUS.pill }}
       />
       <Text
         className={`font-semibold tracking-tight ${

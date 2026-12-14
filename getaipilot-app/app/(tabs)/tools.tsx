@@ -49,6 +49,7 @@ import {
 } from "../../src/features/tools/components/RecentRow";
 import { FeaturedToolCard } from "../../src/features/tools/components/FeaturedToolCard";
 import { UpgradeSheetModal } from "../../src/features/tools/components/UpgradeSheetModal";
+import { HOME_RADIUS } from '@/theme';
 
 const RECENT_TOOLS_KEY = "tools_recent_history";
 
@@ -738,7 +739,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     height: 44,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   searchInput: {
@@ -750,7 +751,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     minWidth: 32,
     minHeight: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -778,7 +779,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 44,
     paddingHorizontal: 24,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginTop: 4,
     gap: 10,
@@ -786,7 +787,7 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -806,7 +807,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
   },

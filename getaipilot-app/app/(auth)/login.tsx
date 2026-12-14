@@ -2,7 +2,7 @@ import {
   AppScreen
 } from "@/components/AppScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "@/utils/haptics";
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 18,
   },
   feedbackBannerError: {
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     backgroundColor: "#F0EEF8",
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: "hidden",
     marginBottom: 16,
   },
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     width: 20,
     height: 20,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: "#D1D5DB",
     justifyContent: "center",
     alignItems: "center",
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1.8,
     borderColor: "#777383",
     backgroundColor: "transparent",
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#2563EB",
     paddingVertical: 15,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
@@ -895,7 +895,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: "#F0EEF8",
     paddingVertical: 15,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
   methodSwitcher: {
     flexDirection: "row",
     backgroundColor: "#EAE7F5",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 16,
     gap: 4,
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   methodTabActive: {
     backgroundColor: "#FFFFFF",

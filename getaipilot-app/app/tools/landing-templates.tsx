@@ -16,7 +16,7 @@ import {
   openAuthenticatedDashboard,
   openAuthenticatedTemplate,
 } from "../../src/lib/template-deep-link";
-import { useTheme, getColors, AppColors } from "@/theme";
+import { useTheme, getColors, AppColors, HOME_RADIUS } from "@/theme";
 
 interface LandingTemplate {
   id: string;
@@ -185,7 +185,7 @@ export default function LandingTemplatesScreen() {
               backgroundColor: colors.buttonPrimary,
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.button,
             }}
             onPress={handleOpenLandingDashboard}
           >
@@ -291,7 +291,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 13.5,
@@ -304,7 +304,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   catChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
@@ -333,7 +333,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   itemCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     borderColor: colors.border,
     overflow: "hidden",
@@ -361,7 +361,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: "rgba(22, 184, 130, 0.12)",
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   convText: {
     fontSize: 10.5,
@@ -389,7 +389,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.muted,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   tagText: {
     fontSize: 11,
@@ -398,7 +398,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   useBtn: {
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
   },
   useBtnText: {

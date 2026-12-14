@@ -17,7 +17,7 @@ import {
   QRStyles,
   QRType,
 } from './types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import * as Haptics from '@/utils/haptics';
 
 interface FormInputsProps {
@@ -1893,7 +1893,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 3,
     borderWidth: 1,
   },
@@ -1904,7 +1904,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
   },
   tabItemActive: {
 
@@ -1917,7 +1917,7 @@ const styles = StyleSheet.create({
   },
   cardBox: {
     padding: 16,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 12,
   },
@@ -1945,14 +1945,14 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 42,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 12,
     fontSize: 13,
   },
   textArea: {
     height: 70,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1991,7 +1991,7 @@ const styles = StyleSheet.create({
   logoPreviewCircle: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
@@ -2014,7 +2014,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     backgroundColor: '#FFFFFF',
   },
@@ -2034,7 +2034,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   typeChipText: {
@@ -2051,19 +2051,19 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   themeDot: {
     width: 12,
     height: 12,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   selectionChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   selectionChipText: {
     fontSize: 11,
@@ -2090,7 +2090,7 @@ const styles = StyleSheet.create({
   },
   primaryActionBtn: {
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

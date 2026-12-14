@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { InstapilotConversation } from '../types';
 import { openUrlInAppBrowser } from '../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface InstapilotConversationModalProps {
   visible: boolean;
@@ -298,12 +298,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '90%',
     padding: 20,
 
- borderRadius: 24 , borderWidth: 0 },
+ borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -321,12 +321,12 @@ const styles = StyleSheet.create({
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.pill,
   },
   avatarFallback: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   botBadgeText: {
     fontSize: 10,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(148, 163, 184, 0.12)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   metaBadgeText: {
     fontSize: 10,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   igProfileBtn: {
     padding: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   closeBtn: {
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   leadCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 0,
     marginBottom: 16,
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   leadIconCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(22, 163, 74, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     gap: 4,
   },
   bubbleInbound: {
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   metaCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     gap: 8,
     marginBottom: 16, borderWidth: 0 },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: HOME_RADIUS.sm, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 13,

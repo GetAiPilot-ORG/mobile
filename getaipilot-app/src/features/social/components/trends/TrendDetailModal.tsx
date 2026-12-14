@@ -30,7 +30,7 @@ import {
 } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
 import * as Clipboard from 'expo-clipboard';
-import { getColors } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 import { TrendItem } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import {
@@ -667,8 +667,8 @@ const styles = StyleSheet.create({
   sheetContainer: {
     width: '100%',
     maxHeight: '90%',
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     paddingTop: 10,
     overflow: 'hidden',
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
   },
   platformPillText: {
     fontSize: 12,
@@ -717,7 +717,7 @@ const styles = StyleSheet.create({
   matchedPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     maxWidth: 140,
   },
   matchedPillText: {
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   mediaWrapper: {
     width: '100%',
     height: 210,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.75)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   mediaDurationText: {
     fontSize: 11,
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
   creatorAvatar: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   sourceLinkPillText: {
     fontSize: 11.5,
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 12,
   },
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
   tagChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   tagChipText: {
     fontSize: 11.5,
@@ -864,7 +864,7 @@ const styles = StyleSheet.create({
   },
   aiBox: {
     padding: 16,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 10,
   },
@@ -895,7 +895,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.22)',
     height: 42,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   primaryAiBtnText: {
     fontSize: 13,
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     gap: 5,
     height: 40,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   secondaryAiBtnText: {

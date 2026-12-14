@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
 import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
+import { HOME_RADIUS } from '@/theme';
 
 // ─── 1. Avatar Action Sheet ───────────────────────────────────────────────────
 interface AvatarActionSheetProps {
@@ -457,8 +458,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     padding: 20,
@@ -495,13 +496,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     gap: 12,
   },
   actionIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -517,7 +518,7 @@ const styles = StyleSheet.create({
   warningIconCircle: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
@@ -525,7 +526,7 @@ const styles = StyleSheet.create({
   },
   confirmSignOutBtn: {
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -546,7 +547,7 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
 
   },

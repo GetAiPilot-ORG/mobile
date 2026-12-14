@@ -22,7 +22,7 @@ import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { supabase } from "../../src/lib/supabase";
 import { QuickFormsSkeleton } from "../../src/components/skeletonScreen";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useAuthStore } from "../../src/core/store/authStore";
 import { authStorage } from "../../src/core/storage/authStorage";
@@ -626,7 +626,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     emptyIcon: {
       width: 76,
       height: 76,
-      borderRadius: 38,
+      borderRadius: HOME_RADIUS.pill,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.accentSoft,
@@ -664,7 +664,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
       marginTop: 24,
       minHeight: 50,
       paddingHorizontal: 22,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.primary,
       flexDirection: "row",
       alignItems: "center",
@@ -698,7 +698,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     smallCreateButton: {
       minHeight: 40,
       paddingHorizontal: 14,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.primary,
       flexDirection: "row",
       alignItems: "center",
@@ -717,7 +717,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
 
     card: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       borderWidth: 0,
       borderColor: colors.border,
       padding: 16,
@@ -737,7 +737,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     iconContainer: {
       width: 46,
       height: 46,
-      borderRadius: 13,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: colors.accentSoft,
       alignItems: "center",
       justifyContent: "center",
@@ -776,7 +776,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     statusBadge: {
       paddingHorizontal: 9,
       paddingVertical: 5,
-      borderRadius: 20,
+      borderRadius: HOME_RADIUS.large,
       backgroundColor: colors.successSoft,
     },
 
@@ -807,7 +807,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     shareLinkButton: {
       flex: 1,
       minHeight: 40,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: colors.accentSoft,
       backgroundColor: colors.accentSoft,
@@ -831,7 +831,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     editButton: {
       flex: 1,
       minHeight: 42,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: colors.border,
       flexDirection: "row",
@@ -857,7 +857,7 @@ function createStyles(colors: ReturnType<typeof getColors>, isDark: boolean) {
     deleteButton: {
       flex: 1,
       minHeight: 42,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: colors.destructiveSoft,
       backgroundColor: colors.destructiveSoft,

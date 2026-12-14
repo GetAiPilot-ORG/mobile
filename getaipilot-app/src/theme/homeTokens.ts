@@ -18,14 +18,32 @@ export const HOME_SPACING = {
   xl: 32,
 } as const;
 
-export const HOME_RADIUS = {
-  sm: 8,
-  button: 10,
-  card: 12,
-  medium: 12, // cards
-  large: 12,  // hero & container cards
-  pill: 999,
-} as const;
+/** Change this single base value (in px) to dynamically scale all HOME_RADIUS tokens. */
+export const BASE_RADIUS = 12;
+
+export interface HomeRadius {
+  sm: number;
+  button: number;
+  card: number;
+  medium: number;
+  large: number;
+  pill: number;
+}
+
+export function getHomeRadius(base: number = BASE_RADIUS): HomeRadius {
+  const safeBase = Math.max(0, base);
+  const compact = Math.round(safeBase * (5 / 6));
+  return {
+    sm: compact,
+    button: compact,
+    card: safeBase,
+    medium: safeBase, // cards
+    large: safeBase,  // hero & container cards
+    pill: 999,
+  };
+}
+
+export const HOME_RADIUS: HomeRadius = getHomeRadius(BASE_RADIUS);
 
 export const HOME_SHADOWS = {
   sm: {

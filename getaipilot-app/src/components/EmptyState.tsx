@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface EmptyStateProps {
   icon?: string;
@@ -27,12 +27,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   return (
     <View
-      className="items-center justify-center p-8 rounded-2xl border my-3"
-      style={{ backgroundColor: colors.card, borderColor: colors.border }}
+      className="items-center justify-center p-8 border my-3"
+      style={{ backgroundColor: colors.card, borderColor: colors.border, borderRadius: HOME_RADIUS.large }}
     >
       <View
-        className="w-14 h-14 rounded-full justify-center items-center mb-4"
-        style={{ backgroundColor: colors.muted }}
+        className="w-14 h-14 justify-center items-center mb-4"
+        style={{ backgroundColor: colors.muted, borderRadius: HOME_RADIUS.pill }}
       >
         <Ionicons name={iconName} size={26} color={colors.primary} />
       </View>
@@ -50,8 +50,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       </Text>
       {actionText && onActionPress && (
         <Pressable
-          className="px-5 py-2.5 rounded-[5px] active:opacity-80"
-          style={{ backgroundColor: colors.primary }}
+          className="px-5 py-2.5 active:opacity-80"
+          style={{ backgroundColor: colors.primary, borderRadius: HOME_RADIUS.button }}
           onPress={onActionPress}
         >
           <Text

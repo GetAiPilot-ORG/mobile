@@ -11,7 +11,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Cancel01Icon, CheckmarkCircle01Icon } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { FilterState } from './ActiveFilterChips';
 import { TeamMember } from '../types';
 
@@ -385,8 +385,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     paddingTop: 18,
     paddingHorizontal: 18,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   statusLabel: {
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   dateChip: {
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   dateChipText: {
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   resetBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 2,
     height: 46,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

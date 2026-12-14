@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { getRemainingCooldown } from "../../lib/phoneAuthService";
 import { maskPhoneDisplay } from "../../lib/phoneUtils";
+import { HOME_RADIUS } from '@/theme';
 
 interface WhatsAppOtpVerificationProps {
   phone: string;
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ECFDF5",
     borderWidth: 1,
     borderColor: "#A7F3D0",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 14,
     marginBottom: 20,
     gap: 4,
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   otpBox: {
     flex: 1,
     height: 52,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: "#F0EEF8",
     borderWidth: 1.5,
     borderColor: "#E2DFF0",
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#17171C",
     paddingVertical: 15,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

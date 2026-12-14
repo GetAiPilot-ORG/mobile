@@ -3,7 +3,7 @@ import { Alert, Image, Linking, Pressable, ScrollView, Text, View, useWindowDime
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ProductHeading, ProductMetrics, ProductSection, ProductActions, ProductRow, ProductButton, ProductEmpty, useProductPalette } from '@/components/ProductUI';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import { SocialScreenSkeleton } from '@/components/skeletonScreen';
 import { openSocialHandoff, openUrlInAppBrowser } from '../utils/socialHandoff';
 import { filterAndNormalizeChannels } from './activity/socialActivityHelpers';
@@ -58,7 +58,7 @@ const ChannelAvatar: React.FC<{ account: any; isDark: boolean }> = ({ account, i
       style={{
         width: 38,
         height: 38,
-        borderRadius: 19,
+        borderRadius: HOME_RADIUS.pill,
         backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.85)',
         alignItems: 'center',
         justifyContent: 'center',
@@ -71,7 +71,7 @@ const ChannelAvatar: React.FC<{ account: any; isDark: boolean }> = ({ account, i
         <Image
           source={{ uri: avatarUri }}
           onError={() => setImgFailed(true)}
-          style={{ width: 38, height: 38, borderRadius: 19 }}
+          style={{ width: 38, height: 38, borderRadius: HOME_RADIUS.pill }}
           resizeMode="cover"
         />
       ) : (
@@ -119,7 +119,7 @@ const ChannelCard: React.FC<{
           width: '100%',
           minHeight: 128,
           backgroundColor: toneBg,
-          borderRadius: 22,
+          borderRadius: HOME_RADIUS.large,
           borderWidth: 1,
           borderColor,
           padding: 14,
@@ -184,7 +184,7 @@ const ConnectCard: React.FC<{
           width: '100%',
           minHeight: 128,
           backgroundColor: cardBg,
-          borderRadius: 22,
+          borderRadius: HOME_RADIUS.large,
           borderWidth: 1,
           borderColor: borderSubtle,
           alignItems: 'center',
@@ -253,7 +253,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         style={{
           marginBottom: 14,
           padding: 12,
-          borderRadius: 14,
+          borderRadius: HOME_RADIUS.card,
           backgroundColor: colors.card,
           borderWidth: 1,
           borderColor: colors.cardBorder,
@@ -277,7 +277,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
           style={{
             paddingHorizontal: 12,
             paddingVertical: 7,
-            borderRadius: 5,
+            borderRadius: HOME_RADIUS.sm,
             backgroundColor: colors.accent,
           }}
         >
@@ -358,7 +358,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         {[7, 30, 90].map((days) => <Pressable cssInterop={false} key={days} onPress={() => {
           if (days > historyLimit) { Alert.alert('More history with an upgrade', 'Your current plan includes ' + historyLimit + ' days of history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'View plans', onPress: () => router.push('/products/social/plans' as any) }]); return; }
           onChangeRange(days);
-        }} accessibilityRole="button" accessibilityState={{ selected: days === selectedRange }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 5, borderWidth: 1, borderColor: days === selectedRange ? colors.accent : colors.cardBorder, backgroundColor: days === selectedRange ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: days === selectedRange ? colors.accent : colors.textSecondary }}>{days} days</Text></Pressable>)}
+        }} accessibilityRole="button" accessibilityState={{ selected: days === selectedRange }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: HOME_RADIUS.button, borderWidth: 1, borderColor: days === selectedRange ? colors.accent : colors.cardBorder, backgroundColor: days === selectedRange ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: days === selectedRange ? colors.accent : colors.textSecondary }}>{days} days</Text></Pressable>)}
       </ScrollView>
       <ProductMetrics items={[{ label: 'Published', value: totalSentCount }, { label: 'Scheduled', value: totalScheduledCount }, { label: 'Success', value: computedSuccessRate }]} />
     </ProductSection>
@@ -455,7 +455,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                 accessibilityLabel={post.caption || post.title || 'Social post'}
                 style={({ pressed }) => ({
                   backgroundColor: colors.card,
-                  borderRadius: 5,
+                  borderRadius: HOME_RADIUS.sm,
                   padding: 16,
                   gap: 12,
                   borderWidth: 1,
@@ -476,7 +476,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                             style={{
                               width: 28,
                               height: 28,
-                              borderRadius: 14,
+                              borderRadius: HOME_RADIUS.pill,
                               backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -491,7 +491,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                         style={{
                           width: 28,
                           height: 28,
-                          borderRadius: 14,
+                          borderRadius: HOME_RADIUS.pill,
                           backgroundColor: colors.lavender,
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -516,7 +516,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                       backgroundColor: statusBg,
                       paddingHorizontal: 9,
                       paddingVertical: 4,
-                      borderRadius: 12,
+                      borderRadius: HOME_RADIUS.card,
                     }}
                   >
                     <View
@@ -548,7 +548,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                       style={{
                         width: 52,
                         height: 52,
-                        borderRadius: 14,
+                        borderRadius: HOME_RADIUS.card,
                         backgroundColor: isDark ? '#1C1A25' : '#F0EEF8',
                       }}
                       resizeMode="cover"
@@ -583,7 +583,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         </View>
       )}
     </ProductSection>
-    <View style={{ backgroundColor: colors.pink, borderRadius: 26, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, gap: 16, marginBottom: 26 }}>
+    <View style={{ backgroundColor: colors.pink, borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, gap: 16, marginBottom: 26 }}>
       <Text style={{ color: colors.text, fontSize: 21, fontWeight: '500' }}>{plan} workspace</Text>
       <Text style={{ fontSize: 13, lineHeight: 20, color: colors.textSecondary }}>{connectedList.length} / {channelLimit} channels · {queueList.length} / {limits.scheduled_queue ?? 10} queued posts</Text>
       {subscription?.current_period_end && <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Renews {new Date(subscription.current_period_end).toLocaleDateString()}</Text>}

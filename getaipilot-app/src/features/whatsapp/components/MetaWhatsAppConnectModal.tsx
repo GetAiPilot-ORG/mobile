@@ -14,6 +14,7 @@ import { WebView } from 'react-native-webview';
 import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../core/api/client';
 import { useTheme, getColors } from '../../../theme';
+import { HOME_RADIUS } from '@/theme';
 
 interface MetaConnectConfig {
   appId: string;
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   metaBadge: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(22, 163, 74, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
     gap: 8,
     margin: 12,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
   },
   errorText: {
@@ -432,7 +433,7 @@ const styles = StyleSheet.create({
   webIconCircle: {
     width: 68,
     height: 68,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     backgroundColor: 'rgba(22, 163, 74, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -457,7 +458,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
     paddingHorizontal: 22,
     paddingVertical: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   webLaunchBtnText: {
     color: '#FFFFFF',

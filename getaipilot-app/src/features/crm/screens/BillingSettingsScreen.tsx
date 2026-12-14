@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from '@/utils/haptics';
@@ -211,15 +211,15 @@ export function BillingSettingsScreen({ onBack }: BillingSettingsScreenProps = {
 
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4 },
   subtitle: { fontSize: 12, marginTop: 2 },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5 },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: HOME_RADIUS.button },
   saveBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 80 },
   sectionTitle: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   fieldGroup: { marginBottom: 12 },
   label: { fontSize: 12, fontWeight: '600', marginBottom: 5 },
-  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  input: { borderRadius: HOME_RADIUS.card, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   row: { flexDirection: 'row' },
 });

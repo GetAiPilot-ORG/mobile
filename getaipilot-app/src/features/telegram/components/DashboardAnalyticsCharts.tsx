@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface DashboardAnalyticsChartsProps {
   joinsCount?: number;
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeGreenText: {
     color: '#059669',
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeBlueText: {
     color: '#6C55C5',

@@ -15,6 +15,7 @@ import {
   SectionHeading,
   getAccountPalette,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 export interface DeviceSession {
   sessionId: string;
@@ -429,7 +430,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   hardwareBadgeText: {
     fontSize: 10.5,
@@ -446,7 +447,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -474,7 +475,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 4,
     gap: 4,
   },
@@ -483,7 +484,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   timeoutBtnActive: {},
   timeoutBtnText: {
@@ -525,7 +526,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   currentDeviceText: {
     color: '#16A34A',
@@ -536,7 +537,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   signOutDeviceText: {
     color: '#E5484D',
@@ -562,7 +563,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   resetBtnText: {
     fontSize: 12,
@@ -572,7 +573,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   activePillText: {
     color: '#16A34A',

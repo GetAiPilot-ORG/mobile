@@ -19,7 +19,7 @@ import { authStorage } from "../../src/core/storage/authStorage";
 import { supabase } from "../../src/lib/supabase";
 import { openAuthenticatedTemplate } from "../../src/lib/template-deep-link";
 import { soundService } from "../../src/services/soundFeedbackService";
-import { useTheme, getColors, AppColors } from "@/theme";
+import { useTheme, getColors, AppColors, HOME_RADIUS } from "@/theme";
 import { TemplatesListSkeleton } from "../../src/components/skeletonScreen";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -632,7 +632,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   summaryCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
     borderWidth: 0,
     borderColor: colors.border,
@@ -643,7 +643,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: colors.muted,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingVertical: 12,
     paddingHorizontal: 10,
     marginTop: 16,
@@ -678,7 +678,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.buttonPrimary,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -693,7 +693,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.accentSoft,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -708,13 +708,13 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flexDirection: "row",
     backgroundColor: colors.muted,
     padding: 4,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     gap: 4,
   },
   tabButton: {
     flex: 1,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -733,7 +733,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   designCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
     borderColor: colors.border,
@@ -746,13 +746,13 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   thumbnailImage: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: colors.muted,
   },
   thumbnailPlaceholder: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -775,7 +775,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   typeBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   bioBadge: {
     backgroundColor: "#DCFCE7",
@@ -819,7 +819,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.muted,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 14,
     borderWidth: 1,
     borderColor: colors.border,
@@ -855,7 +855,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-around",
     backgroundColor: colors.background,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 10,
     marginTop: 12,
     borderWidth: 0,
@@ -891,7 +891,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.muted,
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -908,7 +908,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.buttonPrimary,
     paddingVertical: 11,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",

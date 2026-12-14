@@ -5,6 +5,7 @@ import * as Haptics from '@/utils/haptics';
 import { ThemeMode } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { getColors } from '../constants/colors';
+import { HOME_RADIUS } from '@/theme/homeTokens';
 
 interface ThemeModeCardProps {
   mode: ThemeMode;
@@ -140,7 +141,7 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 1,
     minHeight: 140,
@@ -172,14 +173,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkmark: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
   },
   previewCanvas: {
     height: 34,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     padding: 6,
     justifyContent: 'space-around',
     borderWidth: 1,

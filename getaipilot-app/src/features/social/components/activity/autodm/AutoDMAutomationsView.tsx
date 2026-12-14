@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { AutoDMAccount, AutoDMAutomationItem } from '../../../types';
 import { openSocialHandoff } from '../../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface AutoDMAutomationsViewProps {
   dynamicAutomations: AutoDMAutomationItem[];
@@ -468,7 +468,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
                       gap: 4,
                       paddingHorizontal: 8,
                       paddingVertical: 3,
-                      borderRadius: 6,
+                      borderRadius: HOME_RADIUS.sm,
                       backgroundColor: item.is_active ? 'rgba(34, 197, 94, 0.12)' : isDark ? '#2E2B3F' : '#E9E6F2',
                     }}
                   >
@@ -533,7 +533,7 @@ export const AutoDMAutomationsView: React.FC<AutoDMAutomationsViewProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 10,
     height: 38,
     gap: 6,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   },
   autodmItemCard: {
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     gap: 12},
   autodmItemHeader: {
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   autodmItemIconCircle: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmStatusDot: {
     width: 5,
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmTriggerPillText: {
     fontSize: 11,
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmKeywordBadgeHash: {
     fontSize: 11,
@@ -655,14 +655,14 @@ const styles = StyleSheet.create({
   autodmMetaPill: {
     paddingHorizontal: 6,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmMetaPillText: {
     fontSize: 10,
     fontWeight: '600',
   },
   autodmFunnelContainer: {
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     borderWidth: 1,
     gap: 8,
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   autodmStepNumberBadge: {
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   autodmCommentBubble: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     padding: 10,
     borderWidth: 1,
     gap: 4,
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   autodmFunnelBadgeText: {
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
     color: '#6C55C5',
   },
   autodmDMBubble: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     padding: 10,
     borderWidth: 1,
     gap: 6,
@@ -767,7 +767,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 2,
   },
   autodmBtnPreviewText: {
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.08)',
     paddingVertical: 5,
     paddingHorizontal: 8,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmLinkBtnPreviewText: {
     fontSize: 11,
@@ -795,17 +795,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0},
   autodmCardTelemetryCol: {
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
+    alignItems: 'center', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   autodmCardTelemetryNum: {
     fontSize: 14,
-    fontWeight: '800', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '800', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   autodmCardTelemetryLabel: {
     fontSize: 9,
     color: '#ACA6BB',
-    marginTop: 2, borderRadius: 24 , borderWidth: 0 },
+    marginTop: 2, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   autodmItemFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   autodmActionBtnText: {
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5, backgroundColor: '#6C55C5' , minHeight: 44 },
+    borderRadius: HOME_RADIUS.button, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
