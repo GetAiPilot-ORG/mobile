@@ -1,5 +1,4 @@
 import { AppColors } from '../constants/colors';
-import { ProductTheme } from '../constants/productThemes';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -15,4 +14,4 @@ export interface ThemeContextType {
   toggleTheme: () => Promise<void>;
 }
 
-export type { ProductTheme, AppColors };
+export type { AppColors };
