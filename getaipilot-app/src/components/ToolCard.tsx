@@ -1,17 +1,18 @@
 import React from 'react';
 import {
-  Image,
+  Pressable,
   StyleProp,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
+import { Lock } from 'lucide-react-native';
 import { useTheme, getColors } from '@/theme';
 import { soundService } from '../services/soundFeedbackService';
+import { Badge, ToolBadgeVariant } from '../features/tools/components/Badge';
+import { hexWithAlpha, renderMatchedText } from '../features/tools/utils/toolHelpers';
 
 export interface ToolCardProps {
   title: string;
@@ -21,222 +22,175 @@ export interface ToolCardProps {
   image?: any;
   iconBg?: string;
   iconColor?: string;
-  badge?: string;
+  badge?: ToolBadgeVariant;
   badgeBg?: string;
   badgeColor?: string;
+  isLocked?: boolean;
+  searchQuery?: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * Unified 2-column grid tool card: 40px 12%-tint icon tile, single semantic Badge,
+ * 15px semibold title, 13px 2-line description, scale(0.98) + tint press state.
+ */
 export const ToolCard: React.FC<ToolCardProps> = ({
   title,
   description,
   icon,
-  image,
-  iconBg,
   iconColor,
-  badge,
-  badgeBg,
-  badgeColor,
+  badge = 'Free',
+  isLocked = false,
+  searchQuery = '',
   onPress,
   style,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
-  const resolvedIconColor = iconColor || (isDark ? '#FFFFFF' : '#17171C');
+  const resolvedIconColor = iconColor || colors.tools.chipActiveBg;
+  const tileBg = hexWithAlpha(resolvedIconColor, 0.12);
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
+    <Pressable
+      cssInterop={false}
       onPress={() => {
         soundService.play('pop');
         onPress?.();
       }}
-      style={[
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${description}, ${badge}${
+        isLocked ? ', locked, requires Pro plan' : ''
+      }`}
+      style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: colors.card,
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
+          backgroundColor: pressed
+            ? colors.tools.cardPressedBg
+            : colors.tools.cardBg,
+          borderColor: colors.tools.cardBorder,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         style,
       ]}
     >
-      {/* 1. Header: Icon Surface Badge + Status Pill */}
       <View style={styles.header}>
-        <View
-          style={[
-            styles.iconSurface,
-            { backgroundColor: iconBg || colors.accentSoft },
-          ]}
-        >
-          <HugeiconsIcon icon={icon} size={20} color={resolvedIconColor} strokeWidth={1.8} />
+        <View style={[styles.iconTile, { backgroundColor: tileBg }]}>
+          <HugeiconsIcon
+            icon={icon}
+            size={20}
+            color={resolvedIconColor}
+            strokeWidth={1.9}
+          />
         </View>
 
-        {badge ? (
-          <View
-            style={[
-              styles.badgePill,
-              {
-                backgroundColor: badgeBg || (isDark ? 'rgba(255, 255, 255, 0.08)' : colors.accentSoft),
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
-              },
-            ]}
-          >
-            <Text
+        <View style={styles.headerRight}>
+          {isLocked && (
+            <View
               style={[
-                styles.badgeText,
-                { color: badgeColor || colors.accent },
+                styles.lockPill,
+                { backgroundColor: colors.tools.badge.pro.bg },
               ]}
             >
-              {badge}
-            </Text>
-          </View>
-        ) : null}
+              <Lock
+                size={12}
+                color={colors.tools.badge.pro.text}
+                strokeWidth={2.2}
+              />
+            </View>
+          )}
+          <Badge variant={badge} />
+        </View>
       </View>
 
-      {/* 2. Body: Title & Description */}
       <View style={styles.body}>
-        <Text
-          numberOfLines={1}
-          style={[styles.title, { color: colors.text }]}
-        >
-          {title}
-        </Text>
-        <Text
-          numberOfLines={2}
-          style={[styles.description, { color: colors.textSecondary }]}
-        >
-          {description}
-        </Text>
-      </View>
-
-      {/* 3. Bottom Side Stage: Launch CTA + 3D Illustration */}
-      <View
-        style={[
-          styles.bottomRow,
-          {
-            borderTopColor: isDark
-              ? 'rgba(255, 255, 255, 0.06)'
-              : 'rgba(0, 0, 0, 0.05)',
-          },
-        ]}
-      >
-        <View style={styles.launchGroup}>
-          <Text style={[styles.launchText, { color: colors.primary }]}>
-            Launch
-          </Text>
-          <View
-            style={[
-              styles.arrowCircle,
-              { backgroundColor: colors.primaryMuted },
-            ]}
-          >
-            <HugeiconsIcon
-              icon={ArrowRight01Icon}
-              size={11}
-              color={colors.primary}
-              strokeWidth={2.4}
-            />
+        <View style={styles.titleRow}>
+          <View style={styles.titleTextWrap}>
+            {renderMatchedText(
+              title,
+              searchQuery,
+              [styles.title, { color: colors.textPrimary }],
+              { backgroundColor: colors.tools.highlightBg, color: colors.tools.highlightText },
+              1
+            )}
           </View>
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            size={14}
+            color={colors.textTertiary}
+            strokeWidth={2}
+          />
         </View>
 
-        {/* 3D Illustration Asset on the Bottom Side */}
-        {image ? (
-          <View style={styles.imageWrapper}>
-            <Image
-              source={image}
-              style={styles.bottomImage}
-              resizeMode="contain"
-            />
-          </View>
-        ) : null}
+        {renderMatchedText(
+          description,
+          searchQuery,
+          [styles.description, { color: colors.textSecondary }],
+          { backgroundColor: colors.tools.highlightBg, color: colors.tools.highlightText },
+          2
+        )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 5,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 13,
-    minHeight: 184,
+    padding: 16,
+    minHeight: 156,
     justifyContent: 'space-between',
-    position: 'relative',
-    overflow: 'hidden',
-
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 14,
   },
-  iconSurface: {
-    width: 38,
-    height: 38,
-    borderRadius: 5,
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgePill: {
-    paddingHorizontal: 7.5,
-    paddingVertical: 3,
-    borderRadius: 5,
-    borderWidth: 1,
-  },
-  badgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  body: {
-    gap: 3,
-    flex: 1,
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  description: {
-    fontSize: 11.5,
-    lineHeight: 16,
-  },
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 8,
-    borderTopWidth: 1,
-    height: 44,
-  },
-  launchGroup: {
+  headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  launchText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  arrowCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
+  lockPill: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  imageWrapper: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+  body: {
+    gap: 4,
+    flex: 1,
+    justifyContent: 'flex-end',
   },
-  bottomImage: {
-    width: '100%',
-    height: '100%',
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+  },
+  titleTextWrap: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 15,
+    fontWeight: '600',
+    lineHeight: 20,
+    letterSpacing: -0.2,
+  },
+  description: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '400',
   },
 });

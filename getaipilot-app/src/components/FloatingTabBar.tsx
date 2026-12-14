@@ -1,5 +1,4 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -248,41 +247,14 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
             style={[
               styles.tabBarContainer,
               {
-                backgroundColor: Platform.OS === 'android'
-                  ? tabBarBackground
-                  : isDark
-                    ? 'rgba(18, 18, 22, 0.96)'
-                    : 'rgba(255, 255, 255, 0.97)',
+                backgroundColor: tabBarBackground,
                 borderWidth: 1,
                 borderColor: isDark
                   ? 'rgba(255, 255, 255, 0.12)'
                   : 'rgba(15, 23, 42, 0.08)',
-                ...(Platform.OS === 'web'
-                  ? ({
-                    backdropFilter: 'blur(24px)',
-                    WebkitBackdropFilter: 'blur(24px)',
-                  } as any)
-                  : {}),
               },
             ]}
           >
-            <BlurView
-              intensity={isDark ? 75 : 90}
-              tint={isDark ? 'dark' : 'light'}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-            <LinearGradient
-              colors={
-                isDark
-                  ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
-                  : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
-              }
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
             <View
               pointerEvents="none"
               style={[

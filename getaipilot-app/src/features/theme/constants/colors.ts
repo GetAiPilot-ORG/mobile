@@ -273,6 +273,81 @@ export const getColors = (isDark: boolean = false) => ({
       ? "rgba(245, 158, 11, 0.14)"
       : "rgba(245, 158, 11, 0.07)",
   },
+
+  // INBOX (Unified Inbox tokens with >= 4.5:1 text contrast in light & dark)
+  inbox: {
+    pageBg: isDark ? "#09090B" : "#FFFFFF",
+    rowBg: isDark ? "#09090B" : "#FFFFFF",
+    rowPressedBg: isDark ? "rgba(196, 181, 253, 0.10)" : "rgba(108, 85, 197, 0.06)",
+    rowSelectedBg: isDark ? "rgba(196, 181, 253, 0.16)" : "rgba(108, 85, 197, 0.10)",
+    divider: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)",
+    unreadName: isDark ? "#FFFFFF" : "#111111",
+    readName: isDark ? "#E4E4E7" : "#1F2937",
+    unreadPreview: isDark ? "#E4E4E7" : "#1F2937",
+    readPreview: isDark ? "#A6A1B5" : "#5B5868",
+    timestamp: isDark ? "#A6A1B5" : "#5B5868",
+    purplePrimary: isDark ? "#7C5CFF" : "#6C55C5",
+    purplePrimaryText: "#FFFFFF",
+    unreadBadgeBg: isDark ? "#7C5CFF" : "#6C55C5",
+    unreadBadgeText: "#FFFFFF",
+    chipActiveBg: isDark ? "rgba(124, 92, 255, 0.22)" : "rgba(108, 85, 197, 0.12)",
+    chipActiveText: isDark ? "#D8CEFF" : "#55419F",
+    chipActiveCountBg: isDark ? "rgba(124, 92, 255, 0.34)" : "rgba(108, 85, 197, 0.18)",
+    chipInactiveBg: isDark ? "#141418" : "#F4F5F9",
+    chipInactiveText: isDark ? "#B8B4C7" : "#5B5868",
+    chipInactiveBorder: isDark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.08)",
+    chipInactiveCountBg: isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.07)",
+    chipInactiveCountText: isDark ? "#B8B4C7" : "#5B5868",
+    sectionHeaderBg: isDark ? "#09090B" : "#FFFFFF",
+    sectionHeaderText: isDark ? "#A6A1B5" : "#5B5868",
+    aiTagBg: isDark ? "rgba(196, 181, 253, 0.16)" : "rgba(108, 85, 197, 0.10)",
+    aiTagText: isDark ? "#D8CEFF" : "#55419F",
+    unassignedText: isDark ? "#A6A1B5" : "#5B5868",
+    swipeAssignBg: "#6C55C5",
+    swipeArchiveBg: isDark ? "#3F3F46" : "#4B5563",
+    swipeActionText: "#FFFFFF",
+    searchBg: isDark ? "#141418" : "#F8F9FB",
+    searchBorder: isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(15, 23, 42, 0.10)",
+    fadeBg: isDark ? "#09090B" : "#FFFFFF",
+  },
+
+  // TOOLS (Unified Tools & Builders tokens with >= 4.5:1 text contrast)
+  tools: {
+    pageBg: isDark ? "#09090B" : "#F4F5F9",
+    cardBg: isDark ? "#121215" : "#FFFFFF",
+    cardPressedBg: isDark ? "#1C1C22" : "#F3F1FC",
+    cardBorder: isDark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.08)",
+    featuredBg: isDark ? "#151321" : "#FFFFFF",
+    featuredBorder: isDark ? "rgba(167, 139, 250, 0.28)" : "rgba(108, 85, 197, 0.20)",
+    searchBg: isDark ? "#141418" : "#FFFFFF",
+    searchBorder: isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(15, 23, 42, 0.10)",
+    chipActiveBg: isDark ? "#7C5CFF" : "#6C55C5",
+    chipActiveText: "#FFFFFF",
+    chipInactiveBg: isDark ? "#141418" : "#FFFFFF",
+    chipInactiveText: isDark ? "#B8B4C7" : "#5B5868",
+    chipInactiveBorder: isDark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.10)",
+    sectionTitle: isDark ? "#E4E4E7" : "#1F2937",
+    highlightBg: isDark ? "rgba(124, 92, 255, 0.30)" : "rgba(108, 85, 197, 0.16)",
+    highlightText: isDark ? "#D8CEFF" : "#55419F",
+    badge: {
+      free: {
+        bg: isDark ? "rgba(34, 197, 94, 0.16)" : "rgba(22, 163, 74, 0.10)",
+        text: isDark ? "#6EE7B7" : "#15803D",
+      },
+      pro: {
+        bg: isDark ? "rgba(124, 92, 255, 0.20)" : "rgba(108, 85, 197, 0.12)",
+        text: isDark ? "#D8CEFF" : "#55419F",
+      },
+      new: {
+        bg: isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(2, 132, 199, 0.10)",
+        text: isDark ? "#7DD3FC" : "#0369A1",
+      },
+      popular: {
+        bg: isDark ? "rgba(245, 158, 11, 0.18)" : "rgba(217, 119, 6, 0.12)",
+        text: isDark ? "#FCD34D" : "#B45309",
+      },
+    },
+  },
 });
 
 export type AppColors = ReturnType<typeof getColors>;
