@@ -33,7 +33,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onPress, onStageChange
       style={{
         backgroundColor: colors.card,
         borderColor: colors.border,
-        borderWidth: 0.1,
+        borderWidth: 1,
       }}
       onPress={onPress}
     >

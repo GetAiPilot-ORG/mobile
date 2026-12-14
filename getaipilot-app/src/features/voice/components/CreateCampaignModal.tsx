@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     height: 44,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     justifyContent: "center",
   },
@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
   textAreaWrap: {
     height: 94,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   emptyNoticeText: {
     fontSize: 12.5,
@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 40,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 24,
     padding: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     minHeight: 140,
     justifyContent: 'space-between',
     position: 'relative',
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 6,
     justifyContent: 'space-around',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   lightPreview: {
     backgroundColor: '#F5F3FB',

@@ -251,23 +251,23 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                 backgroundColor: Platform.OS === 'android'
                   ? tabBarBackground
                   : isDark
-                    ? 'rgba(24, 23, 32, 0.88)'
-                    : 'rgba(255, 255, 255, 0.88)',
-                borderWidth: 0.5,
+                    ? 'rgba(18, 18, 22, 0.96)'
+                    : 'rgba(255, 255, 255, 0.97)',
+                borderWidth: 1,
                 borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.20)'
-                  : 'rgba(0, 0, 0, 0.14)',
+                  ? 'rgba(255, 255, 255, 0.12)'
+                  : 'rgba(15, 23, 42, 0.08)',
                 ...(Platform.OS === 'web'
                   ? ({
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
+                    backdropFilter: 'blur(24px)',
+                    WebkitBackdropFilter: 'blur(24px)',
                   } as any)
                   : {}),
               },
             ]}
           >
             <BlurView
-              intensity={isDark ? 45 : 65}
+              intensity={isDark ? 75 : 90}
               tint={isDark ? 'dark' : 'light'}
               style={StyleSheet.absoluteFill}
               pointerEvents="none"
@@ -304,10 +304,10 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                       backgroundColor: isDark
                         ? 'rgba(255, 255, 255, 0.14)'
                         : colors.accentSoft,
-                      borderWidth: 0.2,
+                      borderWidth: 1,
                       borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.18)'
-                        : 'rgba(0, 0, 0, 0.08)',
+                        ? 'rgba(255, 255, 255, 0.14)'
+                        : 'rgba(15, 23, 42, 0.08)',
                       left: pillLeft,
                       width: pillWidth,
                     },

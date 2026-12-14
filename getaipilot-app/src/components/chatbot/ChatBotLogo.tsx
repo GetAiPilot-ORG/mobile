@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    borderWidth: 0.1,
+    borderWidth: 1,
     position: 'relative',
   },
   faceContainer: {

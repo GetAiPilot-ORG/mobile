@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   filterText: {
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
     borderRadius: 24,
-    borderWidth: 0.1 },
+    borderWidth: 1 },
 
   quotationLeft: {
     flex: 1,

@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
   },
   searchInput: {
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   categoryText: {
     fontSize: 11,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 196,
     borderRadius: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 8,
     alignItems: 'center',
     justifyContent: 'center',

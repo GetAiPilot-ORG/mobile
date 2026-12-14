@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 999,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.28)",
     zIndex: 2,
 

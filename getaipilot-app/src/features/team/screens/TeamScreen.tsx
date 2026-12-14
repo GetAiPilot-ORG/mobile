@@ -1308,7 +1308,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
 
   tabText: {
@@ -1341,7 +1341,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 13,
   },
@@ -1387,7 +1387,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginTop: 8,
   },
 
@@ -1502,7 +1502,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 24,
-    borderWidth: 0.1,
+    borderWidth: 1,
     marginBottom: 12,
   },
   presenceStatItem: {

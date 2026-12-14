@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   modalBox: {
     borderRadius: 24,
     padding: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     maxHeight: '85%',
   },
   modalHeader: {
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   fieldInput: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
@@ -554,14 +554,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   dropdownMenu: {
     marginTop: 6,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 14,
     overflow: 'hidden',
   },

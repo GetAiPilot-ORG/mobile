@@ -287,7 +287,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
       {/* 3. Action Toolbar */}
       <View
         className="w-full flex-row items-center justify-between p-3.5 rounded-2xl mb-1"
-        style={{ backgroundColor: colors.card, borderWidth: 0.1, borderColor: colors.cardBorder }}
+        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
       >
         <View className="flex-1 pr-3">
           <Text className="text-xs font-bold" style={{ color: colors.text }}>
@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   emptyIconCircle: {
     width: 52,
@@ -962,7 +962,7 @@ const styles = StyleSheet.create({
 
   botCard: {
     borderRadius: 20,
-    borderWidth: 0.1,
+    borderWidth: 1,
     padding: 16,
     marginBottom: 16,
   },
@@ -1033,7 +1033,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 12,
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingVertical: 9,
     paddingHorizontal: 8,
     marginBottom: 12,
@@ -1072,7 +1072,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 40,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   chatsBtn: {
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
@@ -1105,7 +1105,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 7.5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   footerBtnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
   footerBtnDark: { backgroundColor: '#1E2430', borderColor: '#27272A' },
@@ -1161,7 +1161,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   userPillLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   userPillDark: { backgroundColor: '#252230', borderColor: '#27272A' },
@@ -1197,7 +1197,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E9E6F2',
   },
   chatActionText: { fontSize: 11, fontWeight: '600' },
@@ -1208,7 +1208,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
   },
@@ -1231,14 +1231,14 @@ const styles = StyleSheet.create({
   msgBubbleBotLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E2E8F0',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomLeftRadius: 2,
 
   },
   msgBubbleBotDark: {
     backgroundColor: '#1E2430',
     borderColor: '#2A3342',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderBottomLeftRadius: 2,
   },
   msgText: { fontSize: 13.5, lineHeight: 19 },
@@ -1250,7 +1250,7 @@ const styles = StyleSheet.create({
 
   errorBubble: {
     backgroundColor: '#FFFBEB',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#FDE68A',
     padding: 12,
     borderRadius: 12,
@@ -1306,7 +1306,7 @@ const styles = StyleSheet.create({
   behaviorBadgeText: { fontSize: 9, fontWeight: '800', color: '#8B5CF6' },
 
   input: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1314,7 +1314,7 @@ const styles = StyleSheet.create({
     minHeight: 46,
   },
   inputMulti: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1323,7 +1323,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   inputMultiLarge: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1380,7 +1380,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 10,
     borderRadius: 10,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   pdfDocItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   pdfDocItemDark: { backgroundColor: '#252230', borderColor: '#27272A' },
@@ -1397,7 +1397,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 12,
   },

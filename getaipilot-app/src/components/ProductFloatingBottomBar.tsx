@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   tabButtonActive: {
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   tabButtonInactive: {
     backgroundColor: 'transparent',

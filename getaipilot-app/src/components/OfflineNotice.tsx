@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   offlineDark: {
     backgroundColor: "rgba(28, 28, 30, 0.96)",
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
   },
   retryBtnDark: {
     backgroundColor: "rgba(255, 255, 255, 0.12)",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
   },
   retryBtnLight: {
     backgroundColor: "rgba(0, 0, 0, 0.06)",
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: "rgba(0, 0, 0, 0.08)",
   },
   retryBtnPressed: {

@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   cardDark: {
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 16,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   emailPillDark: {
@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     backgroundColor: '#ECFDF5',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#A7F3D0',
     borderRadius: 14,
     padding: 12,
@@ -736,12 +736,12 @@ const styles = StyleSheet.create({
   },
   feedbackBannerError: {
     backgroundColor: '#FEF2F2',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#FECACA',
   },
   feedbackBannerSuccess: {
     backgroundColor: '#F0FDF4',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#BBF7D0',
   },
   feedbackBannerText: {
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 5,
     backgroundColor: '#EFF6FF',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#BFDBFE',
     marginBottom: 16,
   },

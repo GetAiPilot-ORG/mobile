@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   categoryChip: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 5,
@@ -638,14 +638,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 5,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   topicChipText: {
     fontSize: 11.5,
     fontWeight: '600',
   },
   input: {
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,

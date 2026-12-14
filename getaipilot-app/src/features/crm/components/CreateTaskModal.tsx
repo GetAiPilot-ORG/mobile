@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
     maxHeight: '88%',
-    borderWidth: 0.1,
+    borderWidth: 1,
 
   },
   header: {
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   priorityOptionText: {
     fontSize: 12,
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 5,
     marginRight: 8,
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   chipText: {
     fontSize: 12,

@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   synapseRipple: {
     position: 'absolute',
-    borderWidth: 0.1,
+    borderWidth: 1,
   },
   ambientCoreGlow: {
     position: 'absolute',
