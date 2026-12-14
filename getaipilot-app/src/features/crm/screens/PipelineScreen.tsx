@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import React, { useMemo, useState } from 'react';
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   title: {
     fontSize: 22,
@@ -474,12 +474,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 3,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   toggleBtn: {
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   toggleBtnActive: {
     backgroundColor: '#6C55C5',
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5, minHeight: 44 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 16,
     marginBottom: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 0,
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginHorizontal: 16,
     marginBottom: 12,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     paddingHorizontal: 12,
     height: 42, minHeight: 48 },
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   },
   kanbanColumn: {
     width: COLUMN_WIDTH,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     overflow: 'hidden',
     display: 'flex',
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   countBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   countBadgeText: {
     fontSize: 11,
@@ -591,18 +591,18 @@ const styles = StyleSheet.create({
   addDealInStageBtn: {
     width: 24,
     height: 24,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   columnCardsScroll: {
-    flex: 1, borderRadius: 24 , borderWidth: 0 },
+    flex: 1, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   columnCardsContainer: {
     padding: 12,
     paddingBottom: 40,
-    gap: 10, borderRadius: 24 , borderWidth: 0 },
+    gap: 10, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   kanbanCardWrapper: {
-    position: 'relative', borderRadius: 24 , borderWidth: 0 },
+    position: 'relative', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   advanceStageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginTop: 0,
     marginBottom: 8,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     gap: 6,
   },

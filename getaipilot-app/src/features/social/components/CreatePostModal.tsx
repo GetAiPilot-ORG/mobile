@@ -19,7 +19,7 @@ import * as Haptics from '@/utils/haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../../core/api/client';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 import { useProductPalette } from '@/components/ProductUI';
 
 export interface InitialMediaItem {
@@ -2253,8 +2253,8 @@ const styles = StyleSheet.create({
     maxHeight: '94%',
   },
   sheetCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingTop: 10,
     maxHeight: '100%',
 
@@ -2289,7 +2289,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
   },
   platformBadgeText: {
     fontSize: 11,
@@ -2302,7 +2302,7 @@ const styles = StyleSheet.create({
   },
   viewSwitcher: {
     flexDirection: 'row',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 3,
   },
   viewSwitchBtn: {
@@ -2311,7 +2311,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   viewSwitchBtnActive: {},
   viewSwitchText: {
@@ -2320,7 +2320,7 @@ const styles = StyleSheet.create({
   closeCircle: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2353,7 +2353,7 @@ const styles = StyleSheet.create({
   channelCountChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   channelCountChipText: {
     fontSize: 10,
@@ -2379,7 +2379,7 @@ const styles = StyleSheet.create({
   channelCircle: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2395,7 +2395,7 @@ const styles = StyleSheet.create({
   channelAvatarImg: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: HOME_RADIUS.pill,
   },
   platformMiniBadge: {
     position: 'absolute',
@@ -2403,7 +2403,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 17,
     height: 17,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2414,7 +2414,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 17,
     height: 17,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2425,7 +2425,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 17,
     height: 17,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2454,7 +2454,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   emptyChannelText: {
@@ -2463,7 +2463,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   composerCard: {
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },
@@ -2509,7 +2509,7 @@ const styles = StyleSheet.create({
   suggestionPill: {
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   suggestionText: {
@@ -2519,7 +2519,7 @@ const styles = StyleSheet.create({
   hashtagPill: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   hashtagText: {
@@ -2527,7 +2527,7 @@ const styles = StyleSheet.create({
   },
   segmentedFormatRow: {
     flexDirection: 'row',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 3,
     gap: 4,
   },
@@ -2536,7 +2536,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   segmentedFormatBtnActive: {},
   segmentedFormatText: {
@@ -2551,7 +2551,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pinterestCard: {
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },
@@ -2584,7 +2584,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   boardChipText: {
@@ -2592,7 +2592,7 @@ const styles = StyleSheet.create({
   },
   pinterestInput: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
@@ -2608,7 +2608,7 @@ const styles = StyleSheet.create({
   mediaThumbCard: {
     width: 76,
     height: 76,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -2623,7 +2623,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.65)',
     paddingHorizontal: 5,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   mediaThumbBadgeText: {
     color: '#FFFFFF',
@@ -2636,7 +2636,7 @@ const styles = StyleSheet.create({
     right: 5,
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(0,0,0,0.65)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2648,7 +2648,7 @@ const styles = StyleSheet.create({
   addMediaBtn: {
     width: 76,
     height: 76,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -2664,7 +2664,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     marginTop: 8,
   },
   uploadingNoticeText: {
@@ -2673,7 +2673,7 @@ const styles = StyleSheet.create({
   },
   segmentedTimingRow: {
     flexDirection: 'row',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 3,
     gap: 4,
   },
@@ -2684,14 +2684,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 9,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   segmentedTimingBtnActive: {},
   segmentedTimingText: {
     fontSize: 13,
   },
   scheduleCard: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     marginTop: 10,
@@ -2704,7 +2704,7 @@ const styles = StyleSheet.create({
   aspectRatioCard: {
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     minWidth: 90,
   },
@@ -2720,7 +2720,7 @@ const styles = StyleSheet.create({
   ratioBadge: {
     paddingHorizontal: 5,
     paddingVertical: 1,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   ratioBadgeText: {
     color: '#FFFFFF',
@@ -2751,7 +2751,7 @@ const styles = StyleSheet.create({
   presetChip: {
     paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   presetChipText: {
     fontSize: 12,
@@ -2767,7 +2767,7 @@ const styles = StyleSheet.create({
   },
   scheduleInput: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 12,
@@ -2781,7 +2781,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   previewMockupCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     gap: 12,
@@ -2799,7 +2799,7 @@ const styles = StyleSheet.create({
   previewAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2813,7 +2813,7 @@ const styles = StyleSheet.create({
   previewStatusTag: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   previewStatusTagText: {
     fontSize: 10,
@@ -2826,7 +2826,7 @@ const styles = StyleSheet.create({
   previewMediaWrap: {
     width: '100%',
     height: 180,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -2851,7 +2851,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.65)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   multiMediaText: {
     color: '#FFFFFF',
@@ -2874,7 +2874,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginTop: 12,
   },
@@ -2897,7 +2897,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   cancelBtnText: {
     fontSize: 14,
@@ -2910,7 +2910,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   primaryPublishBtnText: {
     fontSize: 14,
@@ -2931,7 +2931,7 @@ const styles = StyleSheet.create({
   inModalDialogCard: {
     width: '100%',
     maxWidth: 320,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 22,
     alignItems: 'center',
@@ -2944,7 +2944,7 @@ const styles = StyleSheet.create({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -2952,7 +2952,7 @@ const styles = StyleSheet.create({
   inModalDialogIconCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -2979,7 +2979,7 @@ const styles = StyleSheet.create({
   inModalDialogBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

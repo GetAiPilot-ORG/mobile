@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityType, CRMActivity } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface LogActivityModalProps {
   visible: boolean;
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
@@ -253,14 +253,14 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     padding: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   errorText: {
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   input: {
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   typeText: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     flex: 2,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

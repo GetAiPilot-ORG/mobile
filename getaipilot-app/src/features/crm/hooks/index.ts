@@ -1,4 +1,3 @@
-export * from './useCrmTheme';
 export * from './useCrmDashboard';
 export * from './useDeals';
 export * from './useLeads';

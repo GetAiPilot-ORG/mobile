@@ -20,7 +20,7 @@ import {
 import { NormalizedConversation } from '../types';
 import { DeterministicAvatar } from './DeterministicAvatar';
 import { ChannelBadge } from './ChannelBadge';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import {
   formatSmartTime,
   calculateSlaStatus,
@@ -419,7 +419,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 13,
     marginBottom: 11,
     flexDirection: 'row',
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   checkboxCircle: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.8,
     borderColor: '#A1A1AA',
     alignItems: 'center',
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   slaText: {
     fontSize: 10.5,
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   botChip: {
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   botChipText: {
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   assigneeText: {
     fontSize: 10.5,
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   unassignedChip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   unassignedText: {
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   tagChip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
   },
   tagText: {
     fontSize: 10,
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 20,
     paddingHorizontal: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

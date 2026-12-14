@@ -35,7 +35,7 @@ import {
   SocialInboxMessageItem,
   SocialInboxReplyPayload,
 } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 
 const QUICK_REPLIES = [
@@ -733,7 +733,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     {
                       width: 38,
                       height: 38,
-                      borderRadius: 19,
+                      borderRadius: HOME_RADIUS.pill,
                       backgroundColor:
                         (selectedConversation?.platform || '').toLowerCase() === 'instagram'
                           ? 'rgba(108, 85, 197, 0.16)'
@@ -1000,7 +1000,7 @@ const styles = StyleSheet.create({
   },
   headerCard: {
     padding: 16,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 14,
   },
@@ -1038,7 +1038,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1048,7 +1048,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   channelsBtnText: {
@@ -1064,7 +1064,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -1088,7 +1088,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   channelChipActive: {},
   channelChipText: {
@@ -1097,7 +1097,7 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 10,
   },
@@ -1107,7 +1107,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   searchInput: {
@@ -1122,7 +1122,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -1142,7 +1142,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 40,
     paddingHorizontal: 24,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     gap: 10  },
   emptyTitle: {
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   clearSearchBtnText: {
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     padding: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 12,
   },
@@ -1187,12 +1187,12 @@ const styles = StyleSheet.create({
   avatarImg: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
   },
   avatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1206,7 +1206,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
@@ -1263,7 +1263,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(244, 63, 94, 0.12)',
   },
   unreadDot: {
@@ -1283,7 +1283,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
   },
   repliedPillText: {
@@ -1294,7 +1294,7 @@ const styles = StyleSheet.create({
   openPill: {
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(148, 163, 184, 0.15)',
   },
   openPillText: {
@@ -1305,7 +1305,7 @@ const styles = StyleSheet.create({
   starredPill: {
     paddingHorizontal: 5,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(234, 179, 8, 0.14)',
   },
   modalContainer: {
@@ -1328,7 +1328,7 @@ const styles = StyleSheet.create({
   modalAvatarImg: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
   },
   modalTitle: {
     fontSize: 15,
@@ -1341,7 +1341,7 @@ const styles = StyleSheet.create({
   modalHeaderBtn: {
     width: 34,
     height: 34,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(148, 163, 184, 0.12)',
     marginBottom: 8,
   },
@@ -1401,7 +1401,7 @@ const styles = StyleSheet.create({
   chatBubble: {
     maxWidth: '82%',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
   },
   inboundBubble: {
     borderTopLeftRadius: 4,
@@ -1437,7 +1437,7 @@ const styles = StyleSheet.create({
   quickReplyChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   quickReplyText: {
@@ -1454,7 +1454,7 @@ const styles = StyleSheet.create({
   },
   replyInput: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderWidth: 1,
@@ -1466,7 +1466,7 @@ const styles = StyleSheet.create({
   sendBtn: {
     width: 38,
     height: 38,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

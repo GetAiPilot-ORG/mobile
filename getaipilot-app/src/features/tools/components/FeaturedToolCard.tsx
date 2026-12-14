@@ -9,7 +9,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
 import { Lock } from 'lucide-react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { Badge, ToolBadgeVariant } from './Badge';
 import { hexWithAlpha, renderMatchedText } from '../utils/toolHelpers';
 
@@ -152,7 +152,7 @@ export const FeaturedToolCard: React.FC<FeaturedToolCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     marginBottom: 12,
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   iconTile: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   lockPill: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 6,
   },
   primaryActionText: {

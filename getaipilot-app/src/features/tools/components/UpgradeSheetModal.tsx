@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Lock, X } from 'lucide-react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface UpgradeSheetModalProps {
   visible: boolean;
@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     paddingHorizontal: 20,
     paddingTop: 12,
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   upgradeBtn: {
     width: '100%',
     minHeight: 48,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,

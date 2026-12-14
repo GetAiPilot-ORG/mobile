@@ -16,7 +16,7 @@ import {
 } from '@/constants/icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export type ChannelFilterId = 'all' | 'whatsapp' | 'telegram' | 'instagram' | 'facebook';
 
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   countBadge: {
     minWidth: 20,
     minHeight: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     minHeight: 32,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   botCountBadge: {
     minWidth: 18,
     minHeight: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',

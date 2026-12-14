@@ -28,7 +28,7 @@ import {
 } from '@/constants/icons';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors, AppColors } from '@/theme';
+import { useTheme, getColors, AppColors, HOME_RADIUS } from '@/theme';
 
 interface CountryCodePreset {
   code: string;
@@ -605,7 +605,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
       marginBottom: 14,
       borderWidth: 1,
@@ -625,7 +625,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     headerIconBubble: {
       width: 44,
       height: 44,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
@@ -659,7 +659,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       flex: 1,
       paddingHorizontal: 12,
       paddingVertical: 10,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
@@ -706,7 +706,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       minHeight: 36,
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.border,
@@ -742,7 +742,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       paddingHorizontal: 12,
       paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     },
@@ -751,7 +751,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       paddingHorizontal: 10,
       paddingVertical: 5,
       minHeight: 30,
-      borderRadius: 9,
+      borderRadius: HOME_RADIUS.button,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -781,7 +781,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       paddingHorizontal: 12,
       paddingVertical: 7,
       minHeight: 34,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
@@ -798,7 +798,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       paddingHorizontal: 13,
       paddingVertical: 12,
       fontSize: 14,
@@ -814,7 +814,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderColor: '#22C55E',
       paddingVertical: 12,
       paddingHorizontal: 14,
-      borderRadius: 16,
+      borderRadius: HOME_RADIUS.large,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -828,7 +828,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     generateBtnIconWrap: {
       width: 36,
       height: 36,
-      borderRadius: 11,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: 'rgba(255, 255, 255, 0.18)',
       alignItems: 'center',
       justifyContent: 'center',
@@ -853,7 +853,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     previewContainer: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       marginBottom: 14,
       borderWidth: 1,
@@ -873,7 +873,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: 'rgba(22, 163, 74, 0.12)',
       paddingHorizontal: 10,
       paddingVertical: 4.5,
-      borderRadius: 999,
+      borderRadius: HOME_RADIUS.pill,
     },
     previewBadgeText: {
       fontSize: 10,
@@ -893,7 +893,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     chatWall: {
       backgroundColor: isDark ? '#0B141A' : '#EFEAE2',
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       padding: 14,
       minHeight: 92,
       justifyContent: 'center',
@@ -901,7 +901,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     chatBubbleOutgoing: {
       backgroundColor: isDark ? '#005C4B' : '#E7FFDB',
       alignSelf: 'flex-end',
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       borderTopRightRadius: 2,
       paddingHorizontal: 12,
       paddingTop: 9,
@@ -937,7 +937,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     resultCard: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
@@ -955,7 +955,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: 'rgba(22, 163, 74, 0.12)',
       paddingHorizontal: 9,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: HOME_RADIUS.pill,
     },
     resultStatusText: {
       fontSize: 10,
@@ -970,7 +970,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 9,
       paddingVertical: 4.5,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     qrToggleBtnActive: {
       backgroundColor: colors.accentSoft,
@@ -984,7 +984,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 14,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       marginBottom: 14,
     },
     directSchemeBox: {
@@ -996,7 +996,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderColor: isDark ? 'rgba(34, 197, 94, 0.25)' : 'rgba(22, 163, 74, 0.2)',
       paddingHorizontal: 12,
       paddingVertical: 9,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       marginBottom: 14,
     },
     directSchemeLabel: {
@@ -1017,7 +1017,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : colors.cardBorder,
@@ -1043,7 +1043,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     qrFrameInner: {
       backgroundColor: '#FFFFFF',
       padding: 12,
-      borderRadius: 16,
+      borderRadius: HOME_RADIUS.large,
 
       marginBottom: 8,
     },
@@ -1068,7 +1068,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: '#16A34A',
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -1089,7 +1089,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(108, 85, 197, 0.18)',
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -1110,7 +1110,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingHorizontal: 10,
       paddingVertical: 11,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnOutlineText: {
       fontSize: 13,

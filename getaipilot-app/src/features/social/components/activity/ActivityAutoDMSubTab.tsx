@@ -33,7 +33,7 @@ import { AutoDMContactsView } from './autodm/AutoDMContactsView';
 import { AutoDMMediaPreviewModal } from './autodm/AutoDMMediaPreviewModal';
 import { AutoDMProfileView } from './autodm/AutoDMProfileView';
 import { openSocialHandoff } from '../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface ActivityAutoDMSubTabProps {
   connectedAccounts?: any[];
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignSelf: 'center', backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     gap: 12,
     marginBottom: 10,
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   autodmUpgradeBtnText: {
     color: '#ffffff',
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
   },
   autodmAccountCard: {
     borderWidth: 0,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14},
   autodmAccountRow: {
     flexDirection: 'row',
@@ -919,14 +919,14 @@ const styles = StyleSheet.create({
   autodmAvatarImg: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     borderColor: '#6C55C5',
   },
   autodmAvatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   autodmGreenDot: {
     width: 6,
@@ -969,12 +969,12 @@ const styles = StyleSheet.create({
   autodmRefreshBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   autodmCategoryTabActive: {
     backgroundColor: '#6C55C5',
@@ -1025,7 +1025,7 @@ const styles = StyleSheet.create({
   autodmCategoryCountBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   autodmCategoryCountText: {
     fontSize: 10,
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   accountCardItem: {
     width: 220,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     padding: 12,
     gap: 10,
@@ -1074,21 +1074,21 @@ const styles = StyleSheet.create({
   },
   accountCardHeader: {
     flexDirection: 'row',
-    alignItems: 'center', borderRadius: 24 , borderWidth: 0 },
+    alignItems: 'center', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   accountAvatarWrapper: {
     position: 'relative',
   },
   accountAvatarImg: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     borderColor: '#6C55C5',
   },
   accountAvatarFallback: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1098,19 +1098,19 @@ const styles = StyleSheet.create({
     right: 0,
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#22c55e',
     borderWidth: 1.5,
     borderColor: '#ffffff',
   },
   accountCardName: {
     fontSize: 14,
-    fontWeight: '600', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '600', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   accountCardHandle: {
     fontSize: 11,
     color: '#6C55C5',
     fontWeight: '600',
-    marginTop: 1, borderRadius: 24 , borderWidth: 0 },
+    marginTop: 1, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   selectedCheckBadge: {
     marginLeft: 4,
   },
@@ -1120,14 +1120,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 4,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(148, 163, 184, 0.15)', borderRadius: 24 , borderWidth: 0 },
+    borderTopColor: 'rgba(148, 163, 184, 0.15)', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   accountCardStatText: {
     fontSize: 11,
-    fontWeight: '600', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '600', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   accountCardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between', borderRadius: 24 , borderWidth: 0 },
+    justifyContent: 'space-between', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   accountStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1135,7 +1135,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   accountStatusGreenDot: {
     width: 5,
@@ -1156,7 +1156,7 @@ const styles = StyleSheet.create({
   },
   addAccountCard: {
     width: 140,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -1166,7 +1166,7 @@ const styles = StyleSheet.create({
   addAccountCircle: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(108, 85, 197, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',

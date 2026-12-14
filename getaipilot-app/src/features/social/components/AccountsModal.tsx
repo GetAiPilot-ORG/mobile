@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface AccountsModalProps {
   visible: boolean;
@@ -280,8 +280,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '85%',
     padding: 20,
     borderWidth: 0,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   emptyConnectBtnText: {
     color: '#FFFFFF',
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 10,
   },
   accountCardDark: {
@@ -384,14 +384,14 @@ const styles = StyleSheet.create({
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.12)',
   },
   avatarPlaceholder: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   disconnectBtn: {
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderStyle: 'dashed',
     marginTop: 6,
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   doneBtn: {
     backgroundColor: '#1C1A25',
     paddingVertical: 13,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   doneBtnText: {

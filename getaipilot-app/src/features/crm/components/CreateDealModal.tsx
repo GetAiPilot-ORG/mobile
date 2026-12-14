@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
@@ -377,8 +377,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
@@ -401,14 +401,14 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     padding: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   errorText: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   input: {
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   currencyBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   currencyBtnText: {
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   stageChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   stageChipText: {
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     marginRight: 8,
     borderWidth: 1,
   },
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     flex: 2,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

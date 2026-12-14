@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react-native";
 import { requestReferralWithdrawal } from "../../services/referralService";
+import { HOME_RADIUS } from '@/theme';
 
 export interface ReferralWithdrawModalProps {
   visible: boolean;
@@ -269,8 +270,8 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     maxHeight: "88%",
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: "hidden",
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 16,
   },
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(16, 185, 129, 0.15)",
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   activeTagText: {
     fontSize: 11,
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     height: 44,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
   },
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginTop: 16,
   },
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
   errorBox: {
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   errorText: {
@@ -421,7 +422,7 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     height: 46,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 16,
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
   successIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "rgba(16, 185, 129, 0.12)",
     alignItems: "center",
     justifyContent: "center",

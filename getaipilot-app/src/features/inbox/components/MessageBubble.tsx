@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, Pressable, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NormalizedMessage, InboxChannel } from '../types';
 import { useAuthStore } from '../../../core/store/authStore';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface MessageBubbleProps {
   message: NormalizedMessage;
@@ -292,18 +292,18 @@ const styles = StyleSheet.create({
   // Exactly matches Screenshot 1: Rich Magenta / Hot Pink outbound, Clean White inbound with gray border
   instagramOutbound: {
     backgroundColor: '#DB2777', // Rich Instagram Pink / Magenta
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
 
   },
   instagramInboundLight: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
   instagramInboundDark: {
     backgroundColor: '#262626',
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderColor: '#363636',
   },
@@ -312,19 +312,19 @@ const styles = StyleSheet.create({
   // Exactly matches Screenshot 2: Vibrant Blue outbound, Crisp White card inbound
   telegramOutbound: {
     backgroundColor: '#0284C7', // Vibrant Telegram Blue
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
 
   },
   telegramInboundLight: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderColor: '#E2E8F0',
 
   },
   telegramInboundDark: {
     backgroundColor: '#182533',
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderColor: '#242F3D',
   },
@@ -332,37 +332,37 @@ const styles = StyleSheet.create({
   // ── 3. WhatsApp ──────────────────────────────────────────────────────────
   outboundBubbleDark: {
     backgroundColor: '#005c4b',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomRightRadius: 2,
   },
   outboundBubbleLight: {
     backgroundColor: '#d9fdd3',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomRightRadius: 2,
 
   },
   botBubbleDark: {
     backgroundColor: '#004c3e',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomRightRadius: 2,
     borderWidth: 1,
     borderColor: 'rgba(0, 168, 132, 0.4)',
   },
   botBubbleLight: {
     backgroundColor: '#cbfcd4',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomRightRadius: 2,
     borderWidth: 1,
     borderColor: 'rgba(0, 168, 132, 0.3)',
   },
   inboundBubbleDark: {
     backgroundColor: '#202c33',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomLeftRadius: 2,
   },
   inboundBubbleLight: {
     backgroundColor: '#ffffff',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderBottomLeftRadius: 2,
 
   },
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 168, 132, 0.15)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignSelf: 'flex-start',
     marginBottom: 2,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   templateBtnDark: {
     backgroundColor: 'rgba(0, 0, 0, 0.25)',
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     gap: 8,
   },
   mediaBoxDark: {
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   internalNoteBubble: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 10,
     maxWidth: '92%',
     width: '100%',

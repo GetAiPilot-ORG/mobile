@@ -55,7 +55,7 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "@/constants/icons";
-import { AppColors, getColors, useTheme } from "@/theme";
+import { AppColors, getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { useAuthStore } from "../../src/core/store/authStore";
@@ -5414,7 +5414,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 14,
     },
     heroCard: {
-      borderRadius: 20,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       backgroundColor: isDark ? "#13212E" : "#F4FAFF",
       borderWidth: 1.25,
@@ -5431,7 +5431,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     heroIconWrap: {
       width: 40,
       height: 40,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: isDark
@@ -5441,7 +5441,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     advancedBadge: {
       paddingHorizontal: 9,
       paddingVertical: 4,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(129, 140, 248, 0.22)" : "#EEF2FF",
     },
     advancedBadgeText: {
@@ -5464,7 +5464,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     segmentRow: {
       flexDirection: "row",
       backgroundColor: isDark ? "#1C1A25" : "#F1F5F9",
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 4,
       gap: 4,
     },
@@ -5472,7 +5472,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       flex: 1,
       flexDirection: "row",
       paddingVertical: 9,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -5494,7 +5494,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: "center",
       justifyContent: "space-between",
       padding: 12,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(239, 68, 68, 0.16)" : "#FEF2F2",
       borderWidth: 1,
       borderColor: isDark ? "rgba(248, 113, 113, 0.3)" : "#FECACA",
@@ -5520,7 +5520,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       color: colors.textSecondary,
     },
     sectionCard: {
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       padding: 15,
       backgroundColor: colors.card,
       borderWidth: 1,
@@ -5555,7 +5555,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F1F5F9",
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
     },
     listStack: {
       gap: 10,
@@ -5566,7 +5566,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 10,
       paddingHorizontal: 12,
       paddingVertical: 11,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.14)" : "#CBD5E1",
       backgroundColor: isDark ? "#181622" : "#FFFFFF",
@@ -5596,7 +5596,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     modalSheet: {
       maxHeight: "76%",
-      borderRadius: 20,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       backgroundColor: colors.card,
       borderWidth: 1,
@@ -5615,7 +5615,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     modalCloseBtn: {
       padding: 6,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F1F5F9",
     },
     modalSearchWrap: {
@@ -5624,7 +5624,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
       height: 40,
       paddingHorizontal: 11,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
@@ -5649,7 +5649,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: "center",
       gap: 10,
       padding: 10,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       marginBottom: 8,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
@@ -5662,19 +5662,19 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     modalThumb: {
       width: 38,
       height: 38,
-      borderRadius: 9,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#232030" : "#E2E8F0",
     },
     modalThumbFallback: {
       width: 38,
       height: 38,
-      borderRadius: 9,
+      borderRadius: HOME_RADIUS.button,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.accentSoft,
     },
     itemCard: {
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       padding: 12,
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
       borderWidth: 1,
@@ -5689,13 +5689,13 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     thumb: {
       width: 44,
       height: 44,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#232030" : "#E2E8F0",
     },
     thumbFallback: {
       width: 44,
       height: 44,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.accentSoft,
@@ -5727,7 +5727,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.2)" : "#D1FAE5",
     },
     verifiedBadgeText: {
@@ -5738,7 +5738,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     unverifiedBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
     },
     unverifiedBadgeText: {
@@ -5749,7 +5749,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     pendingBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7",
     },
     pendingBadgeText: {
@@ -5771,7 +5771,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
       backgroundColor: isDark ? "#1F1C2C" : "#FFFFFF",
@@ -5784,7 +5784,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     primaryBtnSmall: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
@@ -5797,7 +5797,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     outlineBtnSmall: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: colors.primary,
       backgroundColor: colors.primaryMuted,
@@ -5810,7 +5810,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     dangerBtnSmall: {
       paddingHorizontal: 11,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(248, 113, 113, 0.35)" : "#FECACA",
       backgroundColor: isDark ? "rgba(239, 68, 68, 0.14)" : "#FEF2F2",
@@ -5835,7 +5835,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     input: {
       height: 42,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.14)" : "#CBD5E1",
       backgroundColor: isDark ? "#181622" : "#FFFFFF",
@@ -5846,7 +5846,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     primaryBtn: {
       marginTop: 4,
       height: 42,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.primary,
       flexDirection: "row",
       alignItems: "center",
@@ -5860,7 +5860,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     secondaryBtn: {
       height: 40,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.accentSoft,
       alignItems: "center",
       justifyContent: "center",
@@ -5873,7 +5873,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     outlineBtn: {
       height: 40,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: colors.primary,
       alignItems: "center",
@@ -5887,7 +5887,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     dnsBox: {
       marginTop: 4,
       padding: 10,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#12101A" : "#FFFFFF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E2E8F0",
@@ -5905,7 +5905,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     identityCard: {
       padding: 12,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.12)" : "#ECFDF5",
       borderWidth: 1,
       borderColor: isDark ? "rgba(16, 185, 129, 0.25)" : "#A7F3D0",
@@ -5922,7 +5922,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     linkStepBox: {
       padding: 12,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.1)" : "#CBD5E1",
@@ -5936,7 +5936,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     confirmCard: {
       padding: 12,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.14)" : "#EFF6FF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(56, 189, 248, 0.28)" : "#BFDBFE",
@@ -5959,7 +5959,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     selectChip: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
       backgroundColor: isDark ? "#181622" : "#FFFFFF",
@@ -5995,7 +5995,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     emptyBox: {
       padding: 18,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
       alignItems: "center",
       gap: 8,
@@ -6023,7 +6023,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     kpiCard: {
       width: "48.5%",
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       padding: 13,
       backgroundColor: colors.card,
       borderWidth: 1,
@@ -6057,7 +6057,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
 
     // Step Tracker Card
     stepTrackerCard: {
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       padding: 14,
       backgroundColor: isDark ? "#141F2B" : "#F0F9FF",
       borderWidth: 1.25,
@@ -6085,7 +6085,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     stepProgressPill: {
       paddingHorizontal: 10,
       paddingVertical: 4,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.18)" : "#E0F2FE",
     },
     stepProgressPillText: {
@@ -6107,7 +6107,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       paddingVertical: 6,
       paddingHorizontal: 6,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       opacity: 0.75,
     },
     stepTabItemActive: {
@@ -6117,7 +6117,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     stepCircle: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: HOME_RADIUS.pill,
       backgroundColor: isDark ? "#2A2838" : "#E2E8F0",
       alignItems: "center",
       justifyContent: "center",
@@ -6174,7 +6174,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: "center",
       paddingVertical: 13,
       paddingHorizontal: 16,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: colors.primary,
       gap: 8,
 
@@ -6197,7 +6197,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       paddingVertical: 13,
       paddingHorizontal: 14,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "#232032" : "#F1F5F9",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
@@ -6214,7 +6214,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: "center",
       paddingVertical: 13,
       paddingHorizontal: 16,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: colors.primary,
       gap: 8,
 
@@ -6243,7 +6243,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     stepBadge: {
       paddingHorizontal: 9,
       paddingVertical: 3.5,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.18)" : "#E0F2FE",
     },
     stepBadgeText: {
@@ -6255,7 +6255,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     stepIconWrap: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.accentSoft,
       alignItems: "center",
       justifyContent: "center",
@@ -6271,7 +6271,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: "center",
       gap: 8,
       padding: 11,
-      borderRadius: 11,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.14)" : "#ECFDF5",
       borderWidth: 1,
       borderColor: isDark ? "rgba(16, 185, 129, 0.28)" : "#A7F3D0",
@@ -6293,7 +6293,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     typeCard: {
       flex: 1,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       padding: 12,
       backgroundColor: isDark ? "#171523" : "#F8FAFC",
       borderWidth: 1.5,
@@ -6312,7 +6312,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     typeIconBox: {
       width: 30,
       height: 30,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "#232032" : "#EDE9FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6323,7 +6323,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     typeTagInternal: {
       paddingHorizontal: 7,
       paddingVertical: 2.5,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.2)" : "#D1FAE5",
     },
     typeTagInternalText: {
@@ -6334,7 +6334,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     typeTagExternal: {
       paddingHorizontal: 7,
       paddingVertical: 2.5,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.2)" : "#E0F2FE",
     },
     typeTagExternalText: {
@@ -6368,7 +6368,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     typeRadioCircle: {
       width: 14,
       height: 14,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.pill,
       borderWidth: 1.5,
       borderColor: colors.textSecondary,
       alignItems: "center",
@@ -6426,7 +6426,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     // Notice Box for Missing Landing Template
     noticeBox: {
       padding: 14,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(245, 158, 11, 0.12)" : "#FFFBEB",
       borderWidth: 1.25,
       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
@@ -6463,7 +6463,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     // Step 3 Selection Summary Card
     selectionSummaryCard: {
       padding: 12,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "#171523" : "#F8FAFC",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
@@ -6485,7 +6485,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     summaryIconBox: {
       width: 28,
       height: 28,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "#232032" : "#EDE9FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6505,7 +6505,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     // Accordion for Manual Channel Entry
     accordionWrap: {
       marginTop: 8,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : "#E2E8F0",
       backgroundColor: isDark ? "#171523" : "#F8FAFC",
@@ -6526,7 +6526,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     accordionIconBox: {
       width: 30,
       height: 30,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: colors.accentSoft,
       alignItems: "center",
       justifyContent: "center",
@@ -6544,7 +6544,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     accordionChevronBox: {
       width: 26,
       height: 26,
-      borderRadius: 13,
+      borderRadius: HOME_RADIUS.pill,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "#F1F5F9",
@@ -6573,7 +6573,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     codeBox: {
       padding: 10,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#12101A" : "#FFFFFF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E2E8F0",
@@ -6596,7 +6596,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4.5,
       paddingHorizontal: 8,
       paddingVertical: 3.5,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#FFFFFF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#E2E8F0",
@@ -6611,7 +6611,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     stepNumberBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: colors.primary,
     },
     stepNumberBadgeText: {
@@ -6647,7 +6647,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       justifyContent: "space-between",
       paddingVertical: 7,
       paddingHorizontal: 10,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#171523" : "#F8FAFC",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#E2E8F0",
@@ -6676,7 +6676,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     identityAvatarWrap: {
       width: 32,
       height: 32,
-      borderRadius: 16,
+      borderRadius: HOME_RADIUS.pill,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.16)" : "#E0F2FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6697,7 +6697,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     dropdownIconBox: {
       width: 28,
       height: 28,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.15)" : "#E0F2FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6732,7 +6732,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 3.5,
       paddingHorizontal: 6,
       paddingVertical: 2.5,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(255, 255, 255, 0.05)" : "#FFFFFF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255, 255, 255, 0.07)" : "#E2E8F0",
@@ -6746,7 +6746,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     // Notice Box Graphic
     noticeBoxGraphic: {
       padding: 16,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "rgba(245, 158, 11, 0.12)" : "#FFFBEB",
       borderWidth: 1.25,
       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
@@ -6757,7 +6757,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     noticeIconCircle: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: HOME_RADIUS.pill,
       backgroundColor: isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7",
       alignItems: "center",
       justifyContent: "center",
@@ -6786,7 +6786,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: "center",
       justifyContent: "space-between",
       padding: 14,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "#171523" : "#F8FAFC",
       borderWidth: 1.25,
       borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#E2E8F0",
@@ -6799,7 +6799,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     flowIconBoxTg: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.16)" : "#E0F2FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6807,7 +6807,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     flowIconBoxWeb: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.16)" : "#D1FAE5",
       alignItems: "center",
       justifyContent: "center",
@@ -6821,7 +6821,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     flowBadgeOk: {
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.2)" : "#D1FAE5",
     },
     flowBadgeOkText: {
@@ -6832,7 +6832,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     flowBadgeWait: {
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(239, 68, 68, 0.2)" : "#FEE2E2",
     },
     flowBadgeWaitText: {
@@ -6853,7 +6853,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     flowConnectorBadge: {
       width: 20,
       height: 20,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
@@ -6872,7 +6872,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 3.5,
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(255, 255, 255, 0.05)" : "#F1F5F9",
     },
     miniMetricLeave: {
@@ -6881,7 +6881,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
 
     // Charts & Funnel
     chartCard: {
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       padding: 15,
       backgroundColor: colors.card,
       borderWidth: 1,
@@ -6891,7 +6891,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     chartIconBadge: {
       width: 32,
       height: 32,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(56, 189, 248, 0.16)" : "#E0F2FE",
       alignItems: "center",
       justifyContent: "center",
@@ -6912,7 +6912,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E2E8F0",
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
@@ -6967,7 +6967,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       paddingHorizontal: 11,
       paddingVertical: 8,
-      borderRadius: 11,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: isDark ? "#181622" : "#F8FAFC",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0",
@@ -6989,7 +6989,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     leavePillBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(239,68,68,0.18)" : "#FEE2E2",
     },
     leavePillBadgeText: {
@@ -7045,7 +7045,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
 
     // Attractive Campaign & Link Cards
     campaignCard: {
-      borderRadius: 16,
+      borderRadius: HOME_RADIUS.large,
       padding: 13,
       backgroundColor: isDark ? "#181622" : "#FFFFFF",
       borderWidth: 1,
@@ -7060,7 +7060,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     campaignIconWrap: {
       width: 34,
       height: 34,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(56,189,248,0.16)" : "#E0F2FE",
       alignItems: "center",
       justifyContent: "center",
@@ -7082,7 +7082,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       alignItems: "center",
       paddingVertical: 7,
       paddingHorizontal: 4,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       gap: 1,
     },
     campaignMetricVal: {
@@ -7098,7 +7098,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 8,
     },
     linkCardAds: {
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 10,
       backgroundColor: isDark ? "rgba(14, 165, 233, 0.1)" : "#F0F9FF",
       borderWidth: 1,
@@ -7106,7 +7106,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
     },
     linkCardInvite: {
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 10,
       backgroundColor: isDark ? "rgba(16, 185, 129, 0.1)" : "#ECFDF5",
       borderWidth: 1,
@@ -7114,7 +7114,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
     },
     linkCardWarn: {
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 10,
       backgroundColor: isDark ? "rgba(245, 158, 11, 0.1)" : "#FFFBEB",
       borderWidth: 1,
@@ -7133,7 +7133,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(56,189,248,0.18)" : "#E0F2FE",
     },
     linkBadgeAdsText: {
@@ -7147,7 +7147,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 5,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 7,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: isDark ? "rgba(16,185,129,0.2)" : "#D1FAE5",
     },
     linkBadgeInviteText: {
@@ -7163,7 +7163,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     linkIconBtn: {
       width: 28,
       height: 28,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(255,255,255,0.12)" : "#CBD5E1",
@@ -7176,7 +7176,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: "#0284C7",
     },
     copyPillInvite: {
@@ -7185,7 +7185,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.sm,
       backgroundColor: "#059669",
     },
     copyPillDone: {
@@ -7201,7 +7201,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       color: colors.textSecondary,
     },
     linkUrlPill: {
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.sm,
       paddingHorizontal: 9,
       paddingVertical: 7,
       backgroundColor: isDark ? "rgba(0,0,0,0.25)" : "#FFFFFF",
@@ -7214,7 +7214,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       color: colors.text,
     },
     terminalBox: {
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 12,
       backgroundColor: "#0F172A",
       borderWidth: 1,
@@ -7229,7 +7229,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     terminalCopyBtn: {
       paddingHorizontal: 8,
       paddingVertical: 4,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: "#1E293B",
     },
     terminalCopyText: {
@@ -7246,7 +7246,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     metaIconWrap: {
       width: 32,
       height: 32,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(124, 58, 237, 0.2)" : "#F3E8FF",
       alignItems: "center",
       justifyContent: "center",
@@ -7257,7 +7257,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       letterSpacing: -0.3,
     },
     metaHintBox: {
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       padding: 10,
       backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "#F8FAFC",
       borderWidth: 1,
@@ -7281,7 +7281,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 10,
       paddingHorizontal: 10,
       paddingVertical: 7,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "rgba(124, 58, 237, 0.14)" : "#F5F3FF",
       borderWidth: 1,
       borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "#DDD6FE",
@@ -7322,7 +7322,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     oauthCloseBtn: {
       paddingHorizontal: 12,
       paddingVertical: 7,
-      borderRadius: 5,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: isDark ? "#232030" : "#E2E8F0",
     },
     oauthCloseBtnText: {

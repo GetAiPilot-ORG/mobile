@@ -14,6 +14,7 @@ import {
   getAccountPalette,
   safeHaptic,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 export interface ProfileHeaderProps {
   displayName: string;
@@ -507,7 +508,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: ACCOUNT_SPACING.s16,
     marginBottom: ACCOUNT_SPACING.s12,
@@ -531,7 +532,7 @@ const styles = StyleSheet.create({
   gradientRing: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -539,7 +540,7 @@ const styles = StyleSheet.create({
   avatarInner: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -547,7 +548,7 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
   },
   avatarText: {
     fontSize: 20,
@@ -560,7 +561,7 @@ const styles = StyleSheet.create({
     right: -1,
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -587,7 +588,7 @@ const styles = StyleSheet.create({
     gap: ACCOUNT_SPACING.s4,
     paddingHorizontal: ACCOUNT_SPACING.s12,
     paddingVertical: ACCOUNT_SPACING.s4,
-    borderRadius: 999,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   editBtnText: {
@@ -609,7 +610,7 @@ const styles = StyleSheet.create({
     gap: ACCOUNT_SPACING.s4,
     paddingHorizontal: ACCOUNT_SPACING.s8,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
   },
   verifiedText: {
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   planCard: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     padding: ACCOUNT_SPACING.s12,
     gap: ACCOUNT_SPACING.s8,
@@ -639,7 +640,7 @@ const styles = StyleSheet.create({
   diamondCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

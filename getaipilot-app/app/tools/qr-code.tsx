@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from '@/utils/haptics';
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   },
   modePill: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 2,
     borderWidth: 1,
   },
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   modeBtnActive: {
 
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
     paddingHorizontal: 5,
     paddingVertical: 1,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeCountText: {
     color: '#B91C1C',
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
   },
   wizardContainer: {
     padding: 8,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
 
   },
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
   stepBtn: {
     flex: 1,
     padding: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   stepTitleRow: {

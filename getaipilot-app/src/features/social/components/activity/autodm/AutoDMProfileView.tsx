@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { AutoDMAccount, AutoDMInstagramMediaItem } from '../../../types';
 import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface AutoDMProfileViewProps {
   profileAccount?: AutoDMAccount;
@@ -580,28 +580,28 @@ export const AutoDMProfileView: React.FC<AutoDMProfileViewProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
 
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 },
+    fontWeight: '700', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   profileAvatarWrapper: {
     position: 'relative',
   },
   profileAvatarImage: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     borderColor: '#6C55C5',
   },
   profileAvatarFallback: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
     right: 2,
     width: 12,
     height: 12,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#10b981',
     borderWidth: 2,
     borderColor: '#ffffff',
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   profileAccountTypeChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   profileAccountTypeText: {
     fontSize: 10,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   profileActiveStatusDot: {
     width: 5,
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   profileHeroActionBtnText: {
     color: '#ffffff',
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   profileHeroSecondaryBtn: {
     width: 42,
     height: 42,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   autodmActivePillText: {
     fontSize: 10,
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
     height: 1,
   },
   profileMetaBox: {
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     padding: 10,
     borderWidth: 1,
   },
@@ -750,13 +750,13 @@ const styles = StyleSheet.create({
   contactCountBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   },
   mediaGridItemCard: {
     width: '48%',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     overflow: 'hidden'},
   mediaGridThumbWrapper: {
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.65)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   mediaGridTypeBadgeText: {
     fontSize: 9,
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.65)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   mediaGridDateBadgeText: {
     fontSize: 9,
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   mediaGridTriggerBtnText: {
@@ -876,13 +876,13 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   profileSwitcherAvatar: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
   },
   profileSwitcherText: {
     fontSize: 12,

@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#1C1A25',
   },
   titleRow: {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#252230',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   countText: {
     color: '#8B5CF6',
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5, minHeight: 44 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: '#1C1A25',
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 0,
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 40,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#1C1A25',
     alignItems: 'center',
     justifyContent: 'center',
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#1C1A25',
     borderWidth: 1,
     borderColor: '#2E2B3F',
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 5, minHeight: 44 },
+    borderRadius: HOME_RADIUS.button, minHeight: 44 },
   emptyAddBtnText: {
     color: '#FFFFFF',
     fontSize: 14,

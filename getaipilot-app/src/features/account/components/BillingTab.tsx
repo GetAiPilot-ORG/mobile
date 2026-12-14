@@ -18,6 +18,7 @@ import {
   safeHaptic,
 } from './AccountUIComponents';
 import { validateProfileEmail } from '../utils/profileValidation';
+import { HOME_RADIUS } from '@/theme';
 
 interface BillingTabProps {
   subData: any;
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   statusDot: {
     width: 6,
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   paidBadgeText: {
     color: '#16A34A',

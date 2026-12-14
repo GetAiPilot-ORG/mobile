@@ -15,6 +15,7 @@ import {
   getAccountPalette,
   safeHaptic,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 interface InvoiceReceiptModalProps {
   invoice: any | null;
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
   modalContent: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 20,
 
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusBadgeText: {
     fontSize: 11,

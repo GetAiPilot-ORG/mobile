@@ -19,7 +19,7 @@ import * as Haptics from '@/utils/haptics';
 import { AppScreen } from '../src/components/AppScreen';
 import { AppTopBar } from '../src/components/AppTopBar';
 import { useNotifications, AppNotification } from '../src/contexts/NotificationContext';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 type FilterTab = 'all' | 'unread' | 'clicks' | 'lead' | 'admin' | 'system';
 
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
   headerIconButton: {
     width: 36,
     height: 36,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   tabLabel: {
     fontSize: 13,
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
   tabBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     minWidth: 18,
     alignItems: 'center',
     justifyContent: 'center',
@@ -879,7 +879,7 @@ const styles = StyleSheet.create({
   },
   cardOuterWrapper: {
     position: 'relative',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
   },
   actionsBackgroundLayer: {
@@ -891,7 +891,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     backgroundColor: 'transparent',
   },
   underActionWrapper: {
@@ -902,8 +902,8 @@ const styles = StyleSheet.create({
     width: 85,
     justifyContent: 'center',
     alignItems: 'center',
-    borderTopLeftRadius: 20,
-    borderBottomLeftRadius: 20,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderBottomLeftRadius: HOME_RADIUS.large,
     gap: 4,
   },
   underActionRight: {
@@ -911,8 +911,8 @@ const styles = StyleSheet.create({
     width: 85,
     justifyContent: 'center',
     alignItems: 'center',
-    borderTopRightRadius: 20,
-    borderBottomRightRadius: 20,
+    borderTopRightRadius: HOME_RADIUS.large,
+    borderBottomRightRadius: HOME_RADIUS.large,
     gap: 4,
   },
   underActionText: {
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   cardContainer: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 1,
     gap: 10,
@@ -941,7 +941,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   unreadPulseDot: {
     width: 6,
@@ -960,7 +960,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(156, 163, 175, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   readStatusText: {
     fontSize: 10,
@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
@@ -1038,7 +1038,7 @@ const styles = StyleSheet.create({
   notificationRightImageWrapper: {
     width: 50,
     height: 50,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1048,7 +1048,7 @@ const styles = StyleSheet.create({
   notificationRightImage: {
     width: 44,
     height: 44,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -1083,7 +1083,7 @@ const styles = StyleSheet.create({
   emptyGraphicWrapper: {
     width: 130,
     height: 130,
-    borderRadius: 32,
+    borderRadius: HOME_RADIUS.pill,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

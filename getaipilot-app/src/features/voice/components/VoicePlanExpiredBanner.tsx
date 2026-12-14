@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { VoiceOverview } from "../api/voiceApi";
 import { openVoiceWebBilling } from "../utils/voiceBilling";
 
@@ -39,15 +39,16 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
 
   return (
     <View
-      className={`rounded-[24px] p-4 gap-3  ${isDark ? "bg-stone-900/90" : "bg-amber-50"
+      className={`p-4 gap-3  ${isDark ? "bg-stone-900/90" : "bg-amber-50"
         }`}
-      style={style}
+      style={[{ borderRadius: HOME_RADIUS.large }, style]}
     >
       {/* Header */}
       <View className="flex-row items-start gap-3">
         <View
-          className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 ${isDark ? "bg-amber-200/15" : "bg-amber-100/80"
+          className={`w-9 h-9 items-center justify-center shrink-0 ${isDark ? "bg-amber-200/15" : "bg-amber-100/80"
             }`}
+          style={{ borderRadius: HOME_RADIUS.card }}
         >
           <Ionicons name="information-circle-outline" size={22} color="#D97706" />
         </View>
@@ -56,7 +57,7 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
             <Text className="text-base font-bold tracking-tight" style={{ color: colors.text }}>
               {planName}
             </Text>
-            <View className="bg-red-500/15 px-2 py-0.5 rounded-full">
+            <View className="bg-red-500/15 px-2 py-0.5" style={{ borderRadius: HOME_RADIUS.pill }}>
               <Text className="text-[11px] font-bold text-red-500">Plan Expired</Text>
             </View>
           </View>
@@ -75,7 +76,8 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
       >
         {onNavigateToLines && expiredNumbersCount ? (
           <Pressable
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-[5px] bg-amber-500/10 active:opacity-75 shrink min-w-0"
+            className="flex-row items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 active:opacity-75 shrink min-w-0"
+            style={{ borderRadius: HOME_RADIUS.button }}
             onPress={onNavigateToLines}
           >
             <Ionicons name="phone-portrait-outline" size={12} color="#D97706" />
@@ -85,7 +87,10 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
             <Ionicons name="chevron-forward" size={11} color="#D97706" />
           </Pressable>
         ) : (
-          <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 shrink min-w-0">
+          <View
+            className="flex-row items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 shrink min-w-0"
+            style={{ borderRadius: HOME_RADIUS.card }}
+          >
             <Ionicons name="time-outline" size={12} color="#D97706" />
             <Text className="text-xs font-semibold text-amber-600" numberOfLines={1}>
               {expiryDate ? `Expired on ${expiryDate}` : "Renewal Required"}
@@ -94,8 +99,8 @@ export const VoicePlanExpiredBanner: React.FC<VoicePlanExpiredBannerProps> = ({
         )}
 
         <Pressable
-          className="flex-row items-center gap-1.5 px-3.5 py-2 rounded-[5px] active:opacity-80 shrink-0"
-          style={{ backgroundColor: colors.buttonPrimary }}
+          className="flex-row items-center gap-1.5 px-3.5 py-2 active:opacity-80 shrink-0"
+          style={{ backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button }}
           onPress={() => openVoiceWebBilling(queryClient, isDark)}
         >
           <Ionicons name="sparkles" size={12} color={colors.buttonPrimaryForeground} />

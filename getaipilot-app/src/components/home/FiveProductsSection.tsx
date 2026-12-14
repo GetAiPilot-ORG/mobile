@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     paddingVertical: 2,
     paddingHorizontal: 2,
   },

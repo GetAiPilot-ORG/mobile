@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import React, { useMemo, useState } from 'react';
@@ -361,26 +361,26 @@ export const CreateQuotationModal: React.FC<CreateQuotationModalProps> = ({
 
 const styles = StyleSheet.create({
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', paddingBottom: 24, borderWidth: 1 },
+  modalContent: { borderTopLeftRadius: HOME_RADIUS.large, borderTopRightRadius: HOME_RADIUS.large, maxHeight: '90%', paddingBottom: 24, borderWidth: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1 },
   headerTitle: { fontSize: 18, fontWeight: '700' },
   headerSubtitle: { fontSize: 12, marginTop: 2 },
-  closeBtn: { width: 32, height: 32, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 20, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.1)' },
+  closeBtn: { width: 32, height: 32, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 20, marginTop: 10, padding: 10, borderRadius: HOME_RADIUS.button, backgroundColor: 'rgba(239,68,68,0.1)' },
   errorText: { color: '#EF4444', fontSize: 12, fontWeight: '600', flex: 1 },
   formScroll: { paddingHorizontal: 20, paddingTop: 14 },
   inputGroup: { marginBottom: 14 },
   label: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
-  input: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  input: { borderRadius: HOME_RADIUS.card, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 5, borderWidth: 1, marginRight: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: HOME_RADIUS.button, borderWidth: 1, marginRight: 8 },
   toggleRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  toggleChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 5 },
-  summaryCard: { borderRadius: 14, borderWidth: 1, padding: 12, marginBottom: 14, gap: 4 },
+  toggleChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: HOME_RADIUS.button },
+  summaryCard: { borderRadius: HOME_RADIUS.card, borderWidth: 1, padding: 12, marginBottom: 14, gap: 4 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1 },
-  cancelBtn: { flex: 1, paddingVertical: 13, borderRadius: 5, alignItems: 'center' },
+  cancelBtn: { flex: 1, paddingVertical: 13, borderRadius: HOME_RADIUS.button, alignItems: 'center' },
   cancelBtnText: { fontSize: 14, fontWeight: '700' },
-  submitBtn: { flex: 2, flexDirection: 'row', gap: 6, paddingVertical: 13, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
+  submitBtn: { flex: 2, flexDirection: 'row', gap: 6, paddingVertical: 13, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   submitBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
 });

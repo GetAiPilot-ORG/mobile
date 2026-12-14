@@ -12,7 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { soundService } from '../services/soundFeedbackService';
 
 interface ProductCardProps {
@@ -290,7 +290,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     height: CARD_HEIGHT,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   statusPill: {
     paddingHorizontal: 8,
     paddingVertical: 3.5,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   statusDot: {
     width: 6,
     height: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusText: {
     fontSize: 10.5,
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   launchCircle: {
     width: 40,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',

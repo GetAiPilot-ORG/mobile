@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { SkeletonCircle, SkeletonText } from '@/components/Skeleton';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -20,7 +20,7 @@ export const InboxSkeleton: React.FC = () => {
             <SkeletonCircle size={44} style={{ marginRight: 12 }} />
             <View style={styles.textColumn}>
               <View style={styles.topRow}>
-                <SkeletonText width={136} height={15} style={{ borderRadius: 6 }} />
+                <SkeletonText width={136} height={15} style={{ borderRadius: HOME_RADIUS.sm }} />
                 <SkeletonText width={44} height={12} style={{ borderRadius: 4 }} />
               </View>
               <SkeletonText

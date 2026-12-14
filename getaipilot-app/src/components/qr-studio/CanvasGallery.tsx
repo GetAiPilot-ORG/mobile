@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { CanvasTemplateId, CANVAS_TEMPLATES, CanvasTemplateMeta, CanvasConfig, QRStyles } from './types';
 import { NativeCanvasTemplate } from './NativeCanvasTemplate';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import * as Haptics from '@/utils/haptics';
 
 interface CanvasGalleryProps {
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
 
   },
   nextButtonText: {
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 12,
   },
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   categoryChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   categoryText: {
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   card: {
     width: '48.5%',
     padding: 10,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
 
   },
   badgeRow: {
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     paddingHorizontal: 6,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   categoryBadgeText: {
     fontSize: 8.5,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     paddingHorizontal: 6,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   featureBadgeText: {
     fontSize: 8.5,
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
   mockupContainer: {
     width: '100%',
     height: 196,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginTop: 8,
     alignItems: 'center',
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   templateImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.card,
   },
   cardBody: {
     marginTop: 8,

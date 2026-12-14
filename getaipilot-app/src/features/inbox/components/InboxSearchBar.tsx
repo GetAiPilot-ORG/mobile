@@ -4,7 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Search01Icon, Cancel01Icon } from '@/constants/icons';
 import { SlidersHorizontal } from 'lucide-react-native';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface InboxSearchBarProps {
   value: string;
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     borderWidth: 1,
   },
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

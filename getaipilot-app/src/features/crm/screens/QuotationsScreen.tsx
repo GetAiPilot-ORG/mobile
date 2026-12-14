@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from '@/utils/haptics';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { crmApi } from '../api/crm.api';
 import { CreateQuotationModal } from '../components/CreateQuotationModal';
 import { CRMQuotation, QuotationStatus } from '../types';
@@ -397,7 +397,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.sm,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: PRIMARY,
     gap: 5,
   },
@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 
@@ -712,7 +712,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1 },
 
   quotationLeft: {
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
   documentIcon: {
     width: 38,
     height: 38,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 25,
     paddingHorizontal: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 7,
     gap: 5,
   },
@@ -845,7 +845,7 @@ const styles = StyleSheet.create({
   emptyIconContainer: {
     width: 84,
     height: 84,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -872,7 +872,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 42,
     paddingHorizontal: 16,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: PRIMARY,
     marginTop: 18,
     gap: 5,

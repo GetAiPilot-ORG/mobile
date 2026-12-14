@@ -1,6 +1,6 @@
 import React from 'react';
 import { TextInput, TextInputProps, View, Text } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 export type InputVariant = 'default' | 'filled';
 
@@ -35,10 +35,10 @@ export const Input: React.FC<InputProps> = ({
         </Text>
       )}
       <TextInput
-        className={`rounded-xl px-4 py-3 text-base ${className}`}
+        className={`px-4 py-3 text-base ${className}`}
         placeholderTextColor={placeholderTextColor || colors.inputPlaceholder}
         accessibilityLabel={props.accessibilityLabel || label || props.placeholder}
-        style={[{ backgroundColor: colors.inputBackground, color: colors.text, borderRadius: 5, minHeight: 50, borderWidth: error ? 0.1 : 0, borderColor: colors.destructive }, style]}
+        style={[{ backgroundColor: colors.inputBackground, color: colors.text, borderRadius: HOME_RADIUS.sm, minHeight: 50, borderWidth: error ? 0.1 : 0, borderColor: colors.destructive }, style]}
         {...props}
       />
       {error ? (

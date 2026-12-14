@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 interface MetricCardProps {
   label: string;
@@ -29,7 +29,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         backgroundColor: colors.card,
         borderWidth: 1,
         borderColor: colors.cardBorder,
-        borderRadius: 5,
+        borderRadius: HOME_RADIUS.sm,
       }}
     >
       <View className="flex-row justify-between items-center mb-1.5">
@@ -51,8 +51,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         </Text>
         {badge ? (
           <View
-            className="px-1.5 py-0.5 rounded"
-            style={{ backgroundColor: badgeColor + '20' }}
+            className="px-1.5 py-0.5"
+            style={{ backgroundColor: badgeColor + '20', borderRadius: HOME_RADIUS.sm }}
           >
             <Text className="text-[10.5px] font-semibold" style={{ color: badgeColor }}>
               {badge}

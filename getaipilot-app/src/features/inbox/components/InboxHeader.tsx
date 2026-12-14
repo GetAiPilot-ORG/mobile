@@ -9,7 +9,7 @@ import {
   UserAdd01Icon,
 } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface InboxHeaderProps {
   unreadTotal: number;
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   totalUnreadBadge: {
     minWidth: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   newChatBtn: {
     minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
 });
 

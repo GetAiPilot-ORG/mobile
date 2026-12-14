@@ -21,6 +21,7 @@ const METHOD_ICON: Record<string, string> = {
 };
 
 import { useRouter } from 'expo-router';
+import { HOME_RADIUS } from '@/theme';
 
 export interface PaymentsScreenProps {
   onBack?: () => void;
@@ -72,7 +73,7 @@ export function PaymentsScreen({ onBack }: PaymentsScreenProps = {}) {
             style={{
               width: 36,
               height: 36,
-              borderRadius: 5,
+              borderRadius: HOME_RADIUS.sm,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -170,10 +171,10 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 28, fontWeight: '500', letterSpacing: -0.5, lineHeight: 36 },
   subtitle: { fontSize: 13, marginTop: 2 },
-  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 5, minHeight: 44 },
+  createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: HOME_RADIUS.button, minHeight: 44 },
   createBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, borderWidth: 1, padding: 18 },
-  methodIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 18 },
+  methodIcon: { width: 44, height: 44, borderRadius: HOME_RADIUS.card, alignItems: 'center', justifyContent: 'center' },
   paymentMethod: { fontSize: 14, fontWeight: '700' },
   invRef: { fontSize: 12, marginTop: 2 },
   utr: { fontSize: 11, marginTop: 1 },

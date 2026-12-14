@@ -20,7 +20,7 @@ import {
   View,
 } from 'react-native';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { supabase } from '@/lib/supabase';
 import { authStorage } from '@/core/storage/authStorage';
 import { telegramApi } from '../api/telegramApi';
@@ -376,7 +376,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 style={{
                   width: 28,
                   height: 28,
-                  borderRadius: 5,
+                  borderRadius: HOME_RADIUS.sm,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
@@ -434,7 +434,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                 gap: 6,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                borderRadius: 5,
+                borderRadius: HOME_RADIUS.sm,
                 backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
                 borderWidth: 1,
                 borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
@@ -459,7 +459,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                   style={{
                     paddingHorizontal: 6,
                     paddingVertical: 1,
-                    borderRadius: 9999,
+                    borderRadius: HOME_RADIUS.pill,
                     backgroundColor: isSelected
                       ? (isDark ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.22)')
                       : colors.backgroundSecondary,
@@ -483,13 +483,13 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
 
       {/* 4. Bot Admin Setup Banner */}
       <View
-        className="w-full rounded-2xl p-4 flex-row items-center gap-3"
-        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
+        className="w-full p-4 flex-row items-center gap-3"
+        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: HOME_RADIUS.large }}
       >
         <Pressable className="flex-row items-center gap-3 flex-1" onPress={handleOpenBot}>
           <View
-            className="w-9 h-9 rounded-xl items-center justify-center"
-            style={{ backgroundColor: `${colors.primary}15` }}
+            className="w-9 h-9 items-center justify-center"
+            style={{ backgroundColor: `${colors.primary}15`, borderRadius: HOME_RADIUS.card }}
           >
             <Ionicons name="paper-plane" size={17} color={colors.primary} />
           </View>
@@ -507,14 +507,14 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
 
       {/* TAB 1: AUTOPILOT CHANNELS */}
       {activeTab === 'autopilot' && (
-        <View style={[styles.sectionCard, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20 }]}>
+        <View style={[styles.sectionCard, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: HOME_RADIUS.large }]}>
           <View style={styles.sectionHeaderRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.sectionTitle, txt]}>Connected Channels ({autopilotCount})</Text>
               <Text style={[styles.sectionSub, { color: colors.textSecondary }]}>Automatic emoji booster delivers to every new post.</Text>
             </View>
             <Pressable
-              style={[styles.addChannelBtn, { backgroundColor: colors.buttonPrimary, borderRadius: 5, paddingHorizontal: 12, paddingVertical: 6 }]}
+              style={[styles.addChannelBtn, { backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button, paddingHorizontal: 12, paddingVertical: 6 }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                 setIsAddRuleOpen(true);
@@ -538,7 +538,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               const limit = rule.posts_limit ?? (rule as any).postsLimit;
 
               return (
-                <View style={[styles.ruleCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, borderRadius: 16 }]}>
+                <View style={[styles.ruleCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1, borderRadius: HOME_RADIUS.large }]}>
                   <View style={styles.ruleTop}>
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -583,7 +583,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                   Add {botUsername} to your Telegram channel and register it to start automatic reactions.
                 </Text>
                 <Pressable
-                  style={[styles.registerBtn, { backgroundColor: colors.buttonPrimary, borderRadius: 5 }]}
+                  style={[styles.registerBtn, { backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button }]}
                   onPress={() => {
                     if (Platform.OS !== 'web') Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
                     setIsAddRuleOpen(true);
@@ -947,54 +947,54 @@ const styles = StyleSheet.create({
   textLight: { color: '#1C1A25' },
   borderDark: { borderColor: '#27272A' },
   borderLight: { borderColor: '#E9E6F2' },
-  heroHeader: { padding: 0, borderRadius: 16, borderWidth: 0, marginBottom: 24, backgroundColor: 'transparent' },
+  heroHeader: { padding: 0, borderRadius: HOME_RADIUS.large, borderWidth: 0, marginBottom: 24, backgroundColor: 'transparent' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   heroTitle: { fontSize: 28, fontWeight: '500', lineHeight: 36 , letterSpacing: -0.5 },
   heroSub: { fontSize: 13, color: '#716B7C', marginTop: 2 },
-  liveBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16,185,129,0.12)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 12 },
+  liveBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16,185,129,0.12)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: HOME_RADIUS.card },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
   liveText: { fontSize: 10, color: '#10B981', fontWeight: '700' },
-  balanceCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 24, marginBottom: 12 , borderWidth: 1 },
+  balanceCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: HOME_RADIUS.large, marginBottom: 12 , borderWidth: 1 },
   balanceCardDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: '#27272A' },
   balanceCardLight: { backgroundColor: '#F5F3FB', borderWidth: 1, borderColor: '#E9E6F2' },
   balanceLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  walletIconCircle: { width: 32, height: 32, borderRadius: 8, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
+  walletIconCircle: { width: 32, height: 32, borderRadius: HOME_RADIUS.sm, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
   balanceLabel: { fontSize: 10, color: '#64748B', fontWeight: '600' },
   balanceAmount: { fontSize: 16, fontWeight: '800' },
   balanceRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  refreshIconBtn: { width: 30, height: 30, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5 },
+  refreshIconBtn: { width: 30, height: 30, borderRadius: HOME_RADIUS.button, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  topUpBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: HOME_RADIUS.button },
   topUpBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  navBar: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 3, gap: 4 },
-  navTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: 5 },
+  navBar: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: HOME_RADIUS.button, padding: 3, gap: 4 },
+  navTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: HOME_RADIUS.button },
   navTabActive: { backgroundColor: '#27272A' },
   navTabText: { fontSize: 11, fontWeight: '600', color: '#777383' },
   navTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  badgePill: { backgroundColor: '#6C55C5', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 8 },
+  badgePill: { backgroundColor: '#6C55C5', paddingHorizontal: 5, paddingVertical: 1, borderRadius: HOME_RADIUS.sm },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
-  bannerCard: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(108, 85, 197,0.25)', padding: 12, marginBottom: 12 },
+  bannerCard: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: 'rgba(108, 85, 197,0.25)', padding: 12, marginBottom: 12 },
   bannerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  botIconBox: { width: 34, height: 34, borderRadius: 8, backgroundColor: 'rgba(108, 85, 197,0.15)', alignItems: 'center', justifyContent: 'center' },
+  botIconBox: { width: 34, height: 34, borderRadius: HOME_RADIUS.sm, backgroundColor: 'rgba(108, 85, 197,0.15)', alignItems: 'center', justifyContent: 'center' },
   bannerTitle: { fontSize: 12, fontWeight: '700', color: '#F5F3FB' },
   bannerDesc: { fontSize: 11, color: '#777383', marginTop: 2, lineHeight: 15 },
   linkText: { color: '#38BDF8', fontWeight: '700' },
-  sectionCard: { padding: 14, borderRadius: 24, borderWidth: 1, marginBottom: 12 },
+  sectionCard: { padding: 14, borderRadius: HOME_RADIUS.large, borderWidth: 1, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '500', lineHeight: 24 },
   sectionSub: { fontSize: 13, color: '#716B7C', marginTop: 1 },
-  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5 },
+  addChannelBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6C55C5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: HOME_RADIUS.button },
   addChannelBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 24, borderWidth: 1, borderStyle: 'dashed', borderColor: '#27272A', borderRadius: 14, marginVertical: 8 },
+  emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 24, borderWidth: 1, borderStyle: 'dashed', borderColor: '#27272A', borderRadius: HOME_RADIUS.card, marginVertical: 8 },
   emptyTitle: { fontSize: 14, fontWeight: '800', marginBottom: 4 },
   emptyDesc: { fontSize: 11, color: '#64748B', textAlign: 'center', lineHeight: 16, marginBottom: 12, maxWidth: 280 },
-  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 5 },
+  registerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#6C55C5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: HOME_RADIUS.button },
   registerBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  ruleCard: { padding: 12, borderRadius: 24, borderWidth: 1, marginBottom: 8 },
+  ruleCard: { padding: 12, borderRadius: HOME_RADIUS.large, borderWidth: 1, marginBottom: 8 },
   itemDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A' },
   itemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
   ruleTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   ruleChannel: { fontSize: 13, fontWeight: '700' },
-  statusTag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  statusTag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: HOME_RADIUS.sm },
   statusTagActive: { backgroundColor: 'rgba(16,185,129,0.12)' },
   statusTagPaused: { backgroundColor: 'rgba(239,68,68,0.12)' },
   statusTagText: { fontSize: 10, fontWeight: '700' },
@@ -1007,38 +1007,38 @@ const styles = StyleSheet.create({
   noticeFooter: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(148,163,184,0.15)' },
   noticeText: { fontSize: 10, color: '#64748B', flex: 1 },
   inputLabel: { fontSize: 10.5, fontWeight: '700', color: '#777383', letterSpacing: 0.3, marginBottom: 6 },
-  input: { height: 42, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 13, minHeight: 44 },
+  input: { height: 42, borderRadius: HOME_RADIUS.card, borderWidth: 1, paddingHorizontal: 12, fontSize: 13, minHeight: 44 },
   inputDark: { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: '#27272A', color: '#F5F3FB' },
   inputLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2', color: '#1C1A25' },
-  campaignChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 5, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
+  campaignChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: HOME_RADIUS.button, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
   campaignChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   campaignChipText: { fontSize: 11, color: '#777383', fontWeight: '600' },
   campaignChipTextActive: { color: '#FFFFFF', fontWeight: '700' },
   presetRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  presetChip: { flex: 1, paddingVertical: 8, borderRadius: 5, borderWidth: 1, borderColor: '#27272A', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
+  presetChip: { flex: 1, paddingVertical: 8, borderRadius: HOME_RADIUS.button, borderWidth: 1, borderColor: '#27272A', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
   presetChipActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   presetChipText: { fontSize: 12, fontWeight: '700', color: '#777383' },
   presetChipTextActive: { color: '#FFFFFF' },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
-  emojiItem: { width: 38, height: 38, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#27272A' },
+  emojiItem: { width: 38, height: 38, borderRadius: HOME_RADIUS.sm, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#27272A' },
   emojiItemActive: { backgroundColor: 'rgba(108, 85, 197,0.2)', borderColor: '#6C55C5' },
-  priceSummaryBox: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: 10, padding: 12, marginVertical: 12, borderWidth: 1, borderColor: 'rgba(108, 85, 197,0.2)' },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 5, paddingVertical: 12 , minHeight: 44 },
+  priceSummaryBox: { backgroundColor: 'rgba(108, 85, 197,0.08)', borderRadius: HOME_RADIUS.button, padding: 12, marginVertical: 12, borderWidth: 1, borderColor: 'rgba(108, 85, 197,0.2)' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: HOME_RADIUS.button, paddingVertical: 12 , minHeight: 44 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  filterPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: '#27272A', backgroundColor: 'rgba(255,255,255,0.04)' },
   filterPillActive: { backgroundColor: '#6C55C5', borderColor: '#6C55C5' },
   filterPillText: { fontSize: 11, color: '#777383', fontWeight: '600' },
   filterPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
-  orderItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
+  orderItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: HOME_RADIUS.button, borderWidth: 1, marginBottom: 8 },
   orderLeft: { flex: 1, paddingRight: 8 },
   orderLink: { fontSize: 12, fontWeight: '700' },
   orderMeta: { fontSize: 11, color: '#64748B', marginTop: 2 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 },
-  modalCard: { borderRadius: 24, borderWidth: 1, padding: 18 },
+  modalCard: { borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 18 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   modalTitle: { fontSize: 16, fontWeight: '800' },
-  modalCancelBtn: { flex: 1, paddingVertical: 10, borderRadius: 5, borderWidth: 1, alignItems: 'center' },
+  modalCancelBtn: { flex: 1, paddingVertical: 10, borderRadius: HOME_RADIUS.button, borderWidth: 1, alignItems: 'center' },
   modalCancelBtnText: { fontSize: 12, fontWeight: '700' },
-  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', paddingVertical: 10, borderRadius: 5 },
+  modalSubmitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', paddingVertical: 10, borderRadius: HOME_RADIUS.sm },
   modalSubmitBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

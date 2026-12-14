@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   shieldIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     right: -1,
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#22C55E',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   moneyIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

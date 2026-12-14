@@ -5,7 +5,7 @@ import {
   TouchableOpacityProps,
   ActivityIndicator,
 } from 'react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { soundService } from '../services/soundFeedbackService';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'ghost';
@@ -54,19 +54,19 @@ export const Button: React.FC<ButtonProps> = ({
 
   const sizeStyles: Record<ButtonSize, { container: string; text: string }> = {
     xs: {
-      container: 'px-md py-sm rounded-[5px]',
+      container: 'px-md py-sm',
       text: 'text-label-sm',
     },
     sm: {
-      container: 'px-lg py-md rounded-[5px]',
+      container: 'px-lg py-md',
       text: 'text-label-md',
     },
     md: {
-      container: 'px-xl py-lg rounded-[5px]',
+      container: 'px-xl py-lg',
       text: 'text-label-lg',
     },
     lg: {
-      container: 'px-xxl py-xl rounded-[5px]',
+      container: 'px-xxl py-xl',
       text: 'text-body-md',
     },
   };
@@ -96,7 +96,7 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || isLoading}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
-      style={[getVariantStyle(), { borderRadius: 5, minHeight: size === 'xs' ? 36 : 48 }, style]}
+      style={[getVariantStyle(), { borderRadius: HOME_RADIUS.button, minHeight: size === 'xs' ? 36 : 48 }, style]}
       {...props}
       onPress={handlePress}
     >

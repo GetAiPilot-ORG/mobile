@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CRMTask, TaskPriority } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface TaskItemProps {
   task: CRMTask;
@@ -31,7 +31,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
 
   return (
     <Pressable
-      className={`rounded-[14px] p-3.5 mb-2.5 active:opacity-90 ${
+      className={`p-3.5 mb-2.5 active:opacity-90 ${
         isDone ? 'opacity-60' : ''
       }`}
       style={({ pressed }) => [
@@ -39,6 +39,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
           backgroundColor: isDone ? colors.surfaceSecondary : colors.card,
           borderColor: colors.cardBorder,
           borderWidth: 1,
+          borderRadius: HOME_RADIUS.card,
         },
         pressed && { backgroundColor: colors.cardHover },
       ]}
@@ -47,9 +48,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
       <View className="flex-row items-start">
         {/* Interactive Checkbox */}
         <Pressable
-          className={`w-5 h-5 rounded-md border-2 items-center justify-center mr-3 mt-0.5 ${
+          className={`w-5 h-5 border-2 items-center justify-center mr-3 mt-0.5 ${
             isDone ? 'bg-[#10B981] border-[#10B981]' : 'border-[#696575]'
           }`}
+          style={{ borderRadius: HOME_RADIUS.sm }}
           onPress={() => onToggle(!isDone)}
           hitSlop={8}
         >
@@ -83,8 +85,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
             <View className="flex-row flex-wrap gap-1.5 mt-1.5">
               {task.contact ? (
                 <View
-                  className="flex-row items-center gap-1 px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: colors.surfaceSecondary }}
+                  className="flex-row items-center gap-1 px-1.5 py-0.5"
+                  style={{ backgroundColor: colors.surfaceSecondary, borderRadius: HOME_RADIUS.sm }}
                 >
                   <Ionicons name="person-outline" size={10} color={colors.iconMuted} />
                   <Text
@@ -99,8 +101,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
 
               {task.deal ? (
                 <View
-                  className="flex-row items-center gap-1 px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: colors.surfaceSecondary }}
+                  className="flex-row items-center gap-1 px-1.5 py-0.5"
+                  style={{ backgroundColor: colors.surfaceSecondary, borderRadius: HOME_RADIUS.sm }}
                 >
                   <Ionicons name="briefcase-outline" size={10} color={colors.iconMuted} />
                   <Text
@@ -118,8 +120,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
 
         {/* Priority Badge */}
         <View
-          className="px-1.5 py-0.5 rounded-md self-start"
-          style={{ backgroundColor: priorityCfg.bg }}
+          className="px-1.5 py-0.5 self-start"
+          style={{ backgroundColor: priorityCfg.bg, borderRadius: HOME_RADIUS.sm }}
         >
           <Text
             className="text-[10.5px] font-semibold"
@@ -138,13 +140,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onPress, onD
         <View className="flex-row items-center gap-2">
           {task.due_date ? (
             <View
-              className="flex-row items-center gap-1 px-1.5 py-0.5 rounded"
+              className="flex-row items-center gap-1 px-1.5 py-0.5"
               style={{
                 backgroundColor: isOverdue
                   ? 'rgba(184, 92, 92, 0.15)'
                   : isToday
                     ? 'rgba(184, 134, 59, 0.15)'
                     : colors.surfaceSecondary,
+                borderRadius: HOME_RADIUS.sm,
               }}
             >
               <Ionicons

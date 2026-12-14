@@ -32,7 +32,7 @@ import {
   User,
   X,
 } from 'lucide-react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 export type ThemedDialogType =
   | 'logout'
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     width: '75%',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingTop: 24,
     paddingBottom: 20,
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
     right: 12,
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.5,
     borderStyle: 'dashed',
   },
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     gap: 4,
   },
   copyPillText: {
@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     gap: 8,
   },
   rewardText: {
@@ -1055,7 +1055,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 9,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 16,
     gap: 10,
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
   accountAvatarCircle: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
   promptInput: {
     width: '100%',
     height: 46,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 14,
     fontSize: 15,
@@ -1110,7 +1110,7 @@ const styles = StyleSheet.create({
   },
   buttonBase: {
     height: 48,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

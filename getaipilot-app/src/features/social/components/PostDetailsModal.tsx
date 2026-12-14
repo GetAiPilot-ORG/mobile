@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { openUrlInAppBrowser } from '../utils/socialHandoff';
 import { filterAndNormalizeChannels, formatUserFriendlyError, getChannelMeta } from './activity/socialActivityHelpers';
 
@@ -570,12 +570,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '90%',
     padding: 20,
 
- borderRadius: 24 , borderWidth: 0 },
+ borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusDot: {
     width: 6,
@@ -625,14 +625,14 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   channelText: {
     fontSize: 10,
     fontWeight: '700',
   },
   mediaContainer: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     overflow: 'hidden',
     marginBottom: 14,
     height: 180,
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   captionCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     marginBottom: 14, borderWidth: 0 },
   captionText: {
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
   metricCard: {
     flex: 1,
     padding: 12,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     gap: 4, borderWidth: 0 },
   metricValue: {
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   deliveryTile: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     gap: 8,
     borderWidth: 0,
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   deliveryBadgeText: {
     fontSize: 11,
@@ -737,7 +737,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 14,
   },
   errorTitle: {
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
   },
   copyBtnText: {
     fontSize: 11,

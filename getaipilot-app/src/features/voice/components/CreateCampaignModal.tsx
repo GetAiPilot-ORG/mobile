@@ -10,7 +10,7 @@ import {
   ScrollView,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "@/utils/haptics";
 
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
   },
   bannerText: {
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
   },
   inputWrap: {
     height: 44,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     justifyContent: "center",
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   },
   textAreaWrap: {
     height: 94,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   counterBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   counterBadgeText: {
     fontSize: 11,
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   emptyNoticeText: {
@@ -724,13 +724,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     gap: 10},
   assistantIconBox: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   radioCircle: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
     gap: 9,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
   },
   callerIdBannerTitle: {
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 18,
     height: 40,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

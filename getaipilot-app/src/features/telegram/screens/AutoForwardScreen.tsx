@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import {
   Ionicons
 } from '@expo/vector-icons';
@@ -144,7 +144,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                 setAfSection(cat.key);
               }}
               style={{
-                borderRadius: 5,
+                borderRadius: HOME_RADIUS.button,
                 paddingHorizontal: 16,
                 paddingVertical: 10,
                 flexDirection: "row",
@@ -445,9 +445,9 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
 };
 
 const styles = StyleSheet.create({
-  sectionCard: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 12 },
+  sectionCard: { padding: 16, borderRadius: HOME_RADIUS.large, borderWidth: 1, marginBottom: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  sectionIconCircle: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
+  sectionIconCircle: { width: 34, height: 34, borderRadius: HOME_RADIUS.button, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { fontSize: 17, fontWeight: '700', lineHeight: 22 },
   sectionSub: { fontSize: 12, color: '#716B7C', marginTop: 1 },
   addMiniBtn: {
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     flexShrink: 0,
   },
   addMiniBtnText: {
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   mappingRow: {
     flexDirection: 'column',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 8,
   },
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   channelIconMini: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(108, 85, 197,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197,0.1)',
   },
   connectorPillText: {
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239,68,68,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(239,68,68,0.2)',
@@ -587,23 +587,23 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(16,185,129,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(16,185,129,0.2)',
   },
   filterTo: { fontSize: 11, color: '#10B981', fontWeight: '600', flex: 1 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  blockedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(239,68,68,0.08)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
+  blockedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(239,68,68,0.08)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
   blockedChipText: { fontSize: 11, color: '#EF4444', fontWeight: '600' },
-  delayBigBox: { alignItems: 'center', padding: 20, borderRadius: 12, marginVertical: 12 },
+  delayBigBox: { alignItems: 'center', padding: 20, borderRadius: HOME_RADIUS.card, marginVertical: 12 },
   delayBigNumber: { fontSize: 48, fontWeight: '900', letterSpacing: -2 },
   delayBigLabel: { fontSize: 12, color: '#64748B', fontWeight: '600', marginTop: 4 },
   delayPresetsRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  delayPresetBtn: { flex: 1, paddingVertical: 10, borderRadius: 5, borderWidth: 1, alignItems: 'center' },
+  delayPresetBtn: { flex: 1, paddingVertical: 10, borderRadius: HOME_RADIUS.button, borderWidth: 1, alignItems: 'center' },
   delayPresetText: { fontSize: 12, fontWeight: '700' },
-  previewBox: { backgroundColor: 'rgba(108, 85, 197,0.06)', borderRadius: 10, padding: 12, marginVertical: 12 },
+  previewBox: { backgroundColor: 'rgba(108, 85, 197,0.06)', borderRadius: HOME_RADIUS.button, padding: 12, marginVertical: 12 },
   previewText: { fontSize: 12, color: '#64748B', lineHeight: 18 },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 5, paddingVertical: 13, marginBottom: 12 , minHeight: 44 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: HOME_RADIUS.button, paddingVertical: 13, marginBottom: 12 , minHeight: 44 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });
