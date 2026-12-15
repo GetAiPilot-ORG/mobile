@@ -14,7 +14,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, HOME_SHADOWS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, getPlatformCardShadow } from "@/theme/homeTokens";
 import { getColors } from "@/theme";
 
 interface ModernHeroBannerProps {
@@ -99,7 +99,7 @@ export function ModernHeroBanner({
         style={[
           styles.card,
           { backgroundColor: themeColors.card },
-          !isDark && HOME_SHADOWS.sm,
+          getPlatformCardShadow(isDark, "sm"),
         ]}
       >
         {/* 1. Multi-Stop 3D Gradient Surface */}
@@ -233,8 +233,8 @@ export function ModernHeroBanner({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingHorizontal: HOME_SPACING.md, // 16px normalized margin
-    marginBottom: HOME_SPACING.sm,      // 12px compact gap
+    paddingHorizontal: HOME_SPACING.md,
+    marginBottom: HOME_SPACING.lg,
   },
   card: {
     borderRadius: HOME_RADIUS.card,
