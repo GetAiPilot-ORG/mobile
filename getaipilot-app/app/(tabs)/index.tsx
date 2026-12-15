@@ -6,7 +6,7 @@ import { CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -22,11 +22,22 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChatbotScroll } from "../../src/components/chatbot";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
+import { TopAiSearchBar } from "../../src/components/home/TopAiSearchBar";
 import { ModernHeroBanner } from "../../src/components/home/ModernHeroBanner";
-import { FreeToolsTopSection } from "../../src/components/home/FreeToolsTopSection";
-import { ProductBentoGrid } from "../../src/components/home/ProductBentoGrid";
+import {
+  FreeToolsTopSection,
+  filterFreeToolsByQuery,
+} from "../../src/components/home/FreeToolsTopSection";
+import {
+  ProductBentoGrid,
+  filterProductsByQuery,
+} from "../../src/components/home/ProductBentoGrid";
 import { HomeSecurityAndInviteCards } from "../../src/components/home/HomeSecurityAndInviteCards";
 import { DashboardVideoCard } from "../../src/components/home/DashboardVideoCard";
+import {
+  DASHBOARD_SECTION_KEYWORDS,
+  scoreDashboardItem,
+} from "../../src/components/home/dashboardSearch";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useNetwork } from "../../src/contexts/NetworkContext";
 import { useNotifications } from "../../src/contexts/NotificationContext";
@@ -57,6 +68,7 @@ export default function HomeScreen() {
   const color = getColors(isDark);
   const insets = useSafeAreaInsets();
   const chatbotScroll = useChatbotScroll();
+  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
   const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + HOME_SPACING.md;
@@ -173,6 +185,67 @@ export default function HomeScreen() {
     router.push(route as any);
   };
 
+  const trimmedQuery = searchQuery.trim();
+  const isSearching = trimmedQuery.length > 0;
+
+  const matchedTools = useMemo(
+    () => filterFreeToolsByQuery(searchQuery),
+    [searchQuery]
+  );
+  const matchedProducts = useMemo(
+    () => filterProductsByQuery(searchQuery),
+    [searchQuery]
+  );
+
+  const showHero =
+    !isSearching ||
+    scoreDashboardItem(
+      {
+        title: "AI Automation Hub Explore tools",
+        keywords: DASHBOARD_SECTION_KEYWORDS.hero,
+      },
+      trimmedQuery
+    ) > 0;
+  const showVideo =
+    !isSearching ||
+    scoreDashboardItem(
+      {
+        title: "What is GetAiPilot video demo tutorial",
+        keywords: DASHBOARD_SECTION_KEYWORDS.video,
+      },
+      trimmedQuery
+    ) > 0;
+  const showUpgrade =
+    !isSearching ||
+    scoreDashboardItem(
+      {
+        title: "Upgrade your plan Unlock more limits pricing",
+        keywords: DASHBOARD_SECTION_KEYWORDS.upgrade,
+      },
+      trimmedQuery
+    ) > 0;
+  const showSecurityInvite =
+    !isSearching ||
+    scoreDashboardItem(
+      {
+        title: "256-bit AES Security Invite Friends 100 earn",
+        keywords: DASHBOARD_SECTION_KEYWORDS.securityAndInvite,
+      },
+      trimmedQuery
+    ) > 0;
+
+  const hasAnyDashboardMatch =
+    matchedTools.length > 0 ||
+    matchedProducts.length > 0 ||
+    showHero ||
+    showVideo ||
+    showUpgrade ||
+    showSecurityInvite;
+
+  const matchedCountText = isSearching
+    ? `${matchedProducts.length} product${matchedProducts.length === 1 ? "" : "s"} & ${matchedTools.length} tool${matchedTools.length === 1 ? "" : "s"} for "${trimmedQuery}"`
+    : undefined;
+
   if (!networkChecked) {
     return (
       <AppScreen safeArea={false}>
@@ -208,17 +281,32 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={color.accent} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Animated Hero Banner at Top */}
-        <ModernHeroBanner
+        {/* 0. Top AI Business Search */}
+        <TopAiSearchBar
           isDark={isDark}
-          onExplorePress={() => open("/(tabs)/tools")}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={() => setSearchQuery("")}
+          matchedCountText={matchedCountText}
         />
 
+        {/* 1. Animated Hero Banner at Top */}
+        {showHero ? (
+          <ModernHeroBanner
+            isDark={isDark}
+            onExplorePress={() => open("/(tabs)/tools")}
+          />
+        ) : null}
+
         {/* 2. What is GetAiPilot? Video Section */}
-        <DashboardVideoCard isDark={isDark} />
+        {showVideo ? <DashboardVideoCard isDark={isDark} /> : null}
 
         {/* 3. Your Recommended Starting Path (Free Tools) */}
-        <FreeToolsTopSection isDark={isDark} onOpen={open} />
+        <FreeToolsTopSection
+          isDark={isDark}
+          onOpen={open}
+          searchQuery={searchQuery}
+        />
 
         {/* 3. Full-Width Goal-Based Business Cards */}
         <View style={{ paddingHorizontal: HOME_SPACING.md }}>
@@ -226,6 +314,7 @@ export default function HomeScreen() {
             isDark={isDark}
             onOpen={open}
             title="Explore Your Business Tools"
+            searchQuery={searchQuery}
             activeSubscriptions={{
               whatsapp: hasWhatsApp,
               telegram: hasTelegram,
@@ -236,94 +325,197 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* 4. Plan Upgrade Banner */}
-        <Pressable
-          cssInterop={false}
-          onPress={() => open("/account/plans")}
-          accessibilityRole="button"
-          accessibilityLabel="Upgrade your plan. Unlock more limits."
-          style={({ pressed }) => [
-            {
-              backgroundColor: color.card,
-              borderRadius: HOME_RADIUS.card,
-              borderWidth: 0,
-              padding: HOME_SPACING.md,
-              position: "relative",
-              overflow: "hidden",
-              marginHorizontal: HOME_SPACING.md,
-              marginBottom: HOME_SPACING.lg,
-            },
-            getPlatformCardShadow(isDark, "sm"),
-            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-          ]}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
-            <View
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: HOME_RADIUS.button,
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
+        {/* Empty state if search matches no dashboard components */}
+        {isSearching && !hasAnyDashboardMatch ? (
+          <View
+            style={[
+              {
+                backgroundColor: color.card,
+                borderRadius: HOME_RADIUS.large,
+                padding: HOME_SPACING.lg,
+                marginHorizontal: HOME_SPACING.md,
+                marginBottom: HOME_SPACING.lg,
                 alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
+                gap: HOME_SPACING.sm,
+              },
+              getPlatformCardShadow(isDark, "sm"),
+            ]}
+          >
+            <Text
+              style={{
+                fontSize: 16,
+                fontWeight: "700",
+                color: color.textPrimary,
+                textAlign: "center",
               }}
             >
-              <HugeiconsIcon
-                icon={CrownIcon}
-                size={22}
-                color={color.accent}
-                strokeWidth={2}
-              />
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text
-                numberOfLines={2}
-                style={{ fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3, color: color.textPrimary }}
-              >
-                Upgrade your plan
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={{ fontSize: 12.5, lineHeight: 17, color: color.textSecondary, marginTop: 2, fontWeight: "500" }}
-              >
-                Unlock more limits
-              </Text>
-            </View>
-            <View
+              No matching tools or products for "{trimmedQuery}"
+            </Text>
+            <Text
               style={{
-                borderRadius: HOME_RADIUS.button,
-                backgroundColor: isDark ? "#7C3AED" : color.accent,
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: HOME_SPACING.md,
-                paddingVertical: HOME_SPACING.xs + 2,
-                minHeight: 40,
-                flexShrink: 0,
+                fontSize: 13,
+                color: color.textSecondary,
+                textAlign: "center",
+                lineHeight: 18,
               }}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
-                View plans
-              </Text>
+              Try searching by business type or goal:
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: 8,
+                marginTop: 4,
+              }}
+            >
+              {["Clinic", "Restaurant", "Real Estate", "Online Store", "Agency", "Coaching"].map(
+                (label) => (
+                  <Pressable
+                    key={label}
+                    onPress={() => {
+                      triggerHaptic();
+                      setSearchQuery(label.toLowerCase());
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: HOME_RADIUS.pill,
+                      backgroundColor: color.surfaceSecondary,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: color.textPrimary,
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                )
+              )}
             </View>
+            <Pressable
+              onPress={() => {
+                triggerHaptic();
+                setSearchQuery("");
+              }}
+              style={{
+                marginTop: 4,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: HOME_RADIUS.pill,
+                backgroundColor: color.buttonPrimary,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: "700",
+                  color: color.buttonPrimaryForeground,
+                }}
+              >
+                Show all dashboard
+              </Text>
+            </Pressable>
           </View>
-        </Pressable>
+        ) : null}
+
+        {/* 4. Plan Upgrade Banner */}
+        {showUpgrade ? (
+          <Pressable
+            cssInterop={false}
+            onPress={() => open("/account/plans")}
+            accessibilityRole="button"
+            accessibilityLabel="Upgrade your plan. Unlock more limits."
+            style={({ pressed }) => [
+              {
+                backgroundColor: color.card,
+                borderRadius: HOME_RADIUS.card,
+                borderWidth: 0,
+                padding: HOME_SPACING.md,
+                position: "relative",
+                overflow: "hidden",
+                marginHorizontal: HOME_SPACING.md,
+                marginBottom: HOME_SPACING.lg,
+              },
+              getPlatformCardShadow(isDark, "sm"),
+              pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: HOME_RADIUS.button,
+                  backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <HugeiconsIcon
+                  icon={CrownIcon}
+                  size={22}
+                  color={color.accent}
+                  strokeWidth={2}
+                />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text
+                  numberOfLines={2}
+                  style={{ fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3, color: color.textPrimary }}
+                >
+                  Upgrade your plan
+                </Text>
+                <Text
+                  numberOfLines={2}
+                  style={{ fontSize: 12.5, lineHeight: 17, color: color.textSecondary, marginTop: 2, fontWeight: "500" }}
+                >
+                  Unlock more limits
+                </Text>
+              </View>
+              <View
+                style={{
+                  borderRadius: HOME_RADIUS.button,
+                  backgroundColor: isDark ? "#7C3AED" : color.accent,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: HOME_SPACING.md,
+                  paddingVertical: HOME_SPACING.xs + 2,
+                  minHeight: 40,
+                  flexShrink: 0,
+                }}
+              >
+                <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
+                  View plans
+                </Text>
+              </View>
+            </View>
+          </Pressable>
+        ) : null}
 
         {/* 5. Security 256-bit AES & Invite Friends ₹100 Standout 3D Cards */}
-        <View style={{ marginBottom: HOME_SPACING.lg }}>
-          <HomeSecurityAndInviteCards
-            isDark={isDark}
-            activeDeviceCount={deviceSessions?.activeDeviceCount ?? 1}
-            isLoadingDevices={isLoadingDevices}
-            onOpenSecurity={() =>
-              router.push({
-                pathname: "/(tabs)/account",
-                params: { tab: "security" },
-              } as any)
-            }
-            onOpenReferral={() => open("/Referral")}
-          />
-        </View>
+        {showSecurityInvite ? (
+          <View style={{ marginBottom: HOME_SPACING.lg }}>
+            <HomeSecurityAndInviteCards
+              isDark={isDark}
+              activeDeviceCount={deviceSessions?.activeDeviceCount ?? 1}
+              isLoadingDevices={isLoadingDevices}
+              onOpenSecurity={() =>
+                router.push({
+                  pathname: "/(tabs)/account",
+                  params: { tab: "security" },
+                } as any)
+              }
+              onOpenReferral={() => open("/Referral")}
+            />
+          </View>
+        ) : null}
       </ScrollView>
     </AppScreen>
   );

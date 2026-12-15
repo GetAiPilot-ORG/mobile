@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Platform,
   Pressable,
@@ -11,8 +11,9 @@ import * as Haptics from '@/utils/haptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getColors } from '@/theme';
 import { HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
+import { scoreDashboardItem } from './dashboardSearch';
 
-interface FreeToolShortcut {
+export interface FreeToolShortcut {
   id: string;
   title: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -21,9 +22,11 @@ interface FreeToolShortcut {
   colorDark: string;
   bgLight: string;
   bgDark: string;
+  showByDefault?: boolean;
+  keywords: string[];
 }
 
-const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
+export const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
   {
     id: 'qr-code',
     title: 'QR Code',
@@ -33,6 +36,12 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#60A5FA',
     bgLight: '#EFF6FF',
     bgDark: 'rgba(59, 130, 246, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'qr', 'qr code', 'scan', 'menu', 'restaurant', 'cafe', 'bakery', 'shop',
+      'store', 'retail', 'counter', 'table', 'flyer', 'poster', 'card',
+      'clinic', 'salon', 'gym', 'event', 'wifi', 'print', 'offline', 'visit',
+    ],
   },
   {
     id: 'bio-templates',
@@ -43,6 +52,12 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#34D399',
     bgLight: '#ECFDF5',
     bgDark: 'rgba(16, 185, 129, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'bio', 'link in bio', 'linktree', 'profile', 'creator', 'influencer',
+      'instagram', 'youtube', 'salon', 'bakery', 'freelancer', 'consultant',
+      'agency', 'portfolio', 'shop', 'links', 'website', 'business',
+    ],
   },
   {
     id: 'quick-forms',
@@ -53,6 +68,13 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#818CF8',
     bgLight: '#EEF2FF',
     bgDark: 'rgba(79, 70, 229, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'form', 'forms', 'lead', 'leads', 'inquiry', 'inquiries', 'signup',
+      'register', 'registration', 'survey', 'feedback', 'booking',
+      'appointment', 'clinic', 'coaching', 'course', 'students', 'real estate',
+      'agency', 'intake', 'capture', 'contact', 'patient',
+    ],
   },
   {
     id: 'link-shortener',
@@ -63,6 +85,11 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#F87171',
     bgLight: '#FEF2F2',
     bgDark: 'rgba(239, 68, 68, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'short', 'shortener', 'url', 'link', 'links', 'track', 'clicks',
+      'analytics', 'sms', 'campaign', 'marketing', 'utm', 'share', 'bio',
+    ],
   },
   {
     id: 'file-linker',
@@ -73,6 +100,12 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#A78BFA',
     bgLight: '#F5F3FF',
     bgDark: 'rgba(124, 58, 237, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'file', 'pdf', 'brochure', 'catalog', 'catalogue', 'menu', 'price list',
+      'pricelist', 'deck', 'portfolio', 'document', 'share', 'real estate',
+      'restaurant', 'cafe', 'clinic', 'download',
+    ],
   },
   {
     id: 'whatsapp-link',
@@ -83,6 +116,12 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#FB7185',
     bgLight: '#FFF1F2',
     bgDark: 'rgba(225, 29, 72, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'whatsapp', 'wa', 'link', 'chat', 'inquiry', 'inquiries', 'order', 'shop',
+      'store', 'boutique', 'bakery', 'salon', 'clinic', 'contact', 'dm',
+      'quick', 'customer', 'support', 'bio', 'instagram', 'business',
+    ],
   },
   {
     id: 'event-links',
@@ -93,6 +132,12 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#FBBF24',
     bgLight: '#FFFBEB',
     bgDark: 'rgba(217, 119, 6, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'event', 'events', 'webinar', 'workshop', 'meetup', 'demo', 'calendar',
+      'rsvp', 'schedule', 'session', 'coaching', 'class', 'seminar', 'booking',
+      'appointment', 'salon', 'clinic', 'hotel',
+    ],
   },
   {
     id: 'speech-to-text',
@@ -103,24 +148,141 @@ const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
     colorDark: '#A5B4FC',
     bgLight: '#EEF2FF',
     bgDark: 'rgba(99, 102, 241, 0.16)',
+    showByDefault: true,
+    keywords: [
+      'speech', 'transcribe', 'transcript', 'audio', 'voice', 'notes',
+      'meeting', 'recording', 'dictation', 'creator', 'youtube', 'podcast',
+      'doctor', 'clinic', 'agency', 'ai',
+    ],
+  },
+  // Additional Free Tools surfaced when filtering by search
+  {
+    id: 'payment-link',
+    title: 'Pay Links',
+    icon: 'card-outline',
+    route: '/tools/payment-link',
+    colorLight: '#059669',
+    colorDark: '#34D399',
+    bgLight: '#ECFDF5',
+    bgDark: 'rgba(5, 150, 105, 0.16)',
+    showByDefault: false,
+    keywords: [
+      'payment', 'pay', 'upi', 'collect', 'money', 'checkout', 'fee', 'fees',
+      'invoice', 'shop', 'store', 'freelancer', 'consultant', 'coaching',
+      'course', 'salon', 'clinic', 'booking', 'deposit', 'sell', 'sales',
+    ],
+  },
+  {
+    id: 'landing-templates',
+    title: 'Landing Page',
+    icon: 'browsers-outline',
+    route: '/tools/landing-templates',
+    colorLight: '#DB2777',
+    colorDark: '#F472B6',
+    bgLight: '#FDF2F8',
+    bgDark: 'rgba(219, 39, 119, 0.16)',
+    showByDefault: false,
+    keywords: [
+      'landing', 'landing page', 'website', 'web', 'page', 'site', 'offer',
+      'launch', 'product', 'course', 'coaching', 'webinar', 'agency',
+      'real estate', 'saas', 'startup', 'promotion', 'ads', 'template',
+    ],
+  },
+  {
+    id: 'website-audit',
+    title: 'SEO Audit',
+    icon: 'pulse-outline',
+    route: '/tools/website-audit',
+    colorLight: '#4F46E5',
+    colorDark: '#818CF8',
+    bgLight: '#EEF2FF',
+    bgDark: 'rgba(79, 70, 229, 0.16)',
+    showByDefault: false,
+    keywords: [
+      'audit', 'seo', 'website', 'web', 'speed', 'performance', 'google',
+      'traffic', 'ranking', 'agency', 'ecommerce', 'shop', 'optimize', 'check',
+    ],
+  },
+  {
+    id: 'telegram-conversion',
+    title: 'TG Links',
+    icon: 'paper-plane-outline',
+    route: '/tools/telegram-conversion',
+    colorLight: '#0284C7',
+    colorDark: '#38BDF8',
+    bgLight: '#EFF6FF',
+    bgDark: 'rgba(2, 132, 199, 0.16)',
+    showByDefault: false,
+    keywords: [
+      'telegram', 'tg', 'convert', 'conversion', 'deep link', 'channel',
+      'group', 'subscribers', 'community', 'ads', 'tracking', 'crypto', 'trading',
+    ],
+  },
+  {
+    id: 'my-designs',
+    title: 'My Designs',
+    icon: 'color-palette-outline',
+    route: '/tools/my-designs',
+    colorLight: '#EC4899',
+    colorDark: '#F472B6',
+    bgLight: '#FDF2F8',
+    bgDark: 'rgba(236, 72, 153, 0.16)',
+    showByDefault: false,
+    keywords: [
+      'design', 'designs', 'saved', 'templates', 'poster', 'card', 'brand',
+      'assets', 'creative',
+    ],
   },
 ];
+
+export function filterFreeToolsByQuery(searchQuery?: string): FreeToolShortcut[] {
+  const q = searchQuery?.trim() ?? '';
+  if (!q) {
+    return FREE_TOOL_SHORTCUTS.filter((tool) => tool.showByDefault);
+  }
+
+  return FREE_TOOL_SHORTCUTS.map((tool) => ({
+    tool,
+    score: scoreDashboardItem(
+      {
+        title: tool.title,
+        keywords: tool.keywords,
+      },
+      q
+    ),
+  }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.tool);
+}
 
 interface FreeToolsTopSectionProps {
   isDark: boolean;
   onOpen: (route: string) => void;
+  searchQuery?: string;
 }
 
 export const FreeToolsTopSection: React.FC<FreeToolsTopSectionProps> = ({
   isDark,
   onOpen,
+  searchQuery,
 }) => {
   const colors = getColors(isDark);
   const reducedMotion = useReducedMotion();
+  const isFiltering = Boolean(searchQuery?.trim());
+
+  const visibleTools = useMemo(
+    () => filterFreeToolsByQuery(searchQuery),
+    [searchQuery]
+  );
+
+  if (isFiltering && visibleTools.length === 0) {
+    return null;
+  }
 
   const handlePress = (route: string) => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
     onOpen(route);
   };
@@ -130,13 +292,15 @@ export const FreeToolsTopSection: React.FC<FreeToolsTopSectionProps> = ({
       {/* Section Header */}
       <View style={styles.headerRow}>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-          Your Recommended Starting Path
+          {isFiltering
+            ? `Matching Free Tools (${visibleTools.length})`
+            : 'Your Recommended Starting Path'}
         </Text>
       </View>
 
       {/* 4-Column Pastel Circle Icon Grid */}
       <View style={styles.gridContainer}>
-        {FREE_TOOL_SHORTCUTS.map((tool) => {
+        {visibleTools.map((tool) => {
           const tint = isDark ? tool.colorDark : tool.colorLight;
           const haloBg = isDark ? tool.bgDark : tool.bgLight;
 
@@ -168,7 +332,6 @@ export const FreeToolsTopSection: React.FC<FreeToolsTopSectionProps> = ({
           );
         })}
       </View>
-
     </View>
   );
 };
@@ -217,5 +380,4 @@ const styles = StyleSheet.create({
     letterSpacing: -0.15,
     textAlign: 'center',
   },
-
 });

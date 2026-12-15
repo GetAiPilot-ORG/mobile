@@ -1,0 +1,355 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Keyboard,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from '@/utils/haptics';
+import {
+  getColors,
+  getPlatformCardShadow,
+  HOME_RADIUS,
+  HOME_SPACING,
+} from '@/theme';
+import { getQueryCompletions } from './dashboardSearch';
+
+interface TopAiSearchBarProps {
+  isDark: boolean;
+  value: string;
+  onChangeText: (text: string) => void;
+  onClear: () => void;
+  matchedCountText?: string;
+}
+
+export function TopAiSearchBar({
+  isDark,
+  value,
+  onChangeText,
+  onClear,
+  matchedCountText,
+}: TopAiSearchBarProps) {
+  const c = getColors(isDark);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const triggerHaptic = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+    }
+  };
+
+  const trimmed = value.trim();
+  const completions = useMemo(() => getQueryCompletions(value), [value]);
+
+  const handleSearchPress = () => {
+    triggerHaptic();
+    setShowSuggestions(false);
+    Keyboard.dismiss();
+  };
+
+  const handlePickSuggestion = (fullQuery: string) => {
+    triggerHaptic();
+    onChangeText(fullQuery);
+    setShowSuggestions(false);
+    Keyboard.dismiss();
+  };
+
+  const handleClear = () => {
+    triggerHaptic();
+    onClear();
+    setShowSuggestions(false);
+    inputRef.current?.focus();
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      {/* Pill Search Input + SEARCH Button (Reference Layout) */}
+      <View
+        style={[
+          styles.searchBarPill,
+          getPlatformCardShadow(isDark, 'sm'),
+          {
+            backgroundColor: c.card,
+          },
+        ]}
+      >
+        <View style={styles.leftIconWrap}>
+          <Ionicons
+            name="search-outline"
+            size={18}
+            color={c.textSecondary}
+          />
+        </View>
+
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={(text) => {
+            onChangeText(text);
+            setShowSuggestions(true);
+          }}
+          onFocus={() => setShowSuggestions(true)}
+          onSubmitEditing={handleSearchPress}
+          placeholder="Search business, tool or product (e.g. clinic)..."
+          placeholderTextColor={c.inputPlaceholder}
+          returnKeyType="search"
+          autoCorrect={false}
+          style={[
+            styles.input,
+            {
+              color: c.textPrimary,
+            },
+          ]}
+        />
+
+        {value.length > 0 ? (
+          <Pressable
+            onPress={handleClear}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Clear dashboard search"
+            style={styles.clearBtn}
+          >
+            <Ionicons
+              name="close-circle"
+              size={18}
+              color={c.textTertiary}
+            />
+          </Pressable>
+        ) : null}
+
+        <TouchableOpacity
+          onPress={handleSearchPress}
+          accessibilityRole="button"
+          accessibilityLabel="Search and filter dashboard"
+          style={[
+            styles.searchButton,
+            {
+              backgroundColor: c.buttonPrimary,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.searchButtonText,
+              { color: c.buttonPrimaryForeground },
+            ]}
+          >
+            SEARCH
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Active Dashboard Filter Summary Bar */}
+      {trimmed.length > 0 && !showSuggestions ? (
+        <View style={styles.filterStatusRow}>
+          <View style={styles.filterStatusLeft}>
+            <Ionicons name="funnel-outline" size={13} color={c.accent} />
+            <Text
+              numberOfLines={1}
+              style={[styles.filterStatusText, { color: c.textSecondary }]}
+            >
+              {matchedCountText ?? `Filtered dashboard for "${trimmed}"`}
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={handleClear}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Reset dashboard filter"
+            style={[
+              styles.resetPill,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.08)'
+                  : c.surfaceSecondary,
+              },
+            ]}
+          >
+            <Text style={[styles.resetPillText, { color: c.textPrimary }]}>
+              Show all
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* Reference-Style Query Completion Dropdown (only while typing/focused) */}
+      {showSuggestions ? (
+        <View
+          style={[
+            styles.suggestionsCard,
+            getPlatformCardShadow(isDark, 'md'),
+            {
+              backgroundColor: c.card,
+            },
+          ]}
+        >
+          <View style={styles.suggestionsHeader}>
+            <View style={styles.aiHintRow}>
+              <Ionicons name="sparkles" size={12} color={c.accent} />
+              <Text style={[styles.aiHintText, { color: c.textSecondary }]}>
+                {trimmed
+                  ? 'Tap a suggestion to filter dashboard'
+                  : 'Popular business searches'}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => {
+                Keyboard.dismiss();
+                setShowSuggestions(false);
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Hide search suggestions"
+            >
+              <Ionicons name="close" size={16} color={c.textTertiary} />
+            </Pressable>
+          </View>
+
+          {completions.map((item, idx) => (
+            <TouchableOpacity
+              key={`${item.fullQuery}-${idx}`}
+              onPress={() => handlePickSuggestion(item.fullQuery)}
+              style={[
+                styles.completionRow,
+              ]}
+            >
+              <Ionicons
+                name="search-outline"
+                size={14}
+                color={c.textTertiary}
+              />
+              <Text numberOfLines={1} style={styles.completionText}>
+                <Text style={{ color: c.textTertiary, fontWeight: '500' }}>
+                  {item.prefix}
+                </Text>
+                <Text style={{ color: c.textPrimary, fontWeight: '700' }}>
+                  {item.bold}
+                </Text>
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: {
+    paddingHorizontal: HOME_SPACING.md,
+    marginBottom: HOME_SPACING.md,
+    zIndex: 20,
+  },
+  searchBarPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 50,
+    borderRadius: HOME_RADIUS.pill,
+    paddingLeft: HOME_SPACING.md,
+    paddingRight: 5,
+    borderWidth: 0,
+  },
+  leftIconWrap: {
+    marginRight: HOME_SPACING.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  input: {
+    flex: 1,
+    fontSize: 13.5,
+    fontWeight: '500',
+    paddingVertical: 8,
+    paddingRight: 6,
+  },
+  clearBtn: {
+    paddingHorizontal: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchButton: {
+    height: 40,
+    paddingHorizontal: 18,
+    borderRadius: HOME_RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchButtonText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  filterStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: HOME_SPACING.xs,
+    paddingHorizontal: 4,
+  },
+  filterStatusLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1,
+    minWidth: 0,
+  },
+  filterStatusText: {
+    fontSize: 12,
+    fontWeight: '600',
+    flex: 1,
+  },
+  resetPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  resetPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  suggestionsCard: {
+    marginTop: HOME_SPACING.xs,
+    borderRadius: HOME_RADIUS.large,
+    padding: HOME_SPACING.sm,
+    borderWidth: 0,
+    gap: 2,
+  },
+  suggestionsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    paddingBottom: 4,
+  },
+  aiHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  aiHintText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  completionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: HOME_RADIUS.sm,
+  },
+  completionText: {
+    flex: 1,
+    fontSize: 13.5,
+    letterSpacing: -0.1,
+  },
+});

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
 import { getColors, HOME_RADIUS, HOME_SPACING, getPlatformCardShadow } from '@/theme';
+import { scoreDashboardItem } from './dashboardSearch';
 
 export type BentoProductKey = 'whatsapp' | 'telegram' | 'voice' | 'crm' | 'social';
 
@@ -13,6 +14,7 @@ interface ProductBentoGridProps {
   onOpen: (route: string) => void;
   title?: string;
   onViewAll?: () => void;
+  searchQuery?: string;
   activeSubscriptions?: {
     whatsapp?: boolean;
     telegram?: boolean;
@@ -30,6 +32,7 @@ interface BentoProductItem {
   goalHeadline: string;
   tagline: string;
   chips: string[];
+  keywords: string[];
   image: any;
   route: string;
   tintLight: string;
@@ -48,6 +51,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     goalHeadline: 'Grow audience & turn comments into DMs',
     tagline: 'Schedule posts, remix viral trends & automate replies.',
     chips: ['Scheduler', 'Trend Feed', 'AutoDM'],
+    keywords: [
+      'social', 'instagram', 'insta', 'facebook', 'fb', 'youtube', 'yt',
+      'reddit', 'trend', 'trends', 'viral', 'remix', 'post', 'posts',
+      'schedule', 'scheduler', 'reel', 'reels', 'dm', 'autodm', 'comment',
+      'creator', 'influencer', 'brand', 'marketing', 'content', 'fashion',
+      'bakery', 'cafe', 'restaurant', 'salon', 'fitness', 'gym', 'agency',
+    ],
     image: require('../../../assets/images/products/social.webp'),
     route: '/products/social',
     tintLight: '#BE185D',
@@ -64,6 +74,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     goalHeadline: 'Message customers & broadcast at scale',
     tagline: 'Send approved Meta templates & manage chats in one inbox.',
     chips: ['Broadcasts', 'Templates', 'Inbox'],
+    keywords: [
+      'whatsapp', 'wa', 'chat', 'broadcast', 'message', 'messages', 'reply',
+      'support', 'customer', 'shop', 'store', 'retail', 'ecommerce', 'clinic',
+      'appointment', 'booking', 'salon', 'restaurant', 'cafe', 'order', 'updates',
+      'alerts', 'meta', 'cloud', 'template', 'campaign', 'offers', 'discount',
+      'patient', 'patients', 'client', 'clients', 'boutique', 'bakery', 'pharmacy',
+    ],
     image: require('../../../assets/images/products/whatsapp.webp'),
     route: '/products/whatsapp',
     tintLight: '#047857',
@@ -80,6 +97,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     goalHeadline: 'Automate channels & paid VIP groups',
     tagline: 'Auto-forward posts, track joins & manage subscriptions.',
     chips: ['Forwarder', 'Join Tracker', 'SubManager'],
+    keywords: [
+      'telegram', 'tg', 'channel', 'group', 'community', 'vip', 'paid',
+      'subscription', 'paywall', 'forward', 'forwarding', 'auto approve',
+      'join', 'tracker', 'crypto', 'trading', 'stock', 'stocks', 'sebi',
+      'signals', 'course', 'coaching', 'education', 'students', 'creator',
+      'report', 'bot', 'news', 'updates', 'membership',
+    ],
     image: require('../../../assets/images/products/telegram.webp'),
     route: '/products/telegram',
     tintLight: '#0369A1',
@@ -96,6 +120,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     goalHeadline: 'Never miss a customer call or inquiry',
     tagline: 'Deploy AI voice agents for inbound support & outbound calls.',
     chips: ['AI Agents', 'Campaigns', 'Call Logs'],
+    keywords: [
+      'voice', 'call', 'calls', 'calling', 'phone', 'ai agent', 'receptionist',
+      'clinic', 'dental', 'dentist', 'hospital', 'doctor', 'appointment',
+      'booking', 'reminder', 'real estate', 'property', 'salon', 'spa', 'gym',
+      'fitness', 'inquiry', 'inquiries', 'inbound', 'outbound', 'follow up',
+      'followup', 'missed call', 'table', 'hotel', 'car', 'service', 'coaching',
+    ],
     image: require('../../../assets/images/products/voice.webp'),
     route: '/products/voice',
     tintLight: '#6D28D9',
@@ -112,6 +143,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     goalHeadline: 'Track leads, deals & send invoices',
     tagline: 'Move opportunities through your pipeline to payment.',
     chips: ['Pipelines', 'Follow-ups', 'Invoices'],
+    keywords: [
+      'crm', 'lead', 'leads', 'sales', 'deal', 'deals', 'pipeline', 'invoice',
+      'invoices', 'billing', 'quote', 'quotation', 'quotations', 'payment',
+      'client', 'clients', 'customer', 'customers', 'b2b', 'agency',
+      'freelancer', 'consultant', 'real estate', 'property', 'coaching',
+      'course', 'follow up', 'followup', 'task', 'team', 'revenue', 'track',
+    ],
     image: require('../../../assets/images/products/crm.webp'),
     route: '/products/crm',
     tintLight: '#B45309',
@@ -123,15 +161,47 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
   },
 ];
 
+export function filterProductsByQuery(searchQuery?: string): BentoProductItem[] {
+  const q = searchQuery?.trim() ?? '';
+  if (!q) return GOAL_ORDERED_PRODUCTS;
+
+  return GOAL_ORDERED_PRODUCTS.map((item) => ({
+    item,
+    score: scoreDashboardItem(
+      {
+        title: `${item.name} ${item.goalHeadline}`,
+        subtitle: item.tagline,
+        chips: item.chips,
+        keywords: item.keywords,
+      },
+      q
+    ),
+  }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.item);
+}
+
 export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
   isDark,
   onOpen,
   title,
   onViewAll,
+  searchQuery,
   activeSubscriptions,
   statuses,
 }) => {
   const colors = getColors(isDark);
+  const isFiltering = Boolean(searchQuery?.trim());
+
+  const visibleProducts = useMemo(
+    () => filterProductsByQuery(searchQuery),
+    [searchQuery]
+  );
+
+  if (isFiltering && visibleProducts.length === 0) {
+    return null;
+  }
 
   const handleOpen = (route: string) => {
     if (Platform.OS !== 'web') {
@@ -172,7 +242,9 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
       {title ? (
         <View style={styles.headerRow}>
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-            {title}
+            {isFiltering
+              ? `Matching Business Products (${visibleProducts.length})`
+              : title}
           </Text>
           {onViewAll ? (
             <Pressable
@@ -208,7 +280,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
       ) : null}
 
       <View style={styles.cardStack}>
-        {GOAL_ORDERED_PRODUCTS.map((item) => {
+        {visibleProducts.map((item) => {
           const tint = isDark ? item.tintDark : item.tintLight;
           const softBg = isDark ? item.softDark : item.softLight;
           const badge = getBadgeMeta(item.key);
