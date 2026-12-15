@@ -339,7 +339,6 @@ export const CompletionRow: React.FC<CompletionRowProps> = ({
     >
       <View style={styles.completionLeft}>
         <View style={styles.completionTitleLine}>
-          <Ionicons name="sparkles-outline" size={14} color={palette.accent} />
           <Text style={[styles.completionTitle, { color: palette.textPrimary }]} numberOfLines={1}>
             Complete your profile · {completeness}%
           </Text>

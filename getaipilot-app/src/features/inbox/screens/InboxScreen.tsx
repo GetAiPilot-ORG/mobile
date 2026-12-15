@@ -589,13 +589,8 @@ export const InboxScreen: React.FC = () => {
         <InboxSkeleton />
       ) : isError && !conversations ? (
         <View style={styles.emptyContainer}>
-          <View
-            style={[
-              styles.emptyIconCircle,
-              { backgroundColor: colors.inbox.chipActiveBg },
-            ]}
-          >
-            <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={2} />
+          <View style={styles.emptyIconWrap}>
+            <RefreshCw size={28} color={colors.inbox.purplePrimary} strokeWidth={1.8} />
           </View>
           <Text
             style={[styles.emptySubtitle, { color: colors.textPrimary }]}
@@ -671,16 +666,11 @@ export const InboxScreen: React.FC = () => {
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <View
-                style={[
-                  styles.emptyIconCircle,
-                  { backgroundColor: colors.inbox.chipActiveBg },
-                ]}
-              >
+              <View style={styles.emptyIconWrap}>
                 <EmptyStateIcon
-                  size={26}
-                  color={colors.inbox.chipActiveText}
-                  strokeWidth={1.9}
+                  size={28}
+                  color={colors.inbox.purplePrimary}
+                  strokeWidth={1.8}
                 />
               </View>
               <Text
@@ -795,10 +785,7 @@ const styles = StyleSheet.create({
     paddingVertical: 56,
     alignItems: 'center',
   },
-  emptyIconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: HOME_RADIUS.pill,
+  emptyIconWrap: {
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

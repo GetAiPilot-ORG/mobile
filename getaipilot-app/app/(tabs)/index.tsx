@@ -2,7 +2,8 @@ import { HomeSkeleton } from "@/components/skeletonScreen/HomeSkeletonScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
 import { getColors, useTheme } from "@/theme";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowRight01Icon, CrownIcon } from "@/constants/icons";
+import { ArrowRight01Icon } from "@/constants/icons";
+import { FeatureIcon } from "../../src/components/FeatureIcon";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -385,26 +386,7 @@ export default function HomeScreen() {
           ]}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
-            <View
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: HOME_RADIUS.button,
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
-                borderWidth: 1,
-                borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "rgba(108, 85, 197, 0.18)",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <HugeiconsIcon
-                icon={CrownIcon}
-                size={22}
-                color={color.accent}
-                strokeWidth={2}
-              />
-            </View>
+            <FeatureIcon name="plan" size={44} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text
                 numberOfLines={2}

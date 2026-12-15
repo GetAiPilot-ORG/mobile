@@ -142,14 +142,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onPress={() => toggleAccordion('phone')}
               >
                 <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#D1FAE5' },
-                    ]}
-                  >
-                    <Ionicons name="call" size={17} color="#10B981" />
-                  </View>
+                  <Ionicons name="call-outline" size={20} color={palette.textSecondary} />
                   <View>
                     <Text style={[styles.itemTitle, { color: palette.textPrimary }]}>
                       Phone & WhatsApp
@@ -230,14 +223,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onPress={() => toggleAccordion('email')}
               >
                 <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      { backgroundColor: isDark ? 'rgba(56, 189, 248, 0.16)' : '#E0F2FE' },
-                    ]}
-                  >
-                    <Ionicons name="mail" size={17} color="#0284C7" />
-                  </View>
+                  <Ionicons name="mail-outline" size={20} color={palette.textSecondary} />
                   <View>
                     <Text style={[styles.itemTitle, { color: palette.textPrimary }]}>
                       Email Support
@@ -356,13 +342,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: HOME_RADIUS.button,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   itemTitle: {
     fontSize: 14,

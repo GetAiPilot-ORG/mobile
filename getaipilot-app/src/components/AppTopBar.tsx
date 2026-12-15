@@ -244,7 +244,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   showPlanBadge,
 
   showNotificationIcon,
-  showSettingsIcon,
+  showSettingsIcon: _showSettingsIcon,
   isScrolled = false,
 
 }) => {
@@ -280,10 +280,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
     ? showNotificationIcon 
 
     : (!title && pathname !== '/notifications');
-
-  const displaySettingsIcon = showSettingsIcon !== undefined
-    ? showSettingsIcon
-    : (!title && (pathname === '/' || pathname === '/(tabs)' || !title));
 
 
 
@@ -895,49 +891,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
         )}
 
 
-
-        {displaySettingsIcon && (
-          <Pressable cssInterop={false}
-            onPress={() => {
-              if (Platform.OS !== "web") {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              }
-              router.push('/(tabs)/account' as any);
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Settings and Account"
-            style={({ pressed }) => [
-              {
-                minWidth: 44,
-                minHeight: 44,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: pressed ? 0.75 : 1,
-                transform: [{ scale: pressed ? 0.94 : 1 }],
-              },
-            ]}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: HOME_RADIUS.pill,
-                backgroundColor: colors.card,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 1,
-                borderColor: colors.border,
-              }}
-            >
-              <Ionicons
-                name="settings-outline"
-                size={19}
-                color={colors.textPrimary}
-              />
-            </View>
-          </Pressable>
-        )}
 
         {displayNotificationIcon && (
 

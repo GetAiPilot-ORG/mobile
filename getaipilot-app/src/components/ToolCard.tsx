@@ -12,13 +12,19 @@ import { Lock } from 'lucide-react-native';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { soundService } from '../services/soundFeedbackService';
 import { Badge, ToolBadgeVariant } from '../features/tools/components/Badge';
-import { hexWithAlpha, renderMatchedText } from '../features/tools/utils/toolHelpers';
+import { FeatureIconName } from '../features/icons/featureIconManifest';
+import { renderMatchedText } from '../features/tools/utils/toolHelpers';
+import { AppIcon } from './AppIcon';
+import { ChannelBadge, ChannelBadgeId } from './ChannelBadge';
+import { FeatureIcon } from './FeatureIcon';
 
 export interface ToolCardProps {
   title: string;
   category?: string;
   description: string;
   icon: React.ComponentProps<typeof HugeiconsIcon>['icon'];
+  featureIcon?: FeatureIconName;
+  channelBadge?: ChannelBadgeId;
   image?: any;
   iconBg?: string;
   iconColor?: string;
@@ -32,13 +38,15 @@ export interface ToolCardProps {
 }
 
 /**
- * Unified 2-column grid tool card: 40px 12%-tint icon tile, single semantic Badge,
- * 15px semibold title, 13px 2-line description, scale(0.98) + tint press state.
+ * Unified 2-column grid tool card: FeatureIcon (or ChannelBadge for channels),
+ * single semantic Badge, 15px semibold title, 13px 2-line description.
  */
 export const ToolCard: React.FC<ToolCardProps> = ({
   title,
   description,
   icon,
+  featureIcon,
+  channelBadge,
   iconColor,
   badge = 'Free',
   isLocked = false,
@@ -50,7 +58,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const colors = getColors(isDark);
 
   const resolvedIconColor = iconColor || colors.tools.chipActiveBg;
-  const tileBg = hexWithAlpha(resolvedIconColor, 0.12);
 
   return (
     <Pressable
@@ -76,14 +83,13 @@ export const ToolCard: React.FC<ToolCardProps> = ({
       ]}
     >
       <View style={styles.header}>
-        <View style={[styles.iconTile, { backgroundColor: tileBg }]}>
-          <HugeiconsIcon
-            icon={icon}
-            size={20}
-            color={resolvedIconColor}
-            strokeWidth={1.9}
-          />
-        </View>
+        {channelBadge ? (
+          <ChannelBadge channel={channelBadge} size={40} />
+        ) : featureIcon ? (
+          <FeatureIcon name={featureIcon} size={44} />
+        ) : (
+          <AppIcon icon={icon} size={24} color={resolvedIconColor} />
+        )}
 
         <View style={styles.headerRight}>
           {isLocked && (
@@ -148,13 +154,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 14,
-  },
-  iconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: HOME_RADIUS.card,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerRight: {
     flexDirection: 'row',

@@ -1,12 +1,6 @@
-import {
-  ArrowRight01Icon,
-  GiftIcon,
-  ShieldCheckIcon,
-} from '@/constants/icons';
 import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from '@/theme/homeTokens';
-import { HugeiconsIcon } from '@hugeicons/react-native';
+import { getColors } from '@/theme';
 import * as Haptics from '@/utils/haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,
   Pressable,
@@ -14,8 +8,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { soundService } from '../../services/soundFeedbackService';
+import { AppIcon } from '../AppIcon';
+import { FeatureIcon } from '../FeatureIcon';
+import { Pill } from '../Pill';
 
 interface HomeSecurityAndInviteCardsProps {
   isDark: boolean;
@@ -26,9 +22,9 @@ interface HomeSecurityAndInviteCardsProps {
 }
 
 /**
- * Twin static cards for the home screen:
- * 1. Security & Device Sentinel (256-bit encryption badge, live device count)
- * 2. Invite Friends & Earn Rewards (₹100 cash referral card)
+ * Twin home cards:
+ * 1. Security (Tier 1 FeatureIcon + sentence-case Pill)
+ * 2. Invite friends (Tier 1 FeatureIcon + sentence-case Pill)
  */
 export function HomeSecurityAndInviteCards({
   isDark,
@@ -37,6 +33,8 @@ export function HomeSecurityAndInviteCards({
   onOpenSecurity,
   onOpenReferral,
 }: HomeSecurityAndInviteCardsProps) {
+  const colors = getColors(isDark);
+
   const handleSecurityPress = () => {
     soundService.play('radar');
     if (Platform.OS !== 'web') {
@@ -59,9 +57,7 @@ export function HomeSecurityAndInviteCards({
 
   return (
     <View style={styles.gridRow}>
-      {/* ========================================================
-          CARD 1: SECURITY & DEVICE SENTINEL
-         ======================================================== */}
+      {/* CARD 1: SECURITY */}
       <View style={styles.cardWrapper}>
         <Pressable
           cssInterop={false}
@@ -71,149 +67,39 @@ export function HomeSecurityAndInviteCards({
           style={({ pressed }) => [
             styles.twinCard,
             getHomeCardStyle(isDark, 'sm'),
+            { backgroundColor: colors.card },
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
-          {/* Cyber Emerald Background Gradient */}
-          <LinearGradient
-            colors={
-              isDark
-                ? ['#121215', '#16161A', '#121215']
-                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-
-          {/* Top Specular Gloss Reflection */}
-          <LinearGradient
-            colors={
-              isDark
-                ? ['rgba(255, 255, 255, 0.12)', 'transparent']
-                : ['rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.1)', 'transparent']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.8, y: 0.6 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-
-          {/* Subtle Background Shield Watermark */}
-          <View style={styles.securityWatermark} pointerEvents="none">
-            <HugeiconsIcon
-              icon={ShieldCheckIcon}
-              size={82}
-              color={isDark ? '#22C55E' : '#16A34A'}
-              strokeWidth={1.2}
-            />
-          </View>
-
-          {/* Top Header Row: Icon Badge + Protected Pill */}
           <View style={styles.cardHeaderRow}>
-            {/* Shield Badge */}
-            <View style={styles.badgeWrapper}>
-              <View
-                style={[
-                  styles.shieldIconBadge,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(34, 197, 94, 0.18)'
-                      : '#FFFFFF',
-                    borderColor: isDark
-                      ? 'rgba(34, 197, 94, 0.35)'
-                      : 'rgba(34, 197, 94, 0.22)',
-                  },
-                ]}
-              >
-                <HugeiconsIcon
-                  icon={ShieldCheckIcon}
-                  size={20}
-                  color={isDark ? '#4ADE80' : '#16A34A'}
-                  strokeWidth={2.2}
-                />
-              </View>
-
-              {/* Solid Green Live Status Dot */}
-              <View style={styles.liveStatusDot} />
-            </View>
-
-            {/* Micro Protected Pill */}
-            <View
-              style={[
-                styles.microPill,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(34, 197, 94, 0.16)'
-                    : 'rgba(34, 197, 94, 0.12)',
-                  borderColor: isDark
-                    ? 'rgba(34, 197, 94, 0.38)'
-                    : 'rgba(34, 197, 94, 0.28)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.microPillText,
-                  { color: isDark ? '#4ADE80' : '#15803D' },
-                ]}
-              >
-                SECURE
-              </Text>
-            </View>
+            <FeatureIcon name="security" size={44} />
+            <Pill label="Secure" tone="success" />
           </View>
 
-          {/* Middle Body: Title & Telemetry with WCAG AA High Contrast */}
           <View style={styles.cardBody}>
             <Text
               numberOfLines={1}
-              style={[
-                styles.cardTitle,
-                { color: isDark ? '#FFFFFF' : '#0F291E' },
-              ]}
+              style={[styles.cardTitle, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.3}
             >
               Security
             </Text>
             <Text
               numberOfLines={2}
-              style={[
-                styles.cardSubtitle,
-                { color: isDark ? '#A7F3D0' : '#2D5A42' },
-              ]}
+              style={[styles.cardSubtitle, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.3}
             >
               {deviceSubtitle}
             </Text>
           </View>
 
-          {/* Bottom Footer Row: Chevron Only */}
           <View style={styles.cardFooterRow}>
-            <View
-              style={[
-                styles.actionCircleBtn,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.1)'
-                    : '#FFFFFF',
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.15)'
-                    : 'rgba(34, 197, 94, 0.2)',
-                },
-              ]}
-            >
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={13}
-                color={isDark ? '#4ADE80' : '#16A34A'}
-                strokeWidth={2.4}
-              />
-            </View>
+            <AppIcon name="arrow-right" size={18} tone="neutral" />
           </View>
         </Pressable>
       </View>
 
-      {/* ========================================================
-          CARD 2: INVITE FRIENDS & EARN REWARDS
-         ======================================================== */}
+      {/* CARD 2: INVITE FRIENDS */}
       <View style={styles.cardWrapper}>
         <Pressable
           cssInterop={false}
@@ -223,139 +109,34 @@ export function HomeSecurityAndInviteCards({
           style={({ pressed }) => [
             styles.twinCard,
             getHomeCardStyle(isDark, 'sm'),
+            { backgroundColor: colors.card },
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
-          {/* Royal Violet / Amethyst Background Gradient */}
-          <LinearGradient
-            colors={
-              isDark
-                ? ['#121215', '#16161A', '#121215']
-                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-
-          {/* Top Specular Gloss Reflection */}
-          <LinearGradient
-            colors={
-              isDark
-                ? ['rgba(255, 255, 255, 0.15)', 'transparent']
-                : ['rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.1)', 'transparent']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.8, y: 0.6 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-
-          {/* Background Sparkles Watermark */}
-          <View style={styles.referralWatermark} pointerEvents="none">
-            <Svg width="72" height="72" viewBox="0 0 24 24" fill="none">
-              <Path
-                d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
-                fill={isDark ? '#A855F7' : '#9333EA'}
-                opacity={0.14}
-              />
-            </Svg>
-          </View>
-
-          {/* Top Header Row: Gift Icon + Reward Pill */}
           <View style={styles.cardHeaderRow}>
-            <View style={styles.badgeWrapper}>
-              <View
-                style={[
-                  styles.moneyIconBadge,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(168, 85, 247, 0.22)'
-                      : '#FFFFFF',
-                    borderColor: isDark
-                      ? 'rgba(192, 132, 252, 0.52)'
-                      : 'rgba(147, 51, 234, 0.40)',
-                  },
-                ]}
-              >
-                <HugeiconsIcon
-                  icon={GiftIcon}
-                  size={20}
-                  color={isDark ? '#C084FC' : '#7C3AED'}
-                  strokeWidth={2.2}
-                />
-              </View>
-            </View>
-
-            {/* Micro Reward Pill */}
-            <View
-              style={[
-                styles.microPill,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(245, 158, 11, 0.20)'
-                    : 'rgba(245, 158, 11, 0.16)',
-                  borderColor: isDark
-                    ? 'rgba(245, 158, 11, 0.48)'
-                    : 'rgba(245, 158, 11, 0.38)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.microPillText,
-                  { color: isDark ? '#FDE68A' : '#B45309' },
-                ]}
-              >
-                EARN ₹100
-              </Text>
-            </View>
+            <FeatureIcon name="referral" size={44} />
+            <Pill label="Earn ₹100" tone="brand" />
           </View>
 
-          {/* Middle Body: Title & Reward Promise with WCAG AA Contrast */}
           <View style={styles.cardBody}>
             <Text
               numberOfLines={1}
-              style={[
-                styles.cardTitle,
-                { color: isDark ? '#FFFFFF' : '#1A0E2E' },
-              ]}
+              style={[styles.cardTitle, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.3}
             >
               Invite friends
             </Text>
             <Text
               numberOfLines={2}
-              style={[
-                styles.cardSubtitle,
-                { color: isDark ? '#DDD6FE' : '#4C3B68' },
-              ]}
+              style={[styles.cardSubtitle, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.3}
             >
               Share your link and earn per referral
             </Text>
           </View>
 
-          {/* Bottom Footer Row: Chevron Only */}
           <View style={styles.cardFooterRow}>
-            <View
-              style={[
-                styles.actionCircleBtn,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
-                    : '#FFFFFF',
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.18)'
-                    : 'rgba(147, 51, 234, 0.25)',
-                },
-              ]}
-            >
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={13}
-                color={isDark ? '#C084FC' : '#7C3AED'}
-                strokeWidth={2.4}
-              />
-            </View>
+            <AppIcon name="arrow-right" size={18} tone="neutral" />
           </View>
         </Pressable>
       </View>
@@ -369,7 +150,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: HOME_SPACING.sm,
     width: '100%',
-    paddingHorizontal: HOME_SPACING.md, // 16px normalized
+    paddingHorizontal: HOME_SPACING.md,
   },
   cardWrapper: {
     flex: 1,
@@ -384,96 +165,29 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  securityWatermark: {
-    position: 'absolute',
-    right: -10,
-    bottom: -12,
-    opacity: 0.08,
-    transform: [{ rotate: '-12deg' }],
-  },
-  referralWatermark: {
-    position: 'absolute',
-    right: -12,
-    bottom: -12,
-    opacity: 0.12,
-    transform: [{ rotate: '15deg' }],
-  },
   cardHeaderRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-  },
-  badgeWrapper: {
-    position: 'relative',
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shieldIconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  liveStatusDot: {
-    position: 'absolute',
-    bottom: -1,
-    right: -1,
-    width: 10,
-    height: 10,
-    borderRadius: HOME_RADIUS.pill,
-    backgroundColor: '#22C55E',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-  },
-  moneyIconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  microPill: {
-    paddingHorizontal: HOME_SPACING.xs,
-    paddingVertical: 3,
-    borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
-  },
-  microPillText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.4,
+    marginBottom: 10,
   },
   cardBody: {
-    gap: 3,
-    marginVertical: 8,
+    gap: 4,
+    marginBottom: 8,
   },
   cardTitle: {
-    fontSize: 15.5,
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
   cardSubtitle: {
-    fontSize: 11.5,
-    lineHeight: 16,
-    fontWeight: '500',
-    letterSpacing: -0.1,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '400',
   },
   cardFooterRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'flex-end',
-  },
-  actionCircleBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
     alignItems: 'center',
-    justifyContent: 'center',
   },
 });

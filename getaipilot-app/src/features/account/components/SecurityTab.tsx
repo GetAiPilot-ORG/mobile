@@ -123,12 +123,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             { borderBottomColor: palette.divider },
           ]}
         >
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
-            ]}
-          >
+          <View style={styles.bareIconWrap}>
             <Ionicons
               name={
                 biometricSettings.biometricType === 'FACE_ID'
@@ -138,8 +133,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                     ? 'finger-print-outline'
                     : 'lock-closed-outline'
               }
-              size={18}
-              color={palette.textPrimary}
+              size={22}
+              color={palette.textSecondary}
             />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -259,13 +254,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
-            ]}
-          >
-            <Ionicons name="phone-portrait-outline" size={17} color={palette.primary} />
+          <View style={styles.bareIconWrap}>
+            <Ionicons name="phone-portrait-outline" size={22} color={palette.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.rowTitle, { color: palette.textPrimary }]}>
@@ -293,19 +283,10 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                   !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
                 ]}
               >
-                <View
-                  style={[
-                    styles.iconBox,
-                    {
-                      backgroundColor: palette.primaryLight,
-                      borderWidth: 1,
-                      borderColor: palette.border,
-                    },
-                  ]}
-                >
+                <View style={styles.bareIconWrap}>
                   <Ionicons
                     name={getDeviceIcon(device)}
-                    size={17}
+                    size={20}
                     color={device.isCurrent ? palette.textPrimary : palette.textSecondary}
                   />
                 </View>
@@ -444,10 +425,8 @@ const styles = StyleSheet.create({
     gap: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: HOME_RADIUS.card,
+  bareIconWrap: {
+    width: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
