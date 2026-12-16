@@ -125,7 +125,8 @@ Return ONLY valid JSON matching this exact schema:
 Rules:
 1. Pick 2-5 productIds and 3-8 toolIds ordered by highest impact for the business (unless the query clearly targets only 1 exact tool/product).
 2. Always generate 3-4 helpful autocomplete suggestions in "suggestions".
-3. Never invent IDs outside the lists above.`;
+3. Never invent IDs outside the lists above.
+4. Keep reasons concise and return strict, valid JSON (escape any quotes inside strings).`;
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_SIZE = 200;
@@ -153,15 +154,19 @@ function setCachedResult(normalizedQuery: string, value: AiDashboardSearchRespon
 }
 
 function extractJsonObject(rawText: string): any {
-  const trimmed = rawText.trim();
+  const trimmed = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
   try {
     return JSON.parse(trimmed);
-  } catch {
+  } catch (firstErr) {
     const match = trimmed.match(/\{[\s\S]*\}/);
     if (match) {
       return JSON.parse(match[0]);
     }
-    throw new Error('Failed to parse AI JSON response');
+    throw firstErr;
   }
 }
 
@@ -242,7 +247,7 @@ function sanitizeAiPayload(
 
 async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSearchResponse> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6500);
+  const timeout = setTimeout(() => controller.abort(), 9000);
 
   try {
     const baseUrl = env.OPENAI_BASE_URL.replace(/\/+$/, '');
@@ -256,7 +261,7 @@ async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSe
       body: JSON.stringify({
         model: 'gpt-4o-mini',
         temperature: 0.2,
-        max_tokens: 420,
+        max_tokens: 1000,
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: CATALOG_PROMPT },
@@ -298,15 +303,18 @@ async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSe
 
 async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSearchResponse> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6500);
+  const timeout = setTimeout(() => controller.abort(), 9000);
 
   try {
     const model = env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify({
         contents: [
           {
@@ -320,7 +328,7 @@ async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSe
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 420,
+          maxOutputTokens: 1500,
           responseMimeType: 'application/json',
         },
       }),
@@ -340,7 +348,19 @@ async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSe
     }
 
     const data = (await res.json()) as any;
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const candidate = data?.candidates?.[0];
+    if (candidate?.finishReason === 'MAX_TOKENS') {
+      throw new DashboardAiSearchError(502, 'Gemini output was truncated before finishing JSON');
+    }
+
+    const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    const textPart = parts.find((p: any) => !p?.thought && typeof p?.text === 'string');
+    const text =
+      textPart?.text ??
+      parts
+        .filter((p: any) => typeof p?.text === 'string')
+        .map((p: any) => p.text)
+        .join('');
     if (typeof text !== 'string' || !text.trim()) {
       throw new DashboardAiSearchError(502, 'Empty Gemini response');
     }
