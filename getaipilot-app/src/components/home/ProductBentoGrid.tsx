@@ -204,33 +204,6 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
     onOpen(route);
   };
 
-  const getBadgeMeta = (key: BentoProductKey) => {
-    const status = statuses?.[key];
-    const isEnabled = Boolean(activeSubscriptions?.[key]);
-    if (status === 'maintenance') {
-      return {
-        label: 'Maintenance',
-        bg: colors.warningSoft,
-        color: colors.warning,
-        dot: colors.warning,
-      };
-    }
-    if (isEnabled) {
-      return {
-        label: 'Active',
-        bg: colors.successSoft,
-        color: colors.success,
-        dot: colors.success,
-      };
-    }
-    return {
-      label: 'Explore',
-      bg: colors.surfaceSecondary,
-      color: colors.textSecondary,
-      dot: null,
-    };
-  };
-
   return (
     <View style={styles.container}>
       {title ? (
@@ -277,7 +250,6 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
         {visibleProducts.map((item) => {
           const tint = isDark ? item.tintDark : item.tintLight;
           const softBg = isDark ? item.softDark : item.softLight;
-          const badge = getBadgeMeta(item.key);
 
           return (
             <Pressable
@@ -302,7 +274,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                 style={[styles.pastelWash, { backgroundColor: softBg }]}
               />
 
-              {/* Top Row: Goal Tag + Status Badge */}
+              {/* Top Row: Goal Tag + Product Name */}
               <View style={styles.topRow}>
                 <View style={[styles.goalPill, { backgroundColor: softBg }]}>
                   <Text style={[styles.goalBadgeText, { color: tint }]}>
@@ -310,14 +282,9 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                   </Text>
                 </View>
 
-                <View style={[styles.statusPill, { backgroundColor: badge.bg }]}>
-                  {badge.dot ? (
-                    <View
-                      style={[styles.statusDot, { backgroundColor: badge.dot }]}
-                    />
-                  ) : null}
-                  <Text style={[styles.statusText, { color: badge.color }]}>
-                    {badge.label}
+                <View style={[styles.statusPill, { backgroundColor: softBg }]}>
+                  <Text style={[styles.statusText, { color: tint }]}>
+                    {item.name}
                   </Text>
                 </View>
               </View>
@@ -340,38 +307,11 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                     {item.goalHeadline}
                   </Text>
                   <Text
-                    style={[styles.productMeta, { color: tint }]}
-                    numberOfLines={1}
-                  >
-                    {item.name}
-                  </Text>
-                  <Text
                     style={[styles.tagline, { color: colors.textSecondary }]}
                     numberOfLines={2}
                   >
                     {(isAiFilterActive && aiReasons?.[item.key]) || item.tagline}
                   </Text>
-
-                  <View style={styles.chipsRow}>
-                    {item.chips.map((chip) => (
-                      <View
-                        key={chip}
-                        style={[
-                          styles.chip,
-                          { backgroundColor: colors.surfaceSecondary },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            { color: colors.textSecondary },
-                          ]}
-                        >
-                          {chip}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
                 </View>
 
                 <View style={[styles.arrowCircle, { backgroundColor: softBg }]}>
@@ -455,18 +395,12 @@ const styles = StyleSheet.create({
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: HOME_RADIUS.pill,
-  },
-  statusDot: {
-    width: 5,
-    height: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
   },
   statusText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '700',
   },
   cardBody: {
@@ -476,14 +410,12 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   iconBox: {
-    width: 52,
-    height: 52,
+    width: 50,
+    height: 50,
     borderRadius: HOME_RADIUS.card,
     padding: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
-    marginTop: 2,
   },
   iconImage: {
     width: '100%',
@@ -499,30 +431,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -0.25,
   },
-  productMeta: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    marginTop: 2,
-  },
   tagline: {
     fontSize: 12,
     lineHeight: 16.5,
-    marginTop: 3,
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 8,
-  },
-  chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: HOME_RADIUS.sm,
-  },
-  chipText: {
-    fontSize: 10,
-    fontWeight: '600',
+    marginTop: 4,
   },
   arrowCircle: {
     width: 32,

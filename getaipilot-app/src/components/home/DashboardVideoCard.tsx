@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Image,
   Linking,
+  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -64,14 +65,21 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
   isDark,
 }) => {
   const colors = getColors(isDark);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [bannerWidth, setBannerWidth] = useState(340);
 
-  const handleTogglePlay = () => {
+  const handleOpenModal = () => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
-    setIsPlaying((prev) => !prev);
+    setIsVideoModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    setIsVideoModalOpen(false);
   };
 
   const handleOpenExternal = () => {
@@ -158,7 +166,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
           <View style={styles.textBlock}>
             <Pressable
               cssInterop={false}
-              onPress={handleTogglePlay}
+              onPress={handleOpenModal}
               accessibilityRole="button"
               accessibilityLabel="What is GetAiPilot? Watch video walkthrough"
               style={({ pressed }) => ({ opacity: pressed ? 0.84 : 1 })}
@@ -179,10 +187,10 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
             <View style={styles.actionsRow}>
               <Pressable
                 cssInterop={false}
-                onPress={handleTogglePlay}
+                onPress={handleOpenModal}
                 hitSlop={6}
                 accessibilityRole="button"
-                accessibilityLabel={isPlaying ? 'Hide video player' : 'Watch video walkthrough'}
+                accessibilityLabel="Watch video walkthrough"
                 style={({ pressed }) => [
                   styles.watchPill,
                   {
@@ -193,14 +201,8 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
                   },
                 ]}
               >
-                <Ionicons
-                  name={isPlaying ? 'pause' : 'play'}
-                  size={11}
-                  color="#EF4444"
-                />
-                <Text style={styles.watchPillText}>
-                  {isPlaying ? 'Hide Video' : 'Watch Video'}
-                </Text>
+                <Ionicons name="play" size={11} color="#EF4444" />
+                <Text style={styles.watchPillText}>Watch Video</Text>
               </Pressable>
 
               <Pressable
@@ -240,7 +242,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
         {/* Right-Hand Overlapping Circular Video Thumbnail + YouTube Play Button */}
         <Pressable
           cssInterop={false}
-          onPress={handleTogglePlay}
+          onPress={handleOpenModal}
           accessibilityRole="button"
           accessibilityLabel="Play What is GetAiPilot video"
           style={({ pressed }) => [
@@ -262,57 +264,102 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
           <View style={styles.playBadgeOuter}>
             <View style={styles.playBadgeInner}>
               <Ionicons
-                name={isPlaying ? 'close' : 'play'}
+                name="play"
                 size={19}
                 color="#FFFFFF"
-                style={isPlaying ? undefined : styles.playIconOffset}
+                style={styles.playIconOffset}
               />
             </View>
           </View>
         </Pressable>
       </View>
 
-      {/* Expanded Embedded 16:9 YouTube Player */}
-      {isPlaying ? (
-        <View
-          style={[
-            styles.playerCard,
-            { backgroundColor: colors.card },
-            getPlatformCardShadow(isDark, 'sm'),
-          ]}
-        >
-          <View style={styles.playerFrame}>
-            {Platform.OS === 'web' ? (
-              React.createElement('iframe', {
-                src: YOUTUBE_EMBED_URL,
-                title: 'What is GetAiPilot',
-                allow:
-                  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
-                allowFullScreen: true,
-                style: {
-                  width: '100%',
-                  height: '100%',
-                  border: 'none',
-                },
-              })
-            ) : (
-              <WebView
-                source={{
-                  html: EMBED_HTML,
-                  baseUrl: 'https://www.getaipilot.in',
-                }}
-                style={styles.webView}
-                javaScriptEnabled
-                domStorageEnabled
-                allowsInlineMediaPlayback
-                mediaPlaybackRequiresUserAction={false}
-                allowsFullscreenVideo
-                scrollEnabled={false}
-              />
-            )}
+      {/* Simple Video Modal with Close Button */}
+      <Modal
+        visible={isVideoModalOpen}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={handleCloseModal}
+      >
+        <View style={styles.modalBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={handleCloseModal}
+            accessibilityRole="button"
+            accessibilityLabel="Close video modal"
+          />
+
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: isDark ? '#15151C' : '#FFFFFF',
+                borderWidth: isDark ? 1 : 0,
+                borderColor: 'rgba(255, 255, 255, 0.1)',
+              },
+              getPlatformCardShadow(isDark, 'md'),
+            ]}
+          >
+            <View style={styles.modalHeader}>
+              <Text
+                numberOfLines={1}
+                style={[styles.modalTitle, { color: colors.textPrimary }]}
+              >
+                What is GetAiPilot?
+              </Text>
+              <Pressable
+                onPress={handleCloseModal}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Close video"
+                style={({ pressed }) => [
+                  styles.modalCloseBtn,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.1)'
+                      : colors.surfaceSecondary,
+                    opacity: pressed ? 0.7 : 1,
+                  },
+                ]}
+              >
+                <Ionicons name="close" size={18} color={colors.textPrimary} />
+              </Pressable>
+            </View>
+
+            <View style={styles.playerFrame}>
+              {Platform.OS === 'web' ? (
+                React.createElement('iframe', {
+                  src: YOUTUBE_EMBED_URL,
+                  title: 'What is GetAiPilot',
+                  allow:
+                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+                  allowFullScreen: true,
+                  style: {
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                  },
+                })
+              ) : (
+                <WebView
+                  source={{
+                    html: EMBED_HTML,
+                    baseUrl: 'https://www.getaipilot.in',
+                  }}
+                  style={styles.webView}
+                  javaScriptEnabled
+                  domStorageEnabled
+                  allowsInlineMediaPlayback
+                  mediaPlaybackRequiresUserAction={false}
+                  allowsFullscreenVideo
+                  scrollEnabled={false}
+                />
+              )}
+            </View>
           </View>
         </View>
-      ) : null}
+      </Modal>
     </View>
   );
 };
@@ -426,11 +473,39 @@ const styles = StyleSheet.create({
   playIconOffset: {
     marginLeft: 2,
   },
-  playerCard: {
-    marginTop: HOME_SPACING.sm,
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: HOME_SPACING.md,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 460,
     borderRadius: HOME_RADIUS.large,
-    borderWidth: 0,
     padding: HOME_SPACING.sm,
+    gap: HOME_SPACING.xs,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    flex: 1,
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: HOME_RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   playerFrame: {
     width: '100%',

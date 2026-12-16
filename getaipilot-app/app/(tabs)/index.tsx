@@ -202,6 +202,7 @@ export default function HomeScreen() {
       const q = rawText.trim();
       if (q.length < 2) {
         setIsAiLoading(false);
+        setAiError("Please enter at least 2 characters to search with AI.");
         return;
       }
       if (!isOnline) {
@@ -237,29 +238,13 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
-    if (trimmedQuery.length < 2) {
+    if (!trimmedQuery) {
       aiAbortRef.current?.abort();
       setIsAiLoading(false);
       setAiError(null);
-      if (!trimmedQuery) setAiResult(null);
-      return;
+      setAiResult(null);
     }
-
-    if (
-      aiResult &&
-      aiResult.query.trim().toLowerCase() === trimmedQuery.toLowerCase()
-    ) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      runAiSearchNow(trimmedQuery);
-    }, 450);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [trimmedQuery, aiResult, runAiSearchNow]);
+  }, [trimmedQuery]);
 
   useEffect(() => {
     return () => {
@@ -292,7 +277,7 @@ export default function HomeScreen() {
     showSecurityInvite;
 
   const matchedCountText = isAiFilterActive
-    ? `${matchedProducts.length} product${matchedProducts.length === 1 ? "" : "s"} & ${matchedTools.length} tool${matchedTools.length === 1 ? "" : "s"} for "${trimmedQuery}"`
+    ? `${matchedProducts.length} product${matchedProducts.length === 1 ? "" : "s"} · ${matchedTools.length} tool${matchedTools.length === 1 ? "" : "s"}`
     : undefined;
 
   if (!networkChecked) {
@@ -335,6 +320,8 @@ export default function HomeScreen() {
           isDark={isDark}
           value={searchQuery}
           onChangeText={(text) => {
+            aiAbortRef.current?.abort();
+            setIsAiLoading(false);
             setAiError(null);
             setSearchQuery(text);
           }}

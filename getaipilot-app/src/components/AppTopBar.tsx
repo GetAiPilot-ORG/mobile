@@ -247,6 +247,15 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
     };
   }, [user?.id, profileData?.avatar_url, user?.user_metadata]);
 
+  const businessName = (
+    profileData?.business_name ||
+    (user as any)?.business_name ||
+    user?.user_metadata?.business_name ||
+    profileData?.organization_name ||
+    profileData?.company_name ||
+    ''
+  ).trim();
+
   const avatarUrl =
     profileData?.avatar_url ||
     user?.user_metadata?.avatar_url ||
@@ -424,6 +433,22 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             >
               {title}
             </Text>
+          ) : businessName ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  fontSize: 18,
+                  lineHeight: 24,
+                  fontWeight: '800',
+                  letterSpacing: -0.4,
+                  color: isDark ? '#FFFFFF' : '#0F172A',
+                }}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {businessName}
+              </Text>
+            </View>
           ) : (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text

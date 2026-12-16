@@ -77,56 +77,104 @@ const VALID_SECTION_IDS = new Set<DashboardSectionId>([
   'securityAndInvite',
 ]);
 
-const CATALOG_PROMPT = `You are the GetAiPilot mobile app business advisor.
-A user typed a business type, goal, or search query on the Home dashboard. Understand ANY industry (e.g., rummy/game tournaments, clinics, salons, restaurants, real estate, coaching, logistics, agencies, e-commerce, astrology, local shops, creators, etc.) and recommend ONLY the most relevant GetAiPilot products, free tools, and dashboard sections in priority order.
+const CATALOG_PROMPT = `You are the GetAiPilot business advisor. Given any business or goal query, recommend ONLY the most relevant GetAiPilot products, free tools, and dashboard sections in priority order.
 
-Available AI Products (productIds):
-- "social": Social Pilot (schedule Reels/posts, viral trend feed & remix, Instagram/Facebook AutoDM & unified inbox)
-- "whatsapp": WhatsApp Hub (Meta Cloud API broadcasts, approved templates, customer alerts, inbox & order/appointment chat)
-- "telegram": Telegram Pilot (paid VIP channels/sub-manager paywalls, auto-forwarding, join tracker, auto-approve bots & reports)
-- "voice": Voice Pilot (24/7 AI voice calling agents for inbound inquiries, outbound campaigns, booking reminders & call logs)
-- "crm": Smart CRM (lead capture, visual deal pipelines, client follow-ups, tasks, quotations & invoices)
+Products (productIds):
+- "social": schedule posts/Reels, viral Trend Feed & remix, Instagram/FB AutoDM, social inbox
+- "whatsapp": Cloud API broadcasts, approved templates, alerts, live multi-number inbox
+- "telegram": auto-forward channels/groups, join tracker & auto-approve, SubManager paid VIP paywalls, AI/PDF bots
+- "voice": 24/7 AI voice calling agents (inbound/outbound), booking/payment reminders, call logs
+- "crm": leads, visual deal pipeline, follow-up tasks, team org, quotes & invoices
 
-Available Free Tools (toolIds):
-- "qr-code": QR Code Generator (scannable QR codes for menus, posters, UPI, events, stores, links)
-- "bio-templates": Bio Pages (link-in-bio page holding app links, catalog, socials & contacts)
-- "quick-forms": QuickForms (fast registration, tournament signup, patient intake & lead capture forms)
-- "link-shortener": Short Links (trackable branded short URLs with click analytics)
-- "file-linker": File Linker (turn brochures, menus, price lists & PDFs into shareable links)
-- "whatsapp-link": WA Link (1-tap WhatsApp click-to-chat inquiry links with prefilled message)
-- "event-links": Events (RSVP & calendar scheduling links for tournaments, webinars, demos & appointments)
-- "speech-to-text": AI Speech (transcribe voice notes, meetings & doctor/creator audio into text + bullets)
-- "payment-link": Pay Links (collect UPI, cards, deposits, entry fees & online payments)
-- "landing-templates": Landing Page (no-code promotional/app download/offer landing pages)
-- "website-audit": SEO Audit (check website SEO, speed & conversion health)
-- "telegram-conversion": TG Links (trackable conversion links for growing Telegram channels & groups)
-- "my-designs": My Designs (saved QR cards, bio pages & templates)
+Free Tools (toolIds):
+- "qr-code": QR codes for menus, counters, UPI, posters, events
+- "bio-templates": link-in-bio page for links, catalogs & contacts
+- "quick-forms": fast signup, registration, intake & lead capture forms
+- "link-shortener": short branded URLs with click tracking
+- "file-linker": shareable links for menus, brochures & PDF catalogs
+- "whatsapp-link": 1-tap WhatsApp chat links with prefilled message
+- "event-links": RSVP & calendar booking links for events, classes & demos
+- "speech-to-text": transcribe audio/meetings to text + bullet notes
+- "payment-link": UPI/card links for fees, bookings & invoices
+- "landing-templates": no-code offer, launch & download landing pages
+- "website-audit": website SEO, speed & conversion audit
+- "telegram-conversion": trackable conversion links for Telegram growth
+- "my-designs": saved QR cards, bio pages & templates
 
-Available Dashboard Meta Sections (sections - leave [] unless the user explicitly searches for video/tutorial, pricing/plan upgrade, security, or referral/invite):
-- "video" (What is GetAiPilot video walkthrough)
-- "upgrade" (Upgrade your plan / pricing)
-- "securityAndInvite" (256-bit AES security & Invite Friends ₹100 referral)
-- "hero" (AI Automation Hub overview)
-
-Return ONLY valid JSON matching this exact schema:
-{
-  "summary": "1 concise sentence (max 110 chars) explaining how GetAiPilot helps this specific business",
-  "productIds": ["most_relevant_first"],
-  "toolIds": ["most_relevant_first"],
-  "sections": [],
-  "suggestions": [
-    { "prefix": "<user query> ", "bold": "<specific business completion>", "fullQuery": "<user query> <specific completion>" }
-  ],
-  "reasons": {
-    "<productId_or_toolId>": "Short 6-12 word reason tailored specifically to their business"
-  }
-}
+Meta Sections (sections — leave [] unless user explicitly searches video/demo, plans/pricing, security/referral, or overview):
+- "video", "upgrade", "securityAndInvite", "hero"
 
 Rules:
-1. Pick 2-5 productIds and 3-8 toolIds ordered by highest impact for the business (unless the query clearly targets only 1 exact tool/product).
-2. Always generate 3-4 helpful autocomplete suggestions in "suggestions".
-3. Never invent IDs outside the lists above.
-4. Keep reasons concise and return strict, valid JSON (escape any quotes inside strings).`;
+1. Pick 2-5 productIds and 3-8 toolIds ordered by impact (tight list if naming 1 exact tool/product).
+2. Always return 3-4 helpful autocomplete suggestions ({ prefix, bold, fullQuery }) starting with user's query + space.
+3. Add a tailored 6-12 word reason in "reasons" for every selected productId.
+4. Summary max 110 chars. Never invent IDs outside the lists above.`;
+
+const GEMINI_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    summary: { type: 'STRING' },
+    productIds: {
+      type: 'ARRAY',
+      items: {
+        type: 'STRING',
+        enum: ['social', 'whatsapp', 'telegram', 'voice', 'crm'],
+      },
+    },
+    toolIds: {
+      type: 'ARRAY',
+      items: {
+        type: 'STRING',
+        enum: [
+          'qr-code',
+          'bio-templates',
+          'quick-forms',
+          'link-shortener',
+          'file-linker',
+          'whatsapp-link',
+          'event-links',
+          'speech-to-text',
+          'payment-link',
+          'landing-templates',
+          'website-audit',
+          'telegram-conversion',
+          'my-designs',
+        ],
+      },
+    },
+    sections: {
+      type: 'ARRAY',
+      items: {
+        type: 'STRING',
+        enum: ['hero', 'video', 'upgrade', 'securityAndInvite'],
+      },
+    },
+    suggestions: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          prefix: { type: 'STRING' },
+          bold: { type: 'STRING' },
+          fullQuery: { type: 'STRING' },
+        },
+        required: ['prefix', 'bold', 'fullQuery'],
+      },
+    },
+    reasons: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          reason: { type: 'STRING' },
+        },
+        required: ['id', 'reason'],
+      },
+    },
+  },
+  required: ['summary', 'productIds', 'toolIds', 'sections', 'suggestions', 'reasons'],
+};
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_SIZE = 200;
@@ -154,17 +202,28 @@ function setCachedResult(normalizedQuery: string, value: AiDashboardSearchRespon
 }
 
 function extractJsonObject(rawText: string): any {
-  const trimmed = rawText
+  const cleaned = rawText
     .trim()
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
+
+  const tryParse = (str: string) => {
+    try {
+      return JSON.parse(str);
+    } catch {
+      // Repair trailing commas before } or ]
+      const repaired = str.replace(/,\s*([}\]])/g, '$1');
+      return JSON.parse(repaired);
+    }
+  };
+
   try {
-    return JSON.parse(trimmed);
+    return tryParse(cleaned);
   } catch (firstErr) {
-    const match = trimmed.match(/\{[\s\S]*\}/);
+    const match = cleaned.match(/\{[\s\S]*\}/);
     if (match) {
-      return JSON.parse(match[0]);
+      return tryParse(match[0]);
     }
     throw firstErr;
   }
@@ -217,14 +276,21 @@ function sanitizeAiPayload(
     : [];
 
   const reasons: Record<string, string> = {};
-  if (raw?.reasons && typeof raw.reasons === 'object') {
+  const isValidId = (key: string) =>
+    VALID_PRODUCT_IDS.has(key as DashboardProductId) ||
+    VALID_TOOL_IDS.has(key as DashboardToolId);
+
+  if (Array.isArray(raw?.reasons)) {
+    for (const entry of raw.reasons) {
+      const id = typeof entry?.id === 'string' ? entry.id.trim() : '';
+      const reason = typeof entry?.reason === 'string' ? entry.reason.trim() : '';
+      if (id && reason && isValidId(id)) {
+        reasons[id] = reason.slice(0, 120);
+      }
+    }
+  } else if (raw?.reasons && typeof raw.reasons === 'object') {
     for (const [key, val] of Object.entries(raw.reasons)) {
-      if (
-        typeof val === 'string' &&
-        val.trim() &&
-        (VALID_PRODUCT_IDS.has(key as DashboardProductId) ||
-          VALID_TOOL_IDS.has(key as DashboardToolId))
-      ) {
+      if (typeof val === 'string' && val.trim() && isValidId(key)) {
         reasons[key] = val.trim().slice(0, 120);
       }
     }
@@ -247,7 +313,7 @@ function sanitizeAiPayload(
 
 async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSearchResponse> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
     const baseUrl = env.OPENAI_BASE_URL.replace(/\/+$/, '');
@@ -303,7 +369,7 @@ async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSe
 
 async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSearchResponse> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
     const model = env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite';
@@ -316,20 +382,27 @@ async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSe
         'x-goog-api-key': apiKey,
       },
       body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: CATALOG_PROMPT }],
+        },
         contents: [
           {
             role: 'user',
             parts: [
               {
-                text: `${CATALOG_PROMPT}\n\nBusiness search query: "${query}"`,
+                text: `Business search query: "${query}"`,
               },
             ],
           },
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 1500,
+          maxOutputTokens: 2048,
           responseMimeType: 'application/json',
+          responseSchema: GEMINI_RESPONSE_SCHEMA,
+          thinkingConfig: {
+            thinkingLevel: 'minimal',
+          },
         },
       }),
     });
