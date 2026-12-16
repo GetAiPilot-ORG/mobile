@@ -56,6 +56,7 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
   GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3.1-flash-lite'),
   REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
 });
 

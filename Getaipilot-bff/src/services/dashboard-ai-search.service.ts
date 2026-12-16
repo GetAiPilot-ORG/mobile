@@ -301,7 +301,8 @@ async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSe
   const timeout = setTimeout(() => controller.abort(), 6500);
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const model = env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
       method: 'POST',
       signal: controller.signal,
@@ -366,17 +367,17 @@ export class DashboardAiSearchService {
       return cached;
     }
 
-    const openaiKey = env.OPENAI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim();
     const geminiKey = env.GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim();
+    const openaiKey = env.OPENAI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim();
 
-    if (openaiKey) {
-      const result = await queryOpenAi(query, openaiKey);
+    if (geminiKey) {
+      const result = await queryGemini(query, geminiKey);
       setCachedResult(normalized, result);
       return result;
     }
 
-    if (geminiKey) {
-      const result = await queryGemini(query, geminiKey);
+    if (openaiKey) {
+      const result = await queryOpenAi(query, openaiKey);
       setCachedResult(normalized, result);
       return result;
     }
