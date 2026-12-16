@@ -50,6 +50,9 @@ const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
   VOMYRA_API_KEY: z.string().optional(),
   VOMYRA_BASE_URL: z.string().url().default('https://api.vomyra.com'),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
+  GEMINI_API_KEY: z.string().optional(),
   REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
 });
 

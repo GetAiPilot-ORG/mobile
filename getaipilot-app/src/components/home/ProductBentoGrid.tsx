@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
 import { getColors, HOME_RADIUS, HOME_SPACING, getPlatformCardShadow } from '@/theme';
-import { scoreDashboardItem } from './dashboardSearch';
+import { isMetaSectionQuery, scoreDashboardItem } from './dashboardSearch';
 
 export type BentoProductKey = 'whatsapp' | 'telegram' | 'voice' | 'crm' | 'social';
 
@@ -15,6 +15,8 @@ interface ProductBentoGridProps {
   title?: string;
   onViewAll?: () => void;
   searchQuery?: string;
+  aiProductIds?: string[];
+  aiReasons?: Record<string, string>;
   activeSubscriptions?: {
     whatsapp?: boolean;
     telegram?: boolean;
@@ -161,11 +163,24 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
   },
 ];
 
-export function filterProductsByQuery(searchQuery?: string): BentoProductItem[] {
+export function filterProductsByQuery(
+  searchQuery?: string,
+  aiProductIds?: string[]
+): BentoProductItem[] {
   const q = searchQuery?.trim() ?? '';
   if (!q) return GOAL_ORDERED_PRODUCTS;
 
-  return GOAL_ORDERED_PRODUCTS.map((item) => ({
+  if (aiProductIds && aiProductIds.length > 0) {
+    const order = new Map(aiProductIds.map((id, idx) => [id, idx]));
+    const aiMatched = GOAL_ORDERED_PRODUCTS.filter((p) => order.has(p.key)).sort(
+      (a, b) => (order.get(a.key) ?? 999) - (order.get(b.key) ?? 999)
+    );
+    if (aiMatched.length > 0) {
+      return aiMatched;
+    }
+  }
+
+  const matched = GOAL_ORDERED_PRODUCTS.map((item) => ({
     item,
     score: scoreDashboardItem(
       {
@@ -180,6 +195,25 @@ export function filterProductsByQuery(searchQuery?: string): BentoProductItem[] 
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.item);
+
+  if (matched.length > 0) {
+    return matched;
+  }
+
+  if (q.length >= 2 && !isMetaSectionQuery(q)) {
+    const coreOrder: Record<BentoProductKey, number> = {
+      whatsapp: 1,
+      telegram: 2,
+      social: 3,
+      crm: 4,
+      voice: 5,
+    };
+    return [...GOAL_ORDERED_PRODUCTS]
+      .filter((p) => p.key !== 'voice')
+      .sort((a, b) => coreOrder[a.key] - coreOrder[b.key]);
+  }
+
+  return [];
 }
 
 export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
@@ -188,6 +222,8 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
   title,
   onViewAll,
   searchQuery,
+  aiProductIds,
+  aiReasons,
   activeSubscriptions,
   statuses,
 }) => {
@@ -195,8 +231,8 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
   const isFiltering = Boolean(searchQuery?.trim());
 
   const visibleProducts = useMemo(
-    () => filterProductsByQuery(searchQuery),
-    [searchQuery]
+    () => filterProductsByQuery(searchQuery, aiProductIds),
+    [searchQuery, aiProductIds]
   );
 
   if (isFiltering && visibleProducts.length === 0) {
@@ -355,7 +391,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                     style={[styles.tagline, { color: colors.textSecondary }]}
                     numberOfLines={2}
                   >
-                    {item.tagline}
+                    {(isFiltering && aiReasons?.[item.key]) || item.tagline}
                   </Text>
 
                   <View style={styles.chipsRow}>

@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   Platform,
   Pressable,
@@ -17,13 +18,18 @@ import {
   HOME_RADIUS,
   HOME_SPACING,
 } from '@/theme';
-import { getQueryCompletions } from './dashboardSearch';
+import { CompletionSuggestion, getQueryCompletions } from './dashboardSearch';
 
 interface TopAiSearchBarProps {
   isDark: boolean;
   value: string;
   onChangeText: (text: string) => void;
   onClear: () => void;
+  onSubmitSearch?: (query: string) => void;
+  isAiLoading?: boolean;
+  isAiActive?: boolean;
+  aiSummary?: string;
+  aiSuggestions?: CompletionSuggestion[];
   matchedCountText?: string;
 }
 
@@ -32,6 +38,11 @@ export function TopAiSearchBar({
   value,
   onChangeText,
   onClear,
+  onSubmitSearch,
+  isAiLoading = false,
+  isAiActive = false,
+  aiSummary,
+  aiSuggestions,
   matchedCountText,
 }: TopAiSearchBarProps) {
   const c = getColors(isDark);
@@ -40,17 +51,25 @@ export function TopAiSearchBar({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
   };
 
   const trimmed = value.trim();
-  const completions = useMemo(() => getQueryCompletions(value), [value]);
+  const completions = useMemo(() => {
+    if (trimmed && aiSuggestions && aiSuggestions.length > 0) {
+      return aiSuggestions;
+    }
+    return getQueryCompletions(value);
+  }, [value, trimmed, aiSuggestions]);
 
   const handleSearchPress = () => {
     triggerHaptic();
     setShowSuggestions(false);
     Keyboard.dismiss();
+    if (trimmed) {
+      onSubmitSearch?.(trimmed);
+    }
   };
 
   const handlePickSuggestion = (fullQuery: string) => {
@@ -58,6 +77,7 @@ export function TopAiSearchBar({
     onChangeText(fullQuery);
     setShowSuggestions(false);
     Keyboard.dismiss();
+    onSubmitSearch?.(fullQuery);
   };
 
   const handleClear = () => {
@@ -81,9 +101,9 @@ export function TopAiSearchBar({
       >
         <View style={styles.leftIconWrap}>
           <Ionicons
-            name="search-outline"
+            name={isAiActive ? 'sparkles' : 'search-outline'}
             size={18}
-            color={c.textSecondary}
+            color={isAiActive ? c.accent : c.textSecondary}
           />
         </View>
 
@@ -96,7 +116,7 @@ export function TopAiSearchBar({
           }}
           onFocus={() => setShowSuggestions(true)}
           onSubmitEditing={handleSearchPress}
-          placeholder="Search business, tool or product (e.g. clinic)..."
+          placeholder="Search any business (e.g. rummy, clinic, salon)..."
           placeholderTextColor={c.inputPlaceholder}
           returnKeyType="search"
           autoCorrect={false}
@@ -127,7 +147,7 @@ export function TopAiSearchBar({
         <TouchableOpacity
           onPress={handleSearchPress}
           accessibilityRole="button"
-          accessibilityLabel="Search and filter dashboard"
+          accessibilityLabel="Search and filter dashboard with AI"
           style={[
             styles.searchButton,
             {
@@ -135,48 +155,76 @@ export function TopAiSearchBar({
             },
           ]}
         >
-          <Text
-            style={[
-              styles.searchButtonText,
-              { color: c.buttonPrimaryForeground },
-            ]}
-          >
-            SEARCH
-          </Text>
+          {isAiLoading ? (
+            <ActivityIndicator size="small" color={c.buttonPrimaryForeground} />
+          ) : (
+            <Text
+              style={[
+                styles.searchButtonText,
+                { color: c.buttonPrimaryForeground },
+              ]}
+            >
+              SEARCH
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
 
       {/* Active Dashboard Filter Summary Bar */}
       {trimmed.length > 0 && !showSuggestions ? (
-        <View style={styles.filterStatusRow}>
-          <View style={styles.filterStatusLeft}>
-            <Ionicons name="funnel-outline" size={13} color={c.accent} />
-            <Text
-              numberOfLines={1}
-              style={[styles.filterStatusText, { color: c.textSecondary }]}
+        <View style={styles.filterMetaWrap}>
+          <View style={styles.filterStatusRow}>
+            <View style={styles.filterStatusLeft}>
+              <Ionicons
+                name={isAiActive ? 'sparkles' : 'funnel-outline'}
+                size={13}
+                color={c.accent}
+              />
+              <Text
+                numberOfLines={1}
+                style={[styles.filterStatusText, { color: c.textSecondary }]}
+              >
+                {matchedCountText ?? `Filtered dashboard for "${trimmed}"`}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={handleClear}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Reset dashboard filter"
+              style={[
+                styles.resetPill,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(255, 255, 255, 0.08)'
+                    : c.surfaceSecondary,
+                },
+              ]}
             >
-              {matchedCountText ?? `Filtered dashboard for "${trimmed}"`}
-            </Text>
+              <Text style={[styles.resetPillText, { color: c.textPrimary }]}>
+                Show all
+              </Text>
+            </Pressable>
           </View>
 
-          <Pressable
-            onPress={handleClear}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Reset dashboard filter"
-            style={[
-              styles.resetPill,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.08)'
-                  : c.surfaceSecondary,
-              },
-            ]}
-          >
-            <Text style={[styles.resetPillText, { color: c.textPrimary }]}>
-              Show all
-            </Text>
-          </Pressable>
+          {aiSummary ? (
+            <View
+              style={[
+                styles.aiSummaryCard,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(196, 181, 253, 0.10)'
+                    : c.accentSoft,
+                },
+              ]}
+            >
+              <Ionicons name="sparkles" size={14} color={c.accent} />
+              <Text style={[styles.aiSummaryText, { color: c.textPrimary }]}>
+                {aiSummary}
+              </Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -196,7 +244,9 @@ export function TopAiSearchBar({
               <Ionicons name="sparkles" size={12} color={c.accent} />
               <Text style={[styles.aiHintText, { color: c.textSecondary }]}>
                 {trimmed
-                  ? 'Tap a suggestion to filter dashboard'
+                  ? isAiLoading
+                    ? 'AI is analyzing your business...'
+                    : 'Tap a suggestion or press SEARCH'
                   : 'Popular business searches'}
               </Text>
             </View>
@@ -218,9 +268,7 @@ export function TopAiSearchBar({
             <TouchableOpacity
               key={`${item.fullQuery}-${idx}`}
               onPress={() => handlePickSuggestion(item.fullQuery)}
-              style={[
-                styles.completionRow,
-              ]}
+              style={styles.completionRow}
             >
               <Ionicons
                 name="search-outline"
@@ -277,6 +325,7 @@ const styles = StyleSheet.create({
   },
   searchButton: {
     height: 40,
+    minWidth: 82,
     paddingHorizontal: 18,
     borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
@@ -287,12 +336,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.7,
   },
+  filterMetaWrap: {
+    marginTop: HOME_SPACING.xs,
+    gap: 8,
+  },
   filterStatusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginTop: HOME_SPACING.xs,
     paddingHorizontal: 4,
   },
   filterStatusLeft: {
@@ -315,6 +367,20 @@ const styles = StyleSheet.create({
   resetPillText: {
     fontSize: 11.5,
     fontWeight: '700',
+  },
+  aiSummaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.card,
+  },
+  aiSummaryText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 17,
   },
   suggestionsCard: {
     marginTop: HOME_SPACING.xs,

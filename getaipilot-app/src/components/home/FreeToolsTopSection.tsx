@@ -11,7 +11,7 @@ import * as Haptics from '@/utils/haptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getColors } from '@/theme';
 import { HOME_RADIUS, HOME_SPACING } from '@/theme/homeTokens';
-import { scoreDashboardItem } from './dashboardSearch';
+import { isMetaSectionQuery, scoreDashboardItem } from './dashboardSearch';
 
 export interface FreeToolShortcut {
   id: string;
@@ -235,13 +235,26 @@ export const FREE_TOOL_SHORTCUTS: FreeToolShortcut[] = [
   },
 ];
 
-export function filterFreeToolsByQuery(searchQuery?: string): FreeToolShortcut[] {
+export function filterFreeToolsByQuery(
+  searchQuery?: string,
+  aiToolIds?: string[]
+): FreeToolShortcut[] {
   const q = searchQuery?.trim() ?? '';
   if (!q) {
     return FREE_TOOL_SHORTCUTS.filter((tool) => tool.showByDefault);
   }
 
-  return FREE_TOOL_SHORTCUTS.map((tool) => ({
+  if (aiToolIds && aiToolIds.length > 0) {
+    const order = new Map(aiToolIds.map((id, idx) => [id, idx]));
+    const aiMatched = FREE_TOOL_SHORTCUTS.filter((t) => order.has(t.id)).sort(
+      (a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999)
+    );
+    if (aiMatched.length > 0) {
+      return aiMatched;
+    }
+  }
+
+  const matched = FREE_TOOL_SHORTCUTS.map((tool) => ({
     tool,
     score: scoreDashboardItem(
       {
@@ -254,26 +267,47 @@ export function filterFreeToolsByQuery(searchQuery?: string): FreeToolShortcut[]
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.tool);
+
+  if (matched.length > 0) {
+    return matched;
+  }
+
+  // Universal starter stack for any custom business description not targeting meta cards
+  if (q.length >= 2 && !isMetaSectionQuery(q)) {
+    const starterIds = new Set([
+      'whatsapp-link',
+      'quick-forms',
+      'qr-code',
+      'payment-link',
+      'bio-templates',
+      'landing-templates',
+    ]);
+    return FREE_TOOL_SHORTCUTS.filter((tool) => starterIds.has(tool.id));
+  }
+
+  return [];
 }
 
 interface FreeToolsTopSectionProps {
   isDark: boolean;
   onOpen: (route: string) => void;
   searchQuery?: string;
+  aiToolIds?: string[];
 }
 
 export const FreeToolsTopSection: React.FC<FreeToolsTopSectionProps> = ({
   isDark,
   onOpen,
   searchQuery,
+  aiToolIds,
 }) => {
   const colors = getColors(isDark);
   const reducedMotion = useReducedMotion();
   const isFiltering = Boolean(searchQuery?.trim());
 
   const visibleTools = useMemo(
-    () => filterFreeToolsByQuery(searchQuery),
-    [searchQuery]
+    () => filterFreeToolsByQuery(searchQuery, aiToolIds),
+    [searchQuery, aiToolIds]
   );
 
   if (isFiltering && visibleTools.length === 0) {

@@ -35,7 +35,9 @@ import {
 import { HomeSecurityAndInviteCards } from "../../src/components/home/HomeSecurityAndInviteCards";
 import { DashboardVideoCard } from "../../src/components/home/DashboardVideoCard";
 import {
+  AiDashboardSearchResult,
   DASHBOARD_SECTION_KEYWORDS,
+  fetchAiDashboardSearch,
   scoreDashboardItem,
 } from "../../src/components/home/dashboardSearch";
 import { useAuth } from "../../src/contexts/AuthContext";
@@ -69,6 +71,9 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const chatbotScroll = useChatbotScroll();
   const [searchQuery, setSearchQuery] = useState("");
+  const [aiResult, setAiResult] = useState<AiDashboardSearchResult | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const aiAbortRef = useRef<AbortController | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + HOME_SPACING.md;
@@ -188,17 +193,78 @@ export default function HomeScreen() {
   const trimmedQuery = searchQuery.trim();
   const isSearching = trimmedQuery.length > 0;
 
-  const matchedTools = useMemo(
-    () => filterFreeToolsByQuery(searchQuery),
-    [searchQuery]
-  );
-  const matchedProducts = useMemo(
-    () => filterProductsByQuery(searchQuery),
-    [searchQuery]
+  const activeAiResult =
+    aiResult && aiResult.query.trim().toLowerCase() === trimmedQuery.toLowerCase()
+      ? aiResult
+      : null;
+
+  const runAiSearchNow = useCallback(
+    async (rawText: string) => {
+      const q = rawText.trim();
+      if (q.length < 2 || !isOnline || !user?.id) {
+        setIsAiLoading(false);
+        return;
+      }
+
+      aiAbortRef.current?.abort();
+      const controller = new AbortController();
+      aiAbortRef.current = controller;
+      setIsAiLoading(true);
+
+      const res = await fetchAiDashboardSearch(q, controller.signal);
+      if (controller.signal.aborted) return;
+
+      setIsAiLoading(false);
+      if (res) {
+        setAiResult(res);
+      }
+    },
+    [isOnline, user?.id]
   );
 
+  useEffect(() => {
+    if (trimmedQuery.length < 2 || !isOnline || !user?.id) {
+      aiAbortRef.current?.abort();
+      setIsAiLoading(false);
+      if (!trimmedQuery) setAiResult(null);
+      return;
+    }
+
+    if (
+      aiResult &&
+      aiResult.query.trim().toLowerCase() === trimmedQuery.toLowerCase()
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      runAiSearchNow(trimmedQuery);
+    }, 450);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [trimmedQuery, isOnline, user?.id, aiResult, runAiSearchNow]);
+
+  useEffect(() => {
+    return () => {
+      aiAbortRef.current?.abort();
+    };
+  }, []);
+
+  const matchedTools = useMemo(
+    () => filterFreeToolsByQuery(searchQuery, activeAiResult?.toolIds),
+    [searchQuery, activeAiResult]
+  );
+  const matchedProducts = useMemo(
+    () => filterProductsByQuery(searchQuery, activeAiResult?.productIds),
+    [searchQuery, activeAiResult]
+  );
+
+  const aiSections = activeAiResult?.sections ?? [];
   const showHero =
     !isSearching ||
+    aiSections.includes("hero") ||
     scoreDashboardItem(
       {
         title: "AI Automation Hub Explore tools",
@@ -208,6 +274,7 @@ export default function HomeScreen() {
     ) > 0;
   const showVideo =
     !isSearching ||
+    aiSections.includes("video") ||
     scoreDashboardItem(
       {
         title: "What is GetAiPilot video demo tutorial",
@@ -217,6 +284,7 @@ export default function HomeScreen() {
     ) > 0;
   const showUpgrade =
     !isSearching ||
+    aiSections.includes("upgrade") ||
     scoreDashboardItem(
       {
         title: "Upgrade your plan Unlock more limits pricing",
@@ -226,6 +294,7 @@ export default function HomeScreen() {
     ) > 0;
   const showSecurityInvite =
     !isSearching ||
+    aiSections.includes("securityAndInvite") ||
     scoreDashboardItem(
       {
         title: "256-bit AES Security Invite Friends 100 earn",
@@ -286,7 +355,17 @@ export default function HomeScreen() {
           isDark={isDark}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          onClear={() => setSearchQuery("")}
+          onClear={() => {
+            aiAbortRef.current?.abort();
+            setIsAiLoading(false);
+            setAiResult(null);
+            setSearchQuery("");
+          }}
+          onSubmitSearch={runAiSearchNow}
+          isAiLoading={isAiLoading}
+          isAiActive={Boolean(activeAiResult)}
+          aiSummary={activeAiResult?.summary}
+          aiSuggestions={activeAiResult?.suggestions}
           matchedCountText={matchedCountText}
         />
 
@@ -306,6 +385,7 @@ export default function HomeScreen() {
           isDark={isDark}
           onOpen={open}
           searchQuery={searchQuery}
+          aiToolIds={activeAiResult?.toolIds}
         />
 
         {/* 3. Full-Width Goal-Based Business Cards */}
@@ -315,6 +395,8 @@ export default function HomeScreen() {
             onOpen={open}
             title="Explore Your Business Tools"
             searchQuery={searchQuery}
+            aiProductIds={activeAiResult?.productIds}
+            aiReasons={activeAiResult?.reasons}
             activeSubscriptions={{
               whatsapp: hasWhatsApp,
               telegram: hasTelegram,
