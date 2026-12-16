@@ -831,7 +831,7 @@ export const ContactsScreen: React.FC = () => {
               }}
             >
               <Image
-                source={require("../../../../assets/images/logobag.webp")}
+                source={require("../../../../assets/images/logobag.png")}
                 style={{ width: 24, height: 24, borderRadius: HOME_RADIUS.sm }}
                 resizeMode="contain"
               />
