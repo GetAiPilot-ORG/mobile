@@ -3,9 +3,12 @@ import path from 'path';
 import { z } from 'zod';
 
 const isProduction = process.env.NODE_ENV === 'production';
+const bffRootEnvDir = path.resolve(__dirname, '../..');
 if (isProduction) {
+  dotenv.config({ path: path.resolve(bffRootEnvDir, '.env.production') });
   dotenv.config({ path: path.resolve(process.cwd(), '.env.production') });
 }
+dotenv.config({ path: path.resolve(bffRootEnvDir, '.env') });
 dotenv.config();
 
 const envSchema = z.object({

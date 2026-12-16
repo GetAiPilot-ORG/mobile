@@ -36,9 +36,7 @@ import { HomeSecurityAndInviteCards } from "../../src/components/home/HomeSecuri
 import { DashboardVideoCard } from "../../src/components/home/DashboardVideoCard";
 import {
   AiDashboardSearchResult,
-  DASHBOARD_SECTION_KEYWORDS,
   fetchAiDashboardSearch,
-  scoreDashboardItem,
 } from "../../src/components/home/dashboardSearch";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useNetwork } from "../../src/contexts/NetworkContext";
@@ -72,6 +70,7 @@ export default function HomeScreen() {
   const chatbotScroll = useChatbotScroll();
   const [searchQuery, setSearchQuery] = useState("");
   const [aiResult, setAiResult] = useState<AiDashboardSearchResult | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const aiAbortRef = useRef<AbortController | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -191,18 +190,28 @@ export default function HomeScreen() {
   };
 
   const trimmedQuery = searchQuery.trim();
-  const isSearching = trimmedQuery.length > 0;
 
   const activeAiResult =
     aiResult && aiResult.query.trim().toLowerCase() === trimmedQuery.toLowerCase()
       ? aiResult
       : null;
+  const isAiFilterActive = Boolean(activeAiResult);
 
   const runAiSearchNow = useCallback(
     async (rawText: string) => {
       const q = rawText.trim();
-      if (q.length < 2 || !isOnline || !user?.id) {
+      if (q.length < 2) {
         setIsAiLoading(false);
+        return;
+      }
+      if (!isOnline) {
+        setIsAiLoading(false);
+        setAiError("You are offline. Connect to the internet to run AI search.");
+        return;
+      }
+      if (!user?.id) {
+        setIsAiLoading(false);
+        setAiError("Please sign in to run AI dashboard search.");
         return;
       }
 
@@ -210,22 +219,28 @@ export default function HomeScreen() {
       const controller = new AbortController();
       aiAbortRef.current = controller;
       setIsAiLoading(true);
+      setAiError(null);
 
-      const res = await fetchAiDashboardSearch(q, controller.signal);
-      if (controller.signal.aborted) return;
-
-      setIsAiLoading(false);
-      if (res) {
+      try {
+        const res = await fetchAiDashboardSearch(q, controller.signal);
+        if (controller.signal.aborted) return;
+        setIsAiLoading(false);
         setAiResult(res);
+      } catch (err: any) {
+        if (controller.signal.aborted) return;
+        setIsAiLoading(false);
+        setAiResult(null);
+        setAiError(err?.message || "AI search failed. Please try again.");
       }
     },
     [isOnline, user?.id]
   );
 
   useEffect(() => {
-    if (trimmedQuery.length < 2 || !isOnline || !user?.id) {
+    if (trimmedQuery.length < 2) {
       aiAbortRef.current?.abort();
       setIsAiLoading(false);
+      setAiError(null);
       if (!trimmedQuery) setAiResult(null);
       return;
     }
@@ -244,7 +259,7 @@ export default function HomeScreen() {
     return () => {
       clearTimeout(timer);
     };
-  }, [trimmedQuery, isOnline, user?.id, aiResult, runAiSearchNow]);
+  }, [trimmedQuery, aiResult, runAiSearchNow]);
 
   useEffect(() => {
     return () => {
@@ -253,55 +268,20 @@ export default function HomeScreen() {
   }, []);
 
   const matchedTools = useMemo(
-    () => filterFreeToolsByQuery(searchQuery, activeAiResult?.toolIds),
-    [searchQuery, activeAiResult]
+    () => filterFreeToolsByQuery(isAiFilterActive, activeAiResult?.toolIds),
+    [isAiFilterActive, activeAiResult]
   );
   const matchedProducts = useMemo(
-    () => filterProductsByQuery(searchQuery, activeAiResult?.productIds),
-    [searchQuery, activeAiResult]
+    () => filterProductsByQuery(isAiFilterActive, activeAiResult?.productIds),
+    [isAiFilterActive, activeAiResult]
   );
 
   const aiSections = activeAiResult?.sections ?? [];
-  const showHero =
-    !isSearching ||
-    aiSections.includes("hero") ||
-    scoreDashboardItem(
-      {
-        title: "AI Automation Hub Explore tools",
-        keywords: DASHBOARD_SECTION_KEYWORDS.hero,
-      },
-      trimmedQuery
-    ) > 0;
-  const showVideo =
-    !isSearching ||
-    aiSections.includes("video") ||
-    scoreDashboardItem(
-      {
-        title: "What is GetAiPilot video demo tutorial",
-        keywords: DASHBOARD_SECTION_KEYWORDS.video,
-      },
-      trimmedQuery
-    ) > 0;
-  const showUpgrade =
-    !isSearching ||
-    aiSections.includes("upgrade") ||
-    scoreDashboardItem(
-      {
-        title: "Upgrade your plan Unlock more limits pricing",
-        keywords: DASHBOARD_SECTION_KEYWORDS.upgrade,
-      },
-      trimmedQuery
-    ) > 0;
+  const showHero = !isAiFilterActive || aiSections.includes("hero");
+  const showVideo = !isAiFilterActive || aiSections.includes("video");
+  const showUpgrade = !isAiFilterActive || aiSections.includes("upgrade");
   const showSecurityInvite =
-    !isSearching ||
-    aiSections.includes("securityAndInvite") ||
-    scoreDashboardItem(
-      {
-        title: "256-bit AES Security Invite Friends 100 earn",
-        keywords: DASHBOARD_SECTION_KEYWORDS.securityAndInvite,
-      },
-      trimmedQuery
-    ) > 0;
+    !isAiFilterActive || aiSections.includes("securityAndInvite");
 
   const hasAnyDashboardMatch =
     matchedTools.length > 0 ||
@@ -311,7 +291,7 @@ export default function HomeScreen() {
     showUpgrade ||
     showSecurityInvite;
 
-  const matchedCountText = isSearching
+  const matchedCountText = isAiFilterActive
     ? `${matchedProducts.length} product${matchedProducts.length === 1 ? "" : "s"} & ${matchedTools.length} tool${matchedTools.length === 1 ? "" : "s"} for "${trimmedQuery}"`
     : undefined;
 
@@ -354,17 +334,23 @@ export default function HomeScreen() {
         <TopAiSearchBar
           isDark={isDark}
           value={searchQuery}
-          onChangeText={setSearchQuery}
+          onChangeText={(text) => {
+            setAiError(null);
+            setSearchQuery(text);
+          }}
           onClear={() => {
             aiAbortRef.current?.abort();
             setIsAiLoading(false);
+            setAiError(null);
             setAiResult(null);
             setSearchQuery("");
           }}
           onSubmitSearch={runAiSearchNow}
+          onRetry={() => runAiSearchNow(searchQuery)}
           isAiLoading={isAiLoading}
-          isAiActive={Boolean(activeAiResult)}
+          isAiActive={isAiFilterActive}
           aiSummary={activeAiResult?.summary}
+          aiError={aiError}
           aiSuggestions={activeAiResult?.suggestions}
           matchedCountText={matchedCountText}
         />
@@ -384,7 +370,7 @@ export default function HomeScreen() {
         <FreeToolsTopSection
           isDark={isDark}
           onOpen={open}
-          searchQuery={searchQuery}
+          isAiFilterActive={isAiFilterActive}
           aiToolIds={activeAiResult?.toolIds}
         />
 
@@ -394,7 +380,7 @@ export default function HomeScreen() {
             isDark={isDark}
             onOpen={open}
             title="Explore Your Business Tools"
-            searchQuery={searchQuery}
+            isAiFilterActive={isAiFilterActive}
             aiProductIds={activeAiResult?.productIds}
             aiReasons={activeAiResult?.reasons}
             activeSubscriptions={{
@@ -407,8 +393,8 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Empty state if search matches no dashboard components */}
-        {isSearching && !hasAnyDashboardMatch ? (
+        {/* Empty state if AI returned no matching dashboard items */}
+        {isAiFilterActive && !hasAnyDashboardMatch ? (
           <View
             style={[
               {
@@ -431,58 +417,13 @@ export default function HomeScreen() {
                 textAlign: "center",
               }}
             >
-              No matching tools or products for "{trimmedQuery}"
+              No matching tools or products returned for "{trimmedQuery}"
             </Text>
-            <Text
-              style={{
-                fontSize: 13,
-                color: color.textSecondary,
-                textAlign: "center",
-                lineHeight: 18,
-              }}
-            >
-              Try searching by business type or goal:
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                justifyContent: "center",
-                gap: 8,
-                marginTop: 4,
-              }}
-            >
-              {["Clinic", "Restaurant", "Real Estate", "Online Store", "Agency", "Coaching"].map(
-                (label) => (
-                  <Pressable
-                    key={label}
-                    onPress={() => {
-                      triggerHaptic();
-                      setSearchQuery(label.toLowerCase());
-                    }}
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: HOME_RADIUS.pill,
-                      backgroundColor: color.surfaceSecondary,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "600",
-                        color: color.textPrimary,
-                      }}
-                    >
-                      {label}
-                    </Text>
-                  </Pressable>
-                )
-              )}
-            </View>
             <Pressable
               onPress={() => {
                 triggerHaptic();
+                setAiResult(null);
+                setAiError(null);
                 setSearchQuery("");
               }}
               style={{

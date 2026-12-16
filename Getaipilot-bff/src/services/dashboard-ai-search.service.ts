@@ -25,8 +25,18 @@ export interface AiCompletionSuggestion {
   fullQuery: string;
 }
 
+export class DashboardAiSearchError extends Error {
+  statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.name = 'DashboardAiSearchError';
+    this.statusCode = statusCode;
+  }
+}
+
 export interface AiDashboardSearchResponse {
-  source: 'openai' | 'gemini' | 'cache' | 'unconfigured';
+  source: 'openai' | 'gemini' | 'cache';
   query: string;
   summary?: string;
   productIds: DashboardProductId[];
@@ -256,16 +266,31 @@ async function queryOpenAi(query: string, apiKey: string): Promise<AiDashboardSe
     });
 
     if (!res.ok) {
-      throw new Error(`OpenAI HTTP ${res.status}`);
+      let detail = `OpenAI HTTP ${res.status}`;
+      try {
+        const errJson = (await res.json()) as any;
+        if (errJson?.error?.message) {
+          detail = `OpenAI (${res.status}): ${errJson.error.message}`;
+        }
+      } catch {
+        // ignore JSON parse error on upstream error body
+      }
+      throw new DashboardAiSearchError(502, detail);
     }
 
     const data = (await res.json()) as any;
     const content = data?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) {
-      throw new Error('Empty OpenAI response');
+      throw new DashboardAiSearchError(502, 'Empty OpenAI response');
     }
 
     return sanitizeAiPayload(extractJsonObject(content), query, 'openai');
+  } catch (err: any) {
+    if (err instanceof DashboardAiSearchError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new DashboardAiSearchError(504, 'OpenAI request timed out');
+    }
+    throw new DashboardAiSearchError(502, err?.message || 'OpenAI request failed');
   } finally {
     clearTimeout(timeout);
   }
@@ -301,16 +326,31 @@ async function queryGemini(query: string, apiKey: string): Promise<AiDashboardSe
     });
 
     if (!res.ok) {
-      throw new Error(`Gemini HTTP ${res.status}`);
+      let detail = `Gemini HTTP ${res.status}`;
+      try {
+        const errJson = (await res.json()) as any;
+        if (errJson?.error?.message) {
+          detail = `Gemini (${res.status}): ${errJson.error.message}`;
+        }
+      } catch {
+        // ignore JSON parse error on upstream error body
+      }
+      throw new DashboardAiSearchError(502, detail);
     }
 
     const data = (await res.json()) as any;
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof text !== 'string' || !text.trim()) {
-      throw new Error('Empty Gemini response');
+      throw new DashboardAiSearchError(502, 'Empty Gemini response');
     }
 
     return sanitizeAiPayload(extractJsonObject(text), query, 'gemini');
+  } catch (err: any) {
+    if (err instanceof DashboardAiSearchError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new DashboardAiSearchError(504, 'Gemini request timed out');
+    }
+    throw new DashboardAiSearchError(502, err?.message || 'Gemini request failed');
   } finally {
     clearTimeout(timeout);
   }
@@ -341,14 +381,9 @@ export class DashboardAiSearchService {
       return result;
     }
 
-    return {
-      source: 'unconfigured',
-      query,
-      productIds: [],
-      toolIds: [],
-      sections: [],
-      suggestions: [],
-      reasons: {},
-    };
+    throw new DashboardAiSearchError(
+      503,
+      'OPENAI_API_KEY (or GEMINI_API_KEY) is not configured on the backend server'
+    );
   }
 }

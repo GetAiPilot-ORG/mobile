@@ -2,7 +2,10 @@ import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 import { DashboardService } from '../services/dashboard.service.js';
-import { DashboardAiSearchService } from '../services/dashboard-ai-search.service.js';
+import {
+  DashboardAiSearchError,
+  DashboardAiSearchService,
+} from '../services/dashboard-ai-search.service.js';
 import { JWTPayload } from '../types/index.js';
 
 const aiSearchBodySchema = z.object({
@@ -31,15 +34,12 @@ export async function dashboardRoutes(fastify: FastifyInstance) {
       const result = await DashboardAiSearchService.searchBusinessTools(parsed.data.query);
       return reply.send(result);
     } catch (err: any) {
-      fastify.log.warn(`[Dashboard AI Search] Fallback triggered: ${err?.message || 'unknown'}`);
-      return reply.send({
-        source: 'unconfigured',
-        query: parsed.data.query,
-        productIds: [],
-        toolIds: [],
-        sections: [],
-        suggestions: [],
-        reasons: {},
+      const statusCode = err instanceof DashboardAiSearchError ? err.statusCode : 502;
+      const message = err?.message || 'AI dashboard search failed';
+      fastify.log.error(`[Dashboard AI Search] Error (${statusCode}): ${message}`);
+      return reply.status(statusCode).send({
+        error: err?.name || 'AiSearchError',
+        message,
       });
     }
   });

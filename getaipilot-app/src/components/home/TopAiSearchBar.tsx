@@ -18,7 +18,7 @@ import {
   HOME_RADIUS,
   HOME_SPACING,
 } from '@/theme';
-import { CompletionSuggestion, getQueryCompletions } from './dashboardSearch';
+import { CompletionSuggestion } from './dashboardSearch';
 
 interface TopAiSearchBarProps {
   isDark: boolean;
@@ -26,9 +26,11 @@ interface TopAiSearchBarProps {
   onChangeText: (text: string) => void;
   onClear: () => void;
   onSubmitSearch?: (query: string) => void;
+  onRetry?: () => void;
   isAiLoading?: boolean;
   isAiActive?: boolean;
   aiSummary?: string;
+  aiError?: string | null;
   aiSuggestions?: CompletionSuggestion[];
   matchedCountText?: string;
 }
@@ -39,9 +41,11 @@ export function TopAiSearchBar({
   onChangeText,
   onClear,
   onSubmitSearch,
+  onRetry,
   isAiLoading = false,
   isAiActive = false,
   aiSummary,
+  aiError,
   aiSuggestions,
   matchedCountText,
 }: TopAiSearchBarProps) {
@@ -57,11 +61,13 @@ export function TopAiSearchBar({
 
   const trimmed = value.trim();
   const completions = useMemo(() => {
-    if (trimmed && aiSuggestions && aiSuggestions.length > 0) {
-      return aiSuggestions;
+    if (!trimmed) {
+      return [];
     }
-    return getQueryCompletions(value);
-  }, [value, trimmed, aiSuggestions]);
+    return aiSuggestions ?? [];
+  }, [trimmed, aiSuggestions]);
+
+  const shouldShowDropdown = showSuggestions && completions.length > 0;
 
   const handleSearchPress = () => {
     triggerHaptic();
@@ -112,9 +118,15 @@ export function TopAiSearchBar({
           value={value}
           onChangeText={(text) => {
             onChangeText(text);
-            setShowSuggestions(true);
+            if (!text.trim()) {
+              setShowSuggestions(true);
+            }
           }}
-          onFocus={() => setShowSuggestions(true)}
+          onFocus={() => {
+            if (!trimmed || (aiSuggestions && aiSuggestions.length > 0)) {
+              setShowSuggestions(true);
+            }
+          }}
           onSubmitEditing={handleSearchPress}
           placeholder="Search any business (e.g. rummy, clinic, salon)..."
           placeholderTextColor={c.inputPlaceholder}
@@ -170,21 +182,70 @@ export function TopAiSearchBar({
         </TouchableOpacity>
       </View>
 
-      {/* Active Dashboard Filter Summary Bar */}
-      {trimmed.length > 0 && !showSuggestions ? (
+      {/* AI Error Banner (shown transparently when AI endpoint fails, no fake fallback) */}
+      {aiError && trimmed.length > 0 ? (
+        <View
+          style={[
+            styles.errorBanner,
+            {
+              backgroundColor: c.destructiveSoft,
+            },
+          ]}
+        >
+          <View style={styles.errorHeaderRow}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={16}
+              color={c.destructive}
+            />
+            <Text style={[styles.errorText, { color: c.destructive }]}>
+              {aiError}
+            </Text>
+          </View>
+
+          <View style={styles.errorActions}>
+            {onRetry ? (
+              <Pressable
+                onPress={() => {
+                  triggerHaptic();
+                  onRetry();
+                }}
+                style={[styles.errorActionBtn, { backgroundColor: c.destructive }]}
+              >
+                <Text style={styles.errorRetryText}>Retry</Text>
+              </Pressable>
+            ) : null}
+
+            <Pressable
+              onPress={handleClear}
+              style={[
+                styles.errorActionBtn,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(255, 255, 255, 0.12)'
+                    : 'rgba(0, 0, 0, 0.08)',
+                },
+              ]}
+            >
+              <Text style={[styles.errorClearText, { color: c.textPrimary }]}>
+                Show all
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      {/* Active AI Filter Summary Bar */}
+      {trimmed.length > 0 && isAiActive && !shouldShowDropdown ? (
         <View style={styles.filterMetaWrap}>
           <View style={styles.filterStatusRow}>
             <View style={styles.filterStatusLeft}>
-              <Ionicons
-                name={isAiActive ? 'sparkles' : 'funnel-outline'}
-                size={13}
-                color={c.accent}
-              />
+              <Ionicons name="sparkles" size={13} color={c.accent} />
               <Text
                 numberOfLines={1}
                 style={[styles.filterStatusText, { color: c.textSecondary }]}
               >
-                {matchedCountText ?? `Filtered dashboard for "${trimmed}"`}
+                {matchedCountText ?? `AI filtered dashboard for "${trimmed}"`}
               </Text>
             </View>
 
@@ -228,8 +289,8 @@ export function TopAiSearchBar({
         </View>
       ) : null}
 
-      {/* Reference-Style Query Completion Dropdown (only while typing/focused) */}
-      {showSuggestions ? (
+      {/* Reference-Style Query Completion Dropdown (starter examples when empty, or AI completions) */}
+      {shouldShowDropdown ? (
         <View
           style={[
             styles.suggestionsCard,
@@ -243,11 +304,7 @@ export function TopAiSearchBar({
             <View style={styles.aiHintRow}>
               <Ionicons name="sparkles" size={12} color={c.accent} />
               <Text style={[styles.aiHintText, { color: c.textSecondary }]}>
-                {trimmed
-                  ? isAiLoading
-                    ? 'AI is analyzing your business...'
-                    : 'Tap a suggestion or press SEARCH'
-                  : 'Popular business searches'}
+                AI suggested refinements
               </Text>
             </View>
 
@@ -335,6 +392,42 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 0.7,
+  },
+  errorBanner: {
+    marginTop: HOME_SPACING.xs,
+    borderRadius: HOME_RADIUS.card,
+    padding: 12,
+    gap: 8,
+  },
+  errorHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 17,
+  },
+  errorActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  errorActionBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  errorRetryText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  errorClearText: {
+    fontSize: 11.5,
+    fontWeight: '700',
   },
   filterMetaWrap: {
     marginTop: HOME_SPACING.xs,
