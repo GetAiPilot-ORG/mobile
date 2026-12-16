@@ -34,6 +34,8 @@ import {
 } from "../../src/components/home/ProductBentoGrid";
 import { HomeSecurityAndInviteCards } from "../../src/components/home/HomeSecurityAndInviteCards";
 import { DashboardVideoCard } from "../../src/components/home/DashboardVideoCard";
+import { BottomVideoPlayerCard } from "../../src/components/home/BottomVideoPlayerCard";
+import { ImportantSettingsCard } from "../../src/components/home/ImportantSettingsCard";
 import {
   AiDashboardSearchResult,
   fetchAiDashboardSearch,
@@ -64,7 +66,7 @@ interface DeviceSessionsResponse {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { isDark } = useTheme();
+  const { isDark, themeMode, setThemeMode } = useTheme();
   const color = getColors(isDark);
   const insets = useSafeAreaInsets();
   const chatbotScroll = useChatbotScroll();
@@ -84,6 +86,8 @@ export default function HomeScreen() {
     hasVoice,
     hasCRM,
     hasSocial,
+    planLabel,
+    isActive: isSubscriptionActive,
     refresh: refreshSub,
   } = usePlatformSubscription();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -525,6 +529,30 @@ export default function HomeScreen() {
               onOpenReferral={() => open("/Referral")}
             />
           </View>
+        ) : null}
+
+        {/* 6. Rectangular Video Player at Bottom of Dashboard */}
+        {showVideo ? <BottomVideoPlayerCard isDark={isDark} /> : null}
+
+        {/* 7. Important Settings (from Profile) */}
+        {!isAiFilterActive ? (
+          <ImportantSettingsCard
+            isDark={isDark}
+            planLabel={planLabel}
+            isActive={isSubscriptionActive}
+            deviceCount={deviceSessions?.activeDeviceCount ?? 1}
+            themeMode={themeMode}
+            onSelectTheme={(mode) => {
+              setThemeMode(mode);
+            }}
+            onOpenRoute={open}
+            onOpenAccountTab={(tab) =>
+              router.push({
+                pathname: "/(tabs)/account",
+                params: { tab },
+              } as any)
+            }
+          />
         ) : null}
       </ScrollView>
     </AppScreen>
