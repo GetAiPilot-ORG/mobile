@@ -17,10 +17,10 @@ import {
   ACCOUNT_SPACING,
   AccountCard,
   DangerButton,
-  SAFE_BUBBLE_RIGHT_PADDING,
   SectionHeading,
   getAccountPalette,
   safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
 import { ContactSupportModal } from './ContactSupportModal';
 import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
@@ -60,6 +60,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 }) => {
   const router = useRouter();
   const palette = getAccountPalette(isDark);
+  const { rowRightPadding, isCompact } = useAccountLayout();
 
   // Phone masking & 10s auto-remask timer
   const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
@@ -140,10 +141,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <SectionHeading title="Account Information" isDark={isDark} />
       <AccountCard isDark={isDark}>
         {/* Email Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Email</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2, minWidth: 0 }}>
               <Text
                 style={[styles.infoValueMain, { color: palette.textPrimary }]}
                 numberOfLines={1}
@@ -178,10 +179,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Phone Row with Eye Reveal & Auto-Mask after 10s */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Phone Number</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2, minWidth: 0 }}>
               <Text
                 style={[styles.infoValueMain, { color: palette.textPrimary }]}
                 numberOfLines={1}
@@ -263,9 +264,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Platform Status Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, flexWrap: 'wrap', gap: 8, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Active Platform</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
             <View style={[styles.activeDotPulse, { backgroundColor: isActive ? palette.textPrimary : palette.textSecondary }]} />
             <Text style={[styles.infoValueText, { color: isActive ? palette.textPrimary : palette.textSecondary }]}>
               {isActive ? 'All Systems Operational' : 'Free Sandbox Mode'}
@@ -274,7 +275,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Access Role Row */}
-        <View style={styles.infoRow}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, flexWrap: 'wrap', gap: 8 }]}>
           <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Role</Text>
           <View
             style={[
@@ -421,10 +422,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   style={[
                     styles.themeSegmentText,
                     {
+                      fontSize: isCompact ? 11 : 12,
                       color: isSelected ? palette.primary : palette.textSecondary,
                       fontWeight: isSelected ? '700' : '500',
                     },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
                 >
                   {mode.charAt(0).toUpperCase() + mode.slice(1)}
                 </Text>
@@ -558,6 +563,7 @@ const SettingsRowItem: React.FC<{
   isLast = false,
 }) => {
   const palette = getAccountPalette(isDark);
+  const { rowRightPadding } = useAccountLayout();
 
   return (
     <Pressable
@@ -570,6 +576,7 @@ const SettingsRowItem: React.FC<{
       accessibilityLabel={`${title}. ${subtitle || ''}`}
       style={({ pressed }) => [
         styles.navRow,
+        { paddingRight: rowRightPadding },
         !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
         pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] },
       ]}
@@ -577,7 +584,7 @@ const SettingsRowItem: React.FC<{
       <View style={[styles.squircleIcon, { backgroundColor: iconBg, borderWidth: 1, borderColor: palette.border }]}>
         <Ionicons name={icon} size={18} color={iconColor} />
       </View>
-      <View style={{ flex: 1, gap: 1 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <Text style={[styles.navTitle, { color: palette.textPrimary }]}>
           {title}
         </Text>
@@ -624,10 +631,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: ACCOUNT_SPACING.s12,
-    paddingRight: SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
   },
   infoLabelCol: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 10,
   },
   infoLabel: {
@@ -638,6 +645,7 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontWeight: '700',
     letterSpacing: -0.2,
+    flexShrink: 1,
   },
   infoValueText: {
     fontSize: 13,
@@ -686,7 +694,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: ACCOUNT_SPACING.s12,
-    paddingRight: SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
     gap: ACCOUNT_SPACING.s12,
     minHeight: 56, // Accessible 56px minimum height
   },
@@ -712,6 +719,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
     borderWidth: 0,
+    flexShrink: 0,
   },
   rightBadgeText: {
     fontSize: 11,
@@ -760,6 +768,8 @@ const styles = StyleSheet.create({
   },
   legalLinksRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: 12,
   },

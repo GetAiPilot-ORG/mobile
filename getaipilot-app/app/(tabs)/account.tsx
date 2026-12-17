@@ -32,6 +32,7 @@ import { useThemedDialog } from '@/components';
 import { soundService } from '../../src/services/soundFeedbackService';
 import { SoundFeedbackDemoModal } from '../../src/components/dev/SoundFeedbackDemoModal';
 import { useChatbotScroll } from '../../src/components/chatbot';
+import { useAccountLayout } from '../../src/features/account/components/AccountUIComponents';
 
 import {
   ACCOUNT_SPACING,
@@ -67,6 +68,7 @@ export default function AccountScreen() {
   const { isDark, themeMode, setThemeMode } = useTheme();
   const colors = getColors(isDark);
   const palette = getAccountPalette(isDark);
+  const { horizontalPadding, contentMaxWidth } = useAccountLayout();
   const insets = useSafeAreaInsets();
   const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + ACCOUNT_SPACING.s24;
 
@@ -957,7 +959,13 @@ export default function AccountScreen() {
           style={styles.scrollView}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: bottomScrollPadding },
+            {
+              paddingHorizontal: horizontalPadding,
+              paddingBottom: bottomScrollPadding,
+              width: '100%',
+              maxWidth: contentMaxWidth,
+              alignSelf: 'center',
+            },
           ]}
           stickyHeaderIndices={[1]}
           showsVerticalScrollIndicator={false}

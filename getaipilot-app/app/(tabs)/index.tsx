@@ -66,7 +66,7 @@ interface DeviceSessionsResponse {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { isDark, themeMode, setThemeMode } = useTheme();
+  const { isDark } = useTheme();
   const color = getColors(isDark);
   const insets = useSafeAreaInsets();
   const chatbotScroll = useChatbotScroll();
@@ -541,10 +541,6 @@ export default function HomeScreen() {
             planLabel={planLabel}
             isActive={isSubscriptionActive}
             deviceCount={deviceSessions?.activeDeviceCount ?? 1}
-            themeMode={themeMode}
-            onSelectTheme={(mode) => {
-              setThemeMode(mode);
-            }}
             onOpenRoute={open}
             onOpenAccountTab={(tab) =>
               router.push({
