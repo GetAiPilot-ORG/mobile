@@ -68,11 +68,11 @@ interface ToolItem {
   route: string;
   builder?: {
     targetTool:
-      | "landing-templates"
-      | "bio-builder"
-      | "bio-dashboard"
-      | "web-app"
-      | "telegram-conversions";
+    | "landing-templates"
+    | "bio-builder"
+    | "bio-dashboard"
+    | "web-app"
+    | "telegram-conversions";
     templateId?: string;
   };
 }
@@ -132,7 +132,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Messaging",
     description: "Click-to-chat WhatsApp links with prefilled text and QR.",
     icon: WhatsappIcon,
-    image: require("../../assets/images/products/whatsapp.webp"),
+    image: require("../../assets/images/products/whatsapp.png"),
     badge: "Popular",
     route: "/tools/whatsapp-link",
     iconColorLight: "#16A34A",
@@ -144,7 +144,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Messaging",
     description: "Track landing clicks, verified Telegram joins, and ad ROAS.",
     icon: TelegramIcon,
-    image: require("../../assets/images/products/telegram.webp"),
+    image: require("../../assets/images/products/telegram.png"),
     badge: "Pro",
     route: "/tools/telegram-conversion",
     iconColorLight: "#0284C7",
@@ -298,7 +298,7 @@ export default function FreeToolsScreen() {
           setRecentIds(parsed.filter((v) => typeof v === "string").slice(0, 3));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const recordRecentTool = async (toolId: string) => {
@@ -309,7 +309,7 @@ export default function FreeToolsScreen() {
     setRecentIds(updated);
     try {
       await AsyncStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(updated));
-    } catch {}
+    } catch { }
   };
 
   const isToolLocked = (tool: ToolItem) =>

@@ -215,7 +215,7 @@ export const VoiceScreen: React.FC = () => {
 
             <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
               <Image
-                source={require("../../../../assets/images/products/voice.webp")}
+                source={require("../../../../assets/images/products/voice.png")}
                 style={{ width: 30, height: 30 }}
                 resizeMode="contain"
               />

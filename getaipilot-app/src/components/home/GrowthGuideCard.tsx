@@ -47,7 +47,7 @@ const CATALOG: CatalogItem[] = [
       'messages', 'broadcast', 'offer', 'promo', 'shop', 'store', 'ecommerce',
       'order', 'orders', 'bakery', 'cafe', 'restaurant', 'salon', 'clinic', 'retail',
     ],
-    image: require('../../../assets/images/products/whatsapp.webp'),
+    image: require('../../../assets/images/products/whatsapp.png'),
     tintLight: '#059669',
     tintDark: '#34D399',
     bgLight: '#ECFDF5',
@@ -65,7 +65,7 @@ const CATALOG: CatalogItem[] = [
       'quotation', 'billing', 'payment', 'b2b', 'agency', 'real estate', 'saas',
       'consulting', 'team',
     ],
-    image: require('../../../assets/images/products/crm.webp'),
+    image: require('../../../assets/images/products/crm.png'),
     tintLight: '#D97706',
     tintDark: '#FBBF24',
     bgLight: '#FFFBEB',
@@ -82,7 +82,7 @@ const CATALOG: CatalogItem[] = [
       'forward', 'vip', 'paid', 'subscription', 'crypto', 'trading', 'stock',
       'stocks', 'sebi', 'signal', 'signals', 'report', 'bot', 'course', 'edu',
     ],
-    image: require('../../../assets/images/products/telegram.webp'),
+    image: require('../../../assets/images/products/telegram.png'),
     tintLight: '#0284C7',
     tintDark: '#38BDF8',
     bgLight: '#EFF6FF',
@@ -99,7 +99,7 @@ const CATALOG: CatalogItem[] = [
       'appointments', 'booking', 'bookings', 'clinic', 'hospital', 'dental',
       'real estate', 'outbound', 'receptionist', '24/7', 'support', 'inquiry',
     ],
-    image: require('../../../assets/images/products/voice.webp'),
+    image: require('../../../assets/images/products/voice.png'),
     tintLight: '#7C3AED',
     tintDark: '#C084FC',
     bgLight: '#F5F3FF',
@@ -117,7 +117,7 @@ const CATALOG: CatalogItem[] = [
       'trends', 'reach', 'marketing', 'brand', 'grow', 'audience', 'leads',
       'clothing', 'fashion', 'fitness', 'gym', 'coaching',
     ],
-    image: require('../../../assets/images/products/social.webp'),
+    image: require('../../../assets/images/products/social.png'),
     tintLight: '#DB2777',
     tintDark: '#F472B6',
     bgLight: '#FDF2F8',
@@ -320,17 +320,17 @@ function getRecommendations(rawQuery: string): {
     matchedProducts.length > 0
       ? matchedProducts
       : [
-          CATALOG.find((c) => c.id === 'whatsapp')!,
-          CATALOG.find((c) => c.id === 'crm')!,
-        ];
+        CATALOG.find((c) => c.id === 'whatsapp')!,
+        CATALOG.find((c) => c.id === 'crm')!,
+      ];
 
   const tools =
     matchedTools.length > 0
       ? matchedTools
       : [
-          CATALOG.find((c) => c.id === 'quick-forms')!,
-          CATALOG.find((c) => c.id === 'qr-code')!,
-        ];
+        CATALOG.find((c) => c.id === 'quick-forms')!,
+        CATALOG.find((c) => c.id === 'qr-code')!,
+      ];
 
   return { products, tools };
 }
@@ -353,7 +353,7 @@ export const GrowthGuideCard: React.FC<GrowthGuideCardProps> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 

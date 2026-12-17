@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import {
@@ -14,17 +14,8 @@ interface ImportantSettingsCardProps {
   planLabel?: string;
   isActive?: boolean;
   deviceCount?: number;
-  themeMode: 'light' | 'dark' | 'system';
-  onSelectTheme: (mode: 'light' | 'dark' | 'system') => void;
   onOpenRoute: (route: string) => void;
   onOpenAccountTab: (tab: 'overview' | 'security' | 'billing' | 'preferences') => void;
-}
-
-interface QuickCircleAction {
-  id: string;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  onPress: () => void;
 }
 
 interface SettingListItem {
@@ -37,17 +28,10 @@ interface SettingListItem {
   onPress: () => void;
 }
 
-/**
- * Minimalist fintech-inspired Important Settings section at the bottom of the dashboard:
- * 4 circular quick-action buttons + separated rounded list rows + "See all" pill.
- */
 export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
   isDark,
   planLabel,
   isActive = false,
-  deviceCount = 1,
-  themeMode,
-  onSelectTheme,
   onOpenRoute,
   onOpenAccountTab,
 }) => {
@@ -64,47 +48,44 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
       ? planLabel
       : 'Free';
 
-  const nextThemeMode = (): 'light' | 'dark' | 'system' => {
-    if (themeMode === 'light') return 'dark';
-    if (themeMode === 'dark') return 'system';
-    return 'light';
-  };
-
-  const themeDisplay =
-    themeMode.charAt(0).toUpperCase() + themeMode.slice(1);
-
-
-
   const items: SettingListItem[] = [
     {
-      id: 'devices-row',
-      icon: 'hardware-chip-outline',
-      title: 'Devices & Sessions',
-      subtitle: 'Mobile, desktop & web logins',
-      rightPrimary: `${deviceCount} active`,
-      rightSecondary: 'Security',
-      onPress: () => onOpenAccountTab('security'),
+      id: 'profile-row',
+      icon: 'person-outline',
+      title: 'Profile & Account',
+      subtitle: 'Personal & account details',
+      rightPrimary: 'Manage',
+      rightSecondary: 'Account',
+      onPress: () => onOpenAccountTab('overview'),
     },
     {
-      id: 'notifications-row',
-      icon: 'notifications-outline',
-      title: 'Notifications & Alerts',
-      subtitle: 'Push & critical bot alerts',
+      id: 'billing-row',
+      icon: 'wallet-outline',
+      title: 'Billing & Subscription',
+      subtitle: 'Plans, payments & invoices',
+      rightPrimary: resolvedPlan,
+      rightSecondary: isActive ? 'Active Plan' : 'Free Plan',
+      onPress: () => onOpenAccountTab('billing'),
+    },
+    {
+      id: 'privacy-row',
+      icon: 'shield-checkmark-outline',
+      title: 'Privacy & Data',
+      subtitle: 'Data protection & privacy controls',
       rightPrimary: 'Manage',
-      rightSecondary: 'Preferences',
-      onPress: () => onOpenAccountTab('preferences'),
+      rightSecondary: 'Privacy',
+      onPress: () => Linking.openURL('https://www.getaipilot.in/privacy-policy'),
     },
     {
       id: 'help-row',
       icon: 'book-outline',
       title: 'Help Center & Docs',
       subtitle: 'Guides, APIs & FAQs',
-      rightPrimary: 'Support',
-      rightSecondary: '24/7 Docs',
+      rightPrimary: 'Explore',
+      rightSecondary: 'Resources',
       onPress: () => onOpenRoute('/account/help'),
-    },
+    }
   ];
-
   const surfaceColor = isDark ? colors.card : '#FFFFFF';
   const circleBg = isDark ? 'rgba(255, 255, 255, 0.06)' : '#F3F4F6';
   const borderColor = isDark

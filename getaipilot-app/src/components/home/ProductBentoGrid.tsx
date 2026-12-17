@@ -61,12 +61,12 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     ],
     image: require('../../../assets/images/products/social.png'),
     route: '/products/social',
-    tintLight: '#BE185D',
-    tintDark: '#F472B6',
-    softLight: '#FDF2F8',
-    softDark: 'rgba(219, 39, 119, 0.14)',
-    borderLight: 'rgba(219, 39, 119, 0.22)',
-    borderDark: 'rgba(244, 114, 182, 0.28)',
+    tintLight: '#0F766E',
+    tintDark: '#2DD4BF',
+    softLight: '#F0FDFA',
+    softDark: 'rgba(20, 184, 166, 0.14)',
+    borderLight: 'rgba(20, 184, 166, 0.22)',
+    borderDark: 'rgba(45, 212, 191, 0.28)',
   },
   {
     key: 'whatsapp',
@@ -291,7 +291,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
 
               {/* Main Goal-Based Content Row */}
               <View style={styles.cardBody}>
-                <View style={styles.iconBox}>
+                <View style={[styles.iconBox, { backgroundColor: softBg }]}>
                   <Image
                     source={item.image}
                     style={styles.iconImage}
@@ -413,6 +413,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: HOME_RADIUS.card,
+    padding: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
