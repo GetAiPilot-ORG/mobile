@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Image,
   Linking,
@@ -28,7 +28,7 @@ import {
 const YOUTUBE_VIDEO_ID = 'Gog9ndw5vMQ';
 const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${YOUTUBE_VIDEO_ID}`;
 const YOUTUBE_THUMBNAIL_URL = `https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`;
-const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1`;
 
 const EMBED_HTML = `<!DOCTYPE html>
 <html>
@@ -42,6 +42,7 @@ const EMBED_HTML = `<!DOCTYPE html>
   </head>
   <body>
     <iframe
+      id="yt-player"
       src="${YOUTUBE_EMBED_URL}"
       title="What is GetAiPilot"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -51,11 +52,11 @@ const EMBED_HTML = `<!DOCTYPE html>
 </html>`;
 
 const BANNER_HEIGHT = 128;
-const CIRCLE_SIZE = 104;
-const CIRCLE_RIGHT_INSET = 6;
+const RECT_WIDTH = 126;
+const RECT_HEIGHT = 86;
+const RECT_RIGHT_INSET = 6;
 const BAR_TOP = 10;
 const BAR_BOTTOM = BANNER_HEIGHT - BAR_TOP;
-const NOTCH_RADIUS = CIRCLE_SIZE / 2 + 6; // 6px curved gap hugging the video circle
 
 interface DashboardVideoCardProps {
   isDark: boolean;
@@ -66,12 +67,16 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
 }) => {
   const colors = getColors(isDark);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
   const [bannerWidth, setBannerWidth] = useState(340);
+  const webViewRef = useRef<React.ComponentRef<typeof WebView>>(null);
+  const iframeRef = useRef<any>(null);
 
   const handleOpenModal = () => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
+    setIsVideoPaused(false);
     setIsVideoModalOpen(true);
   };
 
@@ -80,6 +85,37 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
     setIsVideoModalOpen(false);
+    setIsVideoPaused(false);
+  };
+
+  const handleTogglePlayback = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    const nextPaused = !isVideoPaused;
+    setIsVideoPaused(nextPaused);
+
+    const command = JSON.stringify({
+      event: 'command',
+      func: nextPaused ? 'pauseVideo' : 'playVideo',
+      args: [],
+    });
+
+    if (Platform.OS === 'web') {
+      try {
+        iframeRef.current?.contentWindow?.postMessage(command, '*');
+      } catch {}
+    } else {
+      webViewRef.current?.injectJavaScript(`
+        (function() {
+          var el = document.getElementById('yt-player');
+          if (el && el.contentWindow) {
+            el.contentWindow.postMessage(${JSON.stringify(command)}, '*');
+          }
+        })();
+        true;
+      `);
+    }
   };
 
   const handleOpenExternal = () => {
@@ -89,22 +125,22 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
     Linking.openURL(YOUTUBE_WATCH_URL).catch(() => {});
   };
 
-  // Curvy concave SVG background geometry anchored to right-side circle
+  // Curvy SVG background geometry framing the right-side rectangular video
   const w = Math.max(260, bannerWidth);
   const h = BANNER_HEIGHT;
   const cy = h / 2;
-  const cx = w - CIRCLE_SIZE / 2 - CIRCLE_RIGHT_INSET;
-  const dy = cy - BAR_TOP;
-  const dx = Math.sqrt(Math.max(0, NOTCH_RADIUS * NOTCH_RADIUS - dy * dy));
-  const xMeet = Math.max(120, cx - dx);
+  const rectLeft = w - RECT_WIDTH - RECT_RIGHT_INSET;
+  const pocketX = rectLeft - 10;
+  const xMeet = Math.max(130, rectLeft + 14);
   const leftR = 24;
-  const rightCradleX = cx - 4;
+  const rightCradleX = rectLeft + 24;
   const rightR = 26;
 
   const leftBarPath = [
     `M ${leftR} ${BAR_TOP}`,
     `L ${xMeet} ${BAR_TOP}`,
-    `A ${NOTCH_RADIUS} ${NOTCH_RADIUS} 0 0 0 ${xMeet} ${BAR_BOTTOM}`,
+    `C ${xMeet - 22} ${BAR_TOP}, ${pocketX} ${cy - 24}, ${pocketX} ${cy}`,
+    `C ${pocketX} ${cy + 24}, ${xMeet - 22} ${BAR_BOTTOM}, ${xMeet} ${BAR_BOTTOM}`,
     `L ${leftR} ${BAR_BOTTOM}`,
     `Q 0 ${BAR_BOTTOM} 0 ${BAR_BOTTOM - leftR}`,
     `L 0 ${BAR_TOP + leftR}`,
@@ -129,7 +165,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
 
   return (
     <View style={styles.outerWrap}>
-      {/* Curvy Banner Bar with Right-Side Overlapping Video Circle */}
+      {/* Previous Curvy SVG Background with Rectangular Video Thumbnail */}
       <View
         style={styles.bannerWrapper}
         onLayout={(e) => {
@@ -184,6 +220,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
                 Watch how AI automates leads, chats & sales
               </Text>
             </Pressable>
+
             <View style={styles.actionsRow}>
               <Pressable
                 cssInterop={false}
@@ -239,33 +276,32 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
           </View>
         </View>
 
-        {/* Right-Hand Overlapping Circular Video Thumbnail + YouTube Play Button */}
+        {/* Right-Hand Rectangular Video Thumbnail + Play Button */}
         <Pressable
           cssInterop={false}
-          onPress={handleOpenModal}
+          onPress={handleOpenExternal}
           accessibilityRole="button"
-          accessibilityLabel="Play What is GetAiPilot video"
+          accessibilityLabel="Watch What is GetAiPilot video on YouTube"
           style={({ pressed }) => [
-            styles.videoCircleWrap,
+            styles.videoRectWrap,
             {
-              borderColor: colors.background,
               backgroundColor: isDark ? '#0B0D14' : '#111827',
-              transform: [{ scale: pressed ? 0.95 : 1 }],
+              transform: [{ scale: pressed ? 0.96 : 1 }],
             },
             getPlatformCardShadow(isDark, 'md'),
           ]}
         >
           <Image
             source={{ uri: YOUTUBE_THUMBNAIL_URL }}
-            style={styles.circleThumb}
+            style={styles.rectThumb}
             resizeMode="cover"
           />
-          <View style={styles.circleScrim} />
+          <View style={styles.rectScrim} />
           <View style={styles.playBadgeOuter}>
             <View style={styles.playBadgeInner}>
               <Ionicons
                 name="play"
-                size={19}
+                size={16}
                 color="#FFFFFF"
                 style={styles.playIconOffset}
               />
@@ -274,7 +310,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
         </Pressable>
       </View>
 
-      {/* Simple Video Modal with Close Button */}
+      {/* Video Modal (tap video to play/pause, tap outside to close) */}
       <Modal
         visible={isVideoModalOpen}
         transparent
@@ -308,28 +344,12 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
               >
                 What is GetAiPilot?
               </Text>
-              <Pressable
-                onPress={handleCloseModal}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Close video"
-                style={({ pressed }) => [
-                  styles.modalCloseBtn,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(255, 255, 255, 0.1)'
-                      : colors.surfaceSecondary,
-                    opacity: pressed ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Ionicons name="close" size={18} color={colors.textPrimary} />
-              </Pressable>
             </View>
 
             <View style={styles.playerFrame}>
               {Platform.OS === 'web' ? (
                 React.createElement('iframe', {
+                  ref: iframeRef,
                   src: YOUTUBE_EMBED_URL,
                   title: 'What is GetAiPilot',
                   allow:
@@ -343,6 +363,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
                 })
               ) : (
                 <WebView
+                  ref={webViewRef}
                   source={{
                     html: EMBED_HTML,
                     baseUrl: 'https://www.getaipilot.in',
@@ -356,7 +377,45 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
                   scrollEnabled={false}
                 />
               )}
+
+              {/* Tap-to-play / Tap-to-pause overlay */}
+              <Pressable
+                onPress={handleTogglePlayback}
+                accessibilityRole="button"
+                accessibilityLabel={isVideoPaused ? 'Tap to play video' : 'Tap to pause video'}
+                style={[
+                  styles.tapPlaybackOverlay,
+                  isVideoPaused ? styles.tapPausedBackdrop : null,
+                ]}
+              >
+                {isVideoPaused ? (
+                  <View style={styles.modalPlayBubble}>
+                    <Ionicons
+                      name="play"
+                      size={24}
+                      color="#FFFFFF"
+                      style={styles.playIconOffset}
+                    />
+                  </View>
+                ) : null}
+              </Pressable>
             </View>
+
+            <Pressable
+              onPress={handleTogglePlayback}
+              accessibilityRole="button"
+              accessibilityLabel={isVideoPaused ? 'Play video' : 'Pause video'}
+              style={styles.playbackStatusRow}
+            >
+              <Ionicons
+                name={isVideoPaused ? 'play-circle-outline' : 'pause-circle-outline'}
+                size={16}
+                color={colors.textSecondary}
+              />
+              <Text style={[styles.playbackHintText, { color: colors.textSecondary }]}>
+                {isVideoPaused ? 'Paused · Tap video to play' : 'Playing · Tap video to pause'}
+              </Text>
+            </Pressable>
           </View>
         </View>
       </Modal>
@@ -383,7 +442,7 @@ const styles = StyleSheet.create({
     marginTop: BAR_TOP,
     height: BAR_BOTTOM - BAR_TOP,
     paddingLeft: HOME_SPACING.md + 2,
-    paddingRight: CIRCLE_SIZE + CIRCLE_RIGHT_INSET + 22,
+    paddingRight: RECT_WIDTH + RECT_RIGHT_INSET + 22,
     paddingVertical: 14,
     justifyContent: 'center',
   },
@@ -430,41 +489,41 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '600',
   },
-  videoCircleWrap: {
+  videoRectWrap: {
     position: 'absolute',
-    right: CIRCLE_RIGHT_INSET,
-    width: CIRCLE_SIZE,
-    height: CIRCLE_SIZE,
-    borderRadius: HOME_RADIUS.pill,
-    borderWidth: 4,
+    right: RECT_RIGHT_INSET,
+    width: RECT_WIDTH,
+    height: RECT_HEIGHT,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 0,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleThumb: {
+  rectThumb: {
     width: '100%',
     height: '100%',
   },
-  circleScrim: {
+  rectScrim: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.24)',
+    backgroundColor: 'rgba(0, 0, 0, 0.22)',
   },
   playBadgeOuter: {
     position: 'absolute',
-    width: 46,
-    height: 46,
+    width: 40,
+    height: 40,
     borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(255, 255, 255, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   playBadgeInner: {
-    width: 36,
-    height: 36,
+    width: 30,
+    height: 30,
     borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#EF4444',
     alignItems: 'center',
@@ -500,19 +559,44 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
     flex: 1,
   },
-  modalCloseBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: HOME_RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   playerFrame: {
     width: '100%',
     aspectRatio: 16 / 9,
     borderRadius: HOME_RADIUS.card,
     overflow: 'hidden',
     backgroundColor: '#000000',
+    position: 'relative',
+  },
+  tapPlaybackOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tapPausedBackdrop: {
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  modalPlayBubble: {
+    width: 54,
+    height: 54,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playbackStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 4,
+  },
+  playbackHintText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   webView: {
     flex: 1,

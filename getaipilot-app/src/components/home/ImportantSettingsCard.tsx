@@ -55,7 +55,7 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -73,43 +73,9 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
   const themeDisplay =
     themeMode.charAt(0).toUpperCase() + themeMode.slice(1);
 
-  const quickActions: QuickCircleAction[] = [
-    {
-      id: 'plans',
-      label: 'Plans',
-      icon: 'diamond-outline',
-      onPress: () => onOpenRoute('/account/plans'),
-    },
-    {
-      id: 'security',
-      label: 'Security',
-      icon: 'shield-checkmark-outline',
-      onPress: () => onOpenAccountTab('security'),
-    },
-    {
-      id: 'billing',
-      label: 'Billing',
-      icon: 'receipt-outline',
-      onPress: () => onOpenAccountTab('billing'),
-    },
-    {
-      id: 'more',
-      label: 'More',
-      icon: 'ellipsis-horizontal',
-      onPress: () => onOpenAccountTab('overview'),
-    },
-  ];
+
 
   const items: SettingListItem[] = [
-    {
-      id: 'plans-row',
-      icon: 'diamond-outline',
-      title: 'Plans & Subscriptions',
-      subtitle: 'Manage active tier & quotas',
-      rightPrimary: resolvedPlan,
-      rightSecondary: isActive ? 'Active' : 'Sandbox',
-      onPress: () => onOpenRoute('/account/plans'),
-    },
     {
       id: 'devices-row',
       icon: 'hardware-chip-outline',
@@ -127,20 +93,6 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
       rightPrimary: 'Manage',
       rightSecondary: 'Preferences',
       onPress: () => onOpenAccountTab('preferences'),
-    },
-    {
-      id: 'theme-row',
-      icon:
-        themeMode === 'light'
-          ? 'sunny-outline'
-          : themeMode === 'dark'
-            ? 'moon-outline'
-            : 'phone-portrait-outline',
-      title: 'Appearance',
-      subtitle: 'Tap to switch theme mode',
-      rightPrimary: themeDisplay,
-      rightSecondary: 'Theme',
-      onPress: () => onSelectTheme(nextThemeMode()),
     },
     {
       id: 'help-row',
@@ -162,51 +114,6 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
 
   return (
     <View style={styles.outerWrap}>
-      {/* 4 Circular Quick-Action Buttons */}
-      <View style={styles.quickRow}>
-        {quickActions.map((action) => (
-          <Pressable
-            key={action.id}
-            cssInterop={false}
-            onPress={() => {
-              triggerHaptic();
-              action.onPress();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={action.label}
-            style={({ pressed }) => [
-              styles.quickItem,
-              {
-                opacity: pressed ? 0.78 : 1,
-                transform: [{ scale: pressed ? 0.96 : 1 }],
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.quickCircle,
-                {
-                  backgroundColor: surfaceColor,
-                  borderColor,
-                },
-                getPlatformCardShadow(isDark, 'sm'),
-              ]}
-            >
-              <Ionicons
-                name={action.icon}
-                size={20}
-                color={colors.textPrimary}
-              />
-            </View>
-            <Text
-              style={[styles.quickLabel, { color: colors.textSecondary }]}
-              numberOfLines={1}
-            >
-              {action.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
 
       {/* Section Header + "See all" Pill */}
       <View style={styles.headerRow}>

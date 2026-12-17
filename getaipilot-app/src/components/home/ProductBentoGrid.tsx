@@ -291,7 +291,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
 
               {/* Main Goal-Based Content Row */}
               <View style={styles.cardBody}>
-                <View style={[styles.iconBox, { backgroundColor: softBg }]}>
+                <View style={styles.iconBox}>
                   <Image
                     source={item.image}
                     style={styles.iconImage}
@@ -410,10 +410,9 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   iconBox: {
-    width: 50,
-    height: 50,
+    width: 60,
+    height: 60,
     borderRadius: HOME_RADIUS.card,
-    padding: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },

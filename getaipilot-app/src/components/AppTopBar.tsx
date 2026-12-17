@@ -15,6 +15,7 @@ import { BackHandler, Platform, Pressable, StatusBar, Text, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlatformSubscription } from '../hooks/usePlatformSubscription';
 import { useNotifications } from '../contexts/NotificationContext';
+import { TopBarMoreModal } from './TopBarMoreModal';
 
 export interface AppTopBarProps {
   title?: string;
@@ -24,9 +25,9 @@ export interface AppTopBarProps {
   leftElement?: React.ReactNode;
   onBackPress?: () => void;
   parentRoute?: string;
-  showSettingsIcon?: boolean;
   showPlanBadge?: boolean;
   showNotificationIcon?: boolean;
+  showMoreMenu?: boolean;
   isScrolled?: boolean;
 }
 
@@ -115,7 +116,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   parentRoute,
   showPlanBadge,
   showNotificationIcon,
-  showSettingsIcon,
+  showMoreMenu,
   isScrolled = false,
 }) => {
   const router = useRouter();
@@ -125,6 +126,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const colors = getColors(isDark);
   const user = useAuthStore((s) => s.user);
   const { unreadCount } = useNotifications();
+  const [moreMenuOpen, setMoreMenuOpen] = React.useState(false);
 
   // Auto-detect: Show back button on all sub-pages with title unless explicitly disabled
   const shouldShowBack = showBack !== undefined ? showBack : !!title;
@@ -135,10 +137,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
     showNotificationIcon !== undefined
       ? showNotificationIcon
       : !title && pathname !== '/notifications';
-  const displaySettingsIcon =
-    showSettingsIcon !== undefined
-      ? showSettingsIcon
-      : !title && pathname !== '/(tabs)/account';
+  const displayMoreMenu =
+    showMoreMenu !== undefined ? showMoreMenu : !title;
 
   const handlePlanBadgePress = () => {
     if (Platform.OS !== 'web') {
@@ -480,7 +480,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
         </View>
       </View>
 
-      <View className="flex-row items-center shrink-0" style={{ gap: 8 }}>
+      <View className="flex-row items-center shrink-0" style={{ gap: 6 }}>
         {rightElement}
 
         {displayPlanBadge && (
@@ -533,46 +533,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 color={isDark ? '#C084FC' : '#7C3AED'}
                 strokeWidth={2.4}
               />
-            </View>
-          </Pressable>
-        )}
-
-        {displaySettingsIcon && (
-          <Pressable
-            cssInterop={false}
-            onPress={() => {
-              if (Platform.OS !== 'web') {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              }
-              router.push('/(tabs)/account' as any);
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Settings and Account"
-            style={({ pressed }) => [
-              {
-                minWidth: 44,
-                minHeight: 44,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: pressed ? 0.75 : 1,
-                transform: [{ scale: pressed ? 0.94 : 1 }],
-              },
-            ]}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: HOME_RADIUS.pill,
-                backgroundColor: colors.card,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 1,
-                borderColor: colors.border,
-              }}
-            >
-              <Ionicons name="settings-outline" size={19} color={colors.textPrimary} />
             </View>
           </Pressable>
         )}
@@ -642,7 +602,56 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             </View>
           </Pressable>
         )}
+
+        {displayMoreMenu && (
+          <Pressable
+            cssInterop={false}
+            onPress={() => {
+              if (Platform.OS !== 'web') {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+              }
+              setMoreMenuOpen(true);
+            }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="More options: Theme and Referral rewards"
+            style={({ pressed }) => [
+              {
+                minWidth: 40,
+                minHeight: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.75 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              },
+            ]}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: HOME_RADIUS.pill,
+                backgroundColor: colors.card,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 1,
+                borderColor: colors.border,
+              }}
+            >
+              <Ionicons name="ellipsis-vertical" size={18} color={colors.textPrimary} />
+            </View>
+          </Pressable>
+        )}
       </View>
+
+      <TopBarMoreModal
+        visible={moreMenuOpen}
+        onClose={() => setMoreMenuOpen(false)}
+        onOpenReferral={() => router.push('/Referral' as any)}
+        onOpenPlans={() => router.push('/account/plans' as any)}
+        planName={compactPlan}
+        isPlanActive={isActive}
+      />
     </View>
   );
 };
