@@ -6,8 +6,9 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Lock, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { FeatureIcon } from '../../../components/FeatureIcon';
 
 interface UpgradeSheetModalProps {
   visible: boolean;
@@ -63,13 +64,8 @@ export const UpgradeSheetModal: React.FC<UpgradeSheetModalProps> = ({
             </Pressable>
           </View>
 
-          <View
-            style={[
-              styles.iconCircle,
-              { backgroundColor: colors.tools.badge.pro.bg },
-            ]}
-          >
-            <Lock size={22} color={colors.tools.badge.pro.text} strokeWidth={2.2} />
+          <View style={styles.featureIconWrap}>
+            <FeatureIcon name="plan" size={48} />
           </View>
 
           <Text
@@ -159,10 +155,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: HOME_RADIUS.pill,
+  featureIconWrap: {
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

@@ -32,6 +32,8 @@ import { useTheme, getColors } from "../../src/theme";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { ToolCard } from "../../src/components/ToolCard";
+import { ChannelBadgeId } from "../../src/components/ChannelBadge";
+import { FeatureIconName } from "../../src/features/icons/featureIconManifest";
 import { ToolsGridSkeleton } from "../../src/components/skeletonScreen/ToolsSkeletonScreen";
 import { useChatbotScroll } from "../../src/components/chatbot";
 import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
@@ -47,7 +49,6 @@ import {
   RecentRow,
   RecentToolSummary,
 } from "../../src/features/tools/components/RecentRow";
-import { FeaturedToolCard } from "../../src/features/tools/components/FeaturedToolCard";
 import { UpgradeSheetModal } from "../../src/features/tools/components/UpgradeSheetModal";
 import { HOME_RADIUS } from '@/theme';
 
@@ -61,6 +62,8 @@ interface ToolItem {
   featuredDescription?: string;
   featured?: boolean;
   icon: ComponentProps<typeof HugeiconsIcon>["icon"];
+  featureIcon?: FeatureIconName;
+  channelBadge?: ChannelBadgeId;
   image: any;
   iconColorLight: string;
   iconColorDark: string;
@@ -87,6 +90,7 @@ const ALL_TOOLS: ToolItem[] = [
       "Launch mobile-first bio pages with custom themes, link blocks, and real-time click tracking.",
     featured: true,
     icon: SmartPhone01Icon,
+    featureIcon: "pages",
     image: require("../../assets/icons/bio-template.webp"),
     badge: "Popular",
     route: "/tools/bio-templates",
@@ -105,6 +109,7 @@ const ALL_TOOLS: ToolItem[] = [
       "Publish high-converting lead funnels and waitlist pages in minutes with ready-made layouts.",
     featured: true,
     icon: Rocket01Icon,
+    featureIcon: "events",
     image: require("../../assets/icons/event-links.webp"),
     badge: "New",
     route: "/tools/landing-templates",
@@ -119,7 +124,10 @@ const ALL_TOOLS: ToolItem[] = [
     title: "My Designs",
     category: "Templates",
     description: "Edit and manage your saved bio sites and campaign pages.",
+    featuredDescription: "Manage your saved bio sites and campaign pages.",
+    featured: true,
     icon: PaintBrush01Icon,
+    featureIcon: "designs",
     image: require("../../assets/icons/my-design.webp"),
     badge: "Free",
     route: "/tools/my-designs",
@@ -132,7 +140,8 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Messaging",
     description: "Click-to-chat WhatsApp links with prefilled text and QR.",
     icon: WhatsappIcon,
-    image: require("../../assets/images/products/whatsapp.png"),
+    channelBadge: "whatsapp",
+    image: require("../../assets/images/products/whatsapp.webp"),
     badge: "Popular",
     route: "/tools/whatsapp-link",
     iconColorLight: "#16A34A",
@@ -144,7 +153,8 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Messaging",
     description: "Track landing clicks, verified Telegram joins, and ad ROAS.",
     icon: TelegramIcon,
-    image: require("../../assets/images/products/telegram.png"),
+    channelBadge: "telegram",
+    image: require("../../assets/images/products/telegram.webp"),
     badge: "Pro",
     route: "/tools/telegram-conversion",
     iconColorLight: "#0284C7",
@@ -156,6 +166,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Utilities",
     description: "Conversational intake funnels and consultation forms.",
     icon: File01Icon,
+    featureIcon: "forms",
     image: require("../../assets/icons/quick-form.webp"),
     badge: "Free",
     route: "/tools/quick-forms",
@@ -168,6 +179,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Utilities",
     description: "Fast short URLs with custom slugs and click analytics.",
     icon: Link01Icon,
+    featureIcon: "links",
     image: require("../../assets/icons/link-shortner.webp"),
     badge: "Free",
     route: "/tools/link-shortener",
@@ -180,6 +192,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Utilities",
     description: "Cloud-hosted direct download links for your media files.",
     icon: Folder01Icon,
+    featureIcon: "files",
     image: require("../../assets/icons/file-linker.webp"),
     badge: "Free",
     route: "/tools/file-linker",
@@ -192,6 +205,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Utilities",
     description: "Custom vector QR codes for websites, links, and Wi-Fi.",
     icon: QrCode01Icon,
+    featureIcon: "qr",
     image: require("../../assets/icons/QR-code.webp"),
     badge: "Free",
     route: "/tools/qr-code",
@@ -204,6 +218,7 @@ const ALL_TOOLS: ToolItem[] = [
     category: "Utilities",
     description: "Shareable event pages with calendar RSVP and QR check-in.",
     icon: Calendar03Icon,
+    featureIcon: "events",
     image: require("../../assets/icons/event-links.webp"),
     badge: "Free",
     route: "/tools/event-links",
@@ -517,7 +532,7 @@ export default function FreeToolsScreen() {
 
             {showCuratedSections ? (
               <View style={styles.gridPadding}>
-                {/* Featured Full-Width Cards */}
+                {/* Featured Side-by-Side Cards */}
                 {featuredTools.length > 0 && (
                   <View style={styles.sectionBlock}>
                     <Text
@@ -530,22 +545,31 @@ export default function FreeToolsScreen() {
                     >
                       Featured
                     </Text>
-                    {featuredTools.map((tool) => (
-                      <FeaturedToolCard
-                        key={tool.id}
-                        title={tool.title}
-                        description={tool.featuredDescription || tool.description}
-                        icon={tool.icon}
-                        image={tool.image}
-                        accentColor={
-                          isDark ? tool.iconColorDark : tool.iconColorLight
-                        }
-                        badge={tool.badge}
-                        isLocked={isToolLocked(tool)}
-                        searchQuery={searchQuery}
-                        onPress={() => void handleToolPress(tool)}
-                      />
-                    ))}
+                    <View style={styles.grid}>
+                      {featuredTools.map((tool, index) => (
+                        <AnimatedGridCard
+                          key={tool.id}
+                          index={index}
+                          widthPercent={cardWidth}
+                          reducedMotion={reducedMotion}
+                        >
+                          <ToolCard
+                            title={tool.title}
+                            description={tool.description}
+                            icon={tool.icon}
+                            featureIcon={tool.featureIcon}
+                            channelBadge={tool.channelBadge}
+                            iconColor={
+                              isDark ? tool.iconColorDark : tool.iconColorLight
+                            }
+                            badge={tool.badge}
+                            isLocked={isToolLocked(tool)}
+                            searchQuery={searchQuery}
+                            onPress={() => void handleToolPress(tool)}
+                          />
+                        </AnimatedGridCard>
+                      ))}
+                    </View>
                   </View>
                 )}
 
@@ -574,6 +598,8 @@ export default function FreeToolsScreen() {
                             title={tool.title}
                             description={tool.description}
                             icon={tool.icon}
+                            featureIcon={tool.featureIcon}
+                            channelBadge={tool.channelBadge}
                             iconColor={
                               isDark ? tool.iconColorDark : tool.iconColorLight
                             }
@@ -626,19 +652,12 @@ export default function FreeToolsScreen() {
                     },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.emptyIconCircle,
-                      { backgroundColor: colors.accentSoft },
-                    ]}
-                  >
-                    <HugeiconsIcon
-                      icon={Search01Icon}
-                      size={24}
-                      color={colors.tools.chipActiveBg}
-                      strokeWidth={1.8}
-                    />
-                  </View>
+                  <HugeiconsIcon
+                    icon={Search01Icon}
+                    size={28}
+                    color={colors.tools.chipActiveBg}
+                    strokeWidth={1.8}
+                  />
                   <Text
                     style={[styles.emptyTitle, { color: colors.textPrimary }]}
                     maxFontSizeMultiplier={1.3}
