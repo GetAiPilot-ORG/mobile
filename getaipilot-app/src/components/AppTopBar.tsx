@@ -27,6 +27,7 @@ export interface AppTopBarProps {
   parentRoute?: string;
   showPlanBadge?: boolean;
   showNotificationIcon?: boolean;
+  showSettingsIcon?: boolean;
   showMoreMenu?: boolean;
   isScrolled?: boolean;
 }
@@ -117,6 +118,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   showPlanBadge,
   showNotificationIcon,
   showSettingsIcon: _showSettingsIcon,
+  showMoreMenu,
   isScrolled = false,
 }) => {
   const router = useRouter();
@@ -134,11 +136,15 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const { planLabel, isActive } = usePlatformSubscription();
   const displayPlanBadge = !!showPlanBadge;
 
-  const displayNotificationIcon = showNotificationIcon !== undefined 
+  const displayNotificationIcon =
+    showNotificationIcon !== undefined
+      ? showNotificationIcon
+      : (!title && pathname !== '/notifications');
 
-    ? showNotificationIcon 
-
-    : (!title && pathname !== '/notifications');
+  const displayMoreMenu =
+    showMoreMenu !== undefined
+      ? showMoreMenu
+      : !title;
 
 
 
@@ -248,15 +254,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
       cancelled = true;
     };
   }, [user?.id, profileData?.avatar_url, user?.user_metadata]);
-
-  const businessName = (
-    profileData?.business_name ||
-    (user as any)?.business_name ||
-    user?.user_metadata?.business_name ||
-    profileData?.organization_name ||
-    profileData?.company_name ||
-    ''
-  ).trim();
 
   const avatarUrl =
     profileData?.avatar_url ||
@@ -435,22 +432,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             >
               {title}
             </Text>
-          ) : businessName ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={{
-                  fontSize: 18,
-                  lineHeight: 24,
-                  fontWeight: '800',
-                  letterSpacing: -0.4,
-                  color: isDark ? '#FFFFFF' : '#0F172A',
-                }}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {businessName}
-              </Text>
-            </View>
           ) : (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
@@ -542,9 +523,84 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
 
         {displayNotificationIcon && (
+          <Pressable
+            cssInterop={false}
+            onPress={() => {
+              if (Platform.OS !== 'web') {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+              }
+              router.push('/notifications' as any);
+            }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : 'Notifications'
+            }
+            style={({ pressed }) => [
+              {
+                minWidth: 40,
+                minHeight: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.75 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              },
+            ]}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: HOME_RADIUS.pill,
+                backgroundColor: colors.card,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: isDark ? 0 : 1,
+                borderColor: colors.border,
+                position: 'relative',
+              }}
+            >
+              <Ionicons name="notifications-outline" size={19} color={colors.textPrimary} />
+              {unreadCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 6,
+                    minWidth: unreadCount > 9 ? 16 : 9,
+                    height: unreadCount > 9 ? 16 : 9,
+                    borderRadius: HOME_RADIUS.pill,
+                    backgroundColor: '#EF4444',
+                    borderWidth: 1.5,
+                    borderColor: colors.card,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: unreadCount > 9 ? 3 : 0,
+                  }}
+                >
+                  {unreadCount > 9 && (
+                    <Text
+                      style={{
+                        color: '#FFFFFF',
+                        fontSize: 9,
+                        fontWeight: '800',
+                        lineHeight: 11,
+                      }}
+                    >
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </Text>
+                  )}
+                </View>
+              )}
+            </View>
+          </Pressable>
+        )}
 
-          <Pressable cssInterop={false}
-
+        {displayMoreMenu && (
+          <Pressable
+            cssInterop={false}
             onPress={() => {
               if (Platform.OS !== 'web') {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});

@@ -81,8 +81,8 @@ export const FEATURE_ICON_MANIFEST: Record<FeatureIconName, FeatureAssetSpec> = 
   },
   voice: {
     name: 'voice',
-    lightAsset: require('../../../assets/images/products/voice.webp'),
-    darkAsset: require('../../../assets/images/products/voice.webp'),
+    lightAsset: require('../../../assets/images/products/voice.png'),
+    darkAsset: require('../../../assets/images/products/voice.png'),
     fallbackIcon: 'mic',
     fallbackTone: 'active',
     recommendedSizes: [44, 48, 56],

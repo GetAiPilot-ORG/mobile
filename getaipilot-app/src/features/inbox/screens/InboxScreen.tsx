@@ -563,6 +563,21 @@ export const InboxScreen: React.FC = () => {
             activeFilterCount={activeFilterCount}
           />
 
+          {/* Platform Channel Filter Chips */}
+          <ChannelChips
+            selectedChannel={selectedChannel}
+            onSelectChannel={(channel) => {
+              setSelectedChannel(channel);
+              if (channel !== 'telegram') {
+                setSelectedTelegramBot('all');
+              }
+            }}
+            channelCounts={channelCounts}
+            telegramBots={telegramBots}
+            selectedTelegramBot={selectedTelegramBot}
+            onSelectTelegramBot={setSelectedTelegramBot}
+          />
+
           {/* Removable Active Filter Chips */}
           <ActiveFilterChips
             filters={filters}
@@ -580,6 +595,7 @@ export const InboxScreen: React.FC = () => {
               })
             }
           />
+        </View>
 
       {/* "New messages" Pill on Scroll */}
       {showScrollTopPill && (
@@ -613,109 +629,22 @@ export const InboxScreen: React.FC = () => {
             Unable to load conversations. Please try again.
           </Text>
           <Pressable
-            style={[
-              styles.scrollTopCircleBtn,
-              {
-                top: controlsHeight + 10,
-                backgroundColor: colors.buttonPrimary,
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
-              },
+            onPress={() => refetch()}
+            style={({ pressed }) => [
+              styles.emptyCtaBtn,
+              { backgroundColor: colors.inbox.purplePrimary, opacity: pressed ? 0.8 : 1 },
             ]}
           >
-            <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
-          </TouchableOpacity>
-        )}
-
-        {/* Conversation List with Sticky Timeline Headers */}
-        {isLoading && !conversations ? (
-          <InboxSkeleton />
-        ) : isError && !conversations ? (
-          <View style={[styles.emptyContainer, isCompactPhone && { paddingHorizontal: 20 }]}>
-            <View
-              style={[
-                styles.emptyIconCircle,
-                { backgroundColor: colors.inbox.chipActiveBg },
-              ]}
-            >
-              <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={2} />
-            </View>
             <Text
-              style={[styles.emptySubtitle, { color: colors.textPrimary }]}
+              style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
               maxFontSizeMultiplier={1.3}
             >
-              Unable to load conversations. Please try again.
+              Retry
             </Text>
           </Pressable>
         </View>
       ) : (
         <SectionList
-          ref={sectionListRef}
-          style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: listBottomPadding }}
-          onScroll={(e) => {
-            onChatbotScroll(e);
-            const offsetY = e.nativeEvent.contentOffset.y;
-            if (offsetY > 300 && !showScrollTopPill) {
-              // Can show pill if new items arrived
-            } else if (offsetY <= 100 && showScrollTopPill) {
-              setShowScrollTopPill(false);
-            }
-          }}
-          scrollEventThrottle={16}
-          stickySectionHeadersEnabled={true}
-          renderSectionHeader={({ section: { title } }) => (
-            <SectionHeader title={title} />
-          )}
-          renderItem={({ item, index, section }) => (
-            <ConversationRow
-              conversation={item}
-              onPress={() => handleOpenConversation(item)}
-              onAssignToMe={handleAssignToMe}
-              onArchive={handleArchiveConversation}
-              onMarkRead={handleMarkAsRead}
-              onStartSelection={handleStartSelection}
-              searchQuery={searchQuery}
-              isSelectionMode={isSelectionMode}
-              isSelected={selectedIds.has(item.id)}
-              onToggleSelect={() => handleToggleSelect(item.id)}
-              showUnassignedLabel={filters.status === 'UNASSIGNED'}
-              showDivider={index < section.data.length - 1}
-            />
-          )}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => {
-                refetch();
-              }}
-              tintColor={colors.inbox.purplePrimary}
-              colors={[colors.inbox.purplePrimary]}
-            />
-          }
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <View style={styles.emptyIconWrap}>
-                <EmptyStateIcon
-                  size={28}
-                  color={colors.inbox.purplePrimary}
-                  strokeWidth={1.8}
-                />
-              </View>
-              <Text
-                style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
-                maxFontSizeMultiplier={1.3}
-              >
-                Retry
-              </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <SectionList
             ref={sectionListRef}
             style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
             showsVerticalScrollIndicator={false}
@@ -904,6 +833,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  scrollTopPill: {
+    position: 'absolute',
+    top: 12,
+    alignSelf: 'center',
+    zIndex: 99,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  scrollTopPillText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
   emptySubtitle: {
     fontSize: 14,
