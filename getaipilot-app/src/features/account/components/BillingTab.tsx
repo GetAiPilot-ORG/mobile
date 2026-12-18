@@ -16,6 +16,7 @@ import {
   SectionHeading,
   getAccountPalette,
   safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
 import { validateProfileEmail } from '../utils/profileValidation';
 import { HOME_RADIUS } from '@/theme';
@@ -71,6 +72,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
 }) => {
   const router = useRouter();
   const palette = getAccountPalette(isDark);
+  const { isCompact } = useAccountLayout();
   const [billingEmailError, setBillingEmailError] = useState<string | undefined>();
   const [billingEmailTouched, setBillingEmailTouched] = useState(false);
 
@@ -324,7 +326,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
           isDark={isDark}
         />
 
-        <View style={styles.twoColRow}>
+        <View style={[styles.twoColRow, isCompact && { flexDirection: 'column' }]}>
           <View style={{ flex: 1 }}>
             <InputField
               label="City"
@@ -367,6 +369,7 @@ const styles = StyleSheet.create({
   },
   planHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
@@ -429,6 +432,7 @@ const styles = StyleSheet.create({
   },
   invoiceRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,

@@ -12,6 +12,7 @@ import {
   ACCOUNT_SPACING,
   getAccountPalette,
   safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { HOME_RADIUS } from '@/theme';
@@ -21,6 +22,7 @@ export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 interface TabItem {
   id: AccountTab;
   label: string;
+  compactLabel?: string;
   icon: keyof typeof Ionicons.glyphMap;
 }
 
@@ -28,7 +30,7 @@ export const ACCOUNT_TABS: TabItem[] = [
   { id: 'overview', label: 'Profile', icon: 'person-outline' },
   { id: 'security', label: 'Security', icon: 'shield-checkmark-outline' },
   { id: 'billing', label: 'Billing', icon: 'card-outline' },
-  { id: 'preferences', label: 'Preferences', icon: 'settings-outline' },
+  { id: 'preferences', label: 'Preferences', compactLabel: 'Prefs', icon: 'settings-outline' },
 ];
 
 export interface AccountTabsNavProps {
@@ -43,8 +45,12 @@ export const TabSwitcher: React.FC<AccountTabsNavProps> = ({
   isDark,
 }) => {
   const palette = getAccountPalette(isDark);
+  const { width } = useAccountLayout();
   const reducedMotion = useReducedMotion();
   const [trackWidth, setTrackWidth] = useState(0);
+  const effectiveWidth = trackWidth > 0 ? trackWidth : width;
+  const isStackedTabs = effectiveWidth < 460;
+  const isCompact = effectiveWidth < 330;
 
   const activeIndex = Math.max(
     0,
@@ -137,6 +143,7 @@ export const TabSwitcher: React.FC<AccountTabsNavProps> = ({
 
         {ACCOUNT_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
+          const displayLabel = isCompact && tab.compactLabel ? tab.compactLabel : tab.label;
           return (
             <Pressable
               key={tab.id}
@@ -147,27 +154,33 @@ export const TabSwitcher: React.FC<AccountTabsNavProps> = ({
               accessibilityState={{ selected: isActive }}
               style={({ pressed }) => [
                 styles.tabItem,
+                {
+                  flexDirection: isStackedTabs ? 'column' : 'row',
+                  gap: isStackedTabs ? 2 : 5,
+                  paddingVertical: isStackedTabs ? 6 : ACCOUNT_SPACING.s8,
+                  paddingHorizontal: isStackedTabs ? 2 : ACCOUNT_SPACING.s4,
+                  minHeight: isStackedTabs ? 48 : 44,
+                },
                 pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
               ]}
             >
               <Ionicons
                 name={tab.icon}
-                size={15}
+                size={isStackedTabs ? 16 : 15}
                 color={isActive ? palette.accent : palette.textSecondary}
               />
               <Text
                 style={[
                   styles.tabLabel,
                   {
+                    fontSize: isCompact ? 10 : isStackedTabs ? 11 : 12,
                     color: isActive ? palette.textPrimary : palette.textSecondary,
                     fontWeight: isActive ? '700' : '500',
                   },
                 ]}
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
               >
-                {tab.label}
+                {displayLabel}
               </Text>
             </Pressable>
           );

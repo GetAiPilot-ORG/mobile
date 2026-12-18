@@ -1,7 +1,10 @@
+import crypto from 'crypto';
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 import { InboxService } from '../services/inbox.service.js';
+import { WebSocketService } from '../services/websocket.service.js';
 import { JWTPayload } from '../types/index.js';
 
 export async function inboxRoutes(fastify: FastifyInstance) {
@@ -146,5 +149,76 @@ export async function inboxRoutes(fastify: FastifyInstance) {
     );
 
     return reply.status(201).send(sentMessage);
+  });
+
+  // POST /mobile/v1/internal/realtime/emit - Internal webhook push from upstream product services
+  fastify.post('/internal/realtime/emit', async (request, reply) => {
+    const expectedSecret = env.INTERNAL_REALTIME_SECRET;
+    if (!expectedSecret) {
+      return reply.status(503).send({
+        error: 'ServiceUnavailable',
+        message: 'INTERNAL_REALTIME_SECRET is not configured',
+      });
+    }
+
+    const providedHeader = request.headers['x-internal-secret'];
+    const providedSecret = Array.isArray(providedHeader) ? providedHeader[0] : providedHeader;
+    if (!providedSecret) {
+      return reply.status(401).send({ error: 'Unauthorized', message: 'Missing x-internal-secret' });
+    }
+
+    const expectedBuf = Buffer.from(expectedSecret, 'utf8');
+    const providedBuf = Buffer.from(providedSecret, 'utf8');
+    if (
+      expectedBuf.length !== providedBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, providedBuf)
+    ) {
+      return reply.status(401).send({ error: 'Unauthorized', message: 'Invalid x-internal-secret' });
+    }
+
+    const emitSchema = z.object({
+      organization_id: z.string().min(1),
+      event: z.enum([
+        'message.created',
+        'conversation.updated',
+        'conversation.assigned',
+        'conversation.bot_toggled',
+        'notification.created',
+      ]),
+      data: z.unknown(),
+      also_update_conversation: z.boolean().optional(),
+    });
+
+    const parseResult = emitSchema.safeParse(request.body);
+    if (!parseResult.success) {
+      return reply.status(400).send({
+        error: 'ValidationError',
+        details: parseResult.error.flatten(),
+      });
+    }
+
+    const { organization_id, event, data, also_update_conversation } = parseResult.data;
+
+    WebSocketService.broadcastToOrg(organization_id, event, data);
+
+    if (
+      event === 'message.created' &&
+      also_update_conversation !== false &&
+      data &&
+      typeof data === 'object' &&
+      'conversation_id' in data
+    ) {
+      const msg = data as Record<string, any>;
+      WebSocketService.broadcastToOrg(organization_id, 'conversation.updated', {
+        conversation_id: msg.conversation_id,
+        last_message: {
+          content: msg.content ?? '',
+          created_at: msg.created_at ?? new Date().toISOString(),
+          direction: msg.direction ?? 'inbound',
+        },
+      });
+    }
+
+    return reply.send({ ok: true });
   });
 }

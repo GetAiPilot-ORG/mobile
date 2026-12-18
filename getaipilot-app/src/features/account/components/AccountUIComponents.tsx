@@ -6,6 +6,7 @@ import {
   Text,
   TextInput,
   TextInputProps,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
@@ -26,6 +27,28 @@ export const ACCOUNT_SPACING = {
 
 // Extra right padding on interactive rows so controls stay clear of the floating assistant bubble
 export const SAFE_BUBBLE_RIGHT_PADDING = 52;
+
+// ─── Responsive Layout Hook for All Phone & Tablet Screens ───────────────────
+export function useAccountLayout() {
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const isNarrow = width < 390;
+  const isWide = width >= 640;
+
+  return {
+    width,
+    isCompact,
+    isNarrow,
+    isWide,
+    horizontalPadding: isCompact ? 12 : ACCOUNT_SPACING.s16,
+    cardPadding: isCompact ? 12 : ACCOUNT_SPACING.s16,
+    rowRightPadding: isCompact
+      ? 24
+      : SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
+    avatarSize: isCompact ? 48 : 56,
+    contentMaxWidth: isWide ? 680 : undefined,
+  };
+}
 
 // ─── Safe Haptic Helper (Prevents UnavailabilityError crashes on Android / Web) ─
 export const safeHaptic = {
@@ -93,6 +116,7 @@ export const AccountCard: React.FC<{
   noPadding?: boolean;
 }> = ({ children, isDark, style, noPadding = false }) => {
   const palette = getAccountPalette(isDark);
+  const { cardPadding } = useAccountLayout();
   return (
     <View
       style={[
@@ -101,7 +125,7 @@ export const AccountCard: React.FC<{
           backgroundColor: palette.card,
           borderWidth: 1,
           borderColor: palette.border,
-          padding: noPadding ? 0 : ACCOUNT_SPACING.s16,
+          padding: noPadding ? 0 : cardPadding,
         },
         !isDark && {
           shadowColor: '#0F172A',
@@ -470,8 +494,10 @@ const styles = StyleSheet.create({
   },
   sectionHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: ACCOUNT_SPACING.s8,
     marginBottom: ACCOUNT_SPACING.s8,
     marginTop: ACCOUNT_SPACING.s24,
     paddingHorizontal: ACCOUNT_SPACING.s4,
@@ -491,6 +517,7 @@ const styles = StyleSheet.create({
   },
   settingsRowTextCol: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
     justifyContent: 'center',
   },
@@ -498,11 +525,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-end',
     marginLeft: ACCOUNT_SPACING.s8,
+    flexShrink: 0,
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: ACCOUNT_SPACING.s8,
     paddingVertical: 13,
   },
   infoLabel: {
