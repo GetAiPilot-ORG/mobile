@@ -68,55 +68,55 @@ const PLATFORMS: {
   route: string;
   color: string;
 }[] = [
-  {
-    key: "all",
-    label: "All Activity",
-    icon: "pulse",
-    logoImage: require("../../assets/images/network.webp"),
-    route: "/products",
-    color: "#6366F1",
-  },
-  {
-    key: "whatsapp",
-    label: "WhatsApp",
-    icon: "logo-whatsapp",
-    logoImage: require("../../assets/images/products/whatsapp.webp"),
-    route: "/products/whatsapp",
-    color: "#25D366",
-  },
-  {
-    key: "telegram",
-    label: "Telegram",
-    icon: "paper-plane",
-    logoImage: require("../../assets/images/products/telegram.webp"),
-    route: "/products/telegram",
-    color: "#0088CC",
-  },
-  {
-    key: "voice",
-    label: "Voice AI",
-    icon: "mic",
-    logoImage: require("../../assets/images/products/voice.webp"),
-    route: "/products/voice",
-    color: "#8B5CF6",
-  },
-  {
-    key: "crm",
-    label: "CRM",
-    icon: "briefcase",
-    logoImage: require("../../assets/images/products/crm.webp"),
-    route: "/products/crm",
-    color: "#F59E0B",
-  },
-  {
-    key: "social",
-    label: "Social & Tools",
-    icon: "share-social",
-    logoImage: require("../../assets/images/products/social.webp"),
-    route: "/tools",
-    color: "#E1306C",
-  },
-];
+    {
+      key: "all",
+      label: "All Activity",
+      icon: "pulse",
+      logoImage: require("../../assets/images/network.webp"),
+      route: "/products",
+      color: "#6366F1",
+    },
+    {
+      key: "whatsapp",
+      label: "WhatsApp",
+      icon: "logo-whatsapp",
+      logoImage: require("../../assets/images/products/whatsapp.png"),
+      route: "/products/whatsapp",
+      color: "#25D366",
+    },
+    {
+      key: "telegram",
+      label: "Telegram",
+      icon: "paper-plane",
+      logoImage: require("../../assets/images/products/telegram.png"),
+      route: "/products/telegram",
+      color: "#0088CC",
+    },
+    {
+      key: "voice",
+      label: "Voice AI",
+      icon: "mic",
+      logoImage: require("../../assets/images/products/voice.png"),
+      route: "/products/voice",
+      color: "#8B5CF6",
+    },
+    {
+      key: "crm",
+      label: "CRM",
+      icon: "briefcase",
+      logoImage: require("../../assets/images/products/crm.png"),
+      route: "/products/crm",
+      color: "#F59E0B",
+    },
+    {
+      key: "social",
+      label: "Social & Tools",
+      icon: "share-social",
+      logoImage: require("../../assets/images/products/social.png"),
+      route: "/tools",
+      color: "#E1306C",
+    },
+  ];
 
 const CRM_SUPABASE_URL = "https://hhieilvvechtdhhfjomn.supabase.co/rest/v1";
 const CRM_SUPABASE_KEY =
@@ -229,7 +229,7 @@ export default function ConnectedPlatformsPage() {
             currentUserId = authData.user.id;
             currentUserEmail = authData.user.email || currentUserEmail;
           }
-        } catch {}
+        } catch { }
       }
 
       if (!currentUserId) {
@@ -239,7 +239,7 @@ export default function ConnectedPlatformsPage() {
             currentUserId = sessData.session.user.id;
             currentUserEmail = sessData.session.user.email || currentUserEmail;
           }
-        } catch {}
+        } catch { }
       }
 
       // If no authenticated user, strictly return empty stats to prevent cross-account leakage
@@ -289,7 +289,7 @@ export default function ConnectedPlatformsPage() {
           if (member?.organization_id) {
             currentOrgId = member.organization_id;
           }
-        } catch {}
+        } catch { }
       }
 
       // Resolve numeric Telegram user ID for forward mappings and tracking
@@ -321,7 +321,7 @@ export default function ConnectedPlatformsPage() {
               currentOrgId = prof.organization_id;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       // Resolve CRM organization ID specifically for this account
@@ -335,7 +335,7 @@ export default function ConnectedPlatformsPage() {
           if (crmMembers && crmMembers[0]?.org_id) {
             crmOrgId = crmMembers[0].org_id;
           }
-        } catch {}
+        } catch { }
       }
 
       if (!crmOrgId) {
@@ -344,7 +344,7 @@ export default function ConnectedPlatformsPage() {
           if (org?.id) {
             crmOrgId = org.id;
           }
-        } catch {}
+        } catch { }
       }
 
       // Parallel fetch across Main Supabase, CRM Supabase REST, and BFF APIs strictly scoped to this account
@@ -471,7 +471,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: item.status === "active" ? "success" : "info",
           statusText: item.status === "active" ? "Joined" : "Verified",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -488,7 +488,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: "Report",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -505,7 +505,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Online",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -530,10 +530,10 @@ export default function ConnectedPlatformsPage() {
           statusType: isFailed ? "error" : "success",
           statusText: isFailed ? "Failed" : isWa ? "Delivered" : "Logged",
           logo: isWa
-            ? require("../../assets/images/products/whatsapp.webp")
+            ? require("../../assets/images/products/whatsapp.png")
             : isCall
-            ? require("../../assets/images/products/voice.webp")
-            : require("../../assets/images/products/crm.webp"),
+              ? require("../../assets/images/products/voice.png")
+              : require("../../assets/images/products/crm.png"),
           color: isWa ? "#25D366" : isCall ? "#8B5CF6" : "#F59E0B",
           route: isWa ? "/products/whatsapp" : isCall ? "/products/voice" : "/products/crm",
         });
@@ -551,7 +551,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: (item.status || "Lead").toUpperCase(),
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/contacts",
         });
@@ -568,7 +568,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: item.stage === "closed_won" ? "success" : "info",
           statusText: (item.stage || "Deal").toUpperCase(),
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/deals",
         });
@@ -585,7 +585,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at || item.payment_date),
           statusType: "success",
           statusText: "Paid",
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/payments",
         });
@@ -604,10 +604,10 @@ export default function ConnectedPlatformsPage() {
             item.status === "completed"
               ? "success"
               : item.status === "failed"
-              ? "error"
-              : "warning",
+                ? "error"
+                : "warning",
           statusText: (item.status || "CALL").toUpperCase(),
-          logo: require("../../assets/images/products/voice.webp"),
+          logo: require("../../assets/images/products/voice.png"),
           color: "#8B5CF6",
           route: "/products/voice",
         });
@@ -617,8 +617,8 @@ export default function ConnectedPlatformsPage() {
       const waBroadcastList = Array.isArray(waBroadcasts?.broadcasts)
         ? waBroadcasts.broadcasts
         : Array.isArray(waBroadcasts)
-        ? waBroadcasts
-        : [];
+          ? waBroadcasts
+          : [];
       waBroadcastList.forEach((item: any) => {
         rawActivities.push({
           id: `wa_broadcast_${item.id}`,
@@ -631,10 +631,10 @@ export default function ConnectedPlatformsPage() {
             item.status === "completed"
               ? "success"
               : item.status === "failed"
-              ? "error"
-              : "info",
+                ? "error"
+                : "info",
           statusText: (item.status || "SENT").toUpperCase(),
-          logo: require("../../assets/images/products/whatsapp.webp"),
+          logo: require("../../assets/images/products/whatsapp.png"),
           color: "#25D366",
           route: "/products/whatsapp",
         });
@@ -651,7 +651,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: `${item.clicks || 0} Clicks`,
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/link-shortener",
         });
@@ -667,7 +667,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Active",
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/quick-forms",
         });
@@ -683,7 +683,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Live",
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/my-designs",
         });
@@ -730,8 +730,8 @@ export default function ConnectedPlatformsPage() {
         voiceOverview?.totalCalls !== undefined
           ? voiceOverview.totalCalls
           : Array.isArray(voiceCalls)
-          ? voiceCalls.length
-          : 0;
+            ? voiceCalls.length
+            : 0;
 
       const voiceAssistantsCount = voiceOverview?.totalAssistants || 0;
       const voiceCreditsDisplay = voiceOverview?.creditBalanceDisplay || "â‚¹0.00";

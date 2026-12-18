@@ -71,11 +71,11 @@ interface ToolItem {
   route: string;
   builder?: {
     targetTool:
-      | "landing-templates"
-      | "bio-builder"
-      | "bio-dashboard"
-      | "web-app"
-      | "telegram-conversions";
+    | "landing-templates"
+    | "bio-builder"
+    | "bio-dashboard"
+    | "web-app"
+    | "telegram-conversions";
     templateId?: string;
   };
 }
@@ -313,7 +313,7 @@ export default function FreeToolsScreen() {
           setRecentIds(parsed.filter((v) => typeof v === "string").slice(0, 3));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const recordRecentTool = async (toolId: string) => {
@@ -324,7 +324,7 @@ export default function FreeToolsScreen() {
     setRecentIds(updated);
     try {
       await AsyncStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(updated));
-    } catch {}
+    } catch { }
   };
 
   const isToolLocked = (tool: ToolItem) =>

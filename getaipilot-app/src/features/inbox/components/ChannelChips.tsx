@@ -6,6 +6,7 @@ import {
   FlatList,
   StyleSheet,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -95,6 +96,9 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const horizontalPad = isCompact ? 12 : 16;
   const flatListRef = useRef<FlatList>(null);
 
   // Auto-scroll selected channel chip into view
@@ -121,7 +125,10 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
           showsHorizontalScrollIndicator={false}
           data={CHANNELS}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.contentContainer}
+          contentContainerStyle={[
+            styles.contentContainer,
+            { paddingLeft: horizontalPad, paddingRight: 36, gap: isCompact ? 6 : 8 },
+          ]}
           onScrollToIndexFailed={() => { }}
           renderItem={({ item: ch }) => {
             const isSelected = selectedChannel === ch.id;
@@ -149,6 +156,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                       : pressed
                         ? colors.inbox.rowPressedBg
                         : colors.inbox.chipInactiveBg,
+                    borderWidth: isDark ? 0 : 1,
                     borderColor: isSelected
                       ? colors.inbox.chipActiveBg
                       : colors.inbox.chipInactiveBorder,
@@ -161,7 +169,6 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     size={15}
                     color={isSelected ? colors.inbox.chipActiveText : colors.inbox.chipInactiveText}
                     strokeWidth={2}
-                    style={{ marginRight: 6 }}
                   />
                 ) : null}
 
@@ -230,7 +237,10 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
               ...telegramBots,
             ]}
             keyExtractor={(b) => b.id}
-            contentContainerStyle={styles.botScrollContent}
+            contentContainerStyle={[
+              styles.botScrollContent,
+              { paddingLeft: horizontalPad, paddingRight: 24 },
+            ]}
             renderItem={({ item: bot }) => {
               const isSelected = selectedTelegramBot === bot.id;
               return (
@@ -246,6 +256,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                           ? 'rgba(2, 132, 199, 0.25)'
                           : '#E0F2FE'
                         : colors.card,
+                      borderWidth: isDark ? 0 : 1,
                       borderColor: isSelected
                         ? '#0284C7'
                         : colors.cardBorder,
@@ -257,6 +268,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                       styles.botName,
                       { color: isSelected ? '#0284C7' : colors.textSecondary },
                     ]}
+                    numberOfLines={1}
                   >
                     {bot.name}
                   </Text>
@@ -299,35 +311,37 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   contentContainer: {
+    alignItems: 'center',
     paddingLeft: 16,
     paddingRight: 36,
     gap: 8,
   },
   chip: {
-    minHeight: 36,
+    height: 36,
     paddingHorizontal: 12,
-    paddingVertical: 6,
     borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
+    gap: 6,
   },
   chipLabel: {
     fontSize: 13,
-    marginRight: 6,
     letterSpacing: -0.1,
+    includeFontPadding: false,
   },
   countBadge: {
     minWidth: 20,
-    minHeight: 20,
+    height: 20,
     borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
+    includeFontPadding: false,
   },
   rightFade: {
     position: 'absolute',
@@ -340,35 +354,38 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   botScrollContent: {
+    alignItems: 'center',
     paddingHorizontal: 16,
     paddingRight: 24,
     gap: 6,
   },
   botChip: {
-    minHeight: 32,
+    height: 32,
     paddingHorizontal: 10,
-    paddingVertical: 5,
     borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
+    gap: 6,
   },
   botName: {
     fontSize: 12,
     fontWeight: '600',
-    marginRight: 6,
+    maxWidth: 160,
+    includeFontPadding: false,
   },
   botCountBadge: {
     minWidth: 18,
-    minHeight: 18,
+    height: 18,
     borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   botCountText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
+    includeFontPadding: false,
   },
 });
 

@@ -270,7 +270,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           style={[
             styles.launchCircle,
             {
-              backgroundColor: accentSoft || (isDark ? '#141417' : '#F6F7F9'),
+              backgroundColor: accentSoft || colors.surfaceSecondary,
               borderColor: ribbonAccent || accentBorder || colors.cardBorder,
             },
           ]}

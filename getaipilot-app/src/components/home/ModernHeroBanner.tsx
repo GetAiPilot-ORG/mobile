@@ -14,7 +14,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, HOME_SHADOWS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, getPlatformCardShadow } from "@/theme/homeTokens";
 import { getColors } from "@/theme";
 
 interface ModernHeroBannerProps {
@@ -85,7 +85,7 @@ export function ModernHeroBanner({
   const descColor = contrast.textSecondary;
 
   const gradientColors = isDark
-    ? ([themeColors.card, "#16161B", themeColors.card] as const)
+    ? (["#141B34", "#1F1746", "#10172D"] as const)
     : ([themeColors.card, themeColors.card, themeColors.card] as const);
 
   const rotateDeg = tiltAnim.interpolate({
@@ -98,8 +98,11 @@ export function ModernHeroBanner({
       <View
         style={[
           styles.card,
-          { backgroundColor: themeColors.card },
-          !isDark && HOME_SHADOWS.sm,
+          {
+            backgroundColor: themeColors.card,
+            borderWidth: 0,
+          },
+          getPlatformCardShadow(isDark, "sm"),
         ]}
       >
         {/* 1. Multi-Stop 3D Gradient Surface */}
@@ -114,7 +117,7 @@ export function ModernHeroBanner({
         <LinearGradient
           colors={
             isDark
-              ? ["rgba(255, 255, 255, 0.15)", "transparent"]
+              ? ["rgba(167, 139, 250, 0.22)", "transparent"]
               : ["rgba(255, 255, 255, 0.8)", "transparent"]
           }
           start={{ x: 0, y: 0 }}
@@ -130,7 +133,7 @@ export function ModernHeroBanner({
               styles.cyanThrusterGlow,
               {
                 backgroundColor: isDark
-                  ? "rgba(56, 189, 248, 0.22)"
+                  ? "rgba(56, 189, 248, 0.28)"
                   : "rgba(56, 189, 248, 0.18)",
               },
             ]}
@@ -140,7 +143,7 @@ export function ModernHeroBanner({
               styles.violetHaloGlow,
               {
                 backgroundColor: isDark
-                  ? "rgba(168, 85, 247, 0.25)"
+                  ? "rgba(168, 85, 247, 0.32)"
                   : "rgba(192, 132, 252, 0.24)",
               },
             ]}
@@ -233,8 +236,8 @@ export function ModernHeroBanner({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingHorizontal: HOME_SPACING.md, // 16px normalized margin
-    marginBottom: HOME_SPACING.sm,      // 12px compact gap
+    paddingHorizontal: HOME_SPACING.md,
+    marginBottom: HOME_SPACING.lg,
   },
   card: {
     borderRadius: HOME_RADIUS.card,

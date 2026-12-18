@@ -7,6 +7,9 @@ import {
   RefreshControl,
   StyleSheet,
   Pressable,
+  Platform,
+  useWindowDimensions,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -51,13 +54,15 @@ export const InboxScreen: React.FC = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const { isOnline } = useNetwork();
   const user = useAuthStore((s) => s.user);
+  const isCompactPhone = windowWidth < 360;
 
-  // Floating tab bar height (62) + floating bottom offset + 16px clearance
-  const listBottomPadding = Math.max(insets.bottom + 24, 38) + 62 + 16;
+  // Floating tab bar height (64) + floating bottom offset + 20px clearance
+  const listBottomPadding = Math.max(insets.bottom + 24, 38) + 64 + 20;
 
   // Chatbot auto-hide scroll listener
   const { onScroll: onChatbotScroll } = useChatbotScroll();
@@ -85,6 +90,7 @@ export const InboxScreen: React.FC = () => {
 
   // Scroll to top pill state
   const [showScrollTopPill, setShowScrollTopPill] = useState<boolean>(false);
+  const [controlsHeight, setControlsHeight] = useState<number>(155);
   const sectionListRef = useRef<SectionList>(null);
 
   // Realtime Global Inbox WebSocket Subscription
@@ -452,14 +458,23 @@ export const InboxScreen: React.FC = () => {
   };
 
   const handleScrollToTop = () => {
-    if (sectionListRef.current) {
-      sectionListRef.current.scrollToLocation({
-        sectionIndex: 0,
-        itemIndex: 0,
-        animated: true,
-      });
-      setShowScrollTopPill(false);
+    const list = sectionListRef.current;
+    if (!list) return;
+    try {
+      if (sections.length > 0 && (sections[0]?.data?.length ?? 0) > 0) {
+        list.scrollToLocation({
+          sectionIndex: 0,
+          itemIndex: 0,
+          viewPosition: 0,
+          animated: true,
+        });
+      } else {
+        list.getScrollResponder()?.scrollTo({ y: 0, animated: true });
+      }
+    } catch {
+      list.getScrollResponder()?.scrollTo({ y: 0, animated: true });
     }
+    setShowScrollTopPill(false);
   };
 
   const getEmptyStateConfig = () => {
@@ -507,65 +522,64 @@ export const InboxScreen: React.FC = () => {
 
   return (
     <AppScreen safeArea={true} backgroundColor={colors.inbox.pageBg}>
-      {/* Offline Notice Banner */}
-      {!isOnline && (
-        <View style={styles.offlineBanner}>
-          <WifiOff size={14} color="#FFFFFF" strokeWidth={2.4} style={{ marginRight: 6 }} />
-          <Text style={styles.offlineText}>
-            Offline mode. Reconnecting to live inbox...
-          </Text>
-        </View>
-      )}
+      <View style={styles.responsiveShell}>
+        <View
+          onLayout={(e) => {
+            const h = Math.round(e.nativeEvent.layout.height);
+            if (h > 0 && Math.abs(h - controlsHeight) > 2) {
+              setControlsHeight(h);
+            }
+          }}
+        >
+          {/* Offline Notice Banner */}
+          {!isOnline && (
+            <View style={styles.offlineBanner}>
+              <WifiOff size={14} color="#FFFFFF" strokeWidth={2.4} style={{ marginRight: 6 }} />
+              <Text style={styles.offlineText} numberOfLines={2}>
+                Offline mode. Reconnecting to live inbox...
+              </Text>
+            </View>
+          )}
 
-      {/* Upgraded Header with Title, Unread Count & Multi-Select Bar */}
-      <InboxHeader
-        unreadTotal={unreadTotal}
-        onNewChat={() => setShowNewChatSheet(true)}
-        isSelectionMode={isSelectionMode}
-        selectedCount={selectedIds.size}
-        onCancelSelection={handleCancelSelection}
-        onBatchMarkRead={handleBatchMarkRead}
-        onBatchAssign={handleBatchAssign}
-        onBatchResolve={handleBatchResolve}
-        onBatchDelete={handleBatchDelete}
-      />
+          {/* Upgraded Header with Title, Unread Count & Multi-Select Bar */}
+          <InboxHeader
+            unreadTotal={unreadTotal}
+            onNewChat={() => setShowNewChatSheet(true)}
+            isSelectionMode={isSelectionMode}
+            selectedCount={selectedIds.size}
+            onCancelSelection={handleCancelSelection}
+            onBatchMarkRead={handleBatchMarkRead}
+            onBatchAssign={handleBatchAssign}
+            onBatchResolve={handleBatchResolve}
+            onBatchDelete={handleBatchDelete}
+          />
 
-      {/* Upgraded Search Bar with Clear Button & Filter Button */}
-      <InboxSearchBar
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        onClear={() => setSearchQuery('')}
-        onOpenFilterSheet={() => setShowFilterSheet(true)}
-        activeFilterCount={activeFilterCount}
-      />
+          {/* Upgraded Search Bar with Clear Button & Filter Button */}
+          <InboxSearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            onOpenFilterSheet={() => setShowFilterSheet(true)}
+            activeFilterCount={activeFilterCount}
+          />
 
-      {/* Removable Active Filter Chips */}
-      <ActiveFilterChips
-        filters={filters}
-        onRemoveStatus={() => setFilters((f) => ({ ...f, status: 'ALL' }))}
-        onRemoveDateRange={() => setFilters((f) => ({ ...f, dateRange: 'ALL' }))}
-        onRemoveAssignee={() =>
-          setFilters((f) => ({ ...f, assigneeId: 'ALL', assigneeName: undefined }))
-        }
-        onClearAll={() =>
-          setFilters({
-            status: 'ALL',
-            dateRange: 'ALL',
-            assigneeId: 'ALL',
-            assigneeName: undefined,
-          })
-        }
-      />
-
-      {/* Channel Chips with Right-Edge Fade & Sub-bot Filters */}
-      <ChannelChips
-        selectedChannel={selectedChannel}
-        onSelectChannel={setSelectedChannel}
-        channelCounts={channelCounts}
-        telegramBots={telegramBots}
-        selectedTelegramBot={selectedTelegramBot}
-        onSelectTelegramBot={setSelectedTelegramBot}
-      />
+          {/* Removable Active Filter Chips */}
+          <ActiveFilterChips
+            filters={filters}
+            onRemoveStatus={() => setFilters((f) => ({ ...f, status: 'ALL' }))}
+            onRemoveDateRange={() => setFilters((f) => ({ ...f, dateRange: 'ALL' }))}
+            onRemoveAssignee={() =>
+              setFilters((f) => ({ ...f, assigneeId: 'ALL', assigneeName: undefined }))
+            }
+            onClearAll={() =>
+              setFilters({
+                status: 'ALL',
+                dateRange: 'ALL',
+                assigneeId: 'ALL',
+                assigneeName: undefined,
+              })
+            }
+          />
 
       {/* "New messages" Pill on Scroll */}
       {showScrollTopPill && (
@@ -600,18 +614,37 @@ export const InboxScreen: React.FC = () => {
           </Text>
           <Pressable
             style={[
-              styles.emptyCtaBtn,
-              { backgroundColor: colors.inbox.purplePrimary },
+              styles.scrollTopCircleBtn,
+              {
+                top: controlsHeight + 10,
+                backgroundColor: colors.buttonPrimary,
+                borderWidth: isDark ? 0 : 1,
+                borderColor: colors.cardBorder,
+              },
             ]}
-            onPress={() => refetch()}
-            accessibilityRole="button"
-            accessibilityLabel="Retry loading conversations"
           >
+            <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
+          </TouchableOpacity>
+        )}
+
+        {/* Conversation List with Sticky Timeline Headers */}
+        {isLoading && !conversations ? (
+          <InboxSkeleton />
+        ) : isError && !conversations ? (
+          <View style={[styles.emptyContainer, isCompactPhone && { paddingHorizontal: 20 }]}>
+            <View
+              style={[
+                styles.emptyIconCircle,
+                { backgroundColor: colors.inbox.chipActiveBg },
+              ]}
+            >
+              <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={2} />
+            </View>
             <Text
-              style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
+              style={[styles.emptySubtitle, { color: colors.textPrimary }]}
               maxFontSizeMultiplier={1.3}
             >
-              Retry
+              Unable to load conversations. Please try again.
             </Text>
           </Pressable>
         </View>
@@ -674,42 +707,121 @@ export const InboxScreen: React.FC = () => {
                 />
               </View>
               <Text
-                style={[styles.emptySubtitle, { color: colors.textSecondary }]}
+                style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
                 maxFontSizeMultiplier={1.3}
               >
-                {emptyConfig.message}
+                Retry
               </Text>
-
-              <Pressable
-                style={[
-                  styles.emptyCtaBtn,
-                  { backgroundColor: colors.inbox.purplePrimary },
-                ]}
-                onPress={emptyConfig.onCta}
-                accessibilityRole="button"
-                accessibilityLabel={emptyConfig.ctaLabel}
-              >
-                <HugeiconsIcon
-                  icon={Add01Icon}
-                  size={16}
-                  color={colors.inbox.purplePrimaryText}
-                  strokeWidth={2.2}
-                  style={{ marginRight: 6 }}
-                />
-                <Text
+            </Pressable>
+          </View>
+        ) : (
+          <SectionList
+            ref={sectionListRef}
+            style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            sections={sections}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: listBottomPadding }}
+            onScroll={(e) => {
+              onChatbotScroll(e);
+              const offsetY = e.nativeEvent.contentOffset.y;
+              if (offsetY > 280 && !showScrollTopPill) {
+                setShowScrollTopPill(true);
+              } else if (offsetY <= 100 && showScrollTopPill) {
+                setShowScrollTopPill(false);
+              }
+            }}
+            onScrollToIndexFailed={() => {
+              sectionListRef.current?.getScrollResponder()?.scrollTo({ y: 0, animated: true });
+            }}
+            removeClippedSubviews={Platform.OS === 'android'}
+            initialNumToRender={14}
+            maxToRenderPerBatch={12}
+            windowSize={9}
+            scrollEventThrottle={16}
+            stickySectionHeadersEnabled={true}
+            renderSectionHeader={({ section: { title } }) => (
+              <SectionHeader title={title} />
+            )}
+            renderItem={({ item, index, section }) => (
+              <ConversationRow
+                conversation={item}
+                onPress={() => handleOpenConversation(item)}
+                onAssignToMe={handleAssignToMe}
+                onArchive={handleArchiveConversation}
+                onMarkRead={handleMarkAsRead}
+                onStartSelection={handleStartSelection}
+                searchQuery={searchQuery}
+                isSelectionMode={isSelectionMode}
+                isSelected={selectedIds.has(item.id)}
+                onToggleSelect={() => handleToggleSelect(item.id)}
+                showUnassignedLabel={filters.status === 'UNASSIGNED'}
+                showDivider={index < section.data.length - 1}
+              />
+            )}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={() => {
+                  refetch();
+                }}
+                tintColor={colors.inbox.purplePrimary}
+                colors={[colors.inbox.purplePrimary]}
+              />
+            }
+            ListEmptyComponent={
+              <View style={[styles.emptyContainer, isCompactPhone && { paddingHorizontal: 20 }]}>
+                <View
                   style={[
-                    styles.emptyCtaText,
-                    { color: colors.inbox.purplePrimaryText },
+                    styles.emptyIconCircle,
+                    { backgroundColor: colors.inbox.chipActiveBg },
                   ]}
+                >
+                  <EmptyStateIcon
+                    size={26}
+                    color={colors.inbox.chipActiveText}
+                    strokeWidth={1.9}
+                  />
+                </View>
+                <Text
+                  style={[styles.emptySubtitle, { color: colors.textSecondary }]}
                   maxFontSizeMultiplier={1.3}
                 >
-                  {emptyConfig.ctaLabel}
+                  {emptyConfig.message}
                 </Text>
-              </Pressable>
-            </View>
-          }
-        />
-      )}
+
+                <Pressable
+                  style={[
+                    styles.emptyCtaBtn,
+                    { backgroundColor: colors.inbox.purplePrimary },
+                  ]}
+                  onPress={emptyConfig.onCta}
+                  accessibilityRole="button"
+                  accessibilityLabel={emptyConfig.ctaLabel}
+                >
+                  <HugeiconsIcon
+                    icon={Add01Icon}
+                    size={16}
+                    color={colors.inbox.purplePrimaryText}
+                    strokeWidth={2.2}
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text
+                    style={[
+                      styles.emptyCtaText,
+                      { color: colors.inbox.purplePrimaryText },
+                    ]}
+                    maxFontSizeMultiplier={1.3}
+                  >
+                    {emptyConfig.ctaLabel}
+                  </Text>
+                </Pressable>
+              </View>
+            }
+          />
+        )}
+      </View>
 
       {/* Filter Bottom Sheet */}
       <FilterBottomSheet
@@ -749,6 +861,12 @@ export const InboxScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  responsiveShell: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
   offlineBanner: {
     backgroundColor: '#EF4444',
     paddingVertical: 6,
@@ -762,23 +880,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
-  scrollTopPill: {
+  scrollTopCircleBtn: {
     position: 'absolute',
-    top: 155,
     alignSelf: 'center',
     zIndex: 99,
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    minHeight: 36,
-  },
-  scrollTopPillText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    elevation: 4,
   },
   emptyContainer: {
     paddingHorizontal: 32,

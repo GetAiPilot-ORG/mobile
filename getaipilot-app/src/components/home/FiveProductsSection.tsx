@@ -11,7 +11,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from "@/theme/homeTokens";
+import { getColors, HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from "@/theme";
 
 interface FiveProductsSectionProps {
   isDark: boolean;
@@ -44,7 +44,7 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     id: "telegram",
     name: "Telegram",
     badge: "Bot Hub",
-    image: require("../../../assets/images/products/telegram.webp"),
+    image: require("../../../assets/images/products/telegram.png"),
     route: "/products/telegram",
     accent: "#0284C7",
     gradientLight: ["#FFFFFF", "#FFFFFF"],
@@ -56,7 +56,7 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     id: "whatsapp",
     name: "WhatsApp",
     badge: "Inbox",
-    image: require("../../../assets/images/products/whatsapp.webp"),
+    image: require("../../../assets/images/products/whatsapp.png"),
     route: "/products/whatsapp",
     accent: "#10B981",
     gradientLight: ["#FFFFFF", "#FFFFFF"],
@@ -68,7 +68,7 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     id: "social",
     name: "Social",
     badge: "Schedule",
-    image: require("../../../assets/images/products/social.webp"),
+    image: require("../../../assets/images/products/social.png"),
     route: "/products/social",
     accent: "#EC4899",
     gradientLight: ["#FFFFFF", "#FFFFFF"],
@@ -80,7 +80,7 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     id: "voice",
     name: "Voice AI",
     badge: "Calling",
-    image: require("../../../assets/images/products/voice.webp"),
+    image: require("../../../assets/images/products/voice.png"),
     route: "/products/voice",
     accent: "#8B5CF6",
     gradientLight: ["#FFFFFF", "#FFFFFF"],
@@ -92,7 +92,7 @@ const FIVE_PRODUCTS: ProductEngine[] = [
     id: "crm",
     name: "CRM",
     badge: "Pipelines",
-    image: require("../../../assets/images/products/crm.webp"),
+    image: require("../../../assets/images/products/crm.png"),
     route: "/products/crm",
     accent: "#F59E0B",
     gradientLight: ["#FFFFFF", "#FFFFFF"],
@@ -132,13 +132,14 @@ export function FiveProductsSection({
         style={[
           styles.singleCard,
           {
-            backgroundColor: isDark ? "#121215" : "#FFFFFF",
+            backgroundColor: getColors(isDark).card,
+            borderWidth: 0,
           },
           getHomeCardStyle(isDark, "sm"),
         ]}
       >
         <LinearGradient
-          colors={isDark ? ["#121215", "#16161A"] : ["#FFFFFF", "#FFFFFF"]}
+          colors={[getColors(isDark).card, getColors(isDark).surfaceSecondary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -147,7 +148,7 @@ export function FiveProductsSection({
         <LinearGradient
           colors={
             isDark
-              ? ["rgba(255, 255, 255, 0.14)", "transparent"]
+              ? ["rgba(167, 139, 250, 0.16)", "transparent"]
               : ["rgba(255, 255, 255, 0.75)", "transparent"]
           }
           start={{ x: 0, y: 0 }}
@@ -186,7 +187,7 @@ export function FiveProductsSection({
               <Text
                 style={[
                   styles.productName,
-                  { color: isDark ? "#F5F3FF" : "#1A1726" },
+                  { color: getColors(isDark).textPrimary },
                 ]}
                 numberOfLines={1}
               >

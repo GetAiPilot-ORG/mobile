@@ -71,6 +71,42 @@ export function HomeSecurityAndInviteCards({
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
+          {/* Cyber Emerald Background Gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['#0B2320', '#11192E', '#0D2622']
+                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Top Specular Gloss Reflection */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(255, 255, 255, 0.12)', 'transparent']
+                : ['rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.1)', 'transparent']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.8, y: 0.6 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
+          {/* Subtle Background Shield Watermark */}
+          <View style={styles.securityWatermark} pointerEvents="none">
+            <HugeiconsIcon
+              icon={ShieldCheckIcon}
+              size={82}
+              color={isDark ? '#22C55E' : '#16A34A'}
+              strokeWidth={1.2}
+            />
+          </View>
+
+          {/* Top Header Row: Icon Badge + Protected Pill */}
           <View style={styles.cardHeaderRow}>
             <FeatureIcon name="security" size={44} />
             <Pill label="Secure" tone="success" />
@@ -113,6 +149,43 @@ export function HomeSecurityAndInviteCards({
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
+          {/* Royal Violet / Amethyst Background Gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['#1C153C', '#12182F', '#231747']
+                : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Top Specular Gloss Reflection */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(255, 255, 255, 0.15)', 'transparent']
+                : ['rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0.1)', 'transparent']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.8, y: 0.6 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
+          {/* Background Sparkles Watermark */}
+          <View style={styles.referralWatermark} pointerEvents="none">
+            <Svg width="72" height="72" viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
+                fill={isDark ? '#A855F7' : '#9333EA'}
+                opacity={0.14}
+              />
+            </Svg>
+          </View>
+
+          {/* Top Header Row: Gift Icon + Reward Pill */}
           <View style={styles.cardHeaderRow}>
             <FeatureIcon name="referral" size={44} />
             <Pill label="Earn ₹100" tone="brand" />
@@ -169,7 +242,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 10,
+  },
+  badgeWrapper: {
+    position: 'relative',
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shieldIconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: HOME_RADIUS.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveStatusDot: {
+    position: 'absolute',
+    bottom: -1,
+    right: -1,
+    width: 10,
+    height: 10,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: '#22C55E',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  moneyIconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: HOME_RADIUS.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  microPill: {
+    paddingHorizontal: HOME_SPACING.xs,
+    paddingVertical: 3,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  microPillText: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   cardBody: {
     gap: 4,
@@ -188,6 +302,11 @@ const styles = StyleSheet.create({
   cardFooterRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+  },
+  actionCircleBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
   },
 });

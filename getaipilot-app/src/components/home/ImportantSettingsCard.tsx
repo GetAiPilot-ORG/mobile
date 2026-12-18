@@ -1,0 +1,298 @@
+import React from 'react';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from '@/utils/haptics';
+import {
+  getColors,
+  getPlatformCardShadow,
+  HOME_RADIUS,
+  HOME_SPACING,
+} from '@/theme';
+
+interface ImportantSettingsCardProps {
+  isDark: boolean;
+  planLabel?: string;
+  isActive?: boolean;
+  deviceCount?: number;
+  onOpenRoute: (route: string) => void;
+  onOpenAccountTab: (tab: 'overview' | 'security' | 'billing' | 'preferences') => void;
+}
+
+interface SettingListItem {
+  id: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  rightPrimary: string;
+  rightSecondary: string;
+  onPress: () => void;
+}
+
+export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
+  isDark,
+  planLabel,
+  isActive = false,
+  onOpenRoute,
+  onOpenAccountTab,
+}) => {
+  const colors = getColors(isDark);
+
+  const triggerHaptic = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+    }
+  };
+
+  const resolvedPlan =
+    isActive && planLabel && planLabel.toLowerCase() !== 'free'
+      ? planLabel
+      : 'Free';
+
+  const items: SettingListItem[] = [
+    {
+      id: 'profile-row',
+      icon: 'person-outline',
+      title: 'Profile & Account',
+      subtitle: 'Personal & account details',
+      rightPrimary: 'Manage',
+      rightSecondary: 'Account',
+      onPress: () => onOpenAccountTab('overview'),
+    },
+    {
+      id: 'billing-row',
+      icon: 'wallet-outline',
+      title: 'Billing & Subscription',
+      subtitle: 'Plans, payments & invoices',
+      rightPrimary: resolvedPlan,
+      rightSecondary: isActive ? 'Active Plan' : 'Free Plan',
+      onPress: () => onOpenAccountTab('billing'),
+    },
+    {
+      id: 'privacy-row',
+      icon: 'shield-checkmark-outline',
+      title: 'Privacy & Data',
+      subtitle: 'Data protection & privacy controls',
+      rightPrimary: 'Manage',
+      rightSecondary: 'Privacy',
+      onPress: () => Linking.openURL('https://www.getaipilot.in/privacy-policy'),
+    },
+    {
+      id: 'help-row',
+      icon: 'book-outline',
+      title: 'Help Center & Docs',
+      subtitle: 'Guides, APIs & FAQs',
+      rightPrimary: 'Explore',
+      rightSecondary: 'Resources',
+      onPress: () => onOpenRoute('/account/help'),
+    }
+  ];
+  const surfaceColor = isDark ? colors.card : '#FFFFFF';
+  const circleBg = isDark ? 'rgba(167, 139, 250, 0.14)' : '#F3F4F6';
+  const borderColor = isDark
+    ? 'transparent'
+    : 'rgba(15, 23, 42, 0.06)';
+  const seeAllBg = isDark ? 'rgba(167, 139, 250, 0.14)' : '#F3F4F6';
+
+  return (
+    <View style={styles.outerWrap}>
+
+      {/* Section Header + "See all" Pill */}
+      <View style={styles.headerRow}>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+          Important Settings
+        </Text>
+        <Pressable
+          cssInterop={false}
+          onPress={() => {
+            triggerHaptic();
+            onOpenAccountTab('overview');
+          }}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="See all profile settings"
+          style={({ pressed }) => [
+            styles.seeAllPill,
+            {
+              backgroundColor: seeAllBg,
+              opacity: pressed ? 0.72 : 1,
+            },
+          ]}
+        >
+          <Text style={[styles.seeAllText, { color: colors.textPrimary }]}>
+            See all
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Individual Rounded Pill Rows */}
+      <View style={styles.listStack}>
+        {items.map((item) => (
+          <Pressable
+            key={item.id}
+            cssInterop={false}
+            onPress={() => {
+              triggerHaptic();
+              item.onPress();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={item.title}
+            style={({ pressed }) => [
+              styles.listCard,
+              {
+                backgroundColor: surfaceColor,
+                borderColor,
+                opacity: pressed ? 0.84 : 1,
+                transform: [{ scale: pressed ? 0.99 : 1 }],
+              },
+              getPlatformCardShadow(isDark, 'sm'),
+            ]}
+          >
+            <View style={[styles.rowCircle, { backgroundColor: circleBg }]}>
+              <Ionicons
+                name={item.icon}
+                size={18}
+                color={colors.textPrimary}
+              />
+            </View>
+
+            <View style={styles.rowCenter}>
+              <Text
+                style={[styles.rowTitle, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
+                {item.title}
+              </Text>
+              <Text
+                style={[styles.rowSubtitle, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {item.subtitle}
+              </Text>
+            </View>
+
+            <View style={styles.rowRight}>
+              <Text
+                style={[styles.rightPrimary, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
+                {item.rightPrimary}
+              </Text>
+              <Text
+                style={[styles.rightSecondary, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {item.rightSecondary}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  outerWrap: {
+    paddingHorizontal: HOME_SPACING.md,
+    marginBottom: HOME_SPACING.lg,
+  },
+  quickRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 6,
+    marginBottom: HOME_SPACING.lg,
+  },
+  quickItem: {
+    alignItems: 'center',
+    gap: 8,
+    minWidth: 64,
+  },
+  quickCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: HOME_SPACING.sm + 2,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  seeAllPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  seeAllText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  listStack: {
+    gap: 10,
+  },
+  listCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  rowCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  rowCenter: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  rowTitle: {
+    fontSize: 14.5,
+    lineHeight: 19,
+    fontWeight: '600',
+    letterSpacing: -0.2,
+  },
+  rowSubtitle: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
+  rowRight: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 2,
+    flexShrink: 0,
+  },
+  rightPrimary: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  rightSecondary: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '500',
+  },
+});

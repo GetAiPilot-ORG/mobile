@@ -217,32 +217,32 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
           style={[
             styles.sheetContainer,
             {
-              backgroundColor: isDark ? '#181A20' : '#FFFFFF',
-              borderColor: isDark ? '#262A34' : '#E9E6F2',
+              backgroundColor: colors.modalBackground,
+              borderColor: colors.modalBorder,
             },
           ]}
           onPress={(e) => e.stopPropagation()}
         >
           {/* Top Grabber */}
-          <View style={[styles.grabber, { backgroundColor: isDark ? '#2D323F' : '#E9E6F2' }]} />
+          <View style={[styles.grabber, { backgroundColor: colors.borderStrong }]} />
 
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={[styles.headerTitle, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>
+              <Text style={[styles.headerTitle, { color: colors.modalTitle }]}>
                 {title}
               </Text>
-              <Text style={[styles.headerSelectedDate, { color: '#3B82F6' }]}>
+              <Text style={[styles.headerSelectedDate, { color: colors.accent }]}>
                 {formatDateDisplay(highlightedISO) || 'No date selected'}
               </Text>
             </View>
 
             <Pressable
-              style={[styles.closeBtn, { backgroundColor: isDark ? '#262A34' : '#F0EEF8' }]}
+              style={[styles.closeBtn, { backgroundColor: colors.surfaceSecondary }]}
               onPress={onClose}
               hitSlop={8}
             >
-              <Ionicons name="close" size={20} color={isDark ? '#777383' : '#64748B'} />
+              <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
 
@@ -262,11 +262,9 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                     styles.presetChip,
                     {
                       backgroundColor: isSelected
-                        ? '#3B82F6'
-                        : isDark
-                        ? '#222630'
-                        : '#F0EEF8',
-                      borderColor: isSelected ? '#3B82F6' : isDark ? '#2D323F' : '#E9E6F2',
+                        ? colors.buttonPrimary
+                        : colors.surfaceSecondary,
+                      borderColor: isSelected ? colors.buttonPrimary : colors.border,
                     },
                   ]}
                   onPress={() => handleApplyPreset(p.date)}
@@ -274,7 +272,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                   <Text
                     style={[
                       styles.presetChipText,
-                      { color: isSelected ? '#FFFFFF' : isDark ? '#D1D5DB' : '#334155' },
+                      { color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary },
                     ]}
                   >
                     {p.label}
@@ -287,23 +285,23 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
           {/* Month & Year Navigation Row */}
           <View style={styles.monthNavRow}>
             <Pressable
-              style={[styles.navArrowBtn, { backgroundColor: isDark ? '#222630' : '#F0EEF8' }]}
+              style={[styles.navArrowBtn, { backgroundColor: colors.surfaceSecondary }]}
               onPress={handlePrevMonth}
               hitSlop={8}
             >
-              <Ionicons name="chevron-back" size={18} color={isDark ? '#FFFFFF' : '#0F172A'} />
+              <Ionicons name="chevron-back" size={18} color={colors.textPrimary} />
             </Pressable>
 
-            <Text style={[styles.monthYearText, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>
+            <Text style={[styles.monthYearText, { color: colors.textPrimary }]}>
               {MONTH_NAMES[currentMonth]} {currentYear}
             </Text>
 
             <Pressable
-              style={[styles.navArrowBtn, { backgroundColor: isDark ? '#222630' : '#F0EEF8' }]}
+              style={[styles.navArrowBtn, { backgroundColor: colors.surfaceSecondary }]}
               onPress={handleNextMonth}
               hitSlop={8}
             >
-              <Ionicons name="chevron-forward" size={18} color={isDark ? '#FFFFFF' : '#0F172A'} />
+              <Ionicons name="chevron-forward" size={18} color={colors.textPrimary} />
             </Pressable>
           </View>
 
@@ -314,7 +312,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 <Text
                   style={[
                     styles.weekDayText,
-                    { color: idx === 0 || idx === 6 ? '#777383' : isDark ? '#6B7280' : '#777383' },
+                    { color: colors.textTertiary },
                   ]}
                 >
                   {dayName}
@@ -344,8 +342,8 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                   key={`day-${dayNum}`}
                   style={[
                     styles.dayCell,
-                    isSelected && styles.dayCellSelected,
-                    isToday && !isSelected && styles.dayCellToday,
+                    isSelected && { backgroundColor: colors.buttonPrimary },
+                    isToday && !isSelected && { borderWidth: 1, borderColor: colors.accent },
                     isDisabled && { opacity: 0.3 },
                   ]}
                   disabled={isDisabled}
@@ -354,33 +352,35 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                   <Text
                     style={[
                       styles.dayText,
-                      { color: isDark ? '#FFFFFF' : '#0F172A' },
-                      isSelected && styles.dayTextSelected,
-                      isToday && !isSelected && { color: '#3B82F6', fontWeight: '700' },
+                      { color: colors.textPrimary },
+                      isSelected && { color: colors.buttonPrimaryForeground, fontWeight: '700' },
+                      isToday && !isSelected && { color: colors.accent, fontWeight: '700' },
                     ]}
                   >
                     {dayNum}
                   </Text>
-                  {isToday && !isSelected && <View style={styles.todayDot} />}
+                  {isToday && !isSelected && (
+                    <View style={[styles.todayDot, { backgroundColor: colors.accent }]} />
+                  )}
                 </Pressable>
               );
             })}
           </View>
 
           {/* Footer Actions */}
-          <View style={[styles.footerRow, { borderTopColor: isDark ? '#262A34' : '#E9E6F2' }]}>
+          <View style={[styles.footerRow, { borderTopColor: colors.divider }]}>
             <Pressable
-              style={[styles.clearBtn, { backgroundColor: isDark ? '#222630' : '#F0EEF8' }]}
+              style={[styles.clearBtn, { backgroundColor: colors.buttonSecondary }]}
               onPress={handleClear}
             >
-              <Text style={[styles.clearBtnText, { color: isDark ? '#777383' : '#64748B' }]}>
+              <Text style={[styles.clearBtnText, { color: colors.buttonSecondaryForeground }]}>
                 Clear
               </Text>
             </Pressable>
 
-            <Pressable style={styles.confirmBtn} onPress={handleConfirm}>
-              <Ionicons name="checkmark" size={18} color="#FFFFFF" />
-              <Text style={styles.confirmBtnText}>Set Date</Text>
+            <Pressable style={[styles.confirmBtn, { backgroundColor: colors.buttonPrimary }]} onPress={handleConfirm}>
+              <Ionicons name="checkmark" size={18} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.confirmBtnText, { color: colors.buttonPrimaryForeground }]}>Set Date</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -417,7 +417,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   return (
     <View style={styles.fieldWrapper}>
       {label ? (
-        <Text style={[styles.fieldLabel, { color: isDark ? '#D1D5DB' : '#334155' }]}>
+        <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
           {label}
         </Text>
       ) : null}
@@ -426,14 +426,12 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         style={[
           styles.fieldInput,
           {
-            backgroundColor: isDark ? '#121316' : '#F5F3FB',
+            backgroundColor: colors.inputBackground,
             borderColor: error
-              ? '#EF4444'
+              ? colors.destructive
               : modalVisible
-              ? '#3B82F6'
-              : isDark
-              ? '#262A34'
-              : '#CBD5E1',
+              ? colors.inputBorderFocus
+              : colors.inputBorder,
           },
           disabled && { opacity: 0.6 },
         ]}
@@ -446,7 +444,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         <Ionicons
           name="calendar-outline"
           size={18}
-          color={value ? '#3B82F6' : isDark ? '#6B7280' : '#777383'}
+          color={value ? colors.accent : colors.textTertiary}
           style={styles.fieldIcon}
         />
 
@@ -454,8 +452,8 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
           style={[
             styles.fieldText,
             displayString
-              ? { color: isDark ? '#FFFFFF' : '#0F172A', fontWeight: '500' }
-              : { color: isDark ? '#6B7280' : '#777383' },
+              ? { color: colors.inputForeground, fontWeight: '500' }
+              : { color: colors.inputPlaceholder },
           ]}
           numberOfLines={1}
         >

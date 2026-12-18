@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, HOME_RADIUS } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import {
   checkForAppUpdate,
   openPlayStore,
@@ -19,6 +19,7 @@ import {
 
 export const AppUpdateModal: React.FC = () => {
   const { isDark } = useTheme();
+  const colors = getColors(isDark);
   const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [visible, setVisible] = useState<boolean>(false);
 
@@ -70,38 +71,41 @@ export const AppUpdateModal: React.FC = () => {
       animationType="fade"
       onRequestClose={handleDismiss}
     >
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
         <View
           style={[
             styles.container,
-            isDark ? styles.containerDark : styles.containerLight,
+            {
+              backgroundColor: colors.modalBackground,
+              borderColor: colors.modalBorder,
+            },
           ]}
         >
           {/* Top Icon Badge */}
-          <View style={styles.iconCircle}>
-            <Ionicons name="logo-google-playstore" size={32} color="#0A84FF" />
+          <View style={[styles.iconCircle, { backgroundColor: colors.infoSoft }]}>
+            <Ionicons name="logo-google-playstore" size={32} color={colors.info} />
           </View>
 
           {/* Title & Subtitle */}
-          <Text style={[styles.title, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>
+          <Text style={[styles.title, { color: colors.modalTitle }]}>
             New Version Available!
           </Text>
-          <Text style={[styles.subtitle, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+          <Text style={[styles.subtitle, { color: colors.modalDescription }]}>
             An updated version of GetAIPilot is ready on Google Play Store with performance improvements and bug fixes.
           </Text>
 
           {/* Version Comparison Pill */}
-          <View style={[styles.versionPill, isDark ? styles.versionPillDark : styles.versionPillLight]}>
-            <Text style={[styles.versionOld, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+          <View style={[styles.versionPill, { backgroundColor: colors.surfaceSecondary }]}>
+            <Text style={[styles.versionOld, { color: colors.textSecondary }]}>
               v{updateInfo.currentVersion}
             </Text>
             <Ionicons
               name="arrow-forward"
               size={14}
-              color={isDark ? '#64748B' : '#94A3B8'}
+              color={colors.textTertiary}
               style={{ marginHorizontal: 8 }}
             />
-            <Text style={styles.versionNew}>
+            <Text style={[styles.versionNew, { color: colors.info }]}>
               v{updateInfo.latestVersion}
             </Text>
           </View>
@@ -112,22 +116,22 @@ export const AppUpdateModal: React.FC = () => {
               <Pressable
                 style={[
                   styles.dismissBtn,
-                  isDark ? styles.dismissBtnDark : styles.dismissBtnLight,
+                  { backgroundColor: colors.buttonSecondary },
                 ]}
                 onPress={handleDismiss}
               >
-                <Text style={[styles.dismissBtnText, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+                <Text style={[styles.dismissBtnText, { color: colors.buttonSecondaryForeground }]}>
                   Later
                 </Text>
               </Pressable>
             )}
 
             <Pressable
-              style={styles.updateBtn}
+              style={[styles.updateBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={handleUpdate}
             >
-              <Ionicons name="cloud-download-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
-              <Text style={styles.updateBtnText}>Update Now</Text>
+              <Ionicons name="cloud-download-outline" size={16} color={colors.buttonPrimaryForeground} style={{ marginRight: 6 }} />
+              <Text style={[styles.updateBtnText, { color: colors.buttonPrimaryForeground }]}>Update Now</Text>
             </Pressable>
           </View>
         </View>

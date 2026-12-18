@@ -17,7 +17,7 @@ import {
   DEFAULT_COUNTRY,
   validatePhoneNumber,
 } from "../../lib/phoneUtils";
-import { HOME_RADIUS } from '@/theme';
+import { getColors, HOME_RADIUS, useTheme } from '@/theme';
 
 interface PhoneInputFieldProps {
   value: string;
@@ -32,10 +32,14 @@ export function PhoneInputField({
   value,
   onChange,
   disabled = false,
-  isDark = false,
-  placeholderColor = "#9CA3AF",
+  isDark: isDarkProp,
+  placeholderColor,
   onSubmitEditing,
 }: PhoneInputFieldProps) {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = isDarkProp ?? themeIsDark;
+  const colors = getColors(isDark);
+  const resolvedPlaceholderColor = placeholderColor ?? colors.inputPlaceholder;
   const insets = useSafeAreaInsets();
   const [selectedCountry, setSelectedCountry] = useState<CountryItem>(DEFAULT_COUNTRY);
   const [modalVisible, setModalVisible] = useState(false);
@@ -72,7 +76,16 @@ export function PhoneInputField({
 
   return (
     <>
-      <View style={[styles.container, isDark && styles.containerDark, disabled && styles.disabled]}>
+      <View
+        style={[
+          styles.container,
+          isDark && {
+            backgroundColor: colors.inputBackground,
+            borderWidth: 0,
+          },
+          disabled && styles.disabled,
+        ]}
+      >
         <Pressable
           style={[styles.countryTrigger, isDark && styles.countryTriggerDark]}
           onPress={() => {
@@ -82,22 +95,22 @@ export function PhoneInputField({
           hitSlop={6}
         >
           <Text style={styles.flag}>{selectedCountry.flag}</Text>
-          <Text style={[styles.dialCode, isDark && styles.dialCodeDark]}>
+          <Text style={[styles.dialCode, isDark && { color: colors.textPrimary }]}>
             +{selectedCountry.phonecode}
           </Text>
           <Ionicons
             name="chevron-down"
             size={14}
-            color={isDark ? "#9CA3AF" : "#6B7280"}
+            color={isDark ? colors.textSecondary : "#6B7280"}
           />
         </Pressable>
 
-        <View style={[styles.verticalDivider, isDark && styles.verticalDividerDark]} />
+        <View style={[styles.verticalDivider, isDark && { backgroundColor: colors.divider }]} />
 
         <TextInput
-          style={[styles.input, isDark && styles.inputDark]}
+          style={[styles.input, isDark && { color: colors.inputForeground }]}
           placeholder={selectedCountry.isoCode === "IN" ? "98765 43210" : "Phone number"}
-          placeholderTextColor={placeholderColor}
+          placeholderTextColor={resolvedPlaceholderColor}
           value={value}
           onChangeText={handleTextChange}
           keyboardType="phone-pad"
@@ -117,7 +130,7 @@ export function PhoneInputField({
             <Ionicons
               name="close-circle"
               size={16}
-              color={isDark ? "#6B7280" : "#9CA3AF"}
+              color={isDark ? colors.textTertiary : "#9CA3AF"}
             />
           </Pressable>
         )}
@@ -129,16 +142,16 @@ export function PhoneInputField({
         transparent
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, isDark && { backgroundColor: colors.overlay }]}>
           <View
             style={[
               styles.modalSheet,
-              isDark && styles.modalSheetDark,
+              isDark && { backgroundColor: colors.modalBackground },
               { paddingBottom: Math.max(insets.bottom + 12, 20) },
             ]}
           >
-            <View style={[styles.modalHeader, isDark && styles.modalHeaderDark]}>
-              <Text style={[styles.modalTitle, isDark && styles.modalTitleDark]}>
+            <View style={[styles.modalHeader, isDark && { borderBottomColor: colors.divider }]}>
+              <Text style={[styles.modalTitle, isDark && { color: colors.modalTitle }]}>
                 Select Country
               </Text>
               <Pressable
@@ -151,21 +164,21 @@ export function PhoneInputField({
                 <Ionicons
                   name="close"
                   size={22}
-                  color={isDark ? "#E5E7EB" : "#111827"}
+                  color={isDark ? colors.textPrimary : "#111827"}
                 />
               </Pressable>
             </View>
 
-            <View style={[styles.searchBox, isDark && styles.searchBoxDark]}>
+            <View style={[styles.searchBox, isDark && { backgroundColor: colors.surfaceSecondary }]}>
               <Ionicons
                 name="search"
                 size={16}
-                color={isDark ? "#9CA3AF" : "#6B7280"}
+                color={isDark ? colors.textSecondary : "#6B7280"}
               />
               <TextInput
-                style={[styles.searchInput, isDark && styles.searchInputDark]}
+                style={[styles.searchInput, isDark && { color: colors.inputForeground }]}
                 placeholder="Search country or dial code..."
-                placeholderTextColor={placeholderColor}
+                placeholderTextColor={resolvedPlaceholderColor}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 autoCorrect={false}
@@ -175,7 +188,7 @@ export function PhoneInputField({
                   <Ionicons
                     name="close-circle"
                     size={16}
-                    color={isDark ? "#6B7280" : "#9CA3AF"}
+                    color={isDark ? colors.textTertiary : "#9CA3AF"}
                   />
                 </Pressable>
               )}
@@ -191,28 +204,28 @@ export function PhoneInputField({
                   <Pressable
                     style={[
                       styles.countryRow,
-                      isSelected && (isDark ? styles.countryRowSelectedDark : styles.countryRowSelected),
+                      isSelected && (isDark ? { backgroundColor: colors.accentSoft } : styles.countryRowSelected),
                     ]}
                     onPress={() => handleCountrySelect(item)}
                   >
                     <View style={styles.countryRowLeft}>
                       <Text style={styles.rowFlag}>{item.flag}</Text>
                       <Text
-                        style={[styles.countryName, isDark && styles.countryNameDark]}
+                        style={[styles.countryName, isDark && { color: colors.textPrimary }]}
                         numberOfLines={1}
                       >
                         {item.name}
                       </Text>
                     </View>
                     <View style={styles.countryRowRight}>
-                      <Text style={[styles.rowCode, isDark && styles.rowCodeDark]}>
+                      <Text style={[styles.rowCode, isDark && { color: colors.textSecondary }]}>
                         +{item.phonecode}
                       </Text>
                       {isSelected && (
                         <Ionicons
                           name="checkmark"
                           size={16}
-                          color={isDark ? "#FFFFFF" : "#17171C"}
+                          color={isDark ? colors.accent : "#17171C"}
                         />
                       )}
                     </View>
@@ -221,7 +234,7 @@ export function PhoneInputField({
               }}
               ListEmptyComponent={
                 <View style={styles.emptyWrap}>
-                  <Text style={[styles.emptyText, isDark && styles.emptyTextDark]}>
+                  <Text style={[styles.emptyText, isDark && { color: colors.textSecondary }]}>
                     No countries found
                   </Text>
                 </View>

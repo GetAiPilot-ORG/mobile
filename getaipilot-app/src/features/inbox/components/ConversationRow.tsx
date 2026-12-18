@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import ReanimatedSwipeable, {
   SwipeableMethods,
@@ -65,6 +66,8 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
   const swipeableRef = useRef<SwipeableMethods>(null);
 
   const profileInfo = resolveContactProfile(conversation.contact, conversation.channel);
@@ -206,6 +209,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
         accessibilityLabel={`${contactName}, ${channelLabel}, ${unreadCount} unread, ${lastMessageText}, ${timeFormatted}`}
         style={({ pressed }) => [
           styles.row,
+          isCompact && { paddingHorizontal: 12, paddingVertical: 10 },
           {
             backgroundColor: isSelected
               ? colors.inbox.rowSelectedBg
@@ -360,7 +364,16 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
         <View
           style={[
             styles.insetDivider,
-            { backgroundColor: colors.inbox.divider },
+            {
+              marginLeft: isSelectionMode
+                ? isCompact
+                  ? 98
+                  : 106
+                : isCompact
+                  ? 64
+                  : 72,
+              backgroundColor: colors.inbox.divider,
+            },
           ]}
         />
       )}
@@ -377,6 +390,8 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
       friction={2}
       leftThreshold={56}
       rightThreshold={56}
+      dragOffsetFromLeft={20}
+      dragOffsetFromRight={-20}
       renderLeftActions={onAssignToMe ? renderLeftActions : undefined}
       renderRightActions={onArchive ? renderRightActions : undefined}
       onSwipeableOpen={handleSwipeableOpen}
@@ -400,6 +415,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   checkboxCircle: {
     width: 22,
@@ -413,20 +429,24 @@ const styles = StyleSheet.create({
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   centerColumn: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 10,
     gap: 3,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 0,
     gap: 6,
   },
   nameWrap: {
     flexShrink: 1,
+    minWidth: 0,
   },
   contactName: {
     fontSize: 15,
@@ -448,7 +468,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignSelf: 'stretch',
     paddingVertical: 1,
-    minWidth: 52,
+    minWidth: 48,
+    flexShrink: 0,
   },
   topRightRow: {
     flexDirection: 'row',
