@@ -412,8 +412,8 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 60,
     height: 60,
-    borderRadius: HOME_RADIUS.card,
-    padding: 6,
+    borderRadius: 15,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
