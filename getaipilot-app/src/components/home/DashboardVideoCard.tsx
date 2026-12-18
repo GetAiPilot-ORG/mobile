@@ -331,8 +331,7 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
               styles.modalCard,
               {
                 backgroundColor: isDark ? '#11172A' : '#FFFFFF',
-                borderWidth: isDark ? 1 : 0,
-                borderColor: 'rgba(167, 139, 250, 0.28)',
+                borderWidth: 0,
               },
               getPlatformCardShadow(isDark, 'md'),
             ]}

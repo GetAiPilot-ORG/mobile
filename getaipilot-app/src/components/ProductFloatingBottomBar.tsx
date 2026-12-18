@@ -227,9 +227,9 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                   : isDark
                     ? 'rgba(17, 23, 42, 0.90)'
                     : 'rgba(255, 255, 255, 0.88)',
-                borderWidth: isDark ? 1 : 0.5,
+                borderWidth: isDark ? 0 : 0.5,
                 borderColor: isDark
-                  ? colors.cardBorder
+                  ? 'transparent'
                   : 'rgba(0, 0, 0, 0.14)',
                 ...(Platform.OS === 'web'
                   ? ({
@@ -277,8 +277,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                   {
                     width: slotWidth,
                     backgroundColor: activePillBg,
-                    borderWidth: isDark ? 0.1 : 0,
-                    borderColor: activePillBorder,
+                    borderWidth: 0,
                     transform: [{ translateX: pillTranslateX }],
                   },
                 ]}

@@ -4,7 +4,7 @@ export const getColors = (isDark: boolean = false) => ({
   galleryWhite: "#FFFFFF",
   studioMist: isDark ? "#12182B" : "#F1F3F8",
   paperFrost: isDark ? "#0C101F" : "#F8F9FC",
-  hairlineSilver: isDark ? "#2A365C" : "#DDE2EB",
+  hairlineSilver: isDark ? "transparent" : "#DDE2EB",
   controlGray: isDark ? "#1E2845" : "#E9ECF3",
   ink: isDark ? "#F8FAFC" : "#252938",
   slate: isDark ? "#A5B4CF" : "#626B7D",
@@ -66,17 +66,17 @@ export const getColors = (isDark: boolean = false) => ({
   cardDark: "#11172A",
   cardLight: "#FFFFFF",
   cardForeground: isDark ? "#F8FAFC" : "#252938",
-  cardBorder: isDark ? "#2A365C" : "#E5E8F0",
-  cardBorderDark: "#2A365C",
+  cardBorder: isDark ? "transparent" : "#E5E8F0",
+  cardBorderDark: "transparent",
   cardBorderLight: "#E5E8F0",
   cardHover: isDark ? "#172038" : "#FAFBFE",
   cardShell: isDark ? "#172038" : "#EEF0F6",
-  cardShellBorder: isDark ? "#2A365C" : "#E1E5EF",
+  cardShellBorder: isDark ? "transparent" : "#E1E5EF",
 
   // BORDERS
-  border: isDark ? "#2A365C" : "#E1E5EF",
-  borderDark: "#2A365C",
-  borderLight: isDark ? "#1D2642" : "#EBEDF3",
+  border: isDark ? "transparent" : "#E1E5EF",
+  borderDark: "transparent",
+  borderLight: isDark ? "transparent" : "#EBEDF3",
   borderStrong: isDark ? "#43568E" : "#C8CFDD",
   divider: isDark ? "#1D2642" : "#E7EAF1",
   focusBorder: isDark ? "#A78BFA" : "#8070C5",
@@ -86,7 +86,7 @@ export const getColors = (isDark: boolean = false) => ({
   inputBackground: isDark ? "#172038" : "#FAFBFD",
   inputForeground: isDark ? "#F8FAFC" : "#252938",
   inputPlaceholder: isDark ? "#7F8FAD" : "#858EA0",
-  inputBorder: isDark ? "#313F6B" : "#DDE2EB",
+  inputBorder: isDark ? "transparent" : "#DDE2EB",
   inputBorderFocus: isDark ? "#A78BFA" : "#8070C5",
   inputDisabled: isDark ? "#11172A" : "#EEF0F6",
   inputDisabledText: isDark ? "#4F5E7D" : "#9299AA",
@@ -157,11 +157,11 @@ export const getColors = (isDark: boolean = false) => ({
   tabActive: isDark ? "#F8FAFC" : "#444B61",
   tabActiveBackground: isDark ? "#2A1F4D" : "#EEEAFB",
   tabInactive: isDark ? "#8E9BB8" : "#7A8394",
-  tabBorder: isDark ? "#2A365C" : "#E5E8F0",
+  tabBorder: isDark ? "transparent" : "#E5E8F0",
 
   // NAVIGATION
   navigationBackground: isDark ? "#11172A" : "#FFFFFF",
-  navigationBorder: isDark ? "#2A365C" : "#E5E8F0",
+  navigationBorder: isDark ? "transparent" : "#E5E8F0",
   navigationActive: isDark ? "#F8FAFC" : "#444B61",
   navigationInactive: isDark ? "#8E9BB8" : "#7A8394",
 
@@ -185,7 +185,7 @@ export const getColors = (isDark: boolean = false) => ({
     ? "rgba(4,6,14,0.80)"
     : "rgba(37,41,56,0.30)",
   modalBackground: isDark ? "#131A30" : "#FFFFFF",
-  modalBorder: isDark ? "#2E3B66" : "#E5E8F0",
+  modalBorder: isDark ? "transparent" : "#E5E8F0",
   modalTitle: isDark ? "#F8FAFC" : "#252938",
   modalDescription: isDark ? "#A5B4CF" : "#697386",
 
@@ -234,7 +234,7 @@ export const getColors = (isDark: boolean = false) => ({
     voiceSoft: isDark ? "#26184A" : "#EEE6FA",
     voiceMuted: isDark ? "#20173B" : "#F5F0FC",
     voiceAccent: "#A855F7",
-    voiceBorder: isDark ? "#5B3E9E" : "#E5DDF5",
+    voiceBorder: isDark ? "transparent" : "#E5DDF5",
 
     social: "#EC4899",
     socialDark: "#BE185D",
@@ -269,7 +269,7 @@ export const getColors = (isDark: boolean = false) => ({
 
     chipInactiveBg: isDark ? "#172038" : "#F0F2F7",
     chipInactiveText: isDark ? "#A5B4CF" : "#626B7D",
-    chipInactiveBorder: isDark ? "#2A365C" : "#E1E5EF",
+    chipInactiveBorder: isDark ? "transparent" : "#E1E5EF",
     chipInactiveCountBg: isDark ? "#253257" : "#E5E8F0",
     chipInactiveCountText: isDark ? "#A5B4CF" : "#626B7D",
 
@@ -284,7 +284,7 @@ export const getColors = (isDark: boolean = false) => ({
     swipeActionText: "#FFFFFF",
 
     searchBg: isDark ? "#172038" : "#FAFBFD",
-    searchBorder: isDark ? "#2A365C" : "#DDE2EB",
+    searchBorder: isDark ? "transparent" : "#DDE2EB",
     fadeBg: isDark ? "#070A14" : "#F7F8FC",
   },
 
@@ -293,19 +293,19 @@ export const getColors = (isDark: boolean = false) => ({
     pageBg: isDark ? "#070A14" : "#F5F6FA",
     cardBg: isDark ? "#11172A" : "#FFFFFF",
     cardPressedBg: isDark ? "#221942" : "#F0ECFC",
-    cardBorder: isDark ? "#2A365C" : "#E5E8F0",
+    cardBorder: isDark ? "transparent" : "#E5E8F0",
 
     featuredBg: isDark ? "#1C1A3B" : "#F4F0FC",
-    featuredBorder: isDark ? "#5B3E9E" : "#E5DDF5",
+    featuredBorder: isDark ? "transparent" : "#E5DDF5",
 
     searchBg: isDark ? "#172038" : "#FFFFFF",
-    searchBorder: isDark ? "#2A365C" : "#DDE2EB",
+    searchBorder: isDark ? "transparent" : "#DDE2EB",
 
     chipActiveBg: isDark ? "#7C3AED" : "#8070C5",
     chipActiveText: "#FFFFFF",
     chipInactiveBg: isDark ? "#172038" : "#FFFFFF",
     chipInactiveText: isDark ? "#A5B4CF" : "#626B7D",
-    chipInactiveBorder: isDark ? "#2A365C" : "#E1E5EF",
+    chipInactiveBorder: isDark ? "transparent" : "#E1E5EF",
 
     sectionTitle: isDark ? "#F8FAFC" : "#252938",
     highlightBg: isDark ? "#3D2B73" : "#E4DDF8",

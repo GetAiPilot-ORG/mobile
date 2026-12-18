@@ -323,7 +323,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
               style={{
                 backgroundColor: colors.card,
                 borderRadius: HOME_RADIUS.pill,
-                borderWidth: 1,
+                borderWidth: isDark ? 0 : 1,
                 borderColor: colors.border,
               }}
             >
@@ -502,8 +502,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 height: 28,
                 paddingHorizontal: 9,
                 borderRadius: HOME_RADIUS.card,
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(168, 85, 247, 0.35)' : 'rgba(147, 51, 234, 0.22)',
+                borderWidth: isDark ? 0 : 1,
+                borderColor: isDark ? 'transparent' : 'rgba(147, 51, 234, 0.22)',
                 backgroundColor: isDark ? 'rgba(168, 85, 247, 0.16)' : '#F3E8FF',
                 alignSelf: 'center',
               }}
@@ -568,7 +568,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 backgroundColor: colors.card,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderWidth: 1,
+                borderWidth: isDark ? 0 : 1,
                 borderColor: colors.border,
               }}
             >
@@ -634,7 +634,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 backgroundColor: colors.card,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderWidth: 1,
+                borderWidth: isDark ? 0 : 1,
                 borderColor: colors.border,
               }}
             >

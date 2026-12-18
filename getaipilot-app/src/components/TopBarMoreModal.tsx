@@ -114,8 +114,7 @@ export function TopBarMoreModal({
             getPlatformCardShadow(isDark, 'md'),
             {
               backgroundColor: isDark ? '#11172A' : '#FFFFFF',
-              borderWidth: isDark ? 1 : 0,
-              borderColor: 'rgba(167, 139, 250, 0.28)',
+              borderWidth: 0,
             },
           ]}
         >
@@ -322,7 +321,8 @@ export function TopBarMoreModal({
               styles.referralCard,
               {
                 backgroundColor: referralBg,
-                borderColor: referralBorder,
+                borderWidth: isDark ? 0 : 1,
+                borderColor: isDark ? 'transparent' : referralBorder,
               },
               pressed && { opacity: 0.86, transform: [{ scale: 0.985 }] },
             ]}

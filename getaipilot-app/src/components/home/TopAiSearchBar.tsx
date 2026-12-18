@@ -111,9 +111,7 @@ export function TopAiSearchBar({
   const shouldShowDropdown = showSuggestions && completions.length > 0;
 
   const surfaceBg = c.card;
-  const darkHairline = isDark
-    ? { borderWidth: 1, borderColor: 'rgba(167, 139, 250, 0.26)' }
-    : { borderWidth: 0 };
+  const darkHairline = { borderWidth: 0 };
 
   const handleSearchPress = () => {
     triggerHaptic();
@@ -298,8 +296,7 @@ export function TopAiSearchBar({
             styles.errorBanner,
             {
               backgroundColor: c.destructiveSoft,
-              borderWidth: isDark ? 1 : 0,
-              borderColor: 'rgba(255, 69, 58, 0.24)',
+              borderWidth: 0,
             },
           ]}
         >

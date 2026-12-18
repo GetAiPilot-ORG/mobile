@@ -81,8 +81,7 @@ export function PhoneInputField({
           styles.container,
           isDark && {
             backgroundColor: colors.inputBackground,
-            borderWidth: 1,
-            borderColor: colors.inputBorder,
+            borderWidth: 0,
           },
           disabled && styles.disabled,
         ]}

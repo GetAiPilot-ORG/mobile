@@ -133,8 +133,7 @@ export function FiveProductsSection({
           styles.singleCard,
           {
             backgroundColor: getColors(isDark).card,
-            borderWidth: isDark ? 1 : 0,
-            borderColor: isDark ? getColors(isDark).cardBorder : "transparent",
+            borderWidth: 0,
           },
           getHomeCardStyle(isDark, "sm"),
         ]}

@@ -124,7 +124,7 @@ export function WhatsAppOtpVerification({
                 styles.otpBox,
                 isDark && {
                   backgroundColor: colors.inputBackground,
-                  borderColor: colors.inputBorder,
+                  borderWidth: 0,
                 },
                 isFocused &&
                   (isDark

@@ -84,8 +84,7 @@ export const BottomVideoPlayerCard: React.FC<BottomVideoPlayerCardProps> = ({
           styles.card,
           {
             backgroundColor: isDark ? colors.card : '#FFFFFF',
-            borderWidth: isDark ? 1 : 0,
-            borderColor: isDark ? 'rgba(167, 139, 250, 0.22)' : 'transparent',
+            borderWidth: 0,
           },
           getPlatformCardShadow(isDark, 'sm'),
         ]}

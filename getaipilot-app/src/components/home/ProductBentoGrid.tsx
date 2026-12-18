@@ -262,8 +262,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                 styles.fullCard,
                 {
                   backgroundColor: isDark ? colors.card : '#FFFFFF',
-                  borderWidth: isDark ? 1 : 0,
-                  borderColor: isDark ? item.borderDark : 'transparent',
+                  borderWidth: 0,
                   opacity: pressed ? 0.86 : 1,
                   transform: [{ scale: pressed ? 0.985 : 1 }],
                 },
@@ -420,8 +419,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconImage: {
-    width: '100%',
-    height: '100%',
+    width: '82%',
+    height: '82%',
   },
   contentCol: {
     flex: 1,

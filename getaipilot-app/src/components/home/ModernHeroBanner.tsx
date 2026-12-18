@@ -100,8 +100,7 @@ export function ModernHeroBanner({
           styles.card,
           {
             backgroundColor: themeColors.card,
-            borderWidth: isDark ? 1 : 0,
-            borderColor: isDark ? "rgba(167, 139, 250, 0.28)" : "transparent",
+            borderWidth: 0,
           },
           getPlatformCardShadow(isDark, "sm"),
         ]}

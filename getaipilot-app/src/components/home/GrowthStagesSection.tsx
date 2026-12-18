@@ -166,7 +166,8 @@ export const GrowthStagesSection: React.FC<GrowthStagesSectionProps> = ({
             styles.stageCard,
             {
               backgroundColor: isDark ? stage.cardBgDark : stage.cardBgLight,
-              borderColor: isDark ? stage.borderDark : stage.borderLight,
+              borderWidth: isDark ? 0 : 1,
+              borderColor: isDark ? 'transparent' : stage.borderLight,
             },
             !isDark && HOME_SHADOWS.sm,
           ]}
@@ -212,8 +213,9 @@ export const GrowthStagesSection: React.FC<GrowthStagesSectionProps> = ({
                       backgroundColor: isDark
                         ? colors.surfaceSecondary
                         : colors.card,
+                      borderWidth: isDark ? 0 : 1,
                       borderColor: isDark
-                        ? colors.border
+                        ? 'transparent'
                         : 'rgba(15, 23, 42, 0.06)',
                       opacity: pressed ? 0.8 : 1,
                       transform: [{ scale: pressed ? 0.985 : 1 }],
