@@ -103,7 +103,19 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   );
 
   const flatListRef = useRef<FlatList>(null);
+  const isNearBottomRef = useRef<boolean>(true);
+  const [showScrollToBottom, setShowScrollToBottom] = useState<boolean>(false);
   const user = useAuthStore((s) => s.user);
+
+  const handleScrollToBottom = (animated: boolean = true) => {
+    isNearBottomRef.current = true;
+    setShowScrollToBottom(false);
+    try {
+      flatListRef.current?.scrollToEnd({ animated });
+    } catch {
+      flatListRef.current?.scrollToOffset({ offset: 999999, animated });
+    }
+  };
 
   const activeId = initialConversation?.id || conversationId || '';
 
@@ -845,14 +857,40 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
         </View>
 
         {/* Chat Message List */}
+        <View style={{ flex: 1, position: 'relative' }}>
         <FlatList
           ref={flatListRef}
           data={messages}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <MessageBubble message={item} channel={conversation.channel} />}
-          style={{ backgroundColor: chatBackground }}
+          style={{ flex: 1, backgroundColor: chatBackground }}
           contentContainerStyle={styles.messagesList}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={(e) => {
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            const distanceFromBottom =
+              contentSize.height - (contentOffset.y + layoutMeasurement.height);
+            const nearBottom = distanceFromBottom <= 100;
+            isNearBottomRef.current = nearBottom;
+            if (!nearBottom && !showScrollToBottom && messages.length > 0) {
+              setShowScrollToBottom(true);
+            } else if (nearBottom && showScrollToBottom) {
+              setShowScrollToBottom(false);
+            }
+          }}
+          onContentSizeChange={() => {
+            if (isNearBottomRef.current && messages.length > 0) {
+              try {
+                flatListRef.current?.scrollToEnd({ animated: false });
+              } catch {}
+            }
+          }}
+          onScrollToIndexFailed={() => {
+            try {
+              flatListRef.current?.scrollToEnd({ animated: false });
+            } catch {}
+          }}
           ListHeaderComponent={
             isInstagram ? (
               <View style={styles.instaEncryptedPillWrapper}>
@@ -901,6 +939,26 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
             </View>
           }
         />
+
+        {showScrollToBottom && (
+          <Pressable
+            onPress={() => handleScrollToBottom(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Scroll to latest messages"
+            style={({ pressed }) => [
+              styles.scrollBottomBtn,
+              {
+                backgroundColor: colors.card,
+                borderWidth: isDark ? 0 : 1,
+                borderColor: colors.cardBorder,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Ionicons name="chevron-down" size={18} color={colors.textPrimary} />
+          </Pressable>
+        )}
+        </View>
 
         {/* Streamlined Multi-Channel Composer Bar */}
         <View
@@ -1795,8 +1853,10 @@ const styles = StyleSheet.create({
   },
   headerContactPressable: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
+    marginRight: 8,
   },
   headerAvatar: {
     width: 38,
@@ -1806,6 +1866,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
+    flexShrink: 0,
   },
   headerAvatarText: {
     color: '#FFFFFF',
@@ -1817,16 +1878,19 @@ const styles = StyleSheet.create({
   },
   headerCenter: {
     flex: 1,
+    minWidth: 0,
   },
   contactNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 0,
     gap: 4,
   },
   contactName: {
     fontSize: 15,
     fontWeight: '600',
     letterSpacing: -0.2,
+    flexShrink: 1,
   },
   contactHandle: {
     fontSize: 12,
@@ -1836,6 +1900,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   crmBtn: {
     flexDirection: 'row',
@@ -1916,6 +1981,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,
+  },
+  scrollBottomBtn: {
+    position: 'absolute',
+    right: 14,
+    bottom: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    elevation: 4,
   },
   composerWrapper: {
     borderTopWidth: StyleSheet.hairlineWidth,

@@ -304,8 +304,8 @@ export default function HomeScreen() {
 
   return (
     <AppScreen safeArea={false} backgroundColor={color.background}>
-      {/* Pinned Top Bar with Core Plan chip, Bell, and 3-dot Menu */}
-      <AppTopBar showPlanBadge isScrolled={isScrolled} />
+      {/* Pinned Top Bar with Bell and 3-dot Menu */}
+      <AppTopBar isScrolled={isScrolled} />
       <ScrollView
         style={{ flex: 1, backgroundColor: color.background }}
         keyboardShouldPersistTaps="handled"

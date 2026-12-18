@@ -7,7 +7,9 @@ import {
   ScrollView,
   StyleSheet,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Cancel01Icon, CheckmarkCircle01Icon } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
@@ -32,6 +34,10 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isCompact = width < 360;
+  const scrollMaxHeight = Math.max(220, Math.round(height * 0.50));
 
   const [draft, setDraft] = useState<FilterState>(currentFilters);
 
@@ -92,19 +98,20 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
             styles.sheetContainer,
             {
               backgroundColor: colors.card,
-              borderTopColor: isDark
-                ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(0, 0, 0, 0.08)',
+              paddingBottom: Math.max(insets.bottom + 14, 24),
+              paddingHorizontal: isCompact ? 14 : 18,
+              borderTopWidth: isDark ? 0 : 1,
+              borderTopColor: 'rgba(0, 0, 0, 0.08)',
             },
           ]}
         >
           {/* Header */}
           <View style={styles.header}>
-            <View>
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
+            <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
                 Filter Conversations
               </Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={2}>
                 Refine by status, timeframe, and assignee
               </Text>
             </View>
@@ -126,7 +133,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
           </View>
 
           <ScrollView
-            style={styles.scrollArea}
+            style={{ maxHeight: scrollMaxHeight }}
             showsVerticalScrollIndicator={false}
           >
             {/* Status Section */}
@@ -385,13 +392,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     borderTopLeftRadius: HOME_RADIUS.large,
     borderTopRightRadius: HOME_RADIUS.large,
-    borderTopWidth: 1,
     paddingTop: 18,
-    paddingHorizontal: 18,
-    paddingBottom: 24,
-    maxHeight: '82%',
+    maxHeight: '85%',
   },
   header: {
     flexDirection: 'row',
