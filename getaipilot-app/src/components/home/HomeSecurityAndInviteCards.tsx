@@ -71,6 +71,10 @@ export function HomeSecurityAndInviteCards({
           style={({ pressed }) => [
             styles.twinCard,
             getHomeCardStyle(isDark, 'sm'),
+            isDark && {
+              borderWidth: 1,
+              borderColor: 'rgba(52, 211, 153, 0.28)',
+            },
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
@@ -78,7 +82,7 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#121215', '#16161A', '#121215']
+                ? ['#0B2320', '#11192E', '#0D2622']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
@@ -223,6 +227,10 @@ export function HomeSecurityAndInviteCards({
           style={({ pressed }) => [
             styles.twinCard,
             getHomeCardStyle(isDark, 'sm'),
+            isDark && {
+              borderWidth: 1,
+              borderColor: 'rgba(167, 139, 250, 0.30)',
+            },
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
@@ -230,7 +238,7 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#121215', '#16161A', '#121215']
+                ? ['#1C153C', '#12182F', '#231747']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}

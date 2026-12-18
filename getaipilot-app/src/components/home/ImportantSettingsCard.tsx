@@ -87,11 +87,11 @@ export const ImportantSettingsCard: React.FC<ImportantSettingsCardProps> = ({
     }
   ];
   const surfaceColor = isDark ? colors.card : '#FFFFFF';
-  const circleBg = isDark ? 'rgba(255, 255, 255, 0.06)' : '#F3F4F6';
+  const circleBg = isDark ? 'rgba(167, 139, 250, 0.14)' : '#F3F4F6';
   const borderColor = isDark
-    ? 'rgba(255, 255, 255, 0.08)'
+    ? 'rgba(167, 139, 250, 0.20)'
     : 'rgba(15, 23, 42, 0.06)';
-  const seeAllBg = isDark ? 'rgba(255, 255, 255, 0.08)' : '#F3F4F6';
+  const seeAllBg = isDark ? 'rgba(167, 139, 250, 0.14)' : '#F3F4F6';
 
   return (
     <View style={styles.outerWrap}>

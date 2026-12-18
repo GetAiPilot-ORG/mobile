@@ -158,10 +158,10 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
     'Z',
   ].join(' ');
 
-  const barStartColor = isDark ? '#202636' : '#EEF0FF';
-  const barEndColor = isDark ? '#191D27' : '#FFFFFF';
-  const cradleStartColor = isDark ? '#2B2445' : '#E3DFFC';
-  const cradleEndColor = isDark ? '#1F2333' : '#F3F0FF';
+  const barStartColor = isDark ? '#182242' : '#EEF0FF';
+  const barEndColor = isDark ? '#11172A' : '#FFFFFF';
+  const cradleStartColor = isDark ? '#322164' : '#E3DFFC';
+  const cradleEndColor = isDark ? '#171E38' : '#F3F0FF';
 
   return (
     <View style={styles.outerWrap}>
@@ -330,9 +330,9 @@ export const DashboardVideoCard: React.FC<DashboardVideoCardProps> = ({
             style={[
               styles.modalCard,
               {
-                backgroundColor: isDark ? '#15151C' : '#FFFFFF',
+                backgroundColor: isDark ? '#11172A' : '#FFFFFF',
                 borderWidth: isDark ? 1 : 0,
-                borderColor: 'rgba(255, 255, 255, 0.1)',
+                borderColor: 'rgba(167, 139, 250, 0.28)',
               },
               getPlatformCardShadow(isDark, 'md'),
             ]}

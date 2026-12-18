@@ -96,7 +96,7 @@ export const HOME_CONTRAST_COLORS = {
     textSecondary: darkTheme.textSecondary,
     textMuted: darkTheme.textTertiary,
     cardBorder: darkTheme.cardBorder,
-    glassSpecular: 'rgba(255, 255, 255, 0.10)',
+    glassSpecular: 'rgba(167, 139, 250, 0.16)',
   },
   light: {
     textPrimary: lightTheme.textPrimary,
@@ -108,7 +108,7 @@ export const HOME_CONTRAST_COLORS = {
 } as const;
 
 const cardLightSurface = [lightTheme.card, lightTheme.card] as const;
-const cardDarkSurface = [darkTheme.surfaceSecondary, darkTheme.surfaceHover] as const;
+const cardDarkSurface = [darkTheme.card, darkTheme.surfaceSecondary] as const;
 
 export const CATEGORY_GRADIENTS = {
   // AI Products (sourced from global theme)

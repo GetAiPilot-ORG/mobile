@@ -195,7 +195,7 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
     ? ({ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999 } as any)
     : undefined;
 
-  const tabBarBackground = isDark ? '#181720' : '#FFFFFF';
+  const tabBarBackground = isDark ? '#11172A' : '#FFFFFF';
 
   const tabBarShadow = Platform.select<ViewStyle>({
     ios: {
@@ -223,8 +223,8 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
       <LinearGradient
         colors={[
           'transparent',
-          isDark ? 'rgba(20, 19, 27, 0.72)' : 'rgba(248, 249, 253, 0.85)',
-          isDark ? '#14131B' : '#F8F9FD',
+          isDark ? 'rgba(7, 10, 20, 0.80)' : 'rgba(248, 249, 253, 0.85)',
+          isDark ? '#070A14' : '#F8F9FD',
         ]}
         locations={[0, 0.5, 1]}
         style={styles.bottomGradientFade}
@@ -250,7 +250,7 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                 backgroundColor: tabBarBackground,
                 borderWidth: 1,
                 borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.12)'
+                  ? 'rgba(167, 139, 250, 0.26)'
                   : 'rgba(15, 23, 42, 0.08)',
               },
             ]}
@@ -274,11 +274,11 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                     styles.slidingPill,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.14)'
+                        ? 'rgba(139, 92, 246, 0.26)'
                         : colors.accentSoft,
                       borderWidth: 1,
                       borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.14)'
+                        ? 'rgba(167, 139, 250, 0.45)'
                         : 'rgba(15, 23, 42, 0.08)',
                       left: pillLeft,
                       width: pillWidth,
@@ -365,13 +365,13 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                           <HugeiconsIcon
                             icon={IconComponent}
                             size={18}
-                            color={isDark ? '#A1A1AA' : '#52525B'}
+                            color={isDark ? '#F5F3FF' : '#52525B'}
                             strokeWidth={2.2}
                           />
                           <Text
                             style={[
                               styles.activeLabel,
-                              { color: isDark ? '#A1A1AA' : '#52525B' },
+                              { color: isDark ? '#F5F3FF' : '#52525B' },
                             ]}
                             numberOfLines={1}
                           >
@@ -398,13 +398,13 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                           <HugeiconsIcon
                             icon={IconComponent}
                             size={19}
-                            color={isDark ? '#A1A1AA' : '#52525B'}
+                            color={isDark ? '#8E9BB8' : '#52525B'}
                             strokeWidth={1.8}
                           />
                           <Text
                             style={[
                               styles.inactiveLabel,
-                              { color: isDark ? '#A1A1AA' : '#52525B' },
+                              { color: isDark ? '#8E9BB8' : '#52525B' },
                             ]}
                             numberOfLines={1}
                           >

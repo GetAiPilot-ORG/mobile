@@ -449,7 +449,8 @@ export default function HomeScreen() {
               {
                 backgroundColor: color.card,
                 borderRadius: HOME_RADIUS.card,
-                borderWidth: 0,
+                borderWidth: isDark ? 1 : 0,
+                borderColor: isDark ? "rgba(167, 139, 250, 0.24)" : "transparent",
                 padding: HOME_SPACING.md,
                 position: "relative",
                 overflow: "hidden",

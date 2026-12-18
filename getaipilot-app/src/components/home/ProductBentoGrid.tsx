@@ -262,6 +262,8 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                 styles.fullCard,
                 {
                   backgroundColor: isDark ? colors.card : '#FFFFFF',
+                  borderWidth: isDark ? 1 : 0,
+                  borderColor: isDark ? item.borderDark : 'transparent',
                   opacity: pressed ? 0.86 : 1,
                   transform: [{ scale: pressed ? 0.985 : 1 }],
                 },

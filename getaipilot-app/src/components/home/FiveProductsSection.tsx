@@ -11,7 +11,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from "@/theme/homeTokens";
+import { getColors, HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from "@/theme";
 
 interface FiveProductsSectionProps {
   isDark: boolean;
@@ -132,13 +132,15 @@ export function FiveProductsSection({
         style={[
           styles.singleCard,
           {
-            backgroundColor: isDark ? "#121215" : "#FFFFFF",
+            backgroundColor: getColors(isDark).card,
+            borderWidth: isDark ? 1 : 0,
+            borderColor: isDark ? getColors(isDark).cardBorder : "transparent",
           },
           getHomeCardStyle(isDark, "sm"),
         ]}
       >
         <LinearGradient
-          colors={isDark ? ["#121215", "#16161A"] : ["#FFFFFF", "#FFFFFF"]}
+          colors={[getColors(isDark).card, getColors(isDark).surfaceSecondary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -147,7 +149,7 @@ export function FiveProductsSection({
         <LinearGradient
           colors={
             isDark
-              ? ["rgba(255, 255, 255, 0.14)", "transparent"]
+              ? ["rgba(167, 139, 250, 0.16)", "transparent"]
               : ["rgba(255, 255, 255, 0.75)", "transparent"]
           }
           start={{ x: 0, y: 0 }}
@@ -186,7 +188,7 @@ export function FiveProductsSection({
               <Text
                 style={[
                   styles.productName,
-                  { color: isDark ? "#F5F3FF" : "#1A1726" },
+                  { color: getColors(isDark).textPrimary },
                 ]}
                 numberOfLines={1}
               >

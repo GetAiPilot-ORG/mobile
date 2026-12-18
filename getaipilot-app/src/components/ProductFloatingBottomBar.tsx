@@ -85,10 +85,10 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
   // Bottom floating offset based on safe area + generous breathing margin
   const bottomOffset = Math.max(insets.bottom + 24, 38);
   const productColor = accentColor || colors.primary;
-  const activeColor = colors.textMuted;
+  const activeColor = isDark ? colors.textPrimary : productColor;
   const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(productColor);
   const activePillBg = isHex6
-    ? (isDark ? `${productColor}2A` : `${productColor}1A`)
+    ? (isDark ? `${productColor}33` : `${productColor}1A`)
     : colors.accentSoft;
   const activePillBorder = isHex6
     ? `${productColor}${isDark ? '66' : '45'}`
@@ -183,7 +183,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
     onChangeTab(key);
   };
 
-  const tabBarBackground = isDark ? '#181720' : '#FFFFFF';
+  const tabBarBackground = colors.card;
 
   const tabBarShadow = Platform.select<ViewStyle>({
     ios: {
@@ -225,11 +225,11 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                 backgroundColor: Platform.OS === 'android'
                   ? tabBarBackground
                   : isDark
-                    ? 'rgba(24, 23, 32, 0.88)'
+                    ? 'rgba(17, 23, 42, 0.90)'
                     : 'rgba(255, 255, 255, 0.88)',
-                borderWidth: 0.5,
+                borderWidth: isDark ? 1 : 0.5,
                 borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.20)'
+                  ? colors.cardBorder
                   : 'rgba(0, 0, 0, 0.14)',
                 ...(Platform.OS === 'web'
                   ? ({
@@ -397,7 +397,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                 styles.modalContainer,
                 {
                   bottom: bottomOffset + 68,
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+                  borderColor: isDark ? colors.cardBorder : 'rgba(0, 0, 0, 0.08)',
                 },
               ]}
             >
@@ -415,7 +415,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       styles.modalHeader,
                       {
                         borderBottomColor: isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
+                          ? colors.divider
                           : 'rgba(0, 0, 0, 0.06)',
                       },
                     ]}
@@ -434,7 +434,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       <Text
                         style={[
                           styles.modalHeaderTitle,
-                          { color: isDark ? '#FFFFFF' : '#0F172A' },
+                          { color: colors.textPrimary },
                         ]}
                       >
                         {moreMenuTitle}
@@ -451,7 +451,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       <Ionicons
                         name="close"
                         size={18}
-                        color={isDark ? '#ACA6BB' : '#64748B'}
+                        color={colors.textSecondary}
                       />
                     </Pressable>
                   </View>

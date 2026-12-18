@@ -34,17 +34,19 @@ interface GrowthStageCard {
   items: StageToolRow[];
 }
 
+const darkThemeTokens = getColors(true);
+
 const GROWTH_STAGES: GrowthStageCard[] = [
   {
     eyebrow: '01 · ATTRACT',
     title: 'Bring people in',
     subtitle: 'Get discovered and capture inquiries.',
     cardBgLight: '#F0EEFF',
-    cardBgDark: '#191D27',
+    cardBgDark: darkThemeTokens.card,
     borderLight: 'rgba(91, 79, 207, 0.14)',
-    borderDark: 'rgba(196, 181, 244, 0.22)',
+    borderDark: 'rgba(167, 139, 250, 0.28)',
     eyebrowColorLight: '#5B4FCF',
-    eyebrowColorDark: '#C4B5F4',
+    eyebrowColorDark: darkThemeTokens.accent,
     items: [
       {
         id: 'free-tools',
@@ -75,11 +77,11 @@ const GROWTH_STAGES: GrowthStageCard[] = [
     title: 'Stay in the conversation',
     subtitle: 'Reach and reply to customers.',
     cardBgLight: '#E8F8F0',
-    cardBgDark: '#191D27',
+    cardBgDark: darkThemeTokens.card,
     borderLight: 'rgba(4, 120, 87, 0.14)',
-    borderDark: 'rgba(52, 211, 153, 0.22)',
+    borderDark: 'rgba(52, 211, 153, 0.28)',
     eyebrowColorLight: '#047857',
-    eyebrowColorDark: '#62D69A',
+    eyebrowColorDark: darkThemeTokens.success,
     items: [
       {
         id: 'whatsapp-hub',
@@ -121,11 +123,11 @@ const GROWTH_STAGES: GrowthStageCard[] = [
     title: 'Move deals forward',
     subtitle: 'Track opportunities and get paid.',
     cardBgLight: '#FEF3E2',
-    cardBgDark: '#191D27',
+    cardBgDark: darkThemeTokens.card,
     borderLight: 'rgba(180, 83, 9, 0.14)',
-    borderDark: 'rgba(251, 191, 36, 0.22)',
+    borderDark: 'rgba(251, 191, 36, 0.28)',
     eyebrowColorLight: '#B45309',
-    eyebrowColorDark: '#F2BE68',
+    eyebrowColorDark: darkThemeTokens.warning,
     items: [
       {
         id: 'smart-crm',

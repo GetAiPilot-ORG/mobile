@@ -113,9 +113,9 @@ export function TopBarMoreModal({
             styles.modalCard,
             getPlatformCardShadow(isDark, 'md'),
             {
-              backgroundColor: isDark ? '#14141B' : '#FFFFFF',
+              backgroundColor: isDark ? '#11172A' : '#FFFFFF',
               borderWidth: isDark ? 1 : 0,
-              borderColor: 'rgba(255, 255, 255, 0.10)',
+              borderColor: 'rgba(167, 139, 250, 0.28)',
             },
           ]}
         >
@@ -192,7 +192,7 @@ export function TopBarMoreModal({
               style={[
                 styles.segmentWrap,
                 {
-                  backgroundColor: isDark ? '#0B0B10' : '#E9EAEF',
+                  backgroundColor: isDark ? '#070A14' : '#E9EAEF',
                 },
               ]}
             >
@@ -222,7 +222,7 @@ export function TopBarMoreModal({
                 style={[
                   styles.segmentIconBtn,
                   isDark && {
-                    backgroundColor: '#23232E',
+                    backgroundColor: '#2A1F4D',
                   },
                 ]}
               >

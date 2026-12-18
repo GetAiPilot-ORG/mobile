@@ -110,9 +110,9 @@ export function TopAiSearchBar({
 
   const shouldShowDropdown = showSuggestions && completions.length > 0;
 
-  const surfaceBg = isDark ? '#15151C' : c.card;
+  const surfaceBg = c.card;
   const darkHairline = isDark
-    ? { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)' }
+    ? { borderWidth: 1, borderColor: 'rgba(167, 139, 250, 0.26)' }
     : { borderWidth: 0 };
 
   const handleSearchPress = () => {
