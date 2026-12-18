@@ -9,6 +9,7 @@ import {
   Pressable,
   Platform,
   useWindowDimensions,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -593,23 +594,22 @@ export const InboxScreen: React.FC = () => {
 
         {/* Circular Scroll-to-Top Arrow Button when scrolled down */}
         {showScrollTopPill && (
-          <Pressable
+          <TouchableOpacity
             onPress={handleScrollToTop}
             accessibilityRole="button"
             accessibilityLabel="Scroll back to top of conversations"
-            style={({ pressed }) => [
+            style={[
               styles.scrollTopCircleBtn,
               {
                 top: controlsHeight + 10,
                 backgroundColor: colors.buttonPrimary,
                 borderWidth: isDark ? 0 : 1,
                 borderColor: colors.cardBorder,
-                opacity: pressed ? 0.82 : 1,
               },
             ]}
           >
             <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
-          </Pressable>
+          </TouchableOpacity>
         )}
 
         {/* Conversation List with Sticky Timeline Headers */}
