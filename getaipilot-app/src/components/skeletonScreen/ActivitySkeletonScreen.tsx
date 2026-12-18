@@ -73,13 +73,13 @@ export function ActivityScreenSkeleton() {
             }}
           >
             <SkeletonRow style={{ flex: 1, marginRight: 10 }}>
-              <SkeletonCircle size={24} style={{ marginRight: 12 }} />
+              <Skeleton width={40} height={40} borderRadius={12} style={{ marginRight: 12 }} />
               <View style={{ flex: 1 }}>
-                <SkeletonText width={150} height={14} style={styles.mb4} />
-                <SkeletonText width={120} height={11} />
+                <SkeletonText width={150} height={15} style={styles.mb4} />
+                <SkeletonText width={120} height={13} />
               </View>
             </SkeletonRow>
-            <SkeletonText width={45} height={11} />
+            <SkeletonText width={45} height={12} />
           </SkeletonRow>
         ))}
       </SkeletonCard>

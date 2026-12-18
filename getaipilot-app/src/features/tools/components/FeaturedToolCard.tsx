@@ -2,9 +2,11 @@ import React from 'react';
 import {
   Image,
   Pressable,
+  StyleProp,
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ArrowRight01Icon } from '@/constants/icons';
@@ -24,11 +26,12 @@ interface FeaturedToolCardProps {
   isLocked?: boolean;
   searchQuery?: string;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
- * Full-width featured tool card with 40px icon tile, single semantic badge,
- * longer description, primary action, and optional illustration asset.
+ * Featured tool card with 40px icon tile, single semantic badge,
+ * description, primary action, and optional illustration asset.
  */
 export const FeaturedToolCard: React.FC<FeaturedToolCardProps> = ({
   title,
@@ -41,6 +44,7 @@ export const FeaturedToolCard: React.FC<FeaturedToolCardProps> = ({
   isLocked = false,
   searchQuery = '',
   onPress,
+  style,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
@@ -62,6 +66,7 @@ export const FeaturedToolCard: React.FC<FeaturedToolCardProps> = ({
           borderColor: colors.tools.featuredBorder,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
+        style,
       ]}
     >
       <View style={styles.topRow}>
@@ -155,13 +160,14 @@ const styles = StyleSheet.create({
     borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
-    marginBottom: 12,
+    minHeight: 196,
+    justifyContent: 'space-between',
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   iconTile: {
     width: 40,
@@ -183,14 +189,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   contentRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 8,
   },
   copyColumn: {
     flex: 1,
-    gap: 6,
+    gap: 4,
   },
   title: {
     fontSize: 15,
@@ -207,20 +214,20 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 36,
-    paddingHorizontal: 12,
+    gap: 4,
+    minHeight: 34,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: HOME_RADIUS.button,
     marginTop: 6,
   },
   primaryActionText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
   },
   illustrationWrap: {
-    width: 72,
-    height: 72,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

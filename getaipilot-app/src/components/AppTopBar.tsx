@@ -116,7 +116,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   parentRoute,
   showPlanBadge,
   showNotificationIcon,
-  showMoreMenu,
+  showSettingsIcon: _showSettingsIcon,
   isScrolled = false,
 }) => {
   const router = useRouter();
@@ -133,12 +133,14 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
   const { planLabel, isActive } = usePlatformSubscription();
   const displayPlanBadge = !!showPlanBadge;
-  const displayNotificationIcon =
-    showNotificationIcon !== undefined
-      ? showNotificationIcon
-      : !title && pathname !== '/notifications';
-  const displayMoreMenu =
-    showMoreMenu !== undefined ? showMoreMenu : !title;
+
+  const displayNotificationIcon = showNotificationIcon !== undefined 
+
+    ? showNotificationIcon 
+
+    : (!title && pathname !== '/notifications');
+
+
 
   const handlePlanBadgePress = () => {
     if (Platform.OS !== 'web') {
@@ -537,75 +539,12 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
           </Pressable>
         )}
 
-        {displayNotificationIcon && (
-          <Pressable
-            cssInterop={false}
-            onPress={() => {
-              if (Platform.OS !== 'web') {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              }
-              router.push('/notifications' as any);
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={`Notifications. ${unreadCount} unread`}
-            style={({ pressed }) => [
-              {
-                minWidth: 44,
-                minHeight: 44,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: pressed ? 0.75 : 1,
-                transform: [{ scale: pressed ? 0.94 : 1 }],
-              },
-            ]}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: HOME_RADIUS.pill,
-                backgroundColor: colors.card,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.border,
-              }}
-            >
-              <Ionicons
-                name={unreadCount > 0 ? 'notifications' : 'notifications-outline'}
-                size={20}
-                color={unreadCount > 0 ? colors.accent : colors.foreground}
-              />
-              {unreadCount > 0 && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 4,
-                    right: 4,
-                    minWidth: 16,
-                    height: 16,
-                    borderRadius: HOME_RADIUS.pill,
-                    backgroundColor: '#EF4444',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 3,
-                    borderWidth: 1.5,
-                    borderColor: colors.background,
-                  }}
-                >
-                  <Text style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '700' }}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </Pressable>
-        )}
 
-        {displayMoreMenu && (
-          <Pressable
-            cssInterop={false}
+
+        {displayNotificationIcon && (
+
+          <Pressable cssInterop={false}
+
             onPress={() => {
               if (Platform.OS !== 'web') {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});

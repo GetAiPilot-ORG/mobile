@@ -581,23 +581,38 @@ export const InboxScreen: React.FC = () => {
             }
           />
 
-          {/* Channel Chips with Right-Edge Fade & Sub-bot Filters */}
-          <ChannelChips
-            selectedChannel={selectedChannel}
-            onSelectChannel={setSelectedChannel}
-            channelCounts={channelCounts}
-            telegramBots={telegramBots}
-            selectedTelegramBot={selectedTelegramBot}
-            onSelectTelegramBot={setSelectedTelegramBot}
-          />
-        </View>
+      {/* "New messages" Pill on Scroll */}
+      {showScrollTopPill && (
+        <Pressable
+          onPress={handleScrollToTop}
+          style={[
+            styles.scrollTopPill,
+            {
+              backgroundColor: colors.accent,
+              borderColor: colors.cardBorder,
+            },
+          ]}
+        >
+          <ArrowUp size={13} color="#FFFFFF" strokeWidth={2.5} style={{ marginRight: 4 }} />
+          <Text style={styles.scrollTopPillText}>New messages</Text>
+        </Pressable>
+      )}
 
-        {/* Circular Scroll-to-Top Arrow Button when scrolled down */}
-        {showScrollTopPill && (
-          <TouchableOpacity
-            onPress={handleScrollToTop}
-            accessibilityRole="button"
-            accessibilityLabel="Scroll back to top of conversations"
+      {/* Conversation List with Sticky Timeline Headers */}
+      {isLoading && !conversations ? (
+        <InboxSkeleton />
+      ) : isError && !conversations ? (
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIconWrap}>
+            <RefreshCw size={28} color={colors.inbox.purplePrimary} strokeWidth={1.8} />
+          </View>
+          <Text
+            style={[styles.emptySubtitle, { color: colors.textPrimary }]}
+            maxFontSizeMultiplier={1.3}
+          >
+            Unable to load conversations. Please try again.
+          </Text>
+          <Pressable
             style={[
               styles.scrollTopCircleBtn,
               {
@@ -631,15 +646,66 @@ export const InboxScreen: React.FC = () => {
             >
               Unable to load conversations. Please try again.
             </Text>
-            <Pressable
-              style={[
-                styles.emptyCtaBtn,
-                { backgroundColor: colors.inbox.purplePrimary },
-              ]}
-              onPress={() => refetch()}
-              accessibilityRole="button"
-              accessibilityLabel="Retry loading conversations"
-            >
+          </Pressable>
+        </View>
+      ) : (
+        <SectionList
+          ref={sectionListRef}
+          style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingBottom: listBottomPadding }}
+          onScroll={(e) => {
+            onChatbotScroll(e);
+            const offsetY = e.nativeEvent.contentOffset.y;
+            if (offsetY > 300 && !showScrollTopPill) {
+              // Can show pill if new items arrived
+            } else if (offsetY <= 100 && showScrollTopPill) {
+              setShowScrollTopPill(false);
+            }
+          }}
+          scrollEventThrottle={16}
+          stickySectionHeadersEnabled={true}
+          renderSectionHeader={({ section: { title } }) => (
+            <SectionHeader title={title} />
+          )}
+          renderItem={({ item, index, section }) => (
+            <ConversationRow
+              conversation={item}
+              onPress={() => handleOpenConversation(item)}
+              onAssignToMe={handleAssignToMe}
+              onArchive={handleArchiveConversation}
+              onMarkRead={handleMarkAsRead}
+              onStartSelection={handleStartSelection}
+              searchQuery={searchQuery}
+              isSelectionMode={isSelectionMode}
+              isSelected={selectedIds.has(item.id)}
+              onToggleSelect={() => handleToggleSelect(item.id)}
+              showUnassignedLabel={filters.status === 'UNASSIGNED'}
+              showDivider={index < section.data.length - 1}
+            />
+          )}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                refetch();
+              }}
+              tintColor={colors.inbox.purplePrimary}
+              colors={[colors.inbox.purplePrimary]}
+            />
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyIconWrap}>
+                <EmptyStateIcon
+                  size={28}
+                  color={colors.inbox.purplePrimary}
+                  strokeWidth={1.8}
+                />
+              </View>
               <Text
                 style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
                 maxFontSizeMultiplier={1.3}
@@ -834,10 +900,7 @@ const styles = StyleSheet.create({
     paddingVertical: 56,
     alignItems: 'center',
   },
-  emptyIconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: HOME_RADIUS.pill,
+  emptyIconWrap: {
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

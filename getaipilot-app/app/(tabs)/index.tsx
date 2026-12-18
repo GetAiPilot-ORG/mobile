@@ -2,6 +2,8 @@ import { HomeSkeleton } from "@/components/skeletonScreen/HomeSkeletonScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
 import { getColors, useTheme } from "@/theme";
 import { HugeiconsIcon } from "@hugeicons/react-native";
+import { ArrowRight01Icon } from "@/constants/icons";
+import { FeatureIcon } from "../../src/components/FeatureIcon";
 import { CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";

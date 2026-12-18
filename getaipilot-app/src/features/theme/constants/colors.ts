@@ -330,6 +330,58 @@ export const getColors = (isDark: boolean = false) => ({
       },
     },
   },
+
+  // ACTIVITY (Unified Activity Feed tokens with >= 4.5:1 text contrast)
+  activity: {
+    pageBg: isDark ? "#09090B" : "#F4F5F9",
+    cardBg: isDark ? "#121215" : "#FFFFFF",
+    rowPressedBg: isDark ? "rgba(196, 181, 253, 0.10)" : "rgba(108, 85, 197, 0.06)",
+    cardBorder: isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.08)",
+    divider: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)",
+    chipActiveBg: isDark ? "rgba(124, 92, 255, 0.22)" : "rgba(108, 85, 197, 0.12)",
+    chipActiveText: isDark ? "#D8CEFF" : "#55419F",
+    chipActiveCountBg: isDark ? "rgba(124, 92, 255, 0.34)" : "rgba(108, 85, 197, 0.18)",
+    chipInactiveBg: isDark ? "#141418" : "#FFFFFF",
+    chipInactiveText: isDark ? "#B8B4C7" : "#5B5868",
+    chipInactiveBorder: isDark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.10)",
+    sectionHeaderBg: isDark ? "#09090B" : "#F4F5F9",
+    sectionHeaderText: isDark ? "#A6A1B5" : "#5B5868",
+    liveBg: isDark ? "rgba(34, 197, 94, 0.16)" : "rgba(22, 163, 74, 0.10)",
+    liveDot: isDark ? "#4ADE80" : "#16A34A",
+    liveText: isDark ? "#6EE7B7" : "#15803D",
+    deltaPositive: isDark ? "#6EE7B7" : "#15803D",
+    deltaNegative: isDark ? "#FCA5A5" : "#B91C1C",
+    purplePrimary: isDark ? "#7C5CFF" : "#6C55C5",
+    purplePrimaryText: "#FFFFFF",
+    status: {
+      success: {
+        bg: isDark ? "rgba(34, 197, 94, 0.16)" : "rgba(22, 163, 74, 0.10)",
+        text: isDark ? "#6EE7B7" : "#15803D",
+      },
+      inProgress: {
+        bg: isDark ? "rgba(245, 158, 11, 0.18)" : "rgba(217, 119, 6, 0.12)",
+        text: isDark ? "#FCD34D" : "#B45309",
+      },
+      neutral: {
+        bg: isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.07)",
+        text: isDark ? "#B8B4C7" : "#5B5868",
+      },
+      error: {
+        bg: isDark ? "rgba(239, 68, 68, 0.18)" : "rgba(220, 38, 38, 0.10)",
+        text: isDark ? "#FCA5A5" : "#B91C1C",
+      },
+    },
+    channelAccent: {
+      telegram: "#0284C7",
+      whatsapp: "#16A34A",
+      voice: "#7C3AED",
+      links: "#EA580C",
+      forms: "#D97706",
+      crm: "#D97706",
+      social: "#EA580C",
+      system: "#6C55C5",
+    },
+  },
 });
 
 export type AppColors = ReturnType<typeof getColors>;
