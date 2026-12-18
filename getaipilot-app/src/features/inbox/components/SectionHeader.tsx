@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme, getColors } from '@/theme';
 
 interface SectionHeaderProps {
@@ -12,12 +12,14 @@ interface SectionHeaderProps {
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const horizontalPad = width < 360 ? 12 : 16;
 
   return (
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.inbox.sectionHeaderBg },
+        { paddingHorizontal: horizontalPad, backgroundColor: colors.inbox.sectionHeaderBg },
       ]}
     >
       <Text

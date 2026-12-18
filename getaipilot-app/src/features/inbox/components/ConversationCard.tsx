@@ -144,6 +144,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
               ? 'rgba(129, 140, 248, 0.18)'
               : 'rgba(112, 85, 232, 0.12)'
             : cardBg,
+          borderWidth: isDark ? 0 : 1,
           borderColor: isSelected
             ? '#7055E8'
             : cardBorder,
@@ -461,6 +462,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
     marginRight: 8,
   },
   contactName: {

@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
-  ArrowRight01Icon,
   ArrowUpRight01Icon,
   BotMessageSquareIcon,
   Cancel01Icon,
@@ -269,22 +268,14 @@ export function TopAiSearchBar({
           {isAiLoading ? (
             <ActivityIndicator size="small" color={c.buttonPrimaryForeground} />
           ) : (
-            <View style={styles.searchButtonInner}>
-              <Text
-                style={[
-                  styles.searchButtonText,
-                  { color: c.buttonPrimaryForeground },
-                ]}
-              >
-                Search
-              </Text>
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={14}
-                color={c.buttonPrimaryForeground}
-                strokeWidth={2.4}
-              />
-            </View>
+            <Text
+              style={[
+                styles.searchButtonText,
+                { color: c.buttonPrimaryForeground },
+              ]}
+            >
+              Go
+            </Text>
           )}
         </TouchableOpacity>
       </View>
@@ -585,17 +576,11 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   searchButton: {
+    width: 40,
     height: 40,
-    minWidth: 88,
-    paddingHorizontal: 15,
     borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  searchButtonInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
   },
   searchButtonText: {
     fontSize: 13,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TextInput, Pressable, StyleSheet, Text, Platform } from 'react-native';
+import { View, TextInput, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Search01Icon, Cancel01Icon } from '@/constants/icons';
 import { SlidersHorizontal } from 'lucide-react-native';
@@ -23,15 +23,18 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isCompact && { paddingHorizontal: 12, gap: 8 }]}>
       {/* Search Input Box */}
       <View
         style={[
           styles.inputContainer,
           {
             backgroundColor: colors.inbox.searchBg,
+            borderWidth: isDark ? 0 : 1,
             borderColor: colors.inbox.searchBorder,
           },
         ]}
@@ -41,7 +44,6 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
           size={18}
           color={colors.textSecondary}
           strokeWidth={2}
-          style={{ marginRight: 8 }}
         />
         <TextInput
           style={[styles.input, { color: colors.textPrimary }]}
@@ -93,6 +95,7 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
               : activeFilterCount > 0
                 ? colors.inbox.chipActiveBg
                 : colors.inbox.searchBg,
+            borderWidth: isDark ? 0 : 1,
             borderColor: colors.inbox.searchBorder,
           },
         ]}
@@ -128,18 +131,24 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flex: 1,
+    minWidth: 0,
     height: 44,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
     borderRadius: HOME_RADIUS.card,
-    paddingHorizontal: 14,
-    borderWidth: 1,
+    paddingLeft: 12,
+    paddingRight: 8,
   },
   input: {
     flex: 1,
+    minWidth: 0,
+    height: '100%',
     fontSize: 14,
     fontWeight: '500',
     padding: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   clearBtn: {
     minWidth: 32,
@@ -150,10 +159,10 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
     position: 'relative',
   },
   activeFilterDot: {
