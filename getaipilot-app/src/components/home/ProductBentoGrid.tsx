@@ -61,12 +61,12 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     ],
     image: require('../../../assets/images/products/social.png'),
     route: '/products/social',
-    tintLight: '#0F766E',
-    tintDark: '#2DD4BF',
-    softLight: '#F0FDFA',
-    softDark: 'rgba(20, 184, 166, 0.14)',
-    borderLight: 'rgba(20, 184, 166, 0.22)',
-    borderDark: 'rgba(45, 212, 191, 0.28)',
+    tintLight: '#fa4e01',
+    tintDark: '#fa4e01',
+    softLight: '#FFF7ED',
+    softDark: 'rgba(249, 115, 22, 0.14)',
+    borderLight: 'rgba(249, 115, 22, 0.22)',
+    borderDark: 'rgba(251, 146, 60, 0.28)',
   },
   {
     key: 'whatsapp',
@@ -153,12 +153,13 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     ],
     image: require('../../../assets/images/products/crm.png'),
     route: '/products/crm',
-    tintLight: '#B45309',
-    tintDark: '#FBBF24',
-    softLight: '#FFFBEB',
-    softDark: 'rgba(245, 158, 11, 0.14)',
-    borderLight: 'rgba(245, 158, 11, 0.22)',
-    borderDark: 'rgba(251, 191, 36, 0.28)',
+
+    tintLight: '#0F766E',
+    tintDark: '#2DD4BF',
+    softLight: '#F0FDFA',
+    softDark: 'rgba(20, 184, 166, 0.14)',
+    borderLight: 'rgba(20, 184, 166, 0.22)',
+    borderDark: 'rgba(45, 212, 191, 0.28)',
   },
 ];
 
@@ -199,7 +200,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
 
   const handleOpen = (route: string) => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
     onOpen(route);
   };
@@ -219,7 +220,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
               onPress={() => {
                 if (Platform.OS !== 'web') {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-                    () => {}
+                    () => { }
                   );
                 }
                 onViewAll();
