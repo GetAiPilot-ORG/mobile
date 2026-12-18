@@ -78,7 +78,7 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#121215', '#16161A', '#121215']
+                ? ['#0B2320', '#11192E', '#0D2622']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
@@ -230,7 +230,7 @@ export function HomeSecurityAndInviteCards({
           <LinearGradient
             colors={
               isDark
-                ? ['#121215', '#16161A', '#121215']
+                ? ['#1C153C', '#12182F', '#231747']
                 : ['#FFFFFF', '#FFFFFF', '#FFFFFF']
             }
             start={{ x: 0, y: 0 }}
@@ -414,7 +414,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -433,7 +432,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -441,7 +439,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: HOME_SPACING.xs,
     paddingVertical: 3,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
   },
   microPillText: {
     fontSize: 9,
@@ -472,7 +469,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

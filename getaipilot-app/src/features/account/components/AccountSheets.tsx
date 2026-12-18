@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
 import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
-import { HOME_RADIUS } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 // ─── 1. Avatar Action Sheet ───────────────────────────────────────────────────
 interface AvatarActionSheetProps {
@@ -433,14 +433,15 @@ export const CopyToast: React.FC<{
   isDark: boolean;
 }> = ({ message, isDark }) => {
   if (!message) return null;
+  const colors = getColors(isDark);
 
   return (
     <View
       style={[
         styles.toastPill,
         {
-          backgroundColor: isDark ? '#121215' : '#111111',
-          borderColor: isDark ? '#26262A' : '#000000',
+          backgroundColor: isDark ? colors.surfaceSecondary : '#111111',
+          borderColor: isDark ? colors.cardBorder : '#000000',
         },
       ]}
       pointerEvents="none"

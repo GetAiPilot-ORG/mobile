@@ -18,7 +18,10 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { soundService } from '../../services/soundFeedbackService';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme/homeTokens';
+import { getColors, HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme';
+
+const darkThemeTokens = getColors(true);
+const DARK_CARD_GRADIENT = [darkThemeTokens.card, darkThemeTokens.surfaceSecondary] as const;
 
 interface ToolItem {
   id: string;
@@ -50,9 +53,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/QR-code.webp'),
     route: '/tools/qr-code',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#121215', '#16161A'] as const,
+    gradientDark: DARK_CARD_GRADIENT,
     borderColorLight: 'rgba(15, 23, 42, 0.08)',
-    borderColorDark: 'rgba(255, 255, 255, 0.10)',
+    borderColorDark: darkThemeTokens.cardBorder,
     accentLight: '#7E22CE',
     accentDark: '#C084FC',
     badgeBgLight: 'rgba(147, 51, 234, 0.12)',
@@ -68,9 +71,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/link-shortner.webp'),
     route: '/tools/link-shortener',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#121215', '#16161A'] as const,
+    gradientDark: DARK_CARD_GRADIENT,
     borderColorLight: 'rgba(15, 23, 42, 0.08)',
-    borderColorDark: 'rgba(255, 255, 255, 0.10)',
+    borderColorDark: darkThemeTokens.cardBorder,
     accentLight: '#0284C7',
     accentDark: '#38BDF8',
     badgeBgLight: 'rgba(2, 132, 199, 0.12)',
@@ -86,9 +89,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/bio-template.webp'),
     route: '/tools/bio-templates',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#121215', '#16161A'] as const,
+    gradientDark: DARK_CARD_GRADIENT,
     borderColorLight: 'rgba(15, 23, 42, 0.08)',
-    borderColorDark: 'rgba(255, 255, 255, 0.10)',
+    borderColorDark: darkThemeTokens.cardBorder,
     accentLight: '#DB2777',
     accentDark: '#F472B6',
     badgeBgLight: 'rgba(236, 72, 153, 0.12)',
@@ -104,9 +107,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/quick-form.webp'),
     route: '/tools/quick-forms',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#121215', '#16161A'] as const,
+    gradientDark: DARK_CARD_GRADIENT,
     borderColorLight: 'rgba(15, 23, 42, 0.08)',
-    borderColorDark: 'rgba(255, 255, 255, 0.10)',
+    borderColorDark: darkThemeTokens.cardBorder,
     accentLight: '#059669',
     accentDark: '#34D399',
     badgeBgLight: 'rgba(16, 185, 129, 0.12)',
@@ -122,9 +125,9 @@ const TOOLS_CONFIG: ToolItem[] = [
     image: require('../../../assets/icons/file-linker.webp'),
     route: '/tools/file-linker',
     gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-    gradientDark: ['#121215', '#16161A'] as const,
+    gradientDark: DARK_CARD_GRADIENT,
     borderColorLight: 'rgba(15, 23, 42, 0.08)',
-    borderColorDark: 'rgba(255, 255, 255, 0.10)',
+    borderColorDark: darkThemeTokens.cardBorder,
     accentLight: '#D97706',
     accentDark: '#FBBF24',
     badgeBgLight: 'rgba(217, 119, 6, 0.12)',

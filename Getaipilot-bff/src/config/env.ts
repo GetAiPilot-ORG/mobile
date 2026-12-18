@@ -3,9 +3,12 @@ import path from 'path';
 import { z } from 'zod';
 
 const isProduction = process.env.NODE_ENV === 'production';
+const bffRootEnvDir = path.resolve(__dirname, '../..');
 if (isProduction) {
+  dotenv.config({ path: path.resolve(bffRootEnvDir, '.env.production') });
   dotenv.config({ path: path.resolve(process.cwd(), '.env.production') });
 }
+dotenv.config({ path: path.resolve(bffRootEnvDir, '.env') });
 dotenv.config();
 
 const envSchema = z.object({
@@ -48,8 +51,13 @@ const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().default(''),
   RAZORPAY_KEY_SECRET: z.string().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
+  INTERNAL_REALTIME_SECRET: z.string().default(''),
   VOMYRA_API_KEY: z.string().optional(),
   VOMYRA_BASE_URL: z.string().url().default('https://api.vomyra.com'),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3.1-flash-lite'),
   REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
 });
 

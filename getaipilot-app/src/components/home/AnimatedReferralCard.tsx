@@ -17,7 +17,7 @@ import Svg, {
   Path,
   Stop,
 } from 'react-native-svg';
-import { HOME_RADIUS } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 interface AnimatedReferralCardProps {
   isDark: boolean;
@@ -110,12 +110,13 @@ export function AnimatedReferralCard({
   const line2 = `M ${Math.round(w * 0.58)} ${Math.round(h * 0.65)} L ${Math.round(w * 0.84)} ${Math.round(h * 0.65)} Q ${Math.round(w * 0.89)} ${Math.round(h * 0.65)} ${Math.round(w * 0.89)} ${Math.round(h * 0.58)} L ${Math.round(w * 0.89)} ${Math.round(h * 0.50)} Q ${Math.round(w * 0.89)} ${Math.round(h * 0.43)} ${Math.round(w * 0.94)} ${Math.round(h * 0.43)} L ${w} ${Math.round(h * 0.43)}`;
   const line3 = `M ${Math.round(w * 0.64)} ${Math.round(h * 0.76)} L ${Math.round(w * 0.90)} ${Math.round(h * 0.76)} Q ${Math.round(w * 0.95)} ${Math.round(h * 0.76)} ${Math.round(w * 0.95)} ${Math.round(h * 0.69)} L ${Math.round(w * 0.95)} ${Math.round(h * 0.58)} L ${w} ${Math.round(h * 0.58)}`;
 
-  const primaryInk = isDark ? '#F5F3FF' : '#111114';
-  const secondaryInk = isDark ? '#B8B0D4' : '#4E4863';
-  const chipBg = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.68)';
-  const ctaBg = isDark ? '#F5F3FF' : '#111114';
-  const ctaText = isDark ? '#171326' : '#FFFFFF';
-  const contourColor = isDark ? 'rgba(185, 168, 255, 0.16)' : 'rgba(255, 255, 255, 0.58)';
+  const colors = getColors(isDark);
+  const primaryInk = colors.textPrimary;
+  const secondaryInk = isDark ? colors.textSecondary : '#4E4863';
+  const chipBg = isDark ? 'rgba(167, 139, 250, 0.16)' : 'rgba(255, 255, 255, 0.68)';
+  const ctaBg = isDark ? colors.buttonPrimary : '#111114';
+  const ctaText = isDark ? colors.buttonPrimaryForeground : '#FFFFFF';
+  const contourColor = isDark ? 'rgba(167, 139, 250, 0.20)' : 'rgba(255, 255, 255, 0.58)';
 
   return (
     <View style={[styles.wrapper, style]} onLayout={handleLayout}>
@@ -131,15 +132,15 @@ export function AnimatedReferralCard({
           <SvgGradient id="refSteppedGrad" x1="0" y1="0" x2="1" y2="1">
             <Stop
               offset="0"
-              stopColor={isDark ? '#2B2246' : '#D9D0FF'}
+              stopColor={isDark ? '#251B4D' : '#D9D0FF'}
             />
             <Stop
               offset="0.55"
-              stopColor={isDark ? '#211A38' : '#E7E1FF'}
+              stopColor={isDark ? '#181D3A' : '#E7E1FF'}
             />
             <Stop
               offset="1"
-              stopColor={isDark ? '#19142B' : '#F3F0FF'}
+              stopColor={isDark ? '#11172A' : '#F3F0FF'}
             />
           </SvgGradient>
         </Defs>
@@ -147,7 +148,7 @@ export function AnimatedReferralCard({
         <Path
           d={cardPath}
           fill="url(#refSteppedGrad)"
-          stroke={isDark ? 'rgba(185, 168, 255, 0.22)' : 'rgba(108, 85, 197, 0.12)'}
+          stroke={isDark ? 'rgba(167, 139, 250, 0.28)' : 'rgba(108, 85, 197, 0.12)'}
           strokeWidth={1}
         />
 

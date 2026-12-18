@@ -2,11 +2,11 @@ import { HomeSkeleton } from "@/components/skeletonScreen/HomeSkeletonScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
 import { getColors, useTheme } from "@/theme";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowRight01Icon, CrownIcon } from "@/constants/icons";
+import { CrownIcon } from "@/constants/icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -22,19 +22,31 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChatbotScroll } from "../../src/components/chatbot";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
+import { TopAiSearchBar } from "../../src/components/home/TopAiSearchBar";
 import { ModernHeroBanner } from "../../src/components/home/ModernHeroBanner";
-import { FiveProductsSection } from "../../src/components/home/FiveProductsSection";
-import { AnimatedWorkspaceCards } from "../../src/components/home/AnimatedWorkspaceCards";
-import { AnimatedCreateSection } from "../../src/components/home/AnimatedCreateSection";
+import {
+  FreeToolsTopSection,
+  filterFreeToolsByQuery,
+} from "../../src/components/home/FreeToolsTopSection";
+import {
+  ProductBentoGrid,
+  filterProductsByQuery,
+} from "../../src/components/home/ProductBentoGrid";
 import { HomeSecurityAndInviteCards } from "../../src/components/home/HomeSecurityAndInviteCards";
+import { DashboardVideoCard } from "../../src/components/home/DashboardVideoCard";
+import { BottomVideoPlayerCard } from "../../src/components/home/BottomVideoPlayerCard";
+import { ImportantSettingsCard } from "../../src/components/home/ImportantSettingsCard";
+import {
+  AiDashboardSearchResult,
+  fetchAiDashboardSearch,
+} from "../../src/components/home/dashboardSearch";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useNetwork } from "../../src/contexts/NetworkContext";
 import { useNotifications } from "../../src/contexts/NotificationContext";
 import { isExpoGo } from "../../src/services/notificationService";
 import { apiClient } from "../../src/core/api/client";
 import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
-import { supabase } from "../../src/lib/supabase";
-import { HOME_SPACING, HOME_RADIUS, HOME_SHADOWS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, getPlatformCardShadow } from "@/theme/homeTokens";
 import { useAuthStore } from "../../src/core/store/authStore";
 
 interface LoginDevice {
@@ -58,18 +70,24 @@ export default function HomeScreen() {
   const color = getColors(isDark);
   const insets = useSafeAreaInsets();
   const chatbotScroll = useChatbotScroll();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [aiResult, setAiResult] = useState<AiDashboardSearchResult | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const aiAbortRef = useRef<AbortController | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const bottomScrollPadding = Math.max(insets.bottom + 24, 38) + 76 + HOME_SPACING.md;
 
   const { user } = useAuth();
   const {
-    planLabel,
     hasTelegram,
     hasWhatsApp,
     hasVoice,
     hasCRM,
     hasSocial,
+    planLabel,
+    isActive: isSubscriptionActive,
     refresh: refreshSub,
   } = usePlatformSubscription();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -107,91 +125,6 @@ export default function HomeScreen() {
       }
     })();
   }, [expoPushToken]);
-
-  // Real Workspace Telemetry from Supabase
-  const { data: telemetry, isLoading: isLoadingTelemetry, refetch: refetchTelemetry } = useQuery({
-    queryKey: ["workspace-telemetry-ios", user?.id],
-    queryFn: async () => {
-      let currentUserId = user?.id;
-      if (!currentUserId) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        currentUserId = sessionData?.session?.user?.id;
-      }
-
-      if (!currentUserId)
-        return {
-          pagesCount: 0,
-          landingPagesCount: 0,
-          quickFormsCount: 0,
-          shortLinksCount: 0,
-          botsCount: 0,
-        };
-
-      try {
-        const [
-          bioRes,
-          landingTemplateRes,
-          formsRes,
-          linksRes,
-        ] = await Promise.allSettled([
-          supabase
-            .from("free_template_submissions")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId)
-            .neq("niche", "earn_storefront"),
-          supabase
-            .from("landing_template_submissions")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId),
-          supabase
-            .from("quick_forms")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId),
-          supabase
-            .from("short_links")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", currentUserId),
-        ]);
-
-        const getCount = (settled: PromiseSettledResult<any>) =>
-          settled.status === "fulfilled" && !settled.value?.error
-            ? settled.value?.count || 0
-            : 0;
-
-        const bioCount = getCount(bioRes);
-        const landingTemplateCount = getCount(landingTemplateRes);
-
-        const totalPages = bioCount + landingTemplateCount;
-        const formsCount = getCount(formsRes);
-        const linksCount = getCount(linksRes);
-
-        return {
-          pagesCount: totalPages,
-          landingPagesCount: totalPages,
-          quickFormsCount: formsCount,
-          shortLinksCount: linksCount,
-          botsCount: 0,
-        };
-      } catch {
-        return {
-          pagesCount: 0,
-          landingPagesCount: 0,
-          quickFormsCount: 0,
-          shortLinksCount: 0,
-          botsCount: 0,
-        };
-      }
-    },
-    staleTime: 60_000,
-  });
-
-  useFocusEffect(
-    useCallback(() => {
-      if (authStatus === 'authenticated') {
-        refetchTelemetry();
-      }
-    }, [authStatus, refetchTelemetry])
-  );
 
   const {
     data: deviceSessions,
@@ -239,7 +172,7 @@ export default function HomeScreen() {
     setIsRefreshing(true);
     triggerHaptic();
     refreshSub();
-    await Promise.all([refetchTelemetry(), refetchDeviceSessions()]);
+    await refetchDeviceSessions();
     setIsRefreshing(false);
   };
 
@@ -247,13 +180,12 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!prevOnlineRef.current && isOnline) {
       refetchDeviceSessions();
-      refetchTelemetry();
     }
     prevOnlineRef.current = isOnline;
-  }, [isOnline, refetchDeviceSessions, refetchTelemetry]);
+  }, [isOnline, refetchDeviceSessions]);
 
   const triggerHaptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
-    if (Platform.OS !== "web") Haptics.impactAsync(style).catch(() => {});
+    if (Platform.OS !== "web") Haptics.impactAsync(style).catch(() => { });
   };
 
   const open = (route: string) => {
@@ -261,34 +193,96 @@ export default function HomeScreen() {
     router.push(route as any);
   };
 
-  const section = (title: string, route: string) => {
-    return (
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: HOME_SPACING.xxs }}>
-        <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.3, color: color.text }} numberOfLines={1}>
-          {title}
-        </Text>
-        <Pressable
-          cssInterop={false}
-          onPress={() => open(route)}
-          accessibilityRole="button"
-          accessibilityLabel={`View all ${title.toLowerCase()}`}
-          hitSlop={6}
-          style={({ pressed }) => ({
-            minHeight: 36,
-            minWidth: 44,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: HOME_SPACING.xxs,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text style={{ fontSize: 13, fontWeight: "600", color: color.link }}>View all</Text>
-          <HugeiconsIcon icon={ArrowRight01Icon} size={14} color={color.link} strokeWidth={2.2} />
-        </Pressable>
-      </View>
-    );
-  };
+  const trimmedQuery = searchQuery.trim();
+
+  const activeAiResult =
+    aiResult && aiResult.query.trim().toLowerCase() === trimmedQuery.toLowerCase()
+      ? aiResult
+      : null;
+  const isAiFilterActive = Boolean(activeAiResult);
+
+  const runAiSearchNow = useCallback(
+    async (rawText: string) => {
+      const q = rawText.trim();
+      if (q.length < 2) {
+        setIsAiLoading(false);
+        setAiError("Please enter at least 2 characters to search with AI.");
+        return;
+      }
+      if (!isOnline) {
+        setIsAiLoading(false);
+        setAiError("You are offline. Connect to the internet to run AI search.");
+        return;
+      }
+      if (!user?.id) {
+        setIsAiLoading(false);
+        setAiError("Please sign in to run AI dashboard search.");
+        return;
+      }
+
+      aiAbortRef.current?.abort();
+      const controller = new AbortController();
+      aiAbortRef.current = controller;
+      setIsAiLoading(true);
+      setAiError(null);
+
+      try {
+        const res = await fetchAiDashboardSearch(q, controller.signal);
+        if (controller.signal.aborted) return;
+        setIsAiLoading(false);
+        setAiResult(res);
+      } catch (err: any) {
+        if (controller.signal.aborted) return;
+        setIsAiLoading(false);
+        setAiResult(null);
+        setAiError(err?.message || "AI search failed. Please try again.");
+      }
+    },
+    [isOnline, user?.id]
+  );
+
+  useEffect(() => {
+    if (!trimmedQuery) {
+      aiAbortRef.current?.abort();
+      setIsAiLoading(false);
+      setAiError(null);
+      setAiResult(null);
+    }
+  }, [trimmedQuery]);
+
+  useEffect(() => {
+    return () => {
+      aiAbortRef.current?.abort();
+    };
+  }, []);
+
+  const matchedTools = useMemo(
+    () => filterFreeToolsByQuery(isAiFilterActive, activeAiResult?.toolIds),
+    [isAiFilterActive, activeAiResult]
+  );
+  const matchedProducts = useMemo(
+    () => filterProductsByQuery(isAiFilterActive, activeAiResult?.productIds),
+    [isAiFilterActive, activeAiResult]
+  );
+
+  const aiSections = activeAiResult?.sections ?? [];
+  const showHero = !isAiFilterActive || aiSections.includes("hero");
+  const showVideo = !isAiFilterActive || aiSections.includes("video");
+  const showUpgrade = !isAiFilterActive || aiSections.includes("upgrade");
+  const showSecurityInvite =
+    !isAiFilterActive || aiSections.includes("securityAndInvite");
+
+  const hasAnyDashboardMatch =
+    matchedTools.length > 0 ||
+    matchedProducts.length > 0 ||
+    showHero ||
+    showVideo ||
+    showUpgrade ||
+    showSecurityInvite;
+
+  const matchedCountText = isAiFilterActive
+    ? `${matchedProducts.length} product${matchedProducts.length === 1 ? "" : "s"} · ${matchedTools.length} tool${matchedTools.length === 1 ? "" : "s"}`
+    : undefined;
 
   if (!networkChecked) {
     return (
@@ -310,13 +304,14 @@ export default function HomeScreen() {
 
   return (
     <AppScreen safeArea={false} backgroundColor={color.background}>
-      {/* Pinned Top Bar with Core Plan chip, Settings Gear, and Bell */}
-      <AppTopBar showPlanBadge showSettingsIcon isScrolled={isScrolled} />
+      {/* Pinned Top Bar with Core Plan chip, Bell, and 3-dot Menu */}
+      <AppTopBar showPlanBadge isScrolled={isScrolled} />
       <ScrollView
         style={{ flex: 1, backgroundColor: color.background }}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: 0,
-          paddingTop: HOME_SPACING.xs,
+          paddingTop: HOME_SPACING.sm,
           paddingBottom: bottomScrollPadding,
         }}
         onScroll={handleHomeScroll}
@@ -324,135 +319,237 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={color.accent} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Top: Hero Banner in 3D Card Styling (Normalized 16px margin, 24px bottom gap) */}
-        <ModernHeroBanner
+        {/* 0. Top AI Business Search */}
+        <TopAiSearchBar
           isDark={isDark}
-          onExplorePress={() => open("/(tabs)/tools")}
+          value={searchQuery}
+          onChangeText={(text) => {
+            aiAbortRef.current?.abort();
+            setIsAiLoading(false);
+            setAiError(null);
+            setSearchQuery(text);
+          }}
+          onClear={() => {
+            aiAbortRef.current?.abort();
+            setIsAiLoading(false);
+            setAiError(null);
+            setAiResult(null);
+            setSearchQuery("");
+          }}
+          onSubmitSearch={runAiSearchNow}
+          onRetry={() => runAiSearchNow(searchQuery)}
+          isAiLoading={isAiLoading}
+          isAiActive={isAiFilterActive}
+          aiSummary={activeAiResult?.summary}
+          aiError={aiError}
+          aiSuggestions={activeAiResult?.suggestions}
+          matchedCountText={matchedCountText}
         />
 
-        {/* 2. All 5 AI Products in 3D Card Styling (Telegram, WhatsApp, Social, Voice AI, CRM) */}
-        <FiveProductsSection
+        {/* 1. Animated Hero Banner at Top */}
+        {showHero ? (
+          <ModernHeroBanner
+            isDark={isDark}
+            onExplorePress={() => open("/(tabs)/tools")}
+          />
+        ) : null}
+
+        {/* 2. What is GetAiPilot? Video Section */}
+        {showVideo ? <DashboardVideoCard isDark={isDark} /> : null}
+
+        {/* 3. Your Recommended Starting Path (Free Tools) */}
+        <FreeToolsTopSection
           isDark={isDark}
           onOpen={open}
-          sectionHeader={section("AI Products", "/(tabs)/products")}
-          activeSubscriptions={{
-            telegram: hasTelegram,
-            whatsapp: hasWhatsApp,
-            voice: hasVoice,
-            crm: hasCRM,
-            social: hasSocial,
-          }}
+          isAiFilterActive={isAiFilterActive}
+          aiToolIds={activeAiResult?.toolIds}
         />
 
-        {/* 3. 3D Workspace Telemetry Cards: Pages, Forms, Links */}
-        <View style={{ paddingHorizontal: HOME_SPACING.md, marginBottom: HOME_SPACING.md }}>
-          <AnimatedWorkspaceCards
+        {/* 3. Full-Width Goal-Based Business Cards */}
+        <View style={{ paddingHorizontal: HOME_SPACING.md }}>
+          <ProductBentoGrid
             isDark={isDark}
-            color={color}
-            telemetry={telemetry}
             onOpen={open}
+            title="Explore Your Business Tools"
+            isAiFilterActive={isAiFilterActive}
+            aiProductIds={activeAiResult?.productIds}
+            aiReasons={activeAiResult?.reasons}
+            activeSubscriptions={{
+              whatsapp: hasWhatsApp,
+              telegram: hasTelegram,
+              voice: hasVoice,
+              crm: hasCRM,
+              social: hasSocial,
+            }}
           />
         </View>
 
-        {/* 4. "Create something" Free Tools Carousel with 3D cards, snap peek & pagination dots */}
-        <View style={{ marginBottom: HOME_SPACING.md }}>
-          <AnimatedCreateSection
-            isDark={isDark}
-            onOpen={open}
-            sectionHeader={section("Create something", "/(tabs)/tools")}
-          />
-        </View>
-
-        {/* 5. Plan Upgrade Banner (Normalized 16px margin, 24px bottom gap) */}
-        <Pressable
-          cssInterop={false}
-          onPress={() => open("/account/plans")}
-          accessibilityRole="button"
-          accessibilityLabel="Upgrade your plan. Unlock more limits."
-          style={({ pressed }) => [
-            {
-              backgroundColor: color.card,
-              borderRadius: HOME_RADIUS.card,
-              borderWidth: 0,
-              padding: HOME_SPACING.md,
-              position: "relative",
-              overflow: "hidden",
-              marginHorizontal: HOME_SPACING.md,
-              marginBottom: HOME_SPACING.md,
-            },
-            !isDark && HOME_SHADOWS.sm,
-            pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-          ]}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
-            <View
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: HOME_RADIUS.button,
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
-                borderWidth: 1,
-                borderColor: isDark ? "rgba(167, 139, 250, 0.25)" : "rgba(108, 85, 197, 0.18)",
+        {/* Empty state if AI returned no matching dashboard items */}
+        {isAiFilterActive && !hasAnyDashboardMatch ? (
+          <View
+            style={[
+              {
+                backgroundColor: color.card,
+                borderRadius: HOME_RADIUS.large,
+                padding: HOME_SPACING.lg,
+                marginHorizontal: HOME_SPACING.md,
+                marginBottom: HOME_SPACING.lg,
                 alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
+                gap: HOME_SPACING.sm,
+              },
+              getPlatformCardShadow(isDark, "sm"),
+            ]}
+          >
+            <Text
+              style={{
+                fontSize: 16,
+                fontWeight: "700",
+                color: color.textPrimary,
+                textAlign: "center",
               }}
             >
-              <HugeiconsIcon
-                icon={CrownIcon}
-                size={22}
-                color={color.accent}
-                strokeWidth={2}
-              />
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text
-                numberOfLines={2}
-                style={{ fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3, color: color.textPrimary }}
-              >
-                Upgrade your plan
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={{ fontSize: 12.5, lineHeight: 17, color: color.textSecondary, marginTop: 2, fontWeight: "500" }}
-              >
-                Unlock more limits
-              </Text>
-            </View>
-            <View
+              No matching tools or products returned for "{trimmedQuery}"
+            </Text>
+            <Pressable
+              onPress={() => {
+                triggerHaptic();
+                setAiResult(null);
+                setAiError(null);
+                setSearchQuery("");
+              }}
               style={{
-                borderRadius: HOME_RADIUS.button,
-                backgroundColor: isDark ? "#7C3AED" : color.accent,
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: HOME_SPACING.md,
-                paddingVertical: HOME_SPACING.xs + 2,
-                minHeight: 40,
-                flexShrink: 0,
+                marginTop: 4,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: HOME_RADIUS.pill,
+                backgroundColor: color.buttonPrimary,
               }}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
-                View plans
+              <Text
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: "700",
+                  color: color.buttonPrimaryForeground,
+                }}
+              >
+                Show all dashboard
               </Text>
-            </View>
+            </Pressable>
           </View>
-        </Pressable>
+        ) : null}
 
-        {/* 6. Security 256-bit AES & Invite Friends ₹100 Standout 3D Cards */}
-        <View style={{ marginBottom: HOME_SPACING.lg }}>
-          <HomeSecurityAndInviteCards
+        {/* 4. Plan Upgrade Banner */}
+        {showUpgrade ? (
+          <Pressable
+            cssInterop={false}
+            onPress={() => open("/account/plans")}
+            accessibilityRole="button"
+            accessibilityLabel="Upgrade your plan. Unlock more limits."
+            style={({ pressed }) => [
+              {
+                backgroundColor: color.card,
+                borderRadius: HOME_RADIUS.card,
+                borderWidth: 0,
+                padding: HOME_SPACING.md,
+                position: "relative",
+                overflow: "hidden",
+                marginHorizontal: HOME_SPACING.md,
+                marginBottom: HOME_SPACING.lg,
+              },
+              getPlatformCardShadow(isDark, "sm"),
+              pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: HOME_SPACING.sm }}>
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: HOME_RADIUS.button,
+                  backgroundColor: isDark ? "rgba(139, 92, 246, 0.16)" : color.accentSoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <HugeiconsIcon
+                  icon={CrownIcon}
+                  size={22}
+                  color={color.accent}
+                  strokeWidth={2}
+                />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text
+                  numberOfLines={2}
+                  style={{ fontSize: 17, lineHeight: 22, fontWeight: "800", letterSpacing: -0.3, color: color.textPrimary }}
+                >
+                  Upgrade your plan
+                </Text>
+                <Text
+                  numberOfLines={2}
+                  style={{ fontSize: 12.5, lineHeight: 17, color: color.textSecondary, marginTop: 2, fontWeight: "500" }}
+                >
+                  Unlock more limits
+                </Text>
+              </View>
+              <View
+                style={{
+                  borderRadius: HOME_RADIUS.button,
+                  backgroundColor: isDark ? "#7C3AED" : color.accent,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: HOME_SPACING.md,
+                  paddingVertical: HOME_SPACING.xs + 2,
+                  minHeight: 40,
+                  flexShrink: 0,
+                }}
+              >
+                <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.2 }}>
+                  View plans
+                </Text>
+              </View>
+            </View>
+          </Pressable>
+        ) : null}
+
+        {/* 5. Security 256-bit AES & Invite Friends ₹100 Standout 3D Cards */}
+        {showSecurityInvite ? (
+          <View style={{ marginBottom: HOME_SPACING.lg }}>
+            <HomeSecurityAndInviteCards
+              isDark={isDark}
+              activeDeviceCount={deviceSessions?.activeDeviceCount ?? 1}
+              isLoadingDevices={isLoadingDevices}
+              onOpenSecurity={() =>
+                router.push({
+                  pathname: "/(tabs)/account",
+                  params: { tab: "security" },
+                } as any)
+              }
+              onOpenReferral={() => open("/Referral")}
+            />
+          </View>
+        ) : null}
+
+        {/* 6. Rectangular Video Player at Bottom of Dashboard */}
+        {showVideo ? <BottomVideoPlayerCard isDark={isDark} /> : null}
+
+        {/* 7. Important Settings (from Profile) */}
+        {!isAiFilterActive ? (
+          <ImportantSettingsCard
             isDark={isDark}
-            activeDeviceCount={deviceSessions?.activeDeviceCount ?? 1}
-            isLoadingDevices={isLoadingDevices}
-            onOpenSecurity={() =>
+            planLabel={planLabel}
+            isActive={isSubscriptionActive}
+            deviceCount={deviceSessions?.activeDeviceCount ?? 1}
+            onOpenRoute={open}
+            onOpenAccountTab={(tab) =>
               router.push({
                 pathname: "/(tabs)/account",
-                params: { tab: "security" },
+                params: { tab },
               } as any)
             }
-            onOpenReferral={() => open("/Referral")}
           />
-        </View>
+        ) : null}
       </ScrollView>
     </AppScreen>
   );
