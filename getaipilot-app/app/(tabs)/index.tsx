@@ -357,13 +357,7 @@ export default function HomeScreen() {
         {/* 2. What is GetAiPilot? Video Section */}
         {showVideo ? <DashboardVideoCard isDark={isDark} /> : null}
 
-        {/* 3. Your Recommended Starting Path (Free Tools) */}
-        <FreeToolsTopSection
-          isDark={isDark}
-          onOpen={open}
-          isAiFilterActive={isAiFilterActive}
-          aiToolIds={activeAiResult?.toolIds}
-        />
+
 
         {/* 3. Full-Width Goal-Based Business Cards */}
         <View style={{ paddingHorizontal: HOME_SPACING.md }}>
@@ -383,7 +377,13 @@ export default function HomeScreen() {
             }}
           />
         </View>
-
+        {/* 3. Your Recommended Starting Path (Free Tools) */}
+        <FreeToolsTopSection
+          isDark={isDark}
+          onOpen={open}
+          isAiFilterActive={isAiFilterActive}
+          aiToolIds={activeAiResult?.toolIds}
+        />
         {/* Empty state if AI returned no matching dashboard items */}
         {isAiFilterActive && !hasAnyDashboardMatch ? (
           <View
