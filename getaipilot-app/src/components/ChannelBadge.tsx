@@ -18,23 +18,23 @@ export type ChannelBadgeId =
 
 const CHANNEL_ASSETS: Record<ChannelBadgeId, { asset: any; accentKey: 'telegram' | 'whatsapp' | 'voice' | 'crm' | 'social' | 'links' | 'forms' | 'system' }> = {
   telegram: {
-    asset: require('../../assets/images/products/telegram.webp'),
+    asset: require('../../assets/images/products/telegram.png'),
     accentKey: 'telegram',
   },
   whatsapp: {
-    asset: require('../../assets/images/products/whatsapp.webp'),
+    asset: require('../../assets/images/products/whatsapp.png'),
     accentKey: 'whatsapp',
   },
   voice: {
-    asset: require('../../assets/images/products/voice.webp'),
+    asset: require('../../assets/images/products/voice.png'),
     accentKey: 'voice',
   },
   crm: {
-    asset: require('../../assets/images/products/crm.webp'),
+    asset: require('../../assets/images/products/crm.png'),
     accentKey: 'crm',
   },
   social: {
-    asset: require('../../assets/images/products/social.webp'),
+    asset: require('../../assets/images/products/social.png'),
     accentKey: 'social',
   },
   links: {

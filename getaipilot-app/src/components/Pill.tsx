@@ -1,31 +1,37 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getDesignTokens, dsRadius } from '@/theme';
 
 export type PillTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
 
 export interface PillProps {
   label: string;
   tone?: PillTone;
+  modeOverride?: 'dark' | 'light';
 }
 
 /**
- * Shared semantic Pill: 12px sentence-case text, no border, soft 10% tinted background.
+ * Shared Pill/Badge: 12px medium, 22px tall, 10% tint of semantic color, no border.
  */
-export const Pill: React.FC<PillProps> = ({ label, tone = 'neutral' }) => {
-  const { isDark } = useTheme();
-  const colors = getColors(isDark);
+export const Pill: React.FC<PillProps> = ({
+  label,
+  tone = 'neutral',
+  modeOverride,
+}) => {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
 
   const palette =
     tone === 'success'
-      ? colors.activity.status.success
+      ? { bg: tokens.successSubtle, text: tokens.success }
       : tone === 'warning'
-      ? colors.activity.status.inProgress
-      : tone === 'danger'
-      ? colors.activity.status.error
-      : tone === 'brand'
-      ? { bg: colors.tools.badge.pro.bg, text: colors.tools.badge.pro.text }
-      : colors.activity.status.neutral;
+        ? { bg: tokens.warningSubtle, text: tokens.warning }
+        : tone === 'danger'
+          ? { bg: tokens.dangerSubtle, text: tokens.danger }
+          : tone === 'brand'
+            ? { bg: tokens.brandSubtle, text: tokens.brand }
+            : { bg: tokens.neutralSubtle, text: tokens.textSecondary };
 
   return (
     <View style={[styles.pill, { backgroundColor: palette.bg }]}>
@@ -42,16 +48,17 @@ export const Pill: React.FC<PillProps> = ({ label, tone = 'neutral' }) => {
 
 const styles = StyleSheet.create({
   pill: {
-    height: 24,
-    paddingHorizontal: 9,
-    borderRadius: 8,
+    height: 22,
+    paddingHorizontal: 8,
+    borderRadius: dsRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   text: {
     fontSize: 12,
-    fontWeight: '600',
+    lineHeight: 16,
+    fontWeight: '500',
     includeFontPadding: false,
   },
 });

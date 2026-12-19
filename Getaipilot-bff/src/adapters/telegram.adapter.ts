@@ -1979,17 +1979,84 @@ export class TelegramAdapter {
   public static async sendMessage(
     conversationId: string,
     content: string,
-    attachments?: Array<{ url: string; type: string }>
+    attachments?: Array<{ url: string; type: string }>,
+    userId?: string
   ): Promise<NormalizedMessage> {
+    let tgUid = conversationId.replace('tg_conv_', '');
+    let botId: string | undefined;
+    if (tgUid.includes('_bot_')) {
+      const parts = tgUid.split('_bot_');
+      tgUid = parts[0];
+      botId = parts[1];
+    }
+
+    const adminSb = this.supabase;
+    let botToken: string | null = null;
+    let resolvedBotId = botId;
+
+    if (adminSb) {
+      if (botId) {
+        const { data: cfg } = await adminSb
+          .from('tg_chatbot_configs')
+          .select('bot_id, bot_token')
+          .or(`bot_id.eq.${botId},id.eq.${botId}`)
+          .limit(1)
+          .maybeSingle();
+        botToken = cfg?.bot_token || null;
+        if (cfg?.bot_id) resolvedBotId = String(cfg.bot_id);
+      } else if (userId) {
+        const { data: cfg } = await adminSb
+          .from('tg_chatbot_configs')
+          .select('bot_id, bot_token')
+          .eq('user_id', userId)
+          .eq('status', 'active')
+          .limit(1)
+          .maybeSingle();
+        botToken = cfg?.bot_token || null;
+        if (cfg?.bot_id) resolvedBotId = String(cfg.bot_id);
+      }
+    }
+
+    if (!botToken) {
+      throw new Error('No active Telegram bot token found for this conversation');
+    }
+
+    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: tgUid,
+        text: content,
+      }),
+    });
+
+    const tgJson: any = await tgRes.json().catch(() => ({}));
+    if (!tgRes.ok || !tgJson?.ok) {
+      throw new Error(tgJson?.description || `Telegram API error (${tgRes.status})`);
+    }
+
+    const nowIso = new Date().toISOString();
+    if (adminSb) {
+      await adminSb.from('tg_chat_messages').insert({
+        telegram_user_id: Number(tgUid) || tgUid,
+        role: 'assistant',
+        content,
+        user_name: 'You',
+        ...(resolvedBotId ? { bot_id: resolvedBotId } : {}),
+        created_at: nowIso,
+      });
+    }
+
     return {
-      id: `tg_msg_${Date.now()}`,
+      id: String(tgJson?.result?.message_id || `tg_msg_${Date.now()}`),
       conversation_id: conversationId,
       channel: 'telegram',
       direction: 'outbound',
       content,
       media: (attachments || []).map((a) => ({ url: a.url, type: a.type as any })),
       sender: { name: 'Support Agent', type: 'agent' },
-      created_at: new Date().toISOString(),
+      status: 'delivered',
+      created_at: nowIso,
     };
   }
 

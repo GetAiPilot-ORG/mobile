@@ -1,9 +1,8 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useCallback, useMemo, useState, useRef } from 'react';
 import {
   View,
   Text,
   SectionList,
-  Modal,
   RefreshControl,
   StyleSheet,
   Pressable,
@@ -34,7 +33,6 @@ import { useChatbotScroll } from '@/components/chatbot';
 import { inboxApi } from '../api/inboxApi';
 import { useInboxWebSocket } from '../hooks/useInboxWebSocket';
 import { ContactItem, NormalizedConversation, InboxChannel } from '../types';
-import { ConversationScreen } from './ConversationScreen';
 
 import {
   InboxHeader,
@@ -81,8 +79,6 @@ export const InboxScreen: React.FC = () => {
   // Modals & Active Conversation
   const [showFilterSheet, setShowFilterSheet] = useState<boolean>(false);
   const [showNewChatSheet, setShowNewChatSheet] = useState<boolean>(false);
-  const [activeConversation, setActiveConversation] =
-    useState<NormalizedConversation | null>(null);
 
   // Multi-Select Mode
   const [isSelectionMode, setIsSelectionMode] = useState<boolean>(false);
@@ -171,22 +167,25 @@ export const InboxScreen: React.FC = () => {
         if (!matchBot) return false;
       }
 
-      // 3. Status Filter
-      if (filters.status === 'UNASSIGNED') {
-        if (conv.assigned_to || conv.assigned_agent_name) return false;
-      } else if (filters.status === 'MINE') {
-        const myName = user?.name || user?.email?.split('@')[0] || '';
-        const myId = user?.id || '';
-        const isAssignedToMe =
-          (conv.assigned_to && (conv.assigned_to === myName || conv.assigned_to === myId)) ||
-          (conv.assigned_agent_name && conv.assigned_agent_name === myName);
-        if (!isAssignedToMe) return false;
-      } else if (filters.status === 'BOT_ACTIVE') {
-        if (conv.bot_enabled === false || conv.bot_paused) return false;
-      } else if (filters.status === 'UNREAD') {
-        if ((conv.unread_count || 0) <= 0) return false;
-      } else if (filters.status === 'RESOLVED') {
+      // 3. Status Filter (hide archived/resolved chats from active views unless RESOLVED filter is selected)
+      if (filters.status === 'RESOLVED') {
         if (conv.status !== 'resolved') return false;
+      } else {
+        if (conv.status === 'resolved') return false;
+        if (filters.status === 'UNASSIGNED') {
+          if (conv.assigned_to || conv.assigned_agent_name) return false;
+        } else if (filters.status === 'MINE') {
+          const myName = user?.name || user?.email?.split('@')[0] || '';
+          const myId = user?.id || '';
+          const isAssignedToMe =
+            (conv.assigned_to && (conv.assigned_to === myName || conv.assigned_to === myId)) ||
+            (conv.assigned_agent_name && conv.assigned_agent_name === myName);
+          if (!isAssignedToMe) return false;
+        } else if (filters.status === 'BOT_ACTIVE') {
+          if (conv.bot_enabled === false || conv.bot_paused) return false;
+        } else if (filters.status === 'UNREAD') {
+          if ((conv.unread_count || 0) <= 0) return false;
+        }
       }
 
       // 4. Date Range Filter
@@ -278,7 +277,7 @@ export const InboxScreen: React.FC = () => {
   }, [filters]);
 
   // ── Conversation Handlers ──────────────────────────────────────────────────
-  const handleMarkAsRead = (item: NormalizedConversation) => {
+  const handleMarkAsRead = useCallback((item: NormalizedConversation) => {
     queryClient.setQueriesData<NormalizedConversation[]>(
       { queryKey: ['conversations'] },
       (old) => {
@@ -287,9 +286,9 @@ export const InboxScreen: React.FC = () => {
       }
     );
     inboxApi.markAsRead(item.id);
-  };
+  }, [queryClient]);
 
-  const handleAssignToMe = (item: NormalizedConversation) => {
+  const handleAssignToMe = useCallback((item: NormalizedConversation) => {
     inboxApi.assignAgent(item.id, user?.id || null, user?.name || null);
     queryClient.setQueriesData<NormalizedConversation[]>(
       { queryKey: ['conversations'] },
@@ -302,9 +301,9 @@ export const InboxScreen: React.FC = () => {
         );
       }
     );
-  };
+  }, [queryClient, user?.id, user?.name]);
 
-  const handleArchiveConversation = (item: NormalizedConversation) => {
+  const handleArchiveConversation = useCallback((item: NormalizedConversation) => {
     queryClient.setQueriesData<NormalizedConversation[]>(
       { queryKey: ['conversations'] },
       (old) => {
@@ -314,24 +313,28 @@ export const InboxScreen: React.FC = () => {
         );
       }
     );
-  };
+    inboxApi.archiveConversation(item.id).catch(() => {});
+  }, [queryClient]);
 
-  const handleOpenConversation = (item: NormalizedConversation) => {
-    // 1. Optimistically clear unread_count in cache
-    queryClient.setQueriesData<NormalizedConversation[]>(
-      { queryKey: ['conversations'] },
-      (old) => {
-        if (!old) return old;
-        return old.map((c) => (c.id === item.id ? { ...c, unread_count: 0 } : c));
-      }
-    );
-
-    setActiveConversation({ ...item, unread_count: 0 });
+  const handleOpenConversation = useCallback((item: NormalizedConversation) => {
+    router.push({
+      pathname: '/inbox/[id]',
+      params: { id: item.id, channel: item.channel },
+    } as any);
 
     if (item.unread_count > 0) {
-      inboxApi.markAsRead(item.id);
+      requestAnimationFrame(() => {
+        queryClient.setQueriesData<NormalizedConversation[]>(
+          { queryKey: ['conversations'] },
+          (old) => {
+            if (!old) return old;
+            return old.map((c) => (c.id === item.id ? { ...c, unread_count: 0 } : c));
+          }
+        );
+        inboxApi.markAsRead(item.id);
+      });
     }
-  };
+  }, [queryClient, router]);
 
   const handleStartChatWithContact = async (
     contact: ContactItem,
@@ -358,27 +361,16 @@ export const InboxScreen: React.FC = () => {
         status: 'active',
         bot_enabled: true,
       };
-      setActiveConversation(newConv);
+      router.push({
+        pathname: '/inbox/[id]',
+        params: { id: newConv.id, channel },
+      } as any);
       refetch();
     } catch {
-      const fallbackConv: NormalizedConversation = {
-        id: `conv_${contact.id}`,
-        organization_id: user?.organizationId || '',
-        contact: {
-          name: contact.name || contact.custom_name || contact.phone,
-          handle_or_phone: contact.phone || contact.wa_id || '',
-        },
-        channel,
-        last_message: {
-          content: 'Conversation started',
-          created_at: new Date().toISOString(),
-          direction: 'inbound',
-        },
-        unread_count: 0,
-        status: 'active',
-        bot_enabled: true,
-      };
-      setActiveConversation(fallbackConv);
+      router.push({
+        pathname: '/inbox/[id]',
+        params: { id: `conv_${contact.id}`, channel },
+      } as any);
     }
   };
 
@@ -461,19 +453,18 @@ export const InboxScreen: React.FC = () => {
     const list = sectionListRef.current;
     if (!list) return;
     try {
-      if (sections.length > 0 && (sections[0]?.data?.length ?? 0) > 0) {
+      const responder = list.getScrollResponder?.();
+      if (responder?.scrollTo) {
+        responder.scrollTo({ y: 0, animated: true });
+      } else if (sections.length > 0 && (sections[0]?.data?.length ?? 0) > 0) {
         list.scrollToLocation({
           sectionIndex: 0,
           itemIndex: 0,
           viewPosition: 0,
           animated: true,
         });
-      } else {
-        list.getScrollResponder()?.scrollTo({ y: 0, animated: true });
       }
-    } catch {
-      list.getScrollResponder()?.scrollTo({ y: 0, animated: true });
-    }
+    } catch {}
     setShowScrollTopPill(false);
   };
 
@@ -563,6 +554,21 @@ export const InboxScreen: React.FC = () => {
             activeFilterCount={activeFilterCount}
           />
 
+          {/* Platform Channel Filter Chips */}
+          <ChannelChips
+            selectedChannel={selectedChannel}
+            onSelectChannel={(channel) => {
+              setSelectedChannel(channel);
+              if (channel !== 'telegram') {
+                setSelectedTelegramBot('all');
+              }
+            }}
+            channelCounts={channelCounts}
+            telegramBots={telegramBots}
+            selectedTelegramBot={selectedTelegramBot}
+            onSelectTelegramBot={setSelectedTelegramBot}
+          />
+
           {/* Removable Active Filter Chips */}
           <ActiveFilterChips
             filters={filters}
@@ -580,21 +586,29 @@ export const InboxScreen: React.FC = () => {
               })
             }
           />
+        </View>
 
-      {/* "New messages" Pill on Scroll */}
+      {/* Move to Top Button on Scroll */}
       {showScrollTopPill && (
         <Pressable
+          cssInterop={false}
           onPress={handleScrollToTop}
-          style={[
-            styles.scrollTopPill,
+          accessibilityRole="button"
+          accessibilityLabel="Move to top"
+          hitSlop={8}
+          style={({ pressed }) => [
+            styles.scrollTopCircleBtn,
             {
-              backgroundColor: colors.accent,
+              top: controlsHeight + 10,
+              backgroundColor: colors.buttonPrimary,
+              borderWidth: isDark ? 0 : 1,
               borderColor: colors.cardBorder,
+              opacity: pressed ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
             },
           ]}
         >
-          <ArrowUp size={13} color="#FFFFFF" strokeWidth={2.5} style={{ marginRight: 4 }} />
-          <Text style={styles.scrollTopPillText}>New messages</Text>
+          <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
         </Pressable>
       )}
 
@@ -613,109 +627,22 @@ export const InboxScreen: React.FC = () => {
             Unable to load conversations. Please try again.
           </Text>
           <Pressable
-            style={[
-              styles.scrollTopCircleBtn,
-              {
-                top: controlsHeight + 10,
-                backgroundColor: colors.buttonPrimary,
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
-              },
+            onPress={() => refetch()}
+            style={({ pressed }) => [
+              styles.emptyCtaBtn,
+              { backgroundColor: colors.inbox.purplePrimary, opacity: pressed ? 0.8 : 1 },
             ]}
           >
-            <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
-          </TouchableOpacity>
-        )}
-
-        {/* Conversation List with Sticky Timeline Headers */}
-        {isLoading && !conversations ? (
-          <InboxSkeleton />
-        ) : isError && !conversations ? (
-          <View style={[styles.emptyContainer, isCompactPhone && { paddingHorizontal: 20 }]}>
-            <View
-              style={[
-                styles.emptyIconCircle,
-                { backgroundColor: colors.inbox.chipActiveBg },
-              ]}
-            >
-              <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={2} />
-            </View>
             <Text
-              style={[styles.emptySubtitle, { color: colors.textPrimary }]}
+              style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
               maxFontSizeMultiplier={1.3}
             >
-              Unable to load conversations. Please try again.
+              Retry
             </Text>
           </Pressable>
         </View>
       ) : (
         <SectionList
-          ref={sectionListRef}
-          style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: listBottomPadding }}
-          onScroll={(e) => {
-            onChatbotScroll(e);
-            const offsetY = e.nativeEvent.contentOffset.y;
-            if (offsetY > 300 && !showScrollTopPill) {
-              // Can show pill if new items arrived
-            } else if (offsetY <= 100 && showScrollTopPill) {
-              setShowScrollTopPill(false);
-            }
-          }}
-          scrollEventThrottle={16}
-          stickySectionHeadersEnabled={true}
-          renderSectionHeader={({ section: { title } }) => (
-            <SectionHeader title={title} />
-          )}
-          renderItem={({ item, index, section }) => (
-            <ConversationRow
-              conversation={item}
-              onPress={() => handleOpenConversation(item)}
-              onAssignToMe={handleAssignToMe}
-              onArchive={handleArchiveConversation}
-              onMarkRead={handleMarkAsRead}
-              onStartSelection={handleStartSelection}
-              searchQuery={searchQuery}
-              isSelectionMode={isSelectionMode}
-              isSelected={selectedIds.has(item.id)}
-              onToggleSelect={() => handleToggleSelect(item.id)}
-              showUnassignedLabel={filters.status === 'UNASSIGNED'}
-              showDivider={index < section.data.length - 1}
-            />
-          )}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => {
-                refetch();
-              }}
-              tintColor={colors.inbox.purplePrimary}
-              colors={[colors.inbox.purplePrimary]}
-            />
-          }
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <View style={styles.emptyIconWrap}>
-                <EmptyStateIcon
-                  size={28}
-                  color={colors.inbox.purplePrimary}
-                  strokeWidth={1.8}
-                />
-              </View>
-              <Text
-                style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
-                maxFontSizeMultiplier={1.3}
-              >
-                Retry
-              </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <SectionList
             ref={sectionListRef}
             style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
             showsVerticalScrollIndicator={false}
@@ -735,11 +662,10 @@ export const InboxScreen: React.FC = () => {
             onScrollToIndexFailed={() => {
               sectionListRef.current?.getScrollResponder()?.scrollTo({ y: 0, animated: true });
             }}
-            removeClippedSubviews={Platform.OS === 'android'}
-            initialNumToRender={14}
-            maxToRenderPerBatch={12}
-            windowSize={9}
-            scrollEventThrottle={16}
+            initialNumToRender={12}
+            maxToRenderPerBatch={10}
+            windowSize={7}
+            scrollEventThrottle={64}
             stickySectionHeadersEnabled={true}
             renderSectionHeader={({ section: { title } }) => (
               <SectionHeader title={title} />
@@ -747,7 +673,7 @@ export const InboxScreen: React.FC = () => {
             renderItem={({ item, index, section }) => (
               <ConversationRow
                 conversation={item}
-                onPress={() => handleOpenConversation(item)}
+                onPress={handleOpenConversation}
                 onAssignToMe={handleAssignToMe}
                 onArchive={handleArchiveConversation}
                 onMarkRead={handleMarkAsRead}
@@ -755,9 +681,10 @@ export const InboxScreen: React.FC = () => {
                 searchQuery={searchQuery}
                 isSelectionMode={isSelectionMode}
                 isSelected={selectedIds.has(item.id)}
-                onToggleSelect={() => handleToggleSelect(item.id)}
+                onToggleSelect={handleToggleSelect}
                 showUnassignedLabel={filters.status === 'UNASSIGNED'}
                 showDivider={index < section.data.length - 1}
+                isCompact={isCompactPhone}
               />
             )}
             refreshControl={
@@ -841,21 +768,6 @@ export const InboxScreen: React.FC = () => {
         onStartChat={handleStartChatWithContact}
         templates={templates || []}
       />
-
-      {/* Fullscreen WhatsApp / Live Conversation Modal */}
-      <Modal
-        visible={!!activeConversation}
-        animationType="slide"
-        presentationStyle="fullScreen"
-        onRequestClose={() => setActiveConversation(null)}
-      >
-        {activeConversation && (
-          <ConversationScreen
-            conversation={activeConversation}
-            onBack={() => setActiveConversation(null)}
-          />
-        )}
-      </Modal>
     </AppScreen>
   );
 };
@@ -904,6 +816,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  scrollTopPill: {
+    position: 'absolute',
+    top: 12,
+    alignSelf: 'center',
+    zIndex: 99,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: HOME_RADIUS.pill,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  scrollTopPillText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
   emptySubtitle: {
     fontSize: 14,

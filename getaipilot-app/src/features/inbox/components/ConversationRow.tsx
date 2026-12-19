@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import ReanimatedSwipeable, {
   SwipeableMethods,
@@ -26,7 +25,7 @@ import {
 
 interface ConversationRowProps {
   conversation: NormalizedConversation;
-  onPress: () => void;
+  onPress: (conversation: NormalizedConversation) => void;
   onAssignToMe?: (conversation: NormalizedConversation) => void;
   onArchive?: (conversation: NormalizedConversation) => void;
   onMarkRead?: (conversation: NormalizedConversation) => void;
@@ -34,9 +33,10 @@ interface ConversationRowProps {
   searchQuery?: string;
   isSelectionMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (id: string) => void;
   showUnassignedLabel?: boolean;
   showDivider?: boolean;
+  isCompact?: boolean;
 }
 
 const CHANNEL_NAMES: Record<string, string> = {
@@ -63,11 +63,10 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
   onToggleSelect,
   showUnassignedLabel = false,
   showDivider = true,
+  isCompact = false,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
-  const { width } = useWindowDimensions();
-  const isCompact = width < 360;
   const swipeableRef = useRef<SwipeableMethods>(null);
 
   const profileInfo = resolveContactProfile(conversation.contact, conversation.channel);
@@ -102,16 +101,16 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
   const handlePress = () => {
     triggerHaptic('light');
     if (isSelectionMode && onToggleSelect) {
-      onToggleSelect();
+      onToggleSelect(conversation.id);
     } else {
-      onPress();
+      onPress(conversation);
     }
   };
 
   const handleLongPress = () => {
     triggerHaptic('medium');
     if (isSelectionMode && onToggleSelect) {
-      onToggleSelect();
+      onToggleSelect(conversation.id);
       return;
     }
 
@@ -390,8 +389,8 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
       friction={2}
       leftThreshold={56}
       rightThreshold={56}
-      dragOffsetFromLeft={20}
-      dragOffsetFromRight={-20}
+      dragOffsetFromLeft={24}
+      dragOffsetFromRight={-24}
       renderLeftActions={onAssignToMe ? renderLeftActions : undefined}
       renderRightActions={onArchive ? renderRightActions : undefined}
       onSwipeableOpen={handleSwipeableOpen}

@@ -22,11 +22,23 @@ import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../../core/store/authStore';
+import { supabase } from '../../../lib/supabase';
 import { crmApi } from '../../crm/api/crm.api';
 import { inboxApi } from '../api/inboxApi';
-import { MessageBubble } from '../components';
+import {
+  ChatHeader,
+  ComposerClosedState,
+  ComposerOpenState,
+  DateSeparator,
+  FailedGroupBanner,
+  MessageBubble,
+  MessageGroup,
+  SystemBanner,
+} from '../components';
+import { ChatPlatform } from '../theme/chatThemes';
+import { ChatThemeProvider, ChatWallpaper } from '../theme/ChatThemeContext';
 import { useInboxWebSocket } from '../hooks/useInboxWebSocket';
-import { NormalizedConversation, NormalizedMessage, TeamMember } from '../types';
+import { InboxChannel, NormalizedConversation, NormalizedMessage, TeamMember } from '../types';
 import { ConversationSkeleton } from '../../../components/skeletonScreen';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
@@ -43,12 +55,14 @@ const INSTA_QUICK_REPLIES = [
 interface ConversationScreenProps {
   conversation?: NormalizedConversation;
   conversationId?: string;
+  initialChannel?: InboxChannel;
   onBack?: () => void;
 }
 
 export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   conversation: initialConversation,
   conversationId,
+  initialChannel,
   onBack,
 }) => {
   const router = useRouter();
@@ -105,11 +119,17 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   const flatListRef = useRef<FlatList>(null);
   const isNearBottomRef = useRef<boolean>(true);
   const [showScrollToBottom, setShowScrollToBottom] = useState<boolean>(false);
+  const [unreadWhileScrolled, setUnreadWhileScrolled] = useState<number>(0);
+  const [scrollY, setScrollY] = useState<number>(0);
+  const [viewportHeight, setViewportHeight] = useState<number>(700);
+  const prevMessageCountRef = useRef<number>(0);
+  const lastAutoScrolledCountRef = useRef<number>(0);
   const user = useAuthStore((s) => s.user);
 
   const handleScrollToBottom = (animated: boolean = true) => {
     isNearBottomRef.current = true;
     setShowScrollToBottom(false);
+    setUnreadWhileScrolled(0);
     try {
       flatListRef.current?.scrollToEnd({ animated });
     } catch {
@@ -172,12 +192,67 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   // Realtime WebSocket Subscription
   useInboxWebSocket(activeId);
 
+  // Supabase Realtime subscription for instant WhatsApp delivery/read ticks & incoming messages
+  useEffect(() => {
+    if (
+      !activeId ||
+      activeId.startsWith('tg_') ||
+      activeId.startsWith('ig_') ||
+      activeId.startsWith('fb_') ||
+      activeId.startsWith('conv_')
+    ) {
+      return;
+    }
+
+    const channel = supabase
+      .channel(`w_messages_conv_${activeId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'w_messages',
+          filter: `conversation_id=eq.${activeId}`,
+        },
+        (payload: any) => {
+          const updated = payload?.new;
+          if (!updated?.id || !updated?.status) return;
+          queryClient.setQueryData(['conversation_details', activeId], (old: any) => {
+            if (!old?.messages) return old;
+            return {
+              ...old,
+              messages: old.messages.map((m: NormalizedMessage) =>
+                m.id === updated.id ? { ...m, status: updated.status } : m
+              ),
+            };
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'w_messages',
+          filter: `conversation_id=eq.${activeId}`,
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['conversation_details', activeId] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [activeId, queryClient]);
+
   // Fetch conversation details & message history
   const { data, isLoading } = useQuery({
     queryKey: ['conversation_details', activeId],
     queryFn: () => inboxApi.getConversationDetails(activeId, initialConversation?.channel),
-    staleTime: 15000,
-    refetchInterval: 30000,
+    staleTime: 3000,
+    refetchInterval: 4000,
     enabled: !!activeId,
   });
 
@@ -188,7 +263,21 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     staleTime: 60000,
   });
 
-  const conversation = initialConversation || data?.conversation;
+  const cachedConversation = useMemo(() => {
+    if (initialConversation || !activeId) return undefined;
+    const queries = queryClient.getQueriesData<NormalizedConversation[]>({
+      queryKey: ['conversations'],
+    });
+    for (const [, list] of queries) {
+      const found = Array.isArray(list)
+        ? list.find((c) => c.id === activeId)
+        : undefined;
+      if (found) return found;
+    }
+    return undefined;
+  }, [initialConversation, activeId, queryClient]);
+
+  const conversation = initialConversation || data?.conversation || cachedConversation;
   const messages: NormalizedMessage[] = useMemo(() => {
     if (data?.messages && data.messages.length > 0) {
       return data.messages;
@@ -250,7 +339,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     return null;
   }, [messages]);
 
-  const channel = conversation?.channel || 'whatsapp';
+  const channel = conversation?.channel || initialChannel || 'whatsapp';
   const isInstagram = channel === 'instagram';
   const isTelegram = channel === 'telegram';
   const isWhatsApp = !isInstagram && !isTelegram;
@@ -321,7 +410,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
         },
         is_internal_note: payload.isNote,
         is_bot_reply: false,
-        status: 'sent',
+        status: 'pending',
         created_at: new Date().toISOString(),
       };
 
@@ -338,6 +427,9 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       if (conversation) updateCache(conversation.id);
       if (activeId && (!conversation || activeId !== conversation.id)) updateCache(activeId);
 
+      isNearBottomRef.current = true;
+      setShowScrollToBottom(false);
+      setUnreadWhileScrolled(0);
       setTimeout(() => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 50);
@@ -365,10 +457,6 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       }
 
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      queryClient.invalidateQueries({ queryKey: ['conversation_details', activeId] });
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
     },
     onError: (err: any, _variables, context) => {
       const updateCache = (key: string) => {
@@ -522,12 +610,283 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   const headerTopPadding = Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12);
   const composerBottomPadding = Math.max(insets.bottom, 10);
 
-  const chatBackground = useMemo(() => {
-    if (isInstagram || isTelegram) {
-      return isDark ? '#000000' : '#FFFFFF';
+  const channelDisplayLabel = useMemo(() => {
+    if (isTelegram) return 'Telegram';
+    if (isInstagram) return 'Instagram';
+    if (channel === 'facebook') return 'Facebook';
+    return 'WhatsApp';
+  }, [channel, isTelegram, isInstagram]);
+
+  const getFailureReason = (msg: NormalizedMessage): string => {
+    const rawReason =
+      (msg as any).error_message ||
+      (msg as any).failure_reason ||
+      (msg as any).error;
+    if (typeof rawReason === 'string' && rawReason.trim()) return rawReason.trim();
+    if (isWhatsApp && isWindowExpired) {
+      return '24-hour WhatsApp messaging window is closed. Send an approved template to restart the conversation.';
     }
-    return isDark ? '#0B141A' : '#EFEAE2';
-  }, [isInstagram, isTelegram, isDark]);
+    if (msg.template) {
+      return 'Template was rejected or could not be delivered to this recipient.';
+    }
+    return 'Message could not be delivered. Check that the number is active on WhatsApp and try again.';
+  };
+
+  const handleRetryMessage = (msg: NormalizedMessage) => {
+    sendMutation.mutate({
+      text: msg.content,
+      isNote: msg.is_internal_note,
+      template: msg.template,
+    });
+  };
+
+  const handleRetryFailedGroup = async (failedMsgs: NormalizedMessage[]) => {
+    for (const m of failedMsgs) {
+      try {
+        await sendMutation.mutateAsync({
+          text: m.content,
+          isNote: m.is_internal_note,
+          template: m.template,
+        });
+      } catch {}
+    }
+  };
+
+  const handleShowFailureDetails = (msg: NormalizedMessage) => {
+    Alert.alert('Delivery failed', getFailureReason(msg), [
+      { text: 'Close', style: 'cancel' },
+      { text: 'Retry', onPress: () => handleRetryMessage(msg) },
+    ]);
+  };
+
+  const handleLongPressMessage = (msg: NormalizedMessage) => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    }
+    const actions: Array<{
+      text: string;
+      style?: 'default' | 'cancel' | 'destructive';
+      onPress?: () => void;
+    }> = [
+      {
+        text: 'Copy',
+        onPress: () => {
+          Clipboard.setStringAsync(msg.content || '').catch(() => {});
+        },
+      },
+      {
+        text: 'Reply',
+        onPress: () => {
+          setIsInternalNote(false);
+        },
+      },
+    ];
+    if (msg.status === 'failed') {
+      actions.push({
+        text: 'Retry',
+        onPress: () => handleRetryMessage(msg),
+      });
+    }
+    actions.push({
+      text: 'Delete',
+      style: 'destructive',
+      onPress: () => {
+        const removeFromKey = (key: string) => {
+          queryClient.setQueryData(['conversation_details', key], (old: any) => {
+            if (!old?.messages) return old;
+            return {
+              ...old,
+              messages: old.messages.filter((m: NormalizedMessage) => m.id !== msg.id),
+            };
+          });
+        };
+        if (conversation?.id) removeFromKey(conversation.id);
+        if (activeId) removeFromKey(activeId);
+      },
+    });
+    actions.push({ text: 'Cancel', style: 'cancel' });
+
+    Alert.alert('Message actions', undefined, actions, { cancelable: true });
+  };
+
+  const handleOpenOverflow = () => {
+    const actions: Array<{
+      text: string;
+      style?: 'default' | 'cancel' | 'destructive';
+      onPress?: () => void;
+    }> = [
+      { text: 'Add to CRM', onPress: () => setShowCrmModal(true) },
+      {
+        text: isBotPaused ? 'Resume Bot' : 'Pause Bot',
+        onPress: toggleBot,
+      },
+      { text: 'Assign Agent', onPress: () => setShowAgentModal(true) },
+      { text: 'Contact Info', onPress: () => setShowContactDrawer(true) },
+    ];
+    if (isTelegram) {
+      actions.push({ text: 'Copy Chat', onPress: handleCopyChat });
+      actions.push({
+        text: 'Reset Chat',
+        style: 'destructive',
+        onPress: handleResetChat,
+      });
+    }
+    actions.push({ text: 'Cancel', style: 'cancel' });
+
+    Alert.alert('Conversation options', undefined, actions, {
+      cancelable: true,
+    });
+  };
+
+  type GroupedMessageEntry = {
+    message: NormalizedMessage;
+    isFirstInGroup: boolean;
+    isLastInGroup: boolean;
+    hideFailureLine: boolean;
+  };
+
+  type ThreadItem =
+    | { type: 'date'; id: string; date: string }
+    | {
+        type: 'group';
+        id: string;
+        isOutbound: boolean;
+        isInternalNote: boolean;
+        entries: GroupedMessageEntry[];
+      }
+    | {
+        type: 'failed_group';
+        id: string;
+        messages: NormalizedMessage[];
+        reason: string;
+      };
+
+  const threadItems = useMemo<ThreadItem[]>(() => {
+    const items: ThreadItem[] = [];
+    const getDayKey = (iso: string) => {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'unknown';
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    };
+    const getSenderKey = (m: NormalizedMessage) => {
+      const isBotMsg =
+        m.is_bot_reply ||
+        m.sender?.type === 'bot' ||
+        m.sender_type === 'bot' ||
+        m.sender_type === 'ai_agent';
+      return `${m.direction}|${m.is_internal_note ? 'note' : 'msg'}|${isBotMsg ? 'bot' : m.sender_user_id || m.sender?.name || 'user'}`;
+    };
+
+    const collapsedFailedIndices = new Set<number>();
+    const groupEndBanners = new Map<number, { messages: NormalizedMessage[]; reason: string }>();
+
+    let idx = 0;
+    while (idx < messages.length) {
+      if (messages[idx].status === 'failed') {
+        const reason = getFailureReason(messages[idx]);
+        let end = idx;
+        while (
+          end + 1 < messages.length &&
+          messages[end + 1].status === 'failed' &&
+          getFailureReason(messages[end + 1]) === reason
+        ) {
+          end++;
+        }
+        const runLength = end - idx + 1;
+        if (runLength >= 3) {
+          for (let k = idx; k <= end; k++) {
+            collapsedFailedIndices.add(k);
+          }
+          groupEndBanners.set(end, {
+            messages: messages.slice(idx, end + 1),
+            reason,
+          });
+        }
+        idx = end + 1;
+      } else {
+        idx++;
+      }
+    }
+
+    let currentGroup: Extract<ThreadItem, { type: 'group' }> | null = null;
+    let currentGroupSenderKey: string | null = null;
+    let currentGroupDayKey: string | null = null;
+
+    const flushGroup = () => {
+      if (currentGroup && currentGroup.entries.length > 0) {
+        const len = currentGroup.entries.length;
+        currentGroup.entries = currentGroup.entries.map((entry, entryIdx) => ({
+          ...entry,
+          isFirstInGroup: entryIdx === 0,
+          isLastInGroup: entryIdx === len - 1,
+        }));
+        items.push(currentGroup);
+      }
+      currentGroup = null;
+      currentGroupSenderKey = null;
+      currentGroupDayKey = null;
+    };
+
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
+      const dayKey = getDayKey(msg.created_at);
+      const senderKey = getSenderKey(msg);
+
+      if (dayKey !== currentGroupDayKey) {
+        flushGroup();
+        items.push({
+          type: 'date',
+          id: `date_${dayKey}_${i}`,
+          date: msg.created_at,
+        });
+      } else if (senderKey !== currentGroupSenderKey) {
+        flushGroup();
+      }
+
+      if (!currentGroup) {
+        currentGroup = {
+          type: 'group',
+          id: `group_${msg.id}`,
+          isOutbound: msg.direction === 'outbound',
+          isInternalNote: Boolean(msg.is_internal_note),
+          entries: [],
+        };
+        currentGroupSenderKey = senderKey;
+        currentGroupDayKey = dayKey;
+      }
+
+      currentGroup.entries.push({
+        message: msg,
+        isFirstInGroup: false,
+        isLastInGroup: false,
+        hideFailureLine: collapsedFailedIndices.has(i),
+      });
+
+      const banner = groupEndBanners.get(i);
+      if (banner) {
+        flushGroup();
+        items.push({
+          type: 'failed_group',
+          id: `failed_group_${i}`,
+          messages: banner.messages,
+          reason: banner.reason,
+        });
+      }
+    }
+
+    flushGroup();
+    return items;
+  }, [messages, isWhatsApp, isWindowExpired]);
+
+  useEffect(() => {
+    const prevCount = prevMessageCountRef.current;
+    if (messages.length > prevCount && !isNearBottomRef.current) {
+      setUnreadWhileScrolled((c) => c + (messages.length - prevCount));
+    }
+    prevMessageCountRef.current = messages.length;
+  }, [messages.length]);
+
+  const chatBackground = colors.chat.pageBg;
 
   const inputRowCustomStyle = useMemo(() => {
     if (isInternalNote) {
@@ -567,6 +926,21 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     return 'arrow-up';
   }, [isInternalNote, isTelegram, isInstagram]);
 
+  const contactInitial = (
+    conversation?.contact?.name?.trim().charAt(0) ||
+    channelDisplayLabel.charAt(0) ||
+    '?'
+  ).toUpperCase();
+
+  const lastOutboundMessageId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].direction === 'outbound' && !messages[i].is_internal_note) {
+        return messages[i].id;
+      }
+    }
+    return null;
+  }, [messages]);
+
   if (isLoading && !conversation) {
     return <ConversationSkeleton />;
   }
@@ -587,288 +961,152 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   }
 
   return (
+    <ChatThemeProvider platform={(channel as ChatPlatform) || 'whatsapp'}>
     <View
       style={[
         styles.root,
         {
-          backgroundColor: isDark
-            ? '#000000'
-            : isInstagram || isTelegram
-            ? '#FFFFFF'
-            : '#F0EEF8',
+          backgroundColor: colors.chat.pageBg,
         },
       ]}
       {...panResponder.panHandlers}
     >
       <KeyboardAvoidingView
-        style={styles.container}
+        style={[styles.container, { position: 'relative' }]}
+        enabled={Platform.OS === 'ios'}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* iOS Redesigned Modern Header */}
-        <View
-          style={[
-            styles.header,
-            isDark ? styles.headerDark : styles.headerLight,
-            { paddingTop: headerTopPadding },
-          ]}
-        >
-          {/* Top Row: Back Button + Contact Info + Channel Action Buttons */}
-          <View style={styles.headerTopRow}>
-            <Pressable cssInterop={false}
-              style={({ pressed }) => [
-                styles.backBtn,
-                pressed && (isDark ? styles.btnPressedDark : styles.btnPressedLight),
-              ]}
-              onPress={handleBack}
-              hitSlop={{ top: 12, bottom: 12, left: 16, right: 12 }}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={26}
-                color={isDark ? '#0A84FF' : '#007AFF'}
-              />
-            </Pressable>
+        <ChatWallpaper />
+        <ChatHeader
+          name={
+            conversation?.contact?.name ||
+            (isTelegram
+              ? 'Telegram User'
+              : isInstagram
+                ? 'InstaPilot User'
+                : 'WhatsApp Contact')
+          }
+          phoneOrHandle={
+            isTelegram
+              ? conversation?.contact?.handle_or_phone || 'Telegram Contact'
+              : isInstagram
+                ? conversation?.contact?.handle_or_phone?.startsWith('@')
+                  ? conversation.contact.handle_or_phone
+                  : `@${conversation?.contact?.handle_or_phone || 'user'}`
+                : conversation?.contact?.handle_or_phone?.startsWith('@')
+                  ? conversation.contact.handle_or_phone
+                  : conversation?.contact?.handle_or_phone
+                    ? `+${conversation.contact.handle_or_phone}`
+                    : undefined
+          }
+          isVerified={isWhatsApp}
+          safeTopInset={insets.top}
+          onBack={handleBack}
+          onPressProfile={() => setShowContactDrawer(true)}
+          onOpenOverflow={handleOpenOverflow}
+        />
 
-            {/* Avatar & Contact Info Clickable to Drawer */}
-            <Pressable
-              style={styles.headerContactPressable}
-              onPress={() => setShowContactDrawer(true)}
-            >
-              <View
-                style={[
-                  styles.headerAvatar,
-                  isInstagram && { backgroundColor: '#E1306C' },
-                  isTelegram && { backgroundColor: '#0284C7' },
-                ]}
-              >
-                <Text style={styles.headerAvatarText}>
-                  {conversation?.contact?.name
-                    ? conversation.contact.name.charAt(0).toUpperCase()
-                    : conversation?.channel === 'telegram'
-                    ? 'T'
-                    : conversation?.channel === 'instagram'
-                    ? 'I'
-                    : 'W'}
-                </Text>
-              </View>
-
-              <View style={styles.headerCenter}>
-                <View style={styles.contactNameRow}>
-                  <Text
-                    style={[styles.contactName, { color: isDark ? '#FFFFFF' : '#000000' }]}
-                    numberOfLines={1}
-                  >
-                    {conversation?.contact?.name ||
-                      (conversation?.channel === 'telegram'
-                        ? 'Telegram User'
-                        : conversation?.channel === 'instagram'
-                        ? 'InstaPilot User'
-                        : 'WhatsApp Contact')}
-                  </Text>
-                  {isWhatsApp && <Ionicons name="shield-checkmark" size={13} color="#34C759" />}
-                </View>
-                <Text
-                  style={[styles.contactHandle, { color: isDark ? '#8E8E93' : '#687076' }]}
-                  numberOfLines={1}
-                >
-                  {isTelegram
-                    ? `${conversation?.contact?.handle_or_phone || 'Telegram Contact'}${conversation?.bot_name ? ` • via ${conversation.bot_name}` : ''}`
-                    : isInstagram
-                    ? `${conversation?.contact?.handle_or_phone?.startsWith('@') ? conversation.contact.handle_or_phone : `@${conversation?.contact?.handle_or_phone || 'user'}`} • via getaipilot`
-                    : conversation?.contact?.handle_or_phone?.startsWith('@')
-                    ? conversation.contact.handle_or_phone
-                    : `+${conversation?.contact?.handle_or_phone || ''}`}
-                </Text>
-              </View>
-            </Pressable>
-
-            {/* Channel Right Actions */}
-            {isTelegram ? (
-              <View style={styles.headerRightActions}>
-                <Pressable
-                  style={[styles.headerActionPill, isDark ? styles.headerActionPillDark : styles.headerActionPillLight]}
-                  onPress={handleCopyChat}
-                >
-                  <Ionicons name="copy-outline" size={13} color={isDark ? '#CBD5E1' : '#475569'} style={{ marginRight: 4 }} />
-                  <Text style={[styles.headerActionPillText, { color: isDark ? '#E2E8F0' : '#334155' }]}>Copy Chat</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.headerActionPillDanger, isDark ? styles.headerActionPillDangerDark : styles.headerActionPillDangerLight]}
-                  onPress={handleResetChat}
-                >
-                  <Ionicons name="trash-outline" size={13} color="#EF4444" style={{ marginRight: 4 }} />
-                  <Text style={styles.headerActionPillDangerText}>Reset Chat</Text>
-                </Pressable>
-              </View>
-            ) : isInstagram ? (
-              <View style={styles.headerRightActions}>
-                <Pressable cssInterop={false}
-                  style={({ pressed }) => [
-                    styles.crmBtn,
-                    pressed && { opacity: 0.75 },
-                  ]}
-                  onPress={() => setShowCrmModal(true)}
-                >
-                  <Ionicons name="briefcase-outline" size={12} color="#FFFFFF" style={{ marginRight: 3 }} />
-                  <Text style={styles.crmBtnText}>+ CRM</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.closeRoundBtn, isDark ? styles.closeRoundBtnDark : styles.closeRoundBtnLight]}
-                  onPress={handleBack}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Ionicons name="close" size={18} color={isDark ? '#E2E8F0' : '#475569'} />
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.headerRightActions}>
-                <Pressable cssInterop={false}
-                  style={({ pressed }) => [
-                    styles.crmBtn,
-                    pressed && { opacity: 0.75 },
-                  ]}
-                  onPress={() => setShowCrmModal(true)}
-                >
-                  <Ionicons name="briefcase-outline" size={12} color="#FFFFFF" style={{ marginRight: 3 }} />
-                  <Text style={styles.crmBtnText}>+ CRM</Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
-
-          {/* Sub-Header Horizontal Status Capsules */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.headerSubBar}
-          >
-            {/* 24-Hour Meta Window Badge or Channel Autopilot Badge */}
-            {isWhatsApp ? (
-              <Pressable
-                style={[
-                  styles.subBadge,
-                  isWindowExpired ? styles.subBadgeExpired : styles.subBadgeOpen,
-                ]}
-                onPress={() => setShowGuideModal(true)}
-              >
-                <Ionicons
-                  name={isWindowExpired ? 'alert-circle' : 'time-outline'}
-                  size={12}
-                  color={isWindowExpired ? '#FF3B30' : '#34C759'}
-                />
-                <Text
-                  style={[
-                    styles.subBadgeText,
-                    { color: isWindowExpired ? (isDark ? '#FF6961' : '#D70015') : (isDark ? '#32D74B' : '#248A3D') },
-                  ]}
-                >
-                  {isWindowExpired ? '24h Window Closed' : timeRemainingStr}
-                </Text>
-                <Ionicons
-                  name="information-circle-outline"
-                  size={11}
-                  color={isWindowExpired ? (isDark ? '#FF6961' : '#D70015') : (isDark ? '#32D74B' : '#248A3D')}
-                />
-              </Pressable>
-            ) : (
-              <View
-                style={[
-                  styles.subBadge,
-                  {
-                    backgroundColor:
-                      conversation?.channel === 'telegram'
-                        ? 'rgba(14, 165, 233, 0.12)'
-                        : 'rgba(236, 72, 153, 0.12)',
-                    borderColor: 'transparent',
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={conversation?.channel === 'telegram' ? 'paper-plane' : 'logo-instagram'}
-                  size={12}
-                  color={conversation?.channel === 'telegram' ? '#0284c7' : '#db2777'}
-                />
-                <Text
-                  style={[
-                    styles.subBadgeText,
-                    {
-                      color: conversation?.channel === 'telegram' ? '#0284c7' : '#db2777',
-                      fontWeight: '600',
-                    },
-                  ]}
-                >
-                  {conversation?.channel === 'telegram' ? 'Telegram Autopilot' : 'InstaPilot Direct'}
-                </Text>
-              </View>
-            )}
-
-            {/* Bot Active / Paused Switch */}
-            <Pressable
-              style={[
-                styles.subBadge,
-                isBotPaused ? styles.subBadgePaused : styles.subBadgeBotActive,
-              ]}
-              onPress={toggleBot}
-            >
-              <Ionicons
-                name={isBotPaused ? 'pause-circle-outline' : 'sparkles'}
-                size={12}
-                color={isBotPaused ? '#FF9500' : '#0A84FF'}
-              />
-              <Text
-                style={[
-                  styles.subBadgeText,
-                  { color: isBotPaused ? (isDark ? '#FFB340' : '#C97A00') : (isDark ? '#64D2FF' : '#0071A4') },
-                ]}
-              >
-                {isBotPaused ? 'Bot Paused' : 'Bot Active'}
-              </Text>
-            </Pressable>
-
-            {/* Assigned Agent Button */}
-            <Pressable
-              style={[
-                styles.subBadge,
-                isDark ? styles.subBadgeDark : styles.subBadgeLight,
-              ]}
-              onPress={() => setShowAgentModal(true)}
-            >
-              <Ionicons
-                name="person-outline"
-                size={11}
-                color={isDark ? '#8E8E93' : '#687076'}
-              />
-              <Text
-                style={[
-                  styles.subBadgeText,
-                  { color: isDark ? '#D1D1D6' : '#3C3C43' },
-                ]}
-                numberOfLines={1}
-              >
-                {assignedAgentName}
-              </Text>
-              <Ionicons
-                name="chevron-down"
-                size={10}
-                color={isDark ? '#8E8E93' : '#8E8E93'}
-              />
-            </Pressable>
-          </ScrollView>
-        </View>
+        <SystemBanner
+          isWindowClosed={isWhatsApp && isWindowExpired}
+          windowLabel={
+            isWhatsApp
+              ? isWindowExpired
+                ? 'Window closed'
+                : timeRemainingStr
+              : undefined
+          }
+          isBotPaused={isBotPaused}
+          assignedLabel={
+            assignedAgentName && assignedAgentName !== 'Unassigned'
+              ? `Assigned to ${assignedAgentName}`
+              : 'Unassigned'
+          }
+          onPressWindow={() => setShowGuideModal(true)}
+          onPressBot={toggleBot}
+          onPressAssign={() => setShowAgentModal(true)}
+        />
 
         {/* Chat Message List */}
-        <View style={{ flex: 1, position: 'relative' }}>
+        <View
+          style={{ flex: 1, position: 'relative' }}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0) setViewportHeight(h);
+          }}
+        >
         <FlatList
           ref={flatListRef}
-          data={messages}
+          data={threadItems}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <MessageBubble message={item} channel={conversation.channel} />}
-          style={{ flex: 1, backgroundColor: chatBackground }}
-          contentContainerStyle={styles.messagesList}
+          renderItem={({ item }) => {
+            if (item.type === 'date') {
+              return <DateSeparator dateInput={item.date} />;
+            }
+            if (item.type === 'failed_group') {
+              return (
+                <FailedGroupBanner
+                  count={item.messages.length}
+                  isRetrying={sendMutation.isPending}
+                  onRetryAll={() => handleRetryFailedGroup(item.messages)}
+                  onViewReason={() =>
+                    Alert.alert('Delivery failed', item.reason, [
+                      { text: 'Close', style: 'cancel' },
+                      {
+                        text: 'Retry all',
+                        onPress: () => handleRetryFailedGroup(item.messages),
+                      },
+                    ])
+                  }
+                />
+              );
+            }
+            const lastEntry = item.entries[item.entries.length - 1];
+            const showLastOutgoingDelivery =
+              item.isOutbound &&
+              !item.isInternalNote &&
+              lastEntry?.message.id === lastOutboundMessageId;
+            return (
+              <MessageGroup
+                isOutbound={item.isOutbound}
+                isInternalNote={item.isInternalNote}
+                senderInitial={contactInitial}
+                lastOutgoingStatus={lastEntry?.message.status}
+                showLastOutgoingDelivery={showLastOutgoingDelivery}
+              >
+                {item.entries.map((entry: GroupedMessageEntry) => (
+                  <MessageBubble
+                    key={entry.message.id}
+                    message={entry.message}
+                    channel={conversation.channel}
+                    isFirstInGroup={entry.isFirstInGroup}
+                    isLastInGroup={entry.isLastInGroup}
+                    hideFailureLine={entry.hideFailureLine}
+                    scrollY={scrollY}
+                    viewportHeight={viewportHeight}
+                    onRetry={handleRetryMessage}
+                    onShowFailureDetails={handleShowFailureDetails}
+                    onLongPress={handleLongPressMessage}
+                  />
+                ))}
+              </MessageGroup>
+            );
+          }}
+          style={{ flex: 1, backgroundColor: 'transparent' }}
+          contentContainerStyle={[
+            styles.messagesList,
+            {
+              paddingHorizontal: 14,
+              paddingTop: 12,
+              paddingBottom: Math.max(insets.bottom, 14) + 84,
+            },
+          ]}
           keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={16}
+          scrollEventThrottle={32}
           onScroll={(e) => {
             const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            if (isInstagram) {
+              setScrollY(contentOffset.y);
+            }
             const distanceFromBottom =
               contentSize.height - (contentOffset.y + layoutMeasurement.height);
             const nearBottom = distanceFromBottom <= 100;
@@ -877,10 +1115,16 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
               setShowScrollToBottom(true);
             } else if (nearBottom && showScrollToBottom) {
               setShowScrollToBottom(false);
+              setUnreadWhileScrolled(0);
             }
           }}
           onContentSizeChange={() => {
-            if (isNearBottomRef.current && messages.length > 0) {
+            if (
+              isNearBottomRef.current &&
+              messages.length > 0 &&
+              messages.length !== lastAutoScrolledCountRef.current
+            ) {
+              lastAutoScrolledCountRef.current = messages.length;
               try {
                 flatListRef.current?.scrollToEnd({ animated: false });
               } catch {}
@@ -942,12 +1186,18 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
 
         {showScrollToBottom && (
           <Pressable
+            cssInterop={false}
             onPress={() => handleScrollToBottom(true)}
             accessibilityRole="button"
-            accessibilityLabel="Scroll to latest messages"
+            accessibilityLabel={
+              unreadWhileScrolled > 0
+                ? `Scroll to latest messages, ${unreadWhileScrolled} new`
+                : 'Scroll to latest messages'
+            }
             style={({ pressed }) => [
               styles.scrollBottomBtn,
               {
+                bottom: Math.max(insets.bottom, 14) + 74,
                 backgroundColor: colors.card,
                 borderWidth: isDark ? 0 : 1,
                 borderColor: colors.cardBorder,
@@ -955,276 +1205,57 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
               },
             ]}
           >
-            <Ionicons name="chevron-down" size={18} color={colors.textPrimary} />
+            <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
+            {unreadWhileScrolled > 0 ? (
+              <View
+                style={[
+                  styles.scrollUnreadBadge,
+                  { backgroundColor: colors.chat.accent },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.scrollUnreadText,
+                    { color: colors.chat.accentText },
+                  ]}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {unreadWhileScrolled > 99 ? '99+' : unreadWhileScrolled}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
         )}
         </View>
 
-        {/* Streamlined Multi-Channel Composer Bar */}
-        <View
-          style={[
-            styles.composerWrapper,
-            isDark ? styles.composerDark : styles.composerLight,
-            isInternalNote && (isDark ? styles.composerWrapperNoteDark : styles.composerWrapperNoteLight),
-            {
-              backgroundColor: isInternalNote
-                ? (isDark ? '#2D1B07' : '#FFFDF2')
-                : isInstagram
-                ? (isDark ? '#000000' : '#FFFFFF')
-                : isTelegram
-                ? (isDark ? '#17212B' : '#FFFFFF')
-                : (isDark ? '#1F2C34' : '#F0F2F5'),
-              paddingBottom: composerBottomPadding,
-            },
-          ]}
-        >
-          {/* Floating Action / Mode Selector Above Message Input Box */}
-          <View style={styles.floatingAboveInputBar}>
-            <Pressable
-              style={[
-                styles.floatingModePill,
-                isDark ? styles.floatingModePillDark : styles.floatingModePillLight,
-                isInternalNote && (isDark ? styles.floatingModePillNoteDark : styles.floatingModePillNoteLight),
-              ]}
-              onPress={() => handleOpenReplyNoteModal()}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <View
-                style={[
-                  styles.floatingModeIconWrap,
-                  {
-                    backgroundColor: isInternalNote
-                      ? 'rgba(255, 149, 0, 0.18)'
-                      : isWhatsApp
-                      ? 'rgba(52, 199, 89, 0.18)'
-                      : conversation?.channel === 'telegram'
-                      ? 'rgba(2, 132, 199, 0.18)'
-                      : 'rgba(236, 72, 153, 0.18)',
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={
-                    isInternalNote
-                      ? 'bookmark'
-                      : isWhatsApp
-                      ? isWindowExpired
-                        ? 'lock-closed'
-                        : 'logo-whatsapp'
-                      : conversation?.channel === 'telegram'
-                      ? 'paper-plane'
-                      : 'logo-instagram'
-                  }
-                  size={13}
-                  color={
-                    isInternalNote
-                      ? '#FF9500'
-                      : isWhatsApp
-                      ? isWindowExpired
-                        ? '#FF9500'
-                        : '#34C759'
-                      : conversation?.channel === 'telegram'
-                      ? '#0284c7'
-                      : '#db2777'
-                  }
-                />
-              </View>
-
-              <Text
-                style={[
-                  styles.floatingModePillText,
-                  {
-                    color: isInternalNote
-                      ? (isDark ? '#FFB340' : '#B25E00')
-                      : (isDark ? '#FFFFFF' : '#000000'),
-                  },
-                ]}
-                numberOfLines={1}
-              >
-                {isInternalNote
-                  ? 'Internal Note (Team Only)'
-                  : isWhatsApp
-                  ? isWindowExpired
-                    ? 'WhatsApp (Window Closed)'
-                    : 'WhatsApp Reply'
-                  : conversation?.channel === 'telegram'
-                  ? 'Telegram Reply'
-                  : 'Instagram Reply'}
-              </Text>
-
-              <View style={[styles.floatingActionIconBadge, isDark ? styles.floatingActionIconBadgeDark : styles.floatingActionIconBadgeLight]}>
-                <Ionicons
-                  name="chevron-up"
-                  size={12}
-                  color={isDark ? '#8E8E93' : '#687076'}
-                />
-              </View>
-            </Pressable>
-
-            {/* Quick floating action icon to immediately switch / open modal */}
-            <Pressable
-              style={[
-                styles.floatingQuickFab,
-                isDark ? styles.floatingQuickFabDark : styles.floatingQuickFabLight,
-                isInternalNote && styles.floatingQuickFabNote,
-              ]}
-              onPress={() => handleOpenReplyNoteModal()}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons
-                name="swap-horizontal"
-                size={15}
-                color={isInternalNote ? '#FF9500' : (isDark ? '#0A84FF' : '#007AFF')}
-              />
-            </Pressable>
-          </View>
-
-          {/* Interaction Area: Clean iOS Notice Card if 24h Closed, or Active Composer */}
+        {/* Floating Transparent-Backed Composer Overlay */}
+        <View pointerEvents="box-none" style={styles.floatingComposerOverlay}>
           {isWindowExpired && !isInternalNote ? (
-            <View style={[styles.closedCard, isDark ? styles.closedCardDark : styles.closedCardLight]}>
-              <View style={styles.closedCardHeader}>
-                <View style={styles.closedCardTitleRow}>
-                  <Ionicons name="lock-closed" size={14} color="#FF9500" style={{ marginRight: 6 }} />
-                  <Text style={[styles.closedCardTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-                    24h Messaging Window Closed
-                  </Text>
-                </View>
-                <Pressable
-                  onPress={() => setShowGuideModal(true)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Text style={[styles.closedCardInfoLink, { color: isDark ? '#0A84FF' : '#007AFF' }]}>
-                    Policy ℹ️
-                  </Text>
-                </Pressable>
-              </View>
-
-              <Text style={[styles.closedCardDesc, { color: isDark ? '#8E8E93' : '#687076' }]}>
-                Freeform replies are locked by Meta. Customer must reply, or send an approved WhatsApp Template.
-              </Text>
-
-              <View style={styles.closedCardActions}>
-                <Pressable cssInterop={false}
-                  style={({ pressed }) => [
-                    styles.closedSwitchBtn,
-                    pressed && { opacity: 0.8 },
-                  ]}
-                  onPress={() => {
-                    if (Platform.OS !== 'web') Haptics.selectionAsync();
-                    setIsInternalNote(true);
-                  }}
-                >
-                  <Ionicons name="bookmark" size={14} color="#FFFFFF" style={{ marginRight: 6 }} />
-                  <Text style={styles.closedSwitchBtnText}>Write Internal Note</Text>
-                </Pressable>
-              </View>
-            </View>
+            <ComposerClosedState
+              channelLabel={channelDisplayLabel}
+              safeBottomInset={insets.bottom}
+              onPressChannel={() => handleOpenReplyNoteModal()}
+              onPressWhy={() => setShowGuideModal(true)}
+              onSendTemplate={() => handleOpenReplyNoteModal('reply')}
+              onAddInternalNote={() => {
+                if (Platform.OS !== 'web') Haptics.selectionAsync();
+                setIsInternalNote(true);
+              }}
+            />
           ) : (
-            <View>
-              {/* Telegram Training Banner */}
-              {isTelegram && !isInternalNote && (
-                <View style={[styles.telegramTrainingBanner, isDark ? styles.telegramTrainingBannerDark : styles.telegramTrainingBannerLight]}>
-                  <Ionicons name="sparkles" size={18} color="#8B5CF6" style={{ marginRight: 8 }} />
-                  <Text style={[styles.telegramTrainingText, { color: isDark ? '#CBD5E1' : '#475569' }]}>
-                    Refine and train this bot based on this user's queries by editing Knowledge Base or Prompts!
-                  </Text>
-                  <Pressable
-                    style={styles.telegramPromptBtn}
-                    onPress={() => {
-                      Alert.alert(
-                        'Bot Knowledge & Prompts',
-                        'Fine-tune system prompts and knowledge base entries based on this user\'s queries in the Telegram Bot Settings.',
-                        [
-                          { text: 'Cancel', style: 'cancel' },
-                          { text: 'Open Settings', onPress: () => router.push('/(tabs)/tools' as any) },
-                        ]
-                      );
-                    }}
-                  >
-                    <Text style={styles.telegramPromptBtnText}>Go to Prompt</Text>
-                  </Pressable>
-                </View>
-              )}
-
-              {/* Instagram Quick Reply Pills */}
-              {isInstagram && !isInternalNote && (
-                <View style={styles.quickRepliesContainer}>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.quickRepliesScroll}
-                  >
-                    {INSTA_QUICK_REPLIES.map((reply, idx) => (
-                      <Pressable
-                        key={idx}
-                        style={[styles.quickReplyPill, isDark ? styles.quickReplyPillDark : styles.quickReplyPillLight]}
-                        onPress={() => handleSelectQuickReply(reply)}
-                      >
-                        <Text style={[styles.quickReplyText, { color: isDark ? '#E2E8F0' : '#374151' }]} numberOfLines={1}>
-                          {reply}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-
-              {isInternalNote && (
-                <View style={styles.noteIndicatorRow}>
-                  <Ionicons name="eye-off-outline" size={12} color={isDark ? '#FFB340' : '#B25E00'} style={{ marginRight: 4 }} />
-                  <Text style={[styles.noteIndicatorText, { color: isDark ? '#FFB340' : '#B25E00' }]}>
-                    Team Note (Private • Customer won't see this)
-                  </Text>
-                </View>
-              )}
-
-              <View
-                style={[
-                  styles.inputRow,
-                  inputRowCustomStyle,
-                ]}
-              >
-                <TextInput
-                  style={[
-                    styles.textInput,
-                    { color: isDark ? '#FFFFFF' : '#000000' },
-                  ]}
-                  placeholder={
-                    isInternalNote
-                      ? 'Write a private note for your team...'
-                      : isTelegram
-                      ? `Reply to ${conversation.contact.name || 'user'}...`
-                      : isInstagram
-                      ? `Reply to @${conversation.contact.handle_or_phone?.replace('@', '') || 'user'}...`
-                      : 'Type a WhatsApp message...'
-                  }
-                  placeholderTextColor={isDark ? '#636366' : '#8E8E93'}
-                  value={inputText}
-                  onChangeText={setInputText}
-                  multiline
-                />
-
-                <Pressable cssInterop={false}
-                  style={({ pressed }) => [
-                    styles.sendBtn,
-                    { backgroundColor: sendBtnBgColor },
-                    pressed && { opacity: 0.7 },
-                  ]}
-                  disabled={!inputText.trim() || sendMutation.isPending}
-                  onPress={handleSend}
-                >
-                  {sendMutation.isPending ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <Ionicons
-                      name={sendBtnIcon as any}
-                      size={18}
-                      color="#FFFFFF"
-                    />
-                  )}
-                </Pressable>
-              </View>
-            </View>
+            <ComposerOpenState
+              channelLabel={channelDisplayLabel}
+              value={inputText}
+              isInternalNote={isInternalNote}
+              isSending={sendMutation.isPending}
+              showTemplateAction={isWhatsApp}
+              safeBottomInset={insets.bottom}
+              onChangeText={setInputText}
+              onSend={handleSend}
+              onPressChannel={() => handleOpenReplyNoteModal()}
+              onToggleInternalNote={() => setIsInternalNote((prev) => !prev)}
+              onOpenTemplates={() => handleOpenReplyNoteModal('reply')}
+            />
           )}
         </View>
 
@@ -1786,6 +1817,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
         </Modal>
       </KeyboardAvoidingView>
     </View>
+    </ChatThemeProvider>
   );
 };
 
@@ -1984,11 +2016,11 @@ const styles = StyleSheet.create({
   },
   scrollBottomBtn: {
     position: 'absolute',
-    right: 14,
-    bottom: 14,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    right: 16,
+    bottom: 88,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -1996,6 +2028,29 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 6,
     elevation: 4,
+  },
+  floatingComposerOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 10,
+    backgroundColor: 'transparent',
+  },
+  scrollUnreadBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollUnreadText: {
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   composerWrapper: {
     borderTopWidth: StyleSheet.hairlineWidth,

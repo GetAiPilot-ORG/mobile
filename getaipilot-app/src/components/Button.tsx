@@ -1,17 +1,19 @@
 import React from 'react';
 import {
-  TouchableOpacity,
-  Text,
-  TouchableOpacityProps,
   ActivityIndicator,
+  Pressable,
+  PressableProps,
+  StyleSheet,
+  Text,
+  ViewStyle,
 } from 'react-native';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { useTheme, getDesignTokens, dsRadius, getTypeStyle } from '@/theme';
 import { soundService } from '../services/soundFeedbackService';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'ghost';
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
-export interface ButtonProps extends TouchableOpacityProps {
+export interface ButtonProps extends Omit<PressableProps, 'style'> {
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -20,6 +22,8 @@ export interface ButtonProps extends TouchableOpacityProps {
   fullWidth?: boolean;
   className?: string;
   icon?: React.ReactNode;
+  style?: ViewStyle | ViewStyle[];
+  modeOverride?: 'dark' | 'light';
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -29,93 +33,95 @@ export const Button: React.FC<ButtonProps> = ({
   isLoading = false,
   disabled = false,
   fullWidth = false,
-  className = '',
   icon,
   style,
+  modeOverride,
+  onPress,
   ...props
 }) => {
-  const { isDark } = useTheme();
-  const colors = getColors(isDark);
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
 
-  const getVariantStyle = () => {
-    switch (variant) {
-      case 'primary':
-        return { backgroundColor: colors.buttonPrimary };
-      case 'secondary':
-        return {
-          backgroundColor: colors.accentSoft,
-        };
-      case 'destructive':
-        return { backgroundColor: colors.error };
-      case 'ghost':
-        return { backgroundColor: 'transparent' };
-    }
-  };
-
-  const sizeStyles: Record<ButtonSize, { container: string; text: string }> = {
-    xs: {
-      container: 'px-md py-sm',
-      text: 'text-label-sm',
-    },
-    sm: {
-      container: 'px-lg py-md',
-      text: 'text-label-md',
-    },
-    md: {
-      container: 'px-xl py-lg',
-      text: 'text-label-lg',
-    },
-    lg: {
-      container: 'px-xxl py-xl',
-      text: 'text-body-md',
-    },
-  };
+  const height = size === 'xs' ? 36 : 48;
+  const paddingHorizontal = size === 'xs' ? 12 : size === 'sm' ? 14 : 16;
 
   const getTextColor = () => {
-    if (variant === 'primary') return colors.buttonPrimaryForeground;
-    if (variant === 'destructive') return '#FFFFFF';
-    if (variant === 'ghost') return colors.primary;
-    return colors.text;
+    if (variant === 'primary' || variant === 'destructive') return '#FFFFFF';
+    if (variant === 'ghost') return tokens.brand;
+    return tokens.textPrimary;
   };
 
   const handlePress = (e: any) => {
     soundService.play(variant === 'destructive' ? 'radar' : 'click');
-    props.onPress?.(e);
+    onPress?.(e);
   };
 
   return (
-    <TouchableOpacity
-      className={`
-        flex-row items-center justify-center gap-sm
-        ${sizeStyles[size].container}
-        ${fullWidth ? 'w-full' : ''}
-        ${disabled ? 'opacity-50' : ''}
-        ${isLoading ? 'opacity-75' : ''}
-        ${className}
-      `}
+    <Pressable
+      cssInterop={false}
       disabled={disabled || isLoading}
       accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel || label}
       accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
-      style={[getVariantStyle(), { borderRadius: HOME_RADIUS.button, minHeight: size === 'xs' ? 36 : 48 }, style]}
-      {...props}
       onPress={handlePress}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          height,
+          paddingHorizontal,
+          borderRadius: dsRadius.button,
+          width: fullWidth ? '100%' : undefined,
+          opacity: disabled ? 0.45 : isLoading ? 0.75 : 1,
+        },
+        variant === 'primary' && {
+          backgroundColor: pressed ? tokens.brandPressed : tokens.brand,
+        },
+        variant === 'secondary' && {
+          backgroundColor: pressed ? tokens.surface : tokens.surfaceRaised,
+          borderWidth: 1,
+          borderColor: tokens.border,
+        },
+        variant === 'destructive' && {
+          backgroundColor: tokens.danger,
+          opacity: pressed ? 0.85 : 1,
+        },
+        variant === 'ghost' && {
+          backgroundColor: pressed ? tokens.brandSubtle : 'transparent',
+        },
+        style,
+      ]}
+      {...props}
     >
       {isLoading ? (
-        <ActivityIndicator
-          size="small"
-          color={getTextColor()}
-        />
+        <ActivityIndicator size="small" color={getTextColor()} />
       ) : (
         <>
           {icon}
           <Text
-            className={`font-semibold ${sizeStyles[size].text}`}
-            style={{ color: getTextColor() }}
+            style={[
+              getTypeStyle('label', { color: getTextColor() }),
+              styles.labelText,
+            ]}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
           >
             {label}
           </Text>
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  base: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  labelText: {
+    fontWeight: '600',
+  },
+});
