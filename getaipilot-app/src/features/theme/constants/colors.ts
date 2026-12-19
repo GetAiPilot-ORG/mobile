@@ -1,5 +1,67 @@
 
+export interface DesignTokens {
+  bg: string;
+  surface: string;
+  surfaceRaised: string;
+  border: string;
+  textPrimary: string;
+  textSecondary: string;
+  textTertiary: string;
+  brand: string;
+  brandPressed: string;
+  brandSubtle: string;
+  success: string;
+  warning: string;
+  danger: string;
+  successSubtle: string;
+  warningSubtle: string;
+  dangerSubtle: string;
+  neutralSubtle: string;
+}
+
+export const getDesignTokens = (isDark: boolean = true): DesignTokens =>
+  isDark
+    ? {
+        bg: "#0B0D12",
+        surface: "#12151C",
+        surfaceRaised: "#181C25",
+        border: "rgba(255,255,255,0.08)",
+        textPrimary: "#F2F4F8",
+        textSecondary: "#9AA3B2",
+        textTertiary: "#6B7280",
+        brand: "#7C5CFF",
+        brandPressed: "#6A4AE8",
+        brandSubtle: "rgba(124,92,255,0.14)",
+        success: "#34D399",
+        warning: "#F5A524",
+        danger: "#F87171",
+        successSubtle: "rgba(52,211,153,0.10)",
+        warningSubtle: "rgba(245,165,36,0.10)",
+        dangerSubtle: "rgba(248,113,113,0.10)",
+        neutralSubtle: "rgba(255,255,255,0.08)",
+      }
+    : {
+        bg: "#F7F8FA",
+        surface: "#FFFFFF",
+        surfaceRaised: "#FFFFFF",
+        border: "rgba(15,23,42,0.08)",
+        textPrimary: "#0F172A",
+        textSecondary: "#5B6475",
+        textTertiary: "#8B93A3",
+        brand: "#6D4AFF",
+        brandPressed: "#5A38EE",
+        brandSubtle: "rgba(109,74,255,0.10)",
+        success: "#34D399",
+        warning: "#F5A524",
+        danger: "#F87171",
+        successSubtle: "rgba(52,211,153,0.10)",
+        warningSubtle: "rgba(245,165,36,0.10)",
+        dangerSubtle: "rgba(248,113,113,0.10)",
+        neutralSubtle: "rgba(15,23,42,0.06)",
+      };
+
 export const getColors = (isDark: boolean = false) => ({
+  ds: getDesignTokens(isDark),
   // BASE COLORS (Eye-catching Deep Midnight Obsidian + Electric Violet & Cyan accents)
   galleryWhite: "#FFFFFF",
   studioMist: isDark ? "#12182B" : "#F1F3F8",
@@ -20,79 +82,79 @@ export const getColors = (isDark: boolean = false) => ({
   primaryForeground: isDark ? "#0B0F1D" : "#FFFFFF",
   primaryMuted: isDark ? "#1A223D" : "#ECEFF6",
 
-  accent: isDark ? "#A78BFA" : "#8070C5",
-  accentHover: isDark ? "#C4B5FD" : "#6F5BB2",
+  accent: isDark ? "#7C5CFF" : "#6D4AFF",
+  accentHover: isDark ? "#6A4AE8" : "#5A38EE",
   accentForeground: "#FFFFFF",
-  accentSoft: isDark ? "#221842" : "#EEEAFB",
+  accentSoft: isDark ? "rgba(124,92,255,0.14)" : "rgba(109,74,255,0.10)",
 
   // BACKGROUNDS
-  background: isDark ? "#070A14" : "#F5F6FA",
-  canvas: isDark ? "#070A14" : "#F7F8FC",
-  backgroundSecondary: isDark ? "#12182B" : "#EEF0F6",
-  backgroundTertiary: isDark ? "#172038" : "#FAFBFD",
+  background: isDark ? "#0B0D12" : "#F7F8FA",
+  canvas: isDark ? "#0B0D12" : "#F7F8FA",
+  backgroundSecondary: isDark ? "#12151C" : "#F7F8FA",
+  backgroundTertiary: isDark ? "#181C25" : "#FFFFFF",
 
-  backgroundDark: "#070A14",
-  backgroundLight: "#F7F8FC",
-  canvasDark: "#070A14",
-  canvasLight: "#F7F8FC",
+  backgroundDark: "#0B0D12",
+  backgroundLight: "#F7F8FA",
+  canvasDark: "#0B0D12",
+  canvasLight: "#F7F8FA",
 
   // SURFACES
-  surface: isDark ? "#11172A" : "#FFFFFF",
-  surfaceSecondary: isDark ? "#172038" : "#F0F2F7",
-  surfaceTertiary: isDark ? "#1E2947" : "#F8F9FC",
-  surfaceGrouped: isDark ? "#12182B" : "#EEF0F6",
-  surfaceElevated: isDark ? "#1E2947" : "#FFFFFF",
-  surfaceHover: isDark ? "#253257" : "#EDF0F7",
-  surfacePressed: isDark ? "#2B3963" : "#E1E6F0",
-  surfaceDark: "#11172A",
+  surface: isDark ? "#12151C" : "#FFFFFF",
+  surfaceSecondary: isDark ? "#181C25" : "#F7F8FA",
+  surfaceTertiary: isDark ? "#181C25" : "#FFFFFF",
+  surfaceGrouped: isDark ? "#12151C" : "#F7F8FA",
+  surfaceElevated: isDark ? "#181C25" : "#FFFFFF",
+  surfaceHover: isDark ? "#1E2330" : "#F1F3F7",
+  surfacePressed: isDark ? "#232938" : "#E8EBF1",
+  surfaceDark: "#12151C",
   surfaceLight: "#FFFFFF",
 
   // TYPOGRAPHY
-  text: isDark ? "#F8FAFC" : "#252938",
-  mutedText: isDark ? "#A5B4CF" : "#697386",
-  foreground: isDark ? "#F8FAFC" : "#252938",
-  foregroundDark: "#F8FAFC",
-  foregroundLight: "#252938",
-  textPrimary: isDark ? "#F8FAFC" : "#252938",
-  textSecondary: isDark ? "#A5B4CF" : "#626B7D",
-  textTertiary: isDark ? "#7F8FAD" : "#818A9B",
-  textMuted: isDark ? "#A5B4CF" : "#697386",
-  textDisabled: isDark ? "#4F5E7D" : "#A6ADBB",
-  textInverse: isDark ? "#0B0F1D" : "#FFFFFF",
+  text: isDark ? "#F2F4F8" : "#0F172A",
+  mutedText: isDark ? "#9AA3B2" : "#5B6475",
+  foreground: isDark ? "#F2F4F8" : "#0F172A",
+  foregroundDark: "#F2F4F8",
+  foregroundLight: "#0F172A",
+  textPrimary: isDark ? "#F2F4F8" : "#0F172A",
+  textSecondary: isDark ? "#9AA3B2" : "#5B6475",
+  textTertiary: isDark ? "#6B7280" : "#8B93A3",
+  textMuted: isDark ? "#9AA3B2" : "#5B6475",
+  textDisabled: isDark ? "#6B7280" : "#8B93A3",
+  textInverse: isDark ? "#0B0D12" : "#FFFFFF",
 
   // CARDS
-  card: isDark ? "#11172A" : "#FFFFFF",
-  cardBackground: isDark ? "#11172A" : "#FFFFFF",
-  cardDark: "#11172A",
+  card: isDark ? "#12151C" : "#FFFFFF",
+  cardBackground: isDark ? "#12151C" : "#FFFFFF",
+  cardDark: "#12151C",
   cardLight: "#FFFFFF",
-  cardForeground: isDark ? "#F8FAFC" : "#252938",
-  cardBorder: isDark ? "transparent" : "#E5E8F0",
-  cardBorderDark: "transparent",
-  cardBorderLight: "#E5E8F0",
-  cardHover: isDark ? "#172038" : "#FAFBFE",
-  cardShell: isDark ? "#172038" : "#EEF0F6",
-  cardShellBorder: isDark ? "transparent" : "#E1E5EF",
+  cardForeground: isDark ? "#F2F4F8" : "#0F172A",
+  cardBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  cardBorderDark: "rgba(255,255,255,0.08)",
+  cardBorderLight: "rgba(15,23,42,0.08)",
+  cardHover: isDark ? "#181C25" : "#FFFFFF",
+  cardShell: isDark ? "#12151C" : "#F7F8FA",
+  cardShellBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
 
   // BORDERS
-  border: isDark ? "transparent" : "#E1E5EF",
-  borderDark: "transparent",
-  borderLight: isDark ? "transparent" : "#EBEDF3",
-  borderStrong: isDark ? "#43568E" : "#C8CFDD",
-  divider: isDark ? "#1D2642" : "#E7EAF1",
-  focusBorder: isDark ? "#A78BFA" : "#8070C5",
+  border: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  borderDark: "rgba(255,255,255,0.08)",
+  borderLight: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  borderStrong: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.16)",
+  divider: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  focusBorder: isDark ? "#7C5CFF" : "#6D4AFF",
 
   // INPUTS
-  input: isDark ? "#172038" : "#FAFBFD",
-  inputBackground: isDark ? "#172038" : "#FAFBFD",
-  inputForeground: isDark ? "#F8FAFC" : "#252938",
-  inputPlaceholder: isDark ? "#7F8FAD" : "#858EA0",
-  inputBorder: isDark ? "transparent" : "#DDE2EB",
-  inputBorderFocus: isDark ? "#A78BFA" : "#8070C5",
-  inputDisabled: isDark ? "#11172A" : "#EEF0F6",
-  inputDisabledText: isDark ? "#4F5E7D" : "#9299AA",
+  input: isDark ? "#181C25" : "#FFFFFF",
+  inputBackground: isDark ? "#181C25" : "#FFFFFF",
+  inputForeground: isDark ? "#F2F4F8" : "#0F172A",
+  inputPlaceholder: isDark ? "#6B7280" : "#8B93A3",
+  inputBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  inputBorderFocus: isDark ? "#7C5CFF" : "#6D4AFF",
+  inputDisabled: isDark ? "#12151C" : "#F7F8FA",
+  inputDisabledText: isDark ? "#6B7280" : "#8B93A3",
 
   // BUTTONS
-  buttonPrimary: isDark ? "#7C3AED" : "#59627C",
+  buttonPrimary: isDark ? "#7C5CFF" : "#6D4AFF",
   buttonPrimaryHover: isDark ? "#8B5CF6" : "#454E66",
   buttonPrimaryPressed: isDark ? "#6D28D9" : "#343B50",
   buttonPrimaryForeground: "#FFFFFF",
@@ -286,6 +348,63 @@ export const getColors = (isDark: boolean = false) => ({
     searchBg: isDark ? "#172038" : "#FAFBFD",
     searchBorder: isDark ? "transparent" : "#DDE2EB",
     fadeBg: isDark ? "#070A14" : "#F7F8FC",
+  },
+
+  // CONVERSATION CHAT (Unified Inbox Thread)
+  chat: {
+    pageBg: isDark ? "#070A14" : "#F7F8FC",
+    headerBg: isDark ? "#070A14" : "#F7F8FC",
+    headerDivider: isDark ? "#1D2642" : "#E2E6F0",
+    avatarBg: isDark ? "#2A1F4D" : "#EDE9FE",
+    avatarText: isDark ? "#E9D5FF" : "#5B21B6",
+
+    outgoingBubble: isDark ? "#43327A" : "#4C3B8B",
+    outgoingText: "#FFFFFF",
+    outgoingSender: isDark ? "#D8CEFF" : "#E4DDF8",
+    outgoingTimestamp: isDark ? "#D0C6FA" : "#DDD6FE",
+
+    incomingBubble: isDark ? "#141B2E" : "#FFFFFF",
+    incomingBorder: isDark ? "#212B47" : "#E5E8F0",
+    incomingText: isDark ? "#F8FAFC" : "#181C2E",
+    incomingTimestamp: isDark ? "#94A3B8" : "#64748B",
+
+    templateCardBg: isDark ? "#161E34" : "#FFFFFF",
+    templateCardBorder: isDark ? "#26314F" : "#E2E6F0",
+    templateTagBg: isDark ? "#2A1F4D" : "#EFEAFD",
+    templateTagText: isDark ? "#DDD6FE" : "#5B21B6",
+    templateButtonBg: isDark ? "#1F2947" : "#F5F3FF",
+    templateButtonText: isDark ? "#DDD6FE" : "#5B21B6",
+
+    internalNoteBg: isDark ? "#241B0A" : "#FFFBEB",
+    internalNoteBorder: isDark ? "#78350F" : "#FDE68A",
+    internalNoteText: isDark ? "#FEF3C7" : "#78350F",
+    internalNoteAccent: isDark ? "#FBBF24" : "#B45309",
+
+    datePillBg: isDark ? "#141B2E" : "#EAECEF",
+    datePillText: isDark ? "#94A3B8" : "#525C70",
+
+    failedBannerBg: isDark ? "#2A1215" : "#FEF2F2",
+    failedBannerBorder: isDark ? "#7F1D1D" : "#FECACA",
+    failedText: isDark ? "#FCA5A5" : "#B91C1C",
+    failedLineText: isDark ? "#F87171" : "#DC2626",
+
+    tickSent: isDark ? "#CBD5E1" : "#E2E8F0",
+    tickDelivered: isDark ? "#CBD5E1" : "#E2E8F0",
+    tickRead: "#60A5FA",
+    tickFailed: "#FCA5A5",
+
+    statusWarning: isDark ? "#FBBF24" : "#D97706",
+    statusSuccess: isDark ? "#4ADE80" : "#16A34A",
+    statusDanger: isDark ? "#F87171" : "#DC2626",
+
+    accent: isDark ? "#7C3AED" : "#6D28D9",
+    accentText: "#FFFFFF",
+
+    composerBg: isDark ? "#0E1424" : "#FFFFFF",
+    composerBorder: isDark ? "#1E2943" : "#E2E6F0",
+    composerInputBg: isDark ? "#161E34" : "#F3F4F8",
+    channelChipBg: isDark ? "#1A233C" : "#F1F3F8",
+    channelChipText: isDark ? "#E2E8F0" : "#334155",
   },
 
   // TOOLS

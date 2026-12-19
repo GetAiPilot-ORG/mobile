@@ -1,4 +1,5 @@
 import React from 'react';
+import type { LucideIcon } from 'lucide-react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   Activity01Icon,
@@ -35,7 +36,7 @@ import {
   UserIcon,
   VoiceToTextIcon,
 } from '@/constants/icons';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, getDesignTokens } from '@/theme';
 
 export type AppIconName =
   | 'activity'
@@ -156,6 +157,53 @@ export const AppIcon: React.FC<AppIconProps> = ({
       size={size}
       color={resolvedColor}
       strokeWidth={strokeWidth}
+    />
+  );
+};
+
+export interface IconProps {
+  icon: LucideIcon;
+  size?: number;
+  strokeWidth?: number;
+  active?: boolean;
+  tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+  color?: string;
+  modeOverride?: 'dark' | 'light';
+}
+
+/**
+ * Bare Lucide icon wrapper: 20px, 1.5 stroke, neutral by default, brand only when active.
+ */
+export const Icon: React.FC<IconProps> = ({
+  icon: LucideComponent,
+  size = 20,
+  strokeWidth = 1.5,
+  active = false,
+  tone = 'neutral',
+  color,
+  modeOverride,
+}) => {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
+
+  const resolvedColor =
+    color ??
+    (active || tone === 'brand'
+      ? tokens.brand
+      : tone === 'success'
+        ? tokens.success
+        : tone === 'warning'
+          ? tokens.warning
+          : tone === 'danger'
+            ? tokens.danger
+            : tokens.textSecondary);
+
+  return (
+    <LucideComponent
+      size={size}
+      strokeWidth={strokeWidth}
+      color={resolvedColor}
     />
   );
 };

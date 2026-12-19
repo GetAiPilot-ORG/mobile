@@ -316,7 +316,9 @@ class ApiClient {
           }
         }
 
-        throw new Error(errMessage);
+        const err: any = new Error(errMessage);
+        err.status = response.status;
+        throw err;
       }
 
       return await response.json();

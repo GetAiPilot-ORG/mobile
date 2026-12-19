@@ -132,6 +132,9 @@ export async function socialRoutes(fastify: FastifyInstance) {
       conversationDatabaseId?: string;
     };
     const result = await SocialAdapter.sendSocialInboxReply(user, body);
+    if (result?.success === false) {
+      return reply.status(502).send(result);
+    }
     return reply.send(result);
   });
 
