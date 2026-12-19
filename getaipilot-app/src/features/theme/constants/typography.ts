@@ -65,3 +65,30 @@ export const typography = {
     bold: '700' as const,
   },
 };
+
+export type TypeVariant = 'title' | 'heading' | 'body' | 'label' | 'caption';
+
+export const typeScale: Record<
+  TypeVariant,
+  { fontSize: number; lineHeight: number; fontWeight: '400' | '500' | '600' }
+> = {
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '600' },
+  heading: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+};
+
+export function getTypeStyle(
+  variant: TypeVariant,
+  options?: { tabular?: boolean; color?: string }
+) {
+  const base = typeScale[variant];
+  return {
+    fontSize: base.fontSize,
+    lineHeight: base.lineHeight,
+    fontWeight: base.fontWeight,
+    ...(options?.tabular ? { fontVariant: ['tabular-nums'] as ('tabular-nums')[] } : {}),
+    ...(options?.color ? { color: options.color } : {}),
+  };
+}

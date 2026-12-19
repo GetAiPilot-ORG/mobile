@@ -64,9 +64,10 @@ export class WhatsAppAdapter {
       body?: any;
       params?: Record<string, string | number | boolean | undefined>;
       context?: UserSessionContext;
+      throwOnError?: boolean;
     } = {}
   ): Promise<{ data: T | null; handled: boolean }> {
-    const { method = 'GET', body, params, context } = options;
+    const { method = 'GET', body, params, context, throwOnError } = options;
 
     if (!context || !context.userId) {
       return { data: null, handled: false };
@@ -186,7 +187,7 @@ export class WhatsAppAdapter {
       const resData = (await response.json()) as T;
       return { data: resData, handled: true };
     } catch (err: any) {
-      if (err.statusCode === 401 || err.statusCode === 403) {
+      if (err.statusCode === 401 || err.statusCode === 403 || (throwOnError && err?.statusCode)) {
         throw err;
       }
       // For network connection errors to upstream service, log and fallback to direct Supabase client
@@ -1231,16 +1232,18 @@ export class WhatsAppAdapter {
         if (conv) realConvId = conv.id;
       }
 
-      const { data: msgs, error } = await this.supabase
+      const { data: rawMsgs, error } = await this.supabase
         .from('w_messages')
         .select('*')
         .eq('conversation_id', realConvId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
         .limit(100);
 
-      if (error || !msgs || msgs.length === 0) {
+      if (error || !rawMsgs || rawMsgs.length === 0) {
         return [];
       }
+
+      const msgs = [...rawMsgs].reverse();
 
       // Fetch team members for sender names
       const senderUserIds = msgs.map((m) => m.sender_user_id).filter(Boolean);
@@ -1367,6 +1370,42 @@ export class WhatsAppAdapter {
       } catch (_) {}
     }
 
+    // 0. For standard outbound text messages, proxy directly through GAP_WHATSAPP backend
+    // so GAP_WHATSAPP handles token decryption, Meta/session dispatch, bot debounce cancel, and DB persistence.
+    if (!isNote && !isTemplate && (!attachments || attachments.length === 0) && options?.context) {
+      const upstream = await this.executeUpstreamRequest<any>(
+        `/api/conversations/${realConvId}/send`,
+        {
+          method: 'POST',
+          body: { text: content },
+          context: options.context,
+          throwOnError: true,
+        }
+      );
+
+      if (upstream.handled && upstream.data?.message) {
+        const msg = upstream.data.message;
+        return {
+          id: msg.id || `wa_msg_${Date.now()}`,
+          conversation_id: msg.conversation_id || realConvId,
+          channel: 'whatsapp',
+          direction: 'outbound',
+          content,
+          media: [],
+          sender: {
+            name: senderName || 'You',
+            type: 'agent',
+          },
+          sender_user_id: options?.sender_user_id || undefined,
+          sender_type: 'human_agent',
+          is_internal_note: false,
+          is_bot_reply: false,
+          status: msg.status || 'sent',
+          created_at: msg.created_at || new Date().toISOString(),
+        };
+      }
+    }
+
     try {
       const { data: conv } = await this.supabase
         .from('w_conversations')
@@ -1397,20 +1436,34 @@ export class WhatsAppAdapter {
       }
     } catch (_) {}
 
-    // Fallback if account details weren't joined
+    // Fallback if account details weren't joined or the conversation's account has no token
     if ((!phoneNumberId || !encryptedToken) && orgId) {
       try {
-        let accountQuery = this.supabase
-          .from('w_wa_accounts')
-          .select('id, phone_number_id, access_token_encrypted')
-          .eq('organization_id', orgId);
-        if (waAccountId) {
-          accountQuery = accountQuery.eq('id', waAccountId);
+        if (waAccountId && !encryptedToken) {
+          const { data: specificAcc } = await this.supabase
+            .from('w_wa_accounts')
+            .select('id, phone_number_id, access_token_encrypted')
+            .eq('id', waAccountId)
+            .maybeSingle();
+          if (specificAcc?.access_token_encrypted) {
+            phoneNumberId = specificAcc.phone_number_id || phoneNumberId;
+            encryptedToken = specificAcc.access_token_encrypted;
+          }
         }
-        const { data: acc } = await accountQuery.order('created_at', { ascending: false }).limit(1).maybeSingle();
-        if (acc) {
-          phoneNumberId = acc.phone_number_id || null;
-          encryptedToken = acc.access_token_encrypted || null;
+
+        if (!phoneNumberId || !encryptedToken) {
+          const { data: acc } = await this.supabase
+            .from('w_wa_accounts')
+            .select('id, phone_number_id, access_token_encrypted')
+            .eq('organization_id', orgId)
+            .not('access_token_encrypted', 'is', null)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (acc) {
+            phoneNumberId = acc.phone_number_id || phoneNumberId;
+            encryptedToken = acc.access_token_encrypted || encryptedToken;
+          }
         }
       } catch (_) {}
     }
@@ -1516,6 +1569,11 @@ export class WhatsAppAdapter {
           hasMetaToken: !!metaToken,
           recipientPhone,
         });
+        throw new Error(
+          `Cannot send WhatsApp message: missing ${
+            !phoneNumberId ? 'phone_number_id' : !metaToken ? 'Meta access token' : 'recipient phone'
+          }.`
+        );
       }
     }
 

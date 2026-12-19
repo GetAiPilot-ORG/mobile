@@ -9,8 +9,11 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Lock } from 'lucide-react-native';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { AppIcon } from '../../../components/AppIcon';
+import { ChannelBadge, ChannelBadgeId } from '../../../components/ChannelBadge';
+import { FeatureIcon } from '../../../components/FeatureIcon';
+import { FeatureIconName } from '../../icons/featureIconManifest';
 import { ToolBadgeVariant } from './Badge';
-import { hexWithAlpha } from '../utils/toolHelpers';
 
 export interface RecentToolSummary {
   id: string;
@@ -18,6 +21,8 @@ export interface RecentToolSummary {
   description: string;
   badge: ToolBadgeVariant;
   icon: React.ComponentProps<typeof HugeiconsIcon>['icon'];
+  featureIcon?: FeatureIconName;
+  channelBadge?: ChannelBadgeId;
   accentColor: string;
   isLocked?: boolean;
 }
@@ -74,19 +79,13 @@ export const RecentRow: React.FC<RecentRowProps> = ({ items, onPressItem }) => {
               },
             ]}
           >
-            <View
-              style={[
-                styles.iconTile,
-                { backgroundColor: hexWithAlpha(item.accentColor, 0.12) },
-              ]}
-            >
-              <HugeiconsIcon
-                icon={item.icon}
-                size={20}
-                color={item.accentColor}
-                strokeWidth={1.9}
-              />
-            </View>
+            {item.channelBadge ? (
+              <ChannelBadge channel={item.channelBadge} size={40} />
+            ) : item.featureIcon ? (
+              <FeatureIcon name={item.featureIcon} size={40} />
+            ) : (
+              <AppIcon icon={item.icon} size={22} color={item.accentColor} />
+            )}
 
             <View style={styles.textWrap}>
               <View style={styles.titleRow}>
@@ -149,14 +148,6 @@ const styles = StyleSheet.create({
     maxWidth: 210,
     minHeight: 72,
     gap: 12,
-  },
-  iconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: HOME_RADIUS.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
   textWrap: {
     flex: 1,

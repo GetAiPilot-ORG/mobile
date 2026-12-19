@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { X } from 'lucide-react-native';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
@@ -28,6 +28,8 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const horizontalPad = width < 360 ? 12 : 16;
 
   const activePills: Array<{ id: string; label: string; onRemove: () => void }> = [];
 
@@ -76,7 +78,7 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: horizontalPad }]}
       >
         {activePills.map((pill) => (
           <Pressable
@@ -88,6 +90,7 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
               styles.pill,
               {
                 backgroundColor: colors.accentSoft,
+                borderWidth: isDark ? 0 : 1,
                 borderColor: colors.accent,
               },
             ]}
@@ -110,6 +113,7 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
                 backgroundColor: isDark
                   ? 'rgba(255, 255, 255, 0.08)'
                   : 'rgba(0, 0, 0, 0.05)',
+                borderWidth: isDark ? 0 : 1,
                 borderColor: colors.cardBorder,
               },
             ]}

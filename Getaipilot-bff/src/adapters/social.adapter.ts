@@ -960,6 +960,7 @@ export class SocialAdapter {
         commentId: payload.commentId,
         recipientId: payload.recipientId,
         postId: payload.postId || null,
+        conversationDatabaseId: payload.conversationDatabaseId,
         text: payload.text,
       };
       const res: any = await this.requestUpstream('/api/inbox/reply', {

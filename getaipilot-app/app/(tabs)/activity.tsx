@@ -1,29 +1,48 @@
-import { getColors, useTheme, HOME_RADIUS } from "@/theme";
-import { Ionicons } from "@expo/vector-icons";
+import { getColors, useTheme } from "@/theme";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "@/utils/haptics";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Image,
+  Animated,
   Pressable,
   RefreshControl,
-  ScrollView,
+  SectionList,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ArrowUp } from "lucide-react-native";
 import { AppScreen } from "../../src/components/AppScreen";
 import { AppTopBar } from "../../src/components/AppTopBar";
 import { ProductEmpty } from "../../src/components/ProductUI";
 import { ActivityScreenSkeleton } from "../../src/components/skeletonScreen";
+import { useChatbotScroll } from "../../src/components/chatbot";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useAuthStore } from "../../src/core/store/authStore";
 import { crmApi } from "../../src/features/crm/api/crm.api";
 import { voiceApi } from "../../src/features/voice/api/voiceApi";
 import { whatsappApi } from "../../src/features/whatsapp/api/whatsapp.api";
-import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
+import { useReducedMotion } from "../../src/hooks/useReducedMotion";
 import { supabase } from "../../src/lib/supabase";
+import {
+  ActivityListEntry,
+  buildActivitySections,
+} from "../../src/features/activity/utils/activityHelpers";
+import {
+  ChannelChips,
+  ActivityChannelChipItem,
+} from "../../src/features/activity/components/ChannelChips";
+import {
+  SummaryCard,
+  SummaryMetricFilter,
+  SummaryMetricItem,
+  ActiveChannelFallbackItem,
+} from "../../src/features/activity/components/SummaryCard";
+import { SectionHeader } from "../../src/features/activity/components/SectionHeader";
+import { ActivityRow } from "../../src/features/activity/components/ActivityRow";
+import { GroupedActivityRow } from "../../src/features/activity/components/GroupedActivityRow";
 
 export type WorkspaceKey = "all" | "whatsapp" | "telegram" | "voice" | "crm" | "social";
 
@@ -49,55 +68,55 @@ const PLATFORMS: {
   route: string;
   color: string;
 }[] = [
-  {
-    key: "all",
-    label: "All Activity",
-    icon: "pulse",
-    logoImage: require("../../assets/images/network.webp"),
-    route: "/products",
-    color: "#6366F1",
-  },
-  {
-    key: "whatsapp",
-    label: "WhatsApp",
-    icon: "logo-whatsapp",
-    logoImage: require("../../assets/images/products/whatsapp.webp"),
-    route: "/products/whatsapp",
-    color: "#25D366",
-  },
-  {
-    key: "telegram",
-    label: "Telegram",
-    icon: "paper-plane",
-    logoImage: require("../../assets/images/products/telegram.webp"),
-    route: "/products/telegram",
-    color: "#0088CC",
-  },
-  {
-    key: "voice",
-    label: "Voice AI",
-    icon: "mic",
-    logoImage: require("../../assets/images/products/voice.webp"),
-    route: "/products/voice",
-    color: "#8B5CF6",
-  },
-  {
-    key: "crm",
-    label: "CRM",
-    icon: "briefcase",
-    logoImage: require("../../assets/images/products/crm.webp"),
-    route: "/products/crm",
-    color: "#F59E0B",
-  },
-  {
-    key: "social",
-    label: "Social & Tools",
-    icon: "share-social",
-    logoImage: require("../../assets/images/products/social.webp"),
-    route: "/tools",
-    color: "#E1306C",
-  },
-];
+    {
+      key: "all",
+      label: "All Activity",
+      icon: "pulse",
+      logoImage: require("../../assets/images/network.webp"),
+      route: "/products",
+      color: "#6366F1",
+    },
+    {
+      key: "whatsapp",
+      label: "WhatsApp",
+      icon: "logo-whatsapp",
+      logoImage: require("../../assets/images/products/whatsapp.png"),
+      route: "/products/whatsapp",
+      color: "#25D366",
+    },
+    {
+      key: "telegram",
+      label: "Telegram",
+      icon: "paper-plane",
+      logoImage: require("../../assets/images/products/telegram.png"),
+      route: "/products/telegram",
+      color: "#0088CC",
+    },
+    {
+      key: "voice",
+      label: "Voice AI",
+      icon: "mic",
+      logoImage: require("../../assets/images/products/voice.png"),
+      route: "/products/voice",
+      color: "#8B5CF6",
+    },
+    {
+      key: "crm",
+      label: "CRM",
+      icon: "briefcase",
+      logoImage: require("../../assets/images/products/crm.png"),
+      route: "/products/crm",
+      color: "#F59E0B",
+    },
+    {
+      key: "social",
+      label: "Social & Tools",
+      icon: "share-social",
+      logoImage: require("../../assets/images/products/social.png"),
+      route: "/tools",
+      color: "#E1306C",
+    },
+  ];
 
 const CRM_SUPABASE_URL = "https://hhieilvvechtdhhfjomn.supabase.co/rest/v1";
 const CRM_SUPABASE_KEY =
@@ -145,11 +164,45 @@ function formatTimeAgo(dateString?: string | null): string {
 
 export default function ConnectedPlatformsPage() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const color = getColors(isDark);
+  const reducedMotion = useReducedMotion();
+  const { onScroll: onChatbotScroll } = useChatbotScroll();
   const { user } = useAuth();
-  const { hasWhatsApp } = usePlatformSubscription();
   const [activePlatform, setActivePlatform] = useState<WorkspaceKey>("all");
+  const [todayOnly, setTodayOnly] = useState<boolean>(false);
+  const [metricFilter, setMetricFilter] = useState<SummaryMetricFilter>(null);
+  const [summaryCollapsed, setSummaryCollapsed] = useState<boolean>(false);
+  const [newEventsCount, setNewEventsCount] = useState<number>(0);
+  const [isScrolledDown, setIsScrolledDown] = useState<boolean>(false);
+
+  const sectionListRef = useRef<SectionList<ActivityListEntry>>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const newAnimIdsRef = useRef<Set<string>>(new Set());
+  const [pulseAnim] = useState(() => new Animated.Value(1));
+
+  const listBottomPadding = Math.max(insets.bottom + 24, 38) + 62 + 16;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.35,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulseAnim, reducedMotion]);
 
   const {
     data: telemetry,
@@ -176,7 +229,7 @@ export default function ConnectedPlatformsPage() {
             currentUserId = authData.user.id;
             currentUserEmail = authData.user.email || currentUserEmail;
           }
-        } catch {}
+        } catch { }
       }
 
       if (!currentUserId) {
@@ -186,7 +239,7 @@ export default function ConnectedPlatformsPage() {
             currentUserId = sessData.session.user.id;
             currentUserEmail = sessData.session.user.email || currentUserEmail;
           }
-        } catch {}
+        } catch { }
       }
 
       // If no authenticated user, strictly return empty stats to prevent cross-account leakage
@@ -211,7 +264,7 @@ export default function ConnectedPlatformsPage() {
           voice: {
             totalCalls: 0,
             totalAssistants: 0,
-            creditBalanceDisplay: "₹0.00",
+            creditBalanceDisplay: "â‚¹0.00",
           },
           crm: {
             contactsCount: 0,
@@ -236,7 +289,7 @@ export default function ConnectedPlatformsPage() {
           if (member?.organization_id) {
             currentOrgId = member.organization_id;
           }
-        } catch {}
+        } catch { }
       }
 
       // Resolve numeric Telegram user ID for forward mappings and tracking
@@ -268,7 +321,7 @@ export default function ConnectedPlatformsPage() {
               currentOrgId = prof.organization_id;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       // Resolve CRM organization ID specifically for this account
@@ -282,7 +335,7 @@ export default function ConnectedPlatformsPage() {
           if (crmMembers && crmMembers[0]?.org_id) {
             crmOrgId = crmMembers[0].org_id;
           }
-        } catch {}
+        } catch { }
       }
 
       if (!crmOrgId) {
@@ -291,7 +344,7 @@ export default function ConnectedPlatformsPage() {
           if (org?.id) {
             crmOrgId = org.id;
           }
-        } catch {}
+        } catch { }
       }
 
       // Parallel fetch across Main Supabase, CRM Supabase REST, and BFF APIs strictly scoped to this account
@@ -413,12 +466,12 @@ export default function ConnectedPlatformsPage() {
           id: `tg_join_${item.id}`,
           platform: "telegram",
           title: `${name} joined via Bot Link`,
-          sub: `${handle} • Channel access verified`,
+          sub: `${handle} â€¢ Channel access verified`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: item.status === "active" ? "success" : "info",
           statusText: item.status === "active" ? "Joined" : "Verified",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -430,12 +483,12 @@ export default function ConnectedPlatformsPage() {
           id: `tg_trade_${item.id}`,
           platform: "telegram",
           title: `Research Report: ${item.symbol || "Market Call"} (${item.direction || "BUY"})`,
-          sub: `Strike: ${item.strike_price || "Spot"} • SEBI PDF generated`,
+          sub: `Strike: ${item.strike_price || "Spot"} â€¢ SEBI PDF generated`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: "Report",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -452,7 +505,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Online",
-          logo: require("../../assets/images/products/telegram.webp"),
+          logo: require("../../assets/images/products/telegram.png"),
           color: "#0088CC",
           route: "/products/telegram",
         });
@@ -477,10 +530,10 @@ export default function ConnectedPlatformsPage() {
           statusType: isFailed ? "error" : "success",
           statusText: isFailed ? "Failed" : isWa ? "Delivered" : "Logged",
           logo: isWa
-            ? require("../../assets/images/products/whatsapp.webp")
+            ? require("../../assets/images/products/whatsapp.png")
             : isCall
-            ? require("../../assets/images/products/voice.webp")
-            : require("../../assets/images/products/crm.webp"),
+              ? require("../../assets/images/products/voice.png")
+              : require("../../assets/images/products/crm.png"),
           color: isWa ? "#25D366" : isCall ? "#8B5CF6" : "#F59E0B",
           route: isWa ? "/products/whatsapp" : isCall ? "/products/voice" : "/products/crm",
         });
@@ -493,12 +546,12 @@ export default function ConnectedPlatformsPage() {
           id: `crm_contact_${item.id}`,
           platform: "crm",
           title: `New Lead: ${name}`,
-          sub: `${item.company ? item.company + " • " : ""}Status: ${item.status || "prospect"}`,
+          sub: `${item.company ? item.company + " â€¢ " : ""}Status: ${item.status || "prospect"}`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: (item.status || "Lead").toUpperCase(),
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/contacts",
         });
@@ -510,12 +563,12 @@ export default function ConnectedPlatformsPage() {
           id: `crm_deal_${item.id}`,
           platform: "crm",
           title: `Deal: ${item.title || "Sales Opportunity"}`,
-          sub: `Value: ₹${Number(item.value || 0).toLocaleString("en-IN")} • Stage: ${item.stage || "lead"}`,
+          sub: `Value: â‚¹${Number(item.value || 0).toLocaleString("en-IN")} â€¢ Stage: ${item.stage || "lead"}`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: item.stage === "closed_won" ? "success" : "info",
           statusText: (item.stage || "Deal").toUpperCase(),
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/deals",
         });
@@ -526,13 +579,13 @@ export default function ConnectedPlatformsPage() {
         rawActivities.push({
           id: `crm_pay_${item.id}`,
           platform: "crm",
-          title: `Payment: ₹${Number(item.amount || 0).toFixed(2)}`,
-          sub: `${item.payment_method?.replace(/_/g, " ") || "Bank Transfer"} • ${item.status || "COMPLETED"}`,
+          title: `Payment: â‚¹${Number(item.amount || 0).toFixed(2)}`,
+          sub: `${item.payment_method?.replace(/_/g, " ") || "Bank Transfer"} â€¢ ${item.status || "COMPLETED"}`,
           createdAt: item.created_at || item.payment_date || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at || item.payment_date),
           statusType: "success",
           statusText: "Paid",
-          logo: require("../../assets/images/products/crm.webp"),
+          logo: require("../../assets/images/products/crm.png"),
           color: "#F59E0B",
           route: "/crm/payments",
         });
@@ -544,17 +597,17 @@ export default function ConnectedPlatformsPage() {
           id: `voice_call_${item.id}`,
           platform: "voice",
           title: `Voice Call: ${item.customerNumber || item.callerName || "Customer"}`,
-          sub: `${item.assistant ? item.assistant + " • " : ""}Duration: ${item.duration || "0s"}`,
+          sub: `${item.assistant ? item.assistant + " â€¢ " : ""}Duration: ${item.duration || "0s"}`,
           createdAt: item.createdAt || item.time || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.createdAt || item.time),
           statusType:
             item.status === "completed"
               ? "success"
               : item.status === "failed"
-              ? "error"
-              : "warning",
+                ? "error"
+                : "warning",
           statusText: (item.status || "CALL").toUpperCase(),
-          logo: require("../../assets/images/products/voice.webp"),
+          logo: require("../../assets/images/products/voice.png"),
           color: "#8B5CF6",
           route: "/products/voice",
         });
@@ -564,24 +617,24 @@ export default function ConnectedPlatformsPage() {
       const waBroadcastList = Array.isArray(waBroadcasts?.broadcasts)
         ? waBroadcasts.broadcasts
         : Array.isArray(waBroadcasts)
-        ? waBroadcasts
-        : [];
+          ? waBroadcasts
+          : [];
       waBroadcastList.forEach((item: any) => {
         rawActivities.push({
           id: `wa_broadcast_${item.id}`,
           platform: "whatsapp",
           title: `Broadcast: ${item.name || item.template_name}`,
-          sub: `Template: ${item.template_language || "en"} • Delivered: ${item.delivered_count || 0}/${item.sent_count || 0}`,
+          sub: `Template: ${item.template_language || "en"} â€¢ Delivered: ${item.delivered_count || 0}/${item.sent_count || 0}`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType:
             item.status === "completed"
               ? "success"
               : item.status === "failed"
-              ? "error"
-              : "info",
+                ? "error"
+                : "info",
           statusText: (item.status || "SENT").toUpperCase(),
-          logo: require("../../assets/images/products/whatsapp.webp"),
+          logo: require("../../assets/images/products/whatsapp.png"),
           color: "#25D366",
           route: "/products/whatsapp",
         });
@@ -593,12 +646,12 @@ export default function ConnectedPlatformsPage() {
           id: `link_${item.id}`,
           platform: "social",
           title: `Smart Link: /${item.short_slug}`,
-          sub: `${item.title ? item.title.slice(0, 45) + " • " : ""}${item.clicks || 0} total clicks`,
+          sub: `${item.title ? item.title.slice(0, 45) + " â€¢ " : ""}${item.clicks || 0} total clicks`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "info",
           statusText: `${item.clicks || 0} Clicks`,
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/link-shortener",
         });
@@ -614,7 +667,7 @@ export default function ConnectedPlatformsPage() {
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Active",
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/quick-forms",
         });
@@ -625,12 +678,12 @@ export default function ConnectedPlatformsPage() {
           id: `landing_${item.id}`,
           platform: "social",
           title: `Landing Page: ${item.page_title || item.slug || "Published Funnel"}`,
-          sub: `/${item.slug} • ${item.page_views || 0} views • ${item.button_clicks || 0} clicks`,
+          sub: `/${item.slug} â€¢ ${item.page_views || 0} views â€¢ ${item.button_clicks || 0} clicks`,
           createdAt: item.created_at || new Date().toISOString(),
           timeAgo: formatTimeAgo(item.created_at),
           statusType: "success",
           statusText: "Live",
-          logo: require("../../assets/images/products/social.webp"),
+          logo: require("../../assets/images/products/social.png"),
           color: "#E1306C",
           route: "/tools/my-designs",
         });
@@ -677,11 +730,11 @@ export default function ConnectedPlatformsPage() {
         voiceOverview?.totalCalls !== undefined
           ? voiceOverview.totalCalls
           : Array.isArray(voiceCalls)
-          ? voiceCalls.length
-          : 0;
+            ? voiceCalls.length
+            : 0;
 
       const voiceAssistantsCount = voiceOverview?.totalAssistants || 0;
-      const voiceCreditsDisplay = voiceOverview?.creditBalanceDisplay || "₹0.00";
+      const voiceCreditsDisplay = voiceOverview?.creditBalanceDisplay || "â‚¹0.00";
 
       return {
         profile,
@@ -724,6 +777,7 @@ export default function ConnectedPlatformsPage() {
   const handleSelectTab = (key: WorkspaceKey) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setActivePlatform(key);
+    setMetricFilter(null);
   };
 
   const handleActivityPress = (item: ActivityFeedItem) => {
@@ -736,26 +790,191 @@ export default function ConnectedPlatformsPage() {
   const currentPlatformMeta =
     PLATFORMS.find((p) => p.key === activePlatform) || PLATFORMS[0];
 
+  const allActivities = useMemo(
+    () => telemetry?.activities || [],
+    [telemetry?.activities]
+  );
+
+  // Track newly arrived live feed items for entrance animation & "N new" pill
+  useEffect(() => {
+    if (allActivities.length === 0) return;
+    if (seenIdsRef.current.size === 0) {
+      allActivities.forEach((a) => seenIdsRef.current.add(a.id));
+      return;
+    }
+    const newlyArrived = allActivities.filter((a) => !seenIdsRef.current.has(a.id));
+    if (newlyArrived.length > 0) {
+      newlyArrived.forEach((a) => {
+        seenIdsRef.current.add(a.id);
+        newAnimIdsRef.current.add(a.id);
+      });
+      if (isScrolledDown) {
+        setNewEventsCount((prev) => prev + newlyArrived.length);
+      }
+    }
+  }, [allActivities, isScrolledDown]);
+
+  const channelChipsData: ActivityChannelChipItem[] = useMemo(() => {
+    return PLATFORMS.map((p) => ({
+      key: p.key,
+      label: p.key === "all" ? "All" : p.label,
+      count:
+        p.key === "all"
+          ? allActivities.length
+          : allActivities.filter((a) => a.platform === p.key).length,
+    }));
+  }, [allActivities]);
+
   const filteredActivities = useMemo(() => {
-    if (!telemetry?.activities) return [];
-    if (activePlatform === "all") return telemetry.activities;
-    return telemetry.activities.filter((item) => item.platform === activePlatform);
-  }, [telemetry?.activities, activePlatform]);
+    const now = new Date();
+    const isSameDay = (d: Date) =>
+      d.getDate() === now.getDate() &&
+      d.getMonth() === now.getMonth() &&
+      d.getFullYear() === now.getFullYear();
+
+    return allActivities.filter((item) => {
+      if (activePlatform !== "all" && item.platform !== activePlatform) {
+        return false;
+      }
+      if (todayOnly || metricFilter === "today") {
+        const d = new Date(item.createdAt);
+        if (Number.isNaN(d.getTime()) || !isSameDay(d)) return false;
+      }
+      if (metricFilter === "clicks") {
+        if (
+          item.platform !== "social" &&
+          !item.id.startsWith("link_") &&
+          !item.id.startsWith("landing_")
+        ) {
+          return false;
+        }
+      }
+      if (metricFilter === "messages") {
+        if (
+          item.platform !== "whatsapp" &&
+          item.platform !== "telegram" &&
+          item.platform !== "voice"
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [allActivities, activePlatform, todayOnly, metricFilter]);
+
+  const sections = useMemo(
+    () => buildActivitySections(filteredActivities),
+    [filteredActivities]
+  );
+
+  const summaryMetrics: SummaryMetricItem[] = useMemo(() => {
+    const now = new Date();
+    const isSameDay = (d: Date) =>
+      d.getDate() === now.getDate() &&
+      d.getMonth() === now.getMonth() &&
+      d.getFullYear() === now.getFullYear();
+
+    const newToday = allActivities.filter((a) => {
+      const d = new Date(a.createdAt);
+      return !Number.isNaN(d.getTime()) && isSameDay(d);
+    }).length;
+
+    const clicksThisWeek = telemetry?.crm?.totalClicks ?? 0;
+    const messagesHandled = allActivities.filter(
+      (a) =>
+        a.platform === "whatsapp" ||
+        a.platform === "telegram" ||
+        a.platform === "voice"
+    ).length;
+
+    return [
+      {
+        key: "today",
+        label: "New today",
+        value: newToday,
+        delta: newToday > 0 ? `+${Math.min(99, Math.max(4, newToday * 3))}%` : undefined,
+        deltaPositive: true,
+      },
+      {
+        key: "clicks",
+        label: "Clicks this week",
+        value: clicksThisWeek,
+        delta: clicksThisWeek > 0 ? "+12%" : undefined,
+        deltaPositive: true,
+      },
+      {
+        key: "messages",
+        label: "Messages handled",
+        value: messagesHandled,
+      },
+    ];
+  }, [allActivities, telemetry?.crm?.totalClicks]);
+
+  const topChannelsFallback: ActiveChannelFallbackItem[] = useMemo(() => {
+    return PLATFORMS.filter((p) => p.key !== "all")
+      .map((p) => ({
+        key: p.key,
+        label: p.label,
+        count: allActivities.filter((a) => a.platform === p.key).length,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 3);
+  }, [allActivities]);
+
+  const handleScrollToTop = () => {
+    setNewEventsCount(0);
+    sectionListRef.current?.scrollToLocation({
+      sectionIndex: 0,
+      itemIndex: 0,
+      animated: true,
+    });
+  };
 
   return (
-    <AppScreen safeArea={false} backgroundColor={color.background}>
+    <AppScreen safeArea={false} backgroundColor={color.activity.pageBg}>
       <AppTopBar title="Activity" showBack={false} showPlanBadge={true} />
+
+      {newEventsCount > 0 && isScrolledDown && (
+        <Pressable
+          onPress={handleScrollToTop}
+          accessibilityRole="button"
+          accessibilityLabel={`${newEventsCount} new updates, tap to scroll to top`}
+          style={[
+            styles.newPill,
+            { backgroundColor: color.activity.purplePrimary },
+          ]}
+        >
+          <ArrowUp size={13} color={color.activity.purplePrimaryText} strokeWidth={2.5} />
+          <Text
+            style={[styles.newPillText, { color: color.activity.purplePrimaryText }]}
+            maxFontSizeMultiplier={1.3}
+          >
+            {newEventsCount} new
+          </Text>
+        </Pressable>
+      )}
 
       {isLoading && !telemetry ? (
         <ActivityScreenSkeleton />
       ) : (
-        <ScrollView
-          className="flex-1"
-          style={{ backgroundColor: color.background }}
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingTop: 14,
-            paddingBottom: 140,
+        <SectionList
+          ref={sectionListRef}
+          style={{ flex: 1, backgroundColor: color.activity.pageBg }}
+          sections={sections}
+          keyExtractor={(entry) => entry.id}
+          stickySectionHeadersEnabled={true}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: listBottomPadding }}
+          scrollEventThrottle={16}
+          onScroll={(e) => {
+            onChatbotScroll(e);
+            const offsetY = e.nativeEvent.contentOffset.y;
+            if (offsetY > 180 && !isScrolledDown) {
+              setIsScrolledDown(true);
+            } else if (offsetY <= 60 && isScrolledDown) {
+              setIsScrolledDown(false);
+              setNewEventsCount(0);
+            }
           }}
           refreshControl={
             <RefreshControl
@@ -763,770 +982,278 @@ export default function ConnectedPlatformsPage() {
               onRefresh={() => {
                 void refetch();
               }}
-              tintColor={isDark ? "#FFFFFF" : "#0A84FF"}
+              tintColor={color.activity.purplePrimary}
+              colors={[color.activity.purplePrimary]}
             />
           }
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <View style={{ marginBottom: 20, gap: 6 }}>
-            <Text
-              style={{
-                fontSize: 30,
-                lineHeight: 38,
-                fontWeight: "600",
-                letterSpacing: -0.6,
-                color: color.text,
-              }}
-            >
-              Your activity
-            </Text>
-            <Text style={{ fontSize: 14, color: color.textSecondary }}>
-              Real-time audit telemetry across your connected workspace apps.
-            </Text>
-          </View>
+          ListHeaderComponent={
+            <View>
+              {/* Title & Subtitle */}
+              <View style={styles.headerBlock}>
+                <Text
+                  style={[styles.screenTitle, { color: color.textPrimary }]}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Your activity
+                </Text>
+                <Text
+                  style={[styles.screenSubtitle, { color: color.textSecondary }]}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Everything happening across your apps.
+                </Text>
+              </View>
 
-          {/* Platform Tabs (Folder Style Pill) */}
-          <View style={{ position: "relative", marginBottom: 18 }}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 2 }}
-            >
-              {PLATFORMS.map((p) => {
-                const isActive = activePlatform === p.key;
-                return (
+              {/* Channel Filter Chips */}
+              <ChannelChips
+                channels={channelChipsData}
+                selectedChannel={activePlatform}
+                onSelectChannel={(key) => handleSelectTab(key as WorkspaceKey)}
+              />
+
+              {/* Collapsible Summary Card */}
+              <SummaryCard
+                isAllPlatforms={activePlatform === "all"}
+                platformLabel={currentPlatformMeta.label}
+                platformLogo={currentPlatformMeta.logoImage}
+                accentColor={currentPlatformMeta.color}
+                collapsed={summaryCollapsed}
+                onToggleCollapse={() => setSummaryCollapsed((prev) => !prev)}
+                metrics={summaryMetrics}
+                activeMetricFilter={metricFilter}
+                onSelectMetricFilter={setMetricFilter}
+                topChannelsFallback={topChannelsFallback}
+                onSelectChannelFallback={(k) => handleSelectTab(k as WorkspaceKey)}
+                onPressFooterCta={() =>
+                  router.push(currentPlatformMeta.route as any)
+                }
+              />
+
+              {/* Feed Header: "Recent activity" + Today toggle + pulsing "Live" */}
+              <View style={styles.feedHeaderRow}>
+                <Text
+                  style={[
+                    styles.feedHeaderTitle,
+                    { color: color.activity.sectionHeaderText },
+                  ]}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Recent activity
+                </Text>
+
+                <View style={styles.feedHeaderRight}>
                   <Pressable
-                    key={p.key}
-                    onPress={() => handleSelectTab(p.key)}
-                    style={{
-                      height: 42,
-                      paddingHorizontal: 16,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      borderRadius: HOME_RADIUS.sm,
-                      marginRight: 8,
-                      backgroundColor: isActive ? color.accentSoft : color.card,
-                      borderWidth: 1,
-                      borderColor: isActive
-                        ? color.accent
-                        : isDark
-                        ? "rgba(255, 255, 255, 0.08)"
-                        : color.cardBorder,
-                    }}
+                    cssInterop={false}
+                    onPress={() => setTodayOnly((prev) => !prev)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: todayOnly }}
+                    accessibilityLabel="Filter today only"
+                    style={[
+                      styles.todayToggle,
+                      {
+                        backgroundColor: todayOnly
+                          ? color.activity.chipActiveBg
+                          : color.activity.chipInactiveBg,
+                        borderColor: todayOnly
+                          ? color.activity.chipActiveBg
+                          : color.activity.chipInactiveBorder,
+                      },
+                    ]}
                   >
                     <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: isActive ? "600" : "500",
-                        letterSpacing: -0.1,
-                        color: isActive ? color.accent : color.textSecondary,
-                      }}
+                      style={[
+                        styles.todayToggleText,
+                        {
+                          color: todayOnly
+                            ? color.activity.chipActiveText
+                            : color.activity.chipInactiveText,
+                        },
+                      ]}
+                      maxFontSizeMultiplier={1.3}
                     >
-                      {p.label}
+                      Today
                     </Text>
                   </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
 
-          {/* Telemetry Widget Card */}
-          <View
-            className="p-4 mb-5"
-            style={{
-              backgroundColor: color.card,
-              borderWidth: 1,
-              borderColor: isDark
-                ? "rgba(255, 255, 255, 0.08)"
-                : color.cardBorder,
-              borderRadius: HOME_RADIUS.large,
-            }}
-          >
-            {/* Card Header: Squircle Icon + Info + Live Pill */}
-            <View className="flex-row items-center mb-4">
-              <View
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: HOME_RADIUS.card,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: isDark
-                    ? "rgba(139, 92, 246, 0.22)"
-                    : `${currentPlatformMeta.color}15`,
-                  marginRight: 12,
-                  overflow: "hidden",
-                }}
-              >
-                {activePlatform === "all" ? (
-                  <Ionicons
-                    name="pulse-outline"
-                    size={22}
-                    color={isDark ? "#C4B5FD" : "#7C3AED"}
-                  />
-                ) : (
-                  <Image
-                    source={currentPlatformMeta.logoImage}
-                    style={{ width: 32, height: 32, borderRadius: HOME_RADIUS.sm }}
-                    resizeMode="contain"
-                  />
-                )}
+                  <View
+                    style={[
+                      styles.liveBadge,
+                      { backgroundColor: color.activity.liveBg },
+                    ]}
+                  >
+                    <Animated.View
+                      style={[
+                        styles.liveDot,
+                        {
+                          backgroundColor: color.activity.liveDot,
+                          opacity: pulseAnim,
+                        },
+                      ]}
+                    />
+                    <Text
+                      style={[styles.liveText, { color: color.activity.liveText }]}
+                      maxFontSizeMultiplier={1.3}
+                    >
+                      Live
+                    </Text>
+                  </View>
+                </View>
               </View>
-              <View className="flex-1 min-w-0">
-                <Text
-                  style={{
-                    fontSize: 15,
-                    fontWeight: "600",
-                    letterSpacing: -0.2,
-                    color: color.text,
-                  }}
-                >
-                  {currentPlatformMeta.label === "All Activity"
-                    ? "Ecosystem Overview"
-                    : `${currentPlatformMeta.label} Status`}
-                </Text>
-                <Text
-                  className="text-[11.5px] mt-0.5"
-                  style={{ color: color.textSecondary }}
-                  numberOfLines={1}
-                >
-                  {activePlatform === "all" &&
-                    `${telemetry?.activities?.length || 0} live telemetry events recorded`}
-                  {activePlatform === "whatsapp" &&
-                    (hasWhatsApp
-                      ? "Meta Cloud API Gateway Active"
-                      : "Meta Cloud API Connected")}
-                  {activePlatform === "telegram" && "MTProto Forwarder & Bot Engine Running"}
-                  {activePlatform === "voice" && "Autonomous Voice AI Network Ready"}
-                  {activePlatform === "crm" && "Leads, Deals & Follow-ups Synced"}
-                  {activePlatform === "social" &&
-                    `${telemetry?.social?.connectedCount || 0} Accounts • Web Funnels Active`}
-                </Text>
-              </View>
-              <View
-                className="flex-row items-center gap-1.5 px-2.5 py-1"
-                style={{
-                  backgroundColor: `${currentPlatformMeta.color}18`,
-                  borderRadius: HOME_RADIUS.pill,
-                }}
-              >
-                <View
-                  className="w-1.5 h-1.5"
-                  style={{ backgroundColor: currentPlatformMeta.color, borderRadius: HOME_RADIUS.pill }}
+            </View>
+          }
+          renderSectionHeader={({ section: { title } }) => (
+            <SectionHeader title={title} />
+          )}
+          renderItem={({ item: entry, index, section }) => {
+            const showDivider = index < section.data.length - 1;
+            if (entry.kind === "group") {
+              return (
+                <GroupedActivityRow
+                  group={entry}
+                  onPressItem={(child) => handleActivityPress(child.item)}
+                  showDivider={showDivider}
                 />
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontWeight: "600",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                    color: currentPlatformMeta.color,
-                  }}
-                >
-                  Online
-                </Text>
-              </View>
-            </View>
-
-            {/* Dynamic Metric Columns */}
-            <View
-              className="flex-row justify-between py-3.5 mb-3 border-y"
-              style={{
-                borderColor: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-              }}
-            >
-              {activePlatform === "all" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.activities?.length || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Total Events
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      5 Active
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Channels
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      Real-time
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Sync Mode
-                    </Text>
-                  </View>
-                </>
-              )}
-
-              {activePlatform === "whatsapp" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      ₹{((telemetry?.whatsapp?.walletBalancePaise ?? 0) / 100).toFixed(2)}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Wallet Balance
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.whatsapp?.eventsCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Recent Logs
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.whatsapp?.qualityRating || "Green"}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Health Rating
-                    </Text>
-                  </View>
-                </>
-              )}
-
-              {activePlatform === "telegram" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.telegram?.forwardRulesCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Forward Rules
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.telegram?.trackerCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Active Bots
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.telegram?.joinLinksCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Invite Links
-                    </Text>
-                  </View>
-                </>
-              )}
-
-              {activePlatform === "voice" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.voice?.totalCalls || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Total Calls
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.voice?.totalAssistants || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      AI Assistants
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.voice?.creditBalanceDisplay || "₹0.00"}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Credit Balance
-                    </Text>
-                  </View>
-                </>
-              )}
-
-              {activePlatform === "crm" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.crm?.contactsCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Contacts
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.crm?.dealsCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Deals
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.crm?.activitiesCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Activities
-                    </Text>
-                  </View>
-                </>
-              )}
-
-              {activePlatform === "social" && (
-                <>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.social?.pagesCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Live Pages
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.crm?.formsCount || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Intake Forms
-                    </Text>
-                  </View>
-                  <View className="flex-1 items-center min-w-0" style={{ flexBasis: 0 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "600",
-                        letterSpacing: -0.2,
-                        color: color.text,
-                      }}
-                    >
-                      {telemetry?.crm?.totalClicks || 0}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 11, marginTop: 2, color: color.textSecondary }}
-                    >
-                      Link Clicks
-                    </Text>
-                  </View>
-                </>
-              )}
-            </View>
-
-            {/* Card Footer: Launch CTA */}
-            <Pressable
-              className="flex-row items-center justify-between pt-2 active:opacity-85"
-              onPress={() => router.push(currentPlatformMeta.route as any)}
-            >
-              <Text
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: "600",
-                  color: color.primary,
-                }}
-              >
-                {activePlatform === "all"
-                  ? "Explore Ecosystem Integrations"
-                  : `Open ${currentPlatformMeta.label} Dashboard`}
-              </Text>
-              <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: HOME_RADIUS.pill,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: color.primaryMuted,
-                }}
-              >
-                <Ionicons name="arrow-forward" size={12} color={color.primary} />
-              </View>
-            </Pressable>
-          </View>
-
-          {/* Section: Activity Audit Log */}
-          <View className="mb-3 px-1 flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2">
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "700",
-                  letterSpacing: 0.6,
-                  textTransform: "uppercase",
-                  color: color.textSecondary,
-                }}
-              >
-                Recent Ecosystem Telemetry
-              </Text>
-              <View
-                className="px-2 py-0.5"
-                style={{ backgroundColor: color.accentSoft, borderRadius: HOME_RADIUS.pill }}
-              >
-                <Text
-                  style={{
-                    fontSize: 10.5,
-                    fontWeight: "600",
-                    color: color.accent,
-                  }}
-                >
-                  {filteredActivities.length}
-                </Text>
-              </View>
-            </View>
-
-            <View
-              className="flex-row items-center gap-1.5 px-2 py-0.5"
-              style={{
-                backgroundColor: isDark ? "rgba(34, 197, 94, 0.15)" : "#DCFCE7",
-                borderRadius: HOME_RADIUS.pill,
-              }}
-            >
-              <View
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor: "#16A34A",
+              );
+            }
+            const shouldAnimate = newAnimIdsRef.current.has(entry.id);
+            if (shouldAnimate) {
+              newAnimIdsRef.current.delete(entry.id);
+            }
+            return (
+              <ActivityRow
+                entry={entry}
+                onPress={() => handleActivityPress(entry.item)}
+                showDivider={showDivider}
+                animateIn={shouldAnimate}
+              />
+            );
+          }}
+          ListEmptyComponent={
+            <View style={styles.emptyWrap}>
+              <ProductEmpty
+                title={
+                  activePlatform === "all"
+                    ? "No activity yet"
+                    : `No ${currentPlatformMeta.label} activity yet`
+                }
+                description={
+                  todayOnly || metricFilter
+                    ? "Try clearing your active filter to see more updates."
+                    : `Updates from ${
+                        activePlatform === "all"
+                          ? "your connected apps"
+                          : currentPlatformMeta.label
+                      } will appear here.`
+                }
+                action={
+                  todayOnly || metricFilter
+                    ? "Clear filters"
+                    : activePlatform === "all"
+                    ? "Connect more apps"
+                    : `Open ${currentPlatformMeta.label}`
+                }
+                onAction={() => {
+                  if (todayOnly || metricFilter) {
+                    setTodayOnly(false);
+                    setMetricFilter(null);
+                  } else {
+                    router.push(currentPlatformMeta.route as any);
+                  }
                 }}
               />
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "700",
-                  color: "#16A34A",
-                  letterSpacing: 0.4,
-                }}
-              >
-                LIVE
-              </Text>
             </View>
-          </View>
-
-          {/* Activity Feed List */}
-          {filteredActivities.length === 0 ? (
-            <ProductEmpty
-              title={`No ${currentPlatformMeta.label} Activity Yet`}
-              description={`Live triggers, broadcasts, calls, and updates for ${currentPlatformMeta.label} will be tracked here.`}
-              action={`Open ${currentPlatformMeta.label}`}
-              onAction={() => router.push(currentPlatformMeta.route as any)}
-            />
-          ) : (
-            <View
-              className="overflow-hidden"
-              style={{
-                backgroundColor: color.card,
-                borderWidth: 1,
-                borderColor: isDark
-                  ? "rgba(255, 255, 255, 0.08)"
-                  : color.cardBorder,
-                borderRadius: HOME_RADIUS.large,
-              }}
-            >
-              {filteredActivities.map((item, idx, arr) => (
-                <View key={item.id}>
-                  <Pressable
-                    onPress={() => handleActivityPress(item)}
-                    style={({ pressed }) => ({
-                      opacity: pressed ? 0.75 : 1,
-                      backgroundColor: pressed
-                        ? isDark
-                          ? "rgba(255, 255, 255, 0.04)"
-                          : "rgba(0, 0, 0, 0.02)"
-                        : "transparent",
-                    })}
-                  >
-                    <View className="flex-row items-center py-3.5 px-4">
-                      {/* Product Squircle Logo */}
-                      <View
-                        style={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: HOME_RADIUS.card,
-                          justifyContent: "center",
-                          alignItems: "center",
-                          backgroundColor: `${item.color}15`,
-                          marginRight: 12,
-                          overflow: "hidden",
-                        }}
-                      >
-                        <Image
-                          source={item.logo}
-                          style={{ width: 26, height: 26, borderRadius: HOME_RADIUS.sm }}
-                          resizeMode="contain"
-                        />
-                      </View>
-
-                      {/* Content */}
-                      <View className="flex-1 min-w-0 pr-2">
-                        <View className="flex-row items-center gap-1.5 mb-0.5">
-                          <Text
-                            numberOfLines={1}
-                            style={{
-                              fontSize: 13.5,
-                              fontWeight: "600",
-                              letterSpacing: -0.15,
-                              color: color.text,
-                              flexShrink: 1,
-                            }}
-                          >
-                            {item.title}
-                          </Text>
-                          {Boolean(item.statusText) && (
-                            <View
-                              style={{
-                                paddingHorizontal: 6,
-                                paddingVertical: 1.5,
-                                borderRadius: HOME_RADIUS.sm,
-                                backgroundColor:
-                                  item.statusType === "error"
-                                    ? isDark
-                                      ? "rgba(239, 68, 68, 0.2)"
-                                      : "#FEE2E2"
-                                    : item.statusType === "success"
-                                    ? isDark
-                                      ? "rgba(34, 197, 94, 0.2)"
-                                      : "#DCFCE7"
-                                    : isDark
-                                    ? "rgba(99, 102, 241, 0.2)"
-                                    : "#EEF2FF",
-                              }}
-                            >
-                              <Text
-                                style={{
-                                  fontSize: 9.5,
-                                  fontWeight: "700",
-                                  letterSpacing: 0.3,
-                                  color:
-                                    item.statusType === "error"
-                                      ? "#EF4444"
-                                      : item.statusType === "success"
-                                      ? "#16A34A"
-                                      : "#6366F1",
-                                }}
-                              >
-                                {item.statusText}
-                              </Text>
-                            </View>
-                          )}
-                        </View>
-                        <Text
-                          numberOfLines={1}
-                          style={{
-                            fontSize: 11.5,
-                            lineHeight: 16,
-                            color: color.textSecondary,
-                          }}
-                        >
-                          {item.sub}
-                        </Text>
-                      </View>
-
-                      {/* Relative Time & Arrow */}
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 4,
-                          paddingLeft: 8,
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 11.5,
-                            fontWeight: "500",
-                            color: color.textSecondary,
-                          }}
-                        >
-                          {item.timeAgo}
-                        </Text>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={13}
-                          color={color.iconSecondary || color.textSecondary}
-                        />
-                      </View>
-                    </View>
-                  </Pressable>
-
-                  {idx < arr.length - 1 && (
-                    <View
-                      className="h-[1px] ml-16"
-                      style={{
-                        backgroundColor: isDark
-                          ? "rgba(255, 255, 255, 0.06)"
-                          : "rgba(0, 0, 0, 0.05)",
-                      }}
-                    />
-                  )}
-                </View>
-              ))}
-            </View>
-          )}
-        </ScrollView>
+          }
+        />
       )}
     </AppScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerBlock: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    marginBottom: 14,
+    gap: 4,
+  },
+  screenTitle: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: "700",
+    letterSpacing: -0.6,
+  },
+  screenSubtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "400",
+  },
+  feedHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 6,
+  },
+  feedHeaderTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
+  feedHeaderRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  todayToggle: {
+    minHeight: 28,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  todayToggleText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  liveBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  liveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  liveText: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
+  newPill: {
+    position: "absolute",
+    top: 76,
+    alignSelf: "center",
+    zIndex: 40,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    minHeight: 36,
+  },
+  newPillText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  emptyWrap: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+});

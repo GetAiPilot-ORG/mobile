@@ -13,6 +13,7 @@ import {
   ACCOUNT_SPACING,
   getAccountPalette,
   safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
 import { HOME_RADIUS } from '@/theme';
 
@@ -44,6 +45,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   onEditProfile,
 }) => {
   const palette = getAccountPalette(isDark);
+  const { avatarSize } = useAccountLayout();
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
@@ -67,6 +69,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           accessibilityLabel="Change profile picture"
           style={({ pressed }) => [
             styles.avatarWrapper,
+            { width: avatarSize, height: avatarSize },
             pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           ]}
         >
@@ -78,15 +81,27 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.gradientRing}
+            style={[styles.gradientRing, { width: avatarSize, height: avatarSize }]}
           >
-            <View style={[styles.avatarInner, { backgroundColor: palette.primaryLight }]}>
+            <View
+              style={[
+                styles.avatarInner,
+                {
+                  width: avatarSize - 4,
+                  height: avatarSize - 4,
+                  backgroundColor: palette.primaryLight,
+                },
+              ]}
+            >
               {isUploadingAvatar ? (
                 <ActivityIndicator size="small" color={palette.accent} />
               ) : avatarUrl && !imageError ? (
                 <Image
                   source={{ uri: avatarUrl }}
-                  style={styles.avatarImage}
+                  style={[
+                    styles.avatarImage,
+                    { width: avatarSize - 4, height: avatarSize - 4 },
+                  ]}
                   resizeMode="cover"
                   onError={() => setImageError(true)}
                 />
@@ -339,7 +354,6 @@ export const CompletionRow: React.FC<CompletionRowProps> = ({
     >
       <View style={styles.completionLeft}>
         <View style={styles.completionTitleLine}>
-          <Ionicons name="sparkles-outline" size={14} color={palette.accent} />
           <Text style={[styles.completionTitle, { color: palette.textPrimary }]} numberOfLines={1}>
             Complete your profile · {completeness}%
           </Text>
@@ -568,6 +582,7 @@ const styles = StyleSheet.create({
   },
   infoCol: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   nameActionRow: {
@@ -580,7 +595,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: -0.3,
-    flexShrink: 1,
+    flex: 1,
+    minWidth: 0,
   },
   editBtn: {
     flexDirection: 'row',
@@ -590,6 +606,7 @@ const styles = StyleSheet.create({
     paddingVertical: ACCOUNT_SPACING.s4,
     borderRadius: HOME_RADIUS.pill,
     borderWidth: 1,
+    flexShrink: 0,
   },
   editBtnText: {
     fontSize: 12,
@@ -629,13 +646,17 @@ const styles = StyleSheet.create({
   },
   planTopRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: ACCOUNT_SPACING.s8,
   },
   planBadgeLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ACCOUNT_SPACING.s8,
+    minWidth: 0,
+    flexShrink: 1,
   },
   diamondCircle: {
     width: 32,

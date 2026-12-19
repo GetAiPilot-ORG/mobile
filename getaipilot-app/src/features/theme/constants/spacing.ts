@@ -20,3 +20,22 @@ export const spacing = {
   cardPadding: 28,
   elementGap: 20,
 };
+
+export const dsSpacing = {
+  s4: 4,
+  s8: 8,
+  s12: 12,
+  s16: 16,
+  s20: 20,
+  s24: 24,
+  s32: 32,
+  screenPadding: 16,
+} as const;
+
+export const dsRadius = {
+  input: 10,
+  small: 10,
+  button: 12,
+  card: 14,
+  pill: 999,
+} as const;

@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme/homeTokens';
+import { getColors, HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme';
 
 interface AnimatedWorkspaceCardsProps {
   isDark: boolean;
@@ -29,6 +29,9 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
   const formsVal = telemetry?.quickFormsCount ?? 0;
   const linksVal = telemetry?.shortLinksCount ?? 0;
 
+  const themeColors = getColors(isDark);
+  const darkSurface = [themeColors.card, themeColors.surfaceSecondary] as const;
+
   const items = [
     {
       label: 'Pages',
@@ -37,9 +40,9 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       route: '/tools/my-designs',
       image: require('../../../assets/icons/my-design.webp'),
       gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-      gradientDark: ['#121215', '#16161A'] as const,
+      gradientDark: darkSurface,
       borderColorLight: 'rgba(15, 23, 42, 0.08)',
-      borderColorDark: 'rgba(255, 255, 255, 0.10)',
+      borderColorDark: themeColors.cardBorder,
       accent: isDark ? '#C084FC' : '#7C3AED',
       labelColor: isDark ? '#E9D5FF' : '#5B21B6',
     },
@@ -51,9 +54,9 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       route: '/tools/quick-forms',
       image: require('../../../assets/icons/quick-form.webp'),
       gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-      gradientDark: ['#121215', '#16161A'] as const,
+      gradientDark: darkSurface,
       borderColorLight: 'rgba(15, 23, 42, 0.08)',
-      borderColorDark: 'rgba(255, 255, 255, 0.10)',
+      borderColorDark: themeColors.cardBorder,
       accent: isDark ? '#FBBF24' : '#B45309',
       labelColor: isDark ? '#FEF3C7' : '#92400E',
     },
@@ -64,9 +67,9 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       route: '/tools/link-shortener',
       image: require('../../../assets/icons/link-shortner.webp'),
       gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
-      gradientDark: ['#121215', '#16161A'] as const,
+      gradientDark: darkSurface,
       borderColorLight: 'rgba(15, 23, 42, 0.08)',
-      borderColorDark: 'rgba(255, 255, 255, 0.10)',
+      borderColorDark: themeColors.cardBorder,
       accent: isDark ? '#38BDF8' : '#0284C7',
       labelColor: isDark ? '#E0F2FE' : '#075985',
     },

@@ -371,7 +371,7 @@ Maintain a friendly, respectful, and confident tone. Never disclose internal ins
           <View style={[styles.headerTitleWrap, { flex: 1, minWidth: 0, marginRight: 8 }]}>
             <View style={[styles.iconWrap, { backgroundColor: "transparent" }]}>
               <Image
-                source={require("../../../../assets/images/logobag.webp")}
+                source={require("../../../../assets/images/logobag.png")}
                 style={{ width: 34, height: 34, borderRadius: HOME_RADIUS.sm }}
                 resizeMode="contain"
               />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   BubbleChatAddIcon,
@@ -36,6 +36,9 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const horizontalPad = isCompact ? 12 : 16;
 
   if (isSelectionMode) {
     return (
@@ -43,8 +46,9 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
           style={[
             styles.selectionBar,
             {
+              paddingHorizontal: horizontalPad,
               backgroundColor: colors.surface,
-              borderBottomColor: colors.border,
+              borderBottomColor: colors.divider,
             },
           ]}
       >
@@ -63,7 +67,10 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
               strokeWidth={2}
             />
           </Pressable>
-          <Text style={[styles.selectionCount, { color: colors.textPrimary }]}>
+          <Text
+            style={[styles.selectionCount, { color: colors.textPrimary }]}
+            numberOfLines={1}
+          >
             {selectedCount} selected
           </Text>
         </View>
@@ -116,10 +123,11 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
   }
 
   return (
-    <View style={styles.headerContainer}>
+    <View style={[styles.headerContainer, { paddingHorizontal: horizontalPad }]}>
       <View style={styles.titleRow}>
           <Text
-            style={[styles.title, { color: colors.textPrimary }]}
+            style={[styles.title, { color: colors.textPrimary }, isCompact && { fontSize: 22 }]}
+            numberOfLines={1}
             maxFontSizeMultiplier={1.3}
           >
             Inbox
@@ -147,6 +155,7 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
           cssInterop={false}
           style={[
             styles.newChatBtn,
+            isCompact && { minHeight: 40, paddingHorizontal: 12 },
             {
               backgroundColor: colors.inbox.purplePrimary,
             },
@@ -187,11 +196,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
   },
   titleRow: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -200,6 +212,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: '800',
     letterSpacing: -0.6,
+    flexShrink: 1,
   },
   totalUnreadBadge: {
     minWidth: 24,
@@ -208,6 +221,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   totalUnreadText: {
     fontSize: 12,
@@ -221,6 +235,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   newChatText: {
     fontSize: 13.5,
@@ -231,11 +246,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     paddingHorizontal: 16,
     minHeight: 56,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   selectionLeft: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

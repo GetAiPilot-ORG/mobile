@@ -52,22 +52,11 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
       ]}
     >
       <View style={styles.headerRow}>
-        <View
-          style={[
-            styles.iconContainer,
-            {
-              backgroundColor: selected
-                ? colors.primaryMuted
-                : colors.surfaceSecondary,
-            },
-          ]}
-        >
-          <Ionicons
-            name={iconName}
-            size={22}
-            color={selected ? colors.primary : colors.text}
-          />
-        </View>
+        <Ionicons
+          name={iconName}
+          size={22}
+          color={selected ? colors.accent : colors.textSecondary}
+        />
 
         {selected && (
           <View style={[styles.checkmark, { backgroundColor: colors.buttonPrimary }]}>

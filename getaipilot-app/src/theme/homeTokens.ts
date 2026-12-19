@@ -1,3 +1,4 @@
+import { Platform, ViewStyle } from 'react-native';
 import { getColors } from '../features/theme/constants/colors';
 
 /**
@@ -45,30 +46,48 @@ export function getHomeRadius(base: number = BASE_RADIUS): HomeRadius {
 
 export const HOME_RADIUS: HomeRadius = getHomeRadius(BASE_RADIUS);
 
+export function getPlatformCardShadow(
+  isDark: boolean,
+  level: 'sm' | 'md' = 'sm'
+): ViewStyle {
+  const isMd = level === 'md';
+  return (
+    Platform.select<ViewStyle>({
+      ios: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: isMd ? 6 : 4 },
+        shadowOpacity: isDark ? (isMd ? 0.42 : 0.34) : isMd ? 0.10 : 0.07,
+        shadowRadius: isMd ? 14 : 10,
+      },
+      android: {
+        elevation: isDark ? (isMd ? 8 : 5) : isMd ? 5 : 3,
+        shadowColor: '#000000',
+      },
+      web: {
+        boxShadow: isDark
+          ? isMd
+            ? '0 6px 22px rgba(0, 0, 0, 0.48)'
+            : '0 4px 14px rgba(0, 0, 0, 0.36)'
+          : isMd
+            ? '0 6px 18px rgba(15, 23, 42, 0.09)'
+            : '0 3px 12px rgba(15, 23, 42, 0.06)',
+      } as ViewStyle,
+      default: {},
+    }) || {}
+  );
+}
+
 export const HOME_SHADOWS = {
-  sm: {
-    shadowColor: '#1E1B4B',
-    shadowOpacity: 0.045,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  md: {
-    shadowColor: '#1E1B4B',
-    shadowOpacity: 0.06,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-  },
+  sm: getPlatformCardShadow(false, 'sm'),
+  md: getPlatformCardShadow(false, 'md'),
 } as const;
 
-export function getHomeCardStyle(isDark: boolean, level: 'sm' | 'md' = 'sm') {
+export function getHomeCardStyle(isDark: boolean, level: 'sm' | 'md' = 'sm'): ViewStyle {
   return {
-    borderWidth: isDark ? 1 : 0,
-    borderColor: HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'].cardBorder,
+    borderWidth: 0,
     borderRadius: HOME_RADIUS.card,
-    ...(isDark ? {} : HOME_SHADOWS[level]),
-  } as const;
+    ...getPlatformCardShadow(isDark, level),
+  };
 }
 
 export const HOME_CONTRAST_COLORS = {
@@ -77,7 +96,7 @@ export const HOME_CONTRAST_COLORS = {
     textSecondary: darkTheme.textSecondary,
     textMuted: darkTheme.textTertiary,
     cardBorder: darkTheme.cardBorder,
-    glassSpecular: 'rgba(255, 255, 255, 0.10)',
+    glassSpecular: 'rgba(167, 139, 250, 0.16)',
   },
   light: {
     textPrimary: lightTheme.textPrimary,
@@ -89,7 +108,7 @@ export const HOME_CONTRAST_COLORS = {
 } as const;
 
 const cardLightSurface = [lightTheme.card, lightTheme.card] as const;
-const cardDarkSurface = [darkTheme.surfaceSecondary, darkTheme.surfaceHover] as const;
+const cardDarkSurface = [darkTheme.card, darkTheme.surfaceSecondary] as const;
 
 export const CATEGORY_GRADIENTS = {
   // AI Products (sourced from global theme)

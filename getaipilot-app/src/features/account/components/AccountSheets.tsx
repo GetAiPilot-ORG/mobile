@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { getAccountPalette, InputField, PrimaryButton, SecondaryButton, safeHaptic } from './AccountUIComponents';
 import { validateProfileEmail, validateProfilePhone } from '../utils/profileValidation';
-import { HOME_RADIUS } from '@/theme';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 // ─── 1. Avatar Action Sheet ───────────────────────────────────────────────────
 interface AvatarActionSheetProps {
@@ -77,9 +77,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
                 },
               ]}
             >
-              <View style={[styles.actionIconBox, { backgroundColor: isDark ? 'rgba(112, 85, 232, 0.2)' : '#EEE8FF' }]}>
-                <Ionicons name="camera-outline" size={20} color={palette.primary} />
-              </View>
+              <Ionicons name="camera-outline" size={22} color={palette.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actionTitle, { color: palette.textPrimary }]}>Take Photo</Text>
                 <Text style={[styles.actionDesc, { color: palette.textSecondary }]}>Capture with camera</Text>
@@ -100,9 +98,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
                 },
               ]}
             >
-              <View style={[styles.actionIconBox, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#DCFCE7' }]}>
-                <Ionicons name="images-outline" size={20} color="#10B981" />
-              </View>
+              <Ionicons name="images-outline" size={22} color={palette.textSecondary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actionTitle, { color: palette.textPrimary }]}>Choose from Library</Text>
                 <Text style={[styles.actionDesc, { color: palette.textSecondary }]}>Select an existing image</Text>
@@ -125,9 +121,7 @@ export const AvatarActionSheet: React.FC<AvatarActionSheetProps> = ({
                 },
               ]}
             >
-              <View style={[styles.actionIconBox, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#FCA5A5' }]}>
-                <Ionicons name="trash-outline" size={20} color="#EF4444" />
-              </View>
+              <Ionicons name="trash-outline" size={22} color="#EF4444" />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.actionTitle, { color: '#EF4444' }]}>Remove Photo</Text>
                 <Text style={[styles.actionDesc, { color: isDark ? '#FCA5A5' : '#B91C1C' }]}>Reset to default initials</Text>
@@ -433,14 +427,15 @@ export const CopyToast: React.FC<{
   isDark: boolean;
 }> = ({ message, isDark }) => {
   if (!message) return null;
+  const colors = getColors(isDark);
 
   return (
     <View
       style={[
         styles.toastPill,
         {
-          backgroundColor: isDark ? '#121215' : '#111111',
-          borderColor: isDark ? '#26262A' : '#000000',
+          backgroundColor: isDark ? colors.surfaceSecondary : '#111111',
+          borderColor: isDark ? colors.cardBorder : '#000000',
         },
       ]}
       pointerEvents="none"
@@ -498,13 +493,6 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: HOME_RADIUS.card,
     gap: 12,
-  },
-  actionIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: HOME_RADIUS.card,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   actionTitle: {
     fontSize: 14.5,

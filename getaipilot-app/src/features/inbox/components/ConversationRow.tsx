@@ -25,7 +25,7 @@ import {
 
 interface ConversationRowProps {
   conversation: NormalizedConversation;
-  onPress: () => void;
+  onPress: (conversation: NormalizedConversation) => void;
   onAssignToMe?: (conversation: NormalizedConversation) => void;
   onArchive?: (conversation: NormalizedConversation) => void;
   onMarkRead?: (conversation: NormalizedConversation) => void;
@@ -33,9 +33,10 @@ interface ConversationRowProps {
   searchQuery?: string;
   isSelectionMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (id: string) => void;
   showUnassignedLabel?: boolean;
   showDivider?: boolean;
+  isCompact?: boolean;
 }
 
 const CHANNEL_NAMES: Record<string, string> = {
@@ -62,6 +63,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
   onToggleSelect,
   showUnassignedLabel = false,
   showDivider = true,
+  isCompact = false,
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
@@ -99,16 +101,16 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
   const handlePress = () => {
     triggerHaptic('light');
     if (isSelectionMode && onToggleSelect) {
-      onToggleSelect();
+      onToggleSelect(conversation.id);
     } else {
-      onPress();
+      onPress(conversation);
     }
   };
 
   const handleLongPress = () => {
     triggerHaptic('medium');
     if (isSelectionMode && onToggleSelect) {
-      onToggleSelect();
+      onToggleSelect(conversation.id);
       return;
     }
 
@@ -206,6 +208,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
         accessibilityLabel={`${contactName}, ${channelLabel}, ${unreadCount} unread, ${lastMessageText}, ${timeFormatted}`}
         style={({ pressed }) => [
           styles.row,
+          isCompact && { paddingHorizontal: 12, paddingVertical: 10 },
           {
             backgroundColor: isSelected
               ? colors.inbox.rowSelectedBg
@@ -360,7 +363,16 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
         <View
           style={[
             styles.insetDivider,
-            { backgroundColor: colors.inbox.divider },
+            {
+              marginLeft: isSelectionMode
+                ? isCompact
+                  ? 98
+                  : 106
+                : isCompact
+                  ? 64
+                  : 72,
+              backgroundColor: colors.inbox.divider,
+            },
           ]}
         />
       )}
@@ -377,6 +389,8 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
       friction={2}
       leftThreshold={56}
       rightThreshold={56}
+      dragOffsetFromLeft={24}
+      dragOffsetFromRight={-24}
       renderLeftActions={onAssignToMe ? renderLeftActions : undefined}
       renderRightActions={onArchive ? renderRightActions : undefined}
       onSwipeableOpen={handleSwipeableOpen}
@@ -400,6 +414,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   checkboxCircle: {
     width: 22,
@@ -413,20 +428,24 @@ const styles = StyleSheet.create({
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   centerColumn: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 10,
     gap: 3,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 0,
     gap: 6,
   },
   nameWrap: {
     flexShrink: 1,
+    minWidth: 0,
   },
   contactName: {
     fontSize: 15,
@@ -448,7 +467,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignSelf: 'stretch',
     paddingVertical: 1,
-    minWidth: 52,
+    minWidth: 48,
+    flexShrink: 0,
   },
   topRightRow: {
     flexDirection: 'row',

@@ -1,4 +1,5 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -17,7 +18,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   LayoutAnimation,
-  LayoutRectangle,
+  LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -27,7 +28,8 @@ import {
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import type { LucideIcon } from 'lucide-react-native';
+import { useTheme, getColors, getDesignTokens, HOME_RADIUS } from '@/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { TabMotion } from './TabMotion';
 
@@ -104,10 +106,8 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
   const hookNavigation = useNavigation();
   const nav = navigation || hookNavigation;
 
-  const [slotLayouts, setSlotLayouts] = useState<Record<string, { x: number; width: number }>>({});
-  const [hasPillReady, setHasPillReady] = useState(false);
-  const [pillLeft] = useState(() => new Animated.Value(0));
-  const [pillWidth] = useState(() => new Animated.Value(0));
+  const [slotsRowWidth, setSlotsRowWidth] = useState(0);
+  const [pillTranslateX] = useState(() => new Animated.Value(0));
   const pillInitializedRef = useRef(false);
 
   const userRole = (user?.role || profile?.role || '').toLowerCase();
@@ -139,63 +139,54 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
   });
 
   const currentRouteName = state?.routes?.[state?.index]?.name;
-  const activeVisibleIndex = Math.max(
-    0,
-    visibleRoutes.findIndex((r: any) => r.name === currentRouteName)
-  );
-  const activeRouteKey = visibleRoutes[activeVisibleIndex]?.key as string | undefined;
-  const activeLayout = activeRouteKey ? slotLayouts[activeRouteKey] : undefined;
+  const activeVisibleIndex = visibleRoutes.findIndex((r: any) => r.name === currentRouteName);
+  const hasActiveMatch = activeVisibleIndex >= 0;
+  const slotGap = 6;
+  const slotCount = visibleRoutes.length;
+  const slotWidth =
+    slotsRowWidth > 0 && slotCount > 0
+      ? (slotsRowWidth - slotGap * (slotCount - 1)) / slotCount
+      : 0;
 
   useEffect(() => {
-    if (!activeLayout || activeLayout.width <= 0) return;
+    if (slotWidth <= 0 || !hasActiveMatch) return;
+    const targetX = activeVisibleIndex * (slotWidth + slotGap);
 
     if (!pillInitializedRef.current || reducedMotion) {
-      pillLeft.setValue(activeLayout.x);
-      pillWidth.setValue(activeLayout.width);
+      pillTranslateX.setValue(targetX);
       pillInitializedRef.current = true;
-      setHasPillReady(true);
       return;
     }
 
-    Animated.parallel([
-      Animated.spring(pillLeft, {
-        toValue: activeLayout.x,
-        tension: 220,
-        friction: 24,
-        useNativeDriver: false,
-      }),
-      Animated.spring(pillWidth, {
-        toValue: activeLayout.width,
-        tension: 220,
-        friction: 24,
-        useNativeDriver: false,
-      }),
-    ]).start();
-  }, [activeLayout?.x, activeLayout?.width, reducedMotion, pillLeft, pillWidth]);
+    Animated.spring(pillTranslateX, {
+      toValue: targetX,
+      tension: 220,
+      friction: 24,
+      useNativeDriver: true,
+    }).start();
+  }, [activeVisibleIndex, hasActiveMatch, slotWidth, reducedMotion, pillTranslateX]);
 
   if (!state?.routes || !descriptors) {
     return null;
   }
 
-  const handleSlotLayout = (key: string, layout: LayoutRectangle) => {
-    setSlotLayouts((prev) => {
-      const existing = prev[key];
-      if (
-        existing &&
-        Math.abs(existing.x - layout.x) < 0.5 &&
-        Math.abs(existing.width - layout.width) < 0.5
-      ) {
-        return prev;
-      }
-      return { ...prev, [key]: { x: layout.x, width: layout.width } };
-    });
+  const handleSlotsRowLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && Math.abs(w - slotsRowWidth) >= 0.5) {
+      setSlotsRowWidth(w);
+    }
   };
 
   const webRootStyle = Platform.OS === 'web'
     ? ({ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999 } as any)
     : undefined;
 
-  const tabBarBackground = isDark ? '#181720' : '#FFFFFF';
+  const tabBarBackground = colors.card;
+  const activeColor = isDark ? colors.textPrimary : colors.accent;
+  const activePillBg = isDark ? 'rgba(139, 92, 246, 0.26)' : colors.accentSoft;
+  const activePillBorder = isDark
+    ? 'rgba(167, 139, 250, 0.45)'
+    : 'rgba(128, 112, 197, 0.28)';
 
   const tabBarShadow = Platform.select<ViewStyle>({
     ios: {
@@ -219,21 +210,8 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
 
   return (
     <View style={[styles.dockRoot, webRootStyle]} pointerEvents="box-none">
-      {/* Soft gradient fade behind floating bottom nav for seamless scroll blending */}
-      <LinearGradient
-        colors={[
-          'transparent',
-          isDark ? 'rgba(20, 19, 27, 0.72)' : 'rgba(248, 249, 253, 0.85)',
-          isDark ? '#14131B' : '#F8F9FD',
-        ]}
-        locations={[0, 0.5, 1]}
-        style={styles.bottomGradientFade}
-        pointerEvents="none"
-      />
-
       {/* Floating Pill Tab Bar with frosted glassmorphic background */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
-        {/* Keep shadow outside the clipped glass container. */}
         <View
           style={[
             styles.tabBarShadowWrapper,
@@ -247,14 +225,41 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
             style={[
               styles.tabBarContainer,
               {
-                backgroundColor: tabBarBackground,
-                borderWidth: 1,
+                backgroundColor: Platform.OS === 'android'
+                  ? tabBarBackground
+                  : isDark
+                    ? 'rgba(17, 23, 42, 0.90)'
+                    : 'rgba(255, 255, 255, 0.88)',
+                borderWidth: isDark ? 0 : 0.5,
                 borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.12)'
-                  : 'rgba(15, 23, 42, 0.08)',
+                  ? 'transparent'
+                  : 'rgba(0, 0, 0, 0.14)',
+                ...(Platform.OS === 'web'
+                  ? ({
+                      backdropFilter: 'blur(20px)',
+                      WebkitBackdropFilter: 'blur(20px)',
+                    } as any)
+                  : {}),
               },
             ]}
           >
+            <BlurView
+              intensity={isDark ? 45 : 65}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
+            <LinearGradient
+              colors={
+                isDark
+                  ? ['rgba(167, 139, 250, 0.16)', 'rgba(255, 255, 255, 0.02)', 'transparent']
+                  : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
+              }
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
             <View
               pointerEvents="none"
               style={[
@@ -266,22 +271,17 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                 },
               ]}
             />
-            <View style={styles.slotsRow}>
-              {hasPillReady && (
+            <View style={styles.slotsRow} onLayout={handleSlotsRowLayout}>
+              {slotWidth > 0 && hasActiveMatch && (
                 <Animated.View
                   pointerEvents="none"
                   style={[
                     styles.slidingPill,
                     {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.14)'
-                        : colors.accentSoft,
-                      borderWidth: 1,
-                      borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.14)'
-                        : 'rgba(15, 23, 42, 0.08)',
-                      left: pillLeft,
-                      width: pillWidth,
+                      width: slotWidth,
+                      backgroundColor: activePillBg,
+                      borderWidth: 0,
+                      transform: [{ translateX: pillTranslateX }],
                     },
                   ]}
                 />
@@ -302,15 +302,15 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
 
                   const event = emitter
                     ? emitter.emit({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    })
+                        type: 'tabPress',
+                        target: route.key,
+                        canPreventDefault: true,
+                      })
                     : nav?.emit?.({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    });
+                        type: 'tabPress',
+                        target: route.key,
+                        canPreventDefault: true,
+                      });
 
                   if (!isFocused && !event?.defaultPrevented) {
                     if (navigateToTab) {
@@ -338,80 +338,51 @@ export function FloatingTabBar({ state, descriptors, navigation, emitter, naviga
                 const IconComponent = config?.icon || Home01Icon;
 
                 return (
-                  <View
-                    key={route.key}
-                    collapsable={false}
-                    onLayout={(e) => handleSlotLayout(route.key, e.nativeEvent.layout)}
-                    style={styles.tabSlotWrapper}
-                  >
-                    <TabMotion active={isFocused}>
-                      {isFocused ? (
-                        <Pressable
-                          cssInterop={false}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: true }}
-                          accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                          testID={options?.tabBarButtonTestID}
-                          onPress={onPress}
-                          onLongPress={onLongPress}
-                          style={({ pressed }) => [
-                            styles.activePill,
-                            {
-                              backgroundColor: hasPillReady ? 'transparent' : colors.accentSoft,
-                              transform: [{ scale: pressed && !reducedMotion ? 0.96 : 1 }],
-                            },
-                          ]}
-                        >
-                          <HugeiconsIcon
-                            icon={IconComponent}
-                            size={18}
-                            color={isDark ? '#A1A1AA' : '#52525B'}
-                            strokeWidth={2.2}
-                          />
-                          <Text
-                            style={[
-                              styles.activeLabel,
-                              { color: isDark ? '#A1A1AA' : '#52525B' },
-                            ]}
-                            numberOfLines={1}
-                          >
-                            {config.label}
-                          </Text>
-                        </Pressable>
-                      ) : (
-                        <Pressable
-                          cssInterop={false}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: false }}
-                          accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
-                          testID={options?.tabBarButtonTestID}
-                          onPress={onPress}
-                          onLongPress={onLongPress}
-                          style={({ pressed }) => [
-                            styles.inactiveButton,
-                            {
-                              backgroundColor: 'transparent',
-                              transform: [{ scale: pressed && !reducedMotion ? 0.94 : 1 }],
-                            },
-                          ]}
-                        >
+                  <View key={route.key} style={styles.tabSlot}>
+                    <TabMotion active={isFocused} style={styles.tabMotionFill}>
+                      <Pressable
+                        cssInterop={false}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isFocused }}
+                        accessibilityLabel={options?.tabBarAccessibilityLabel || config.label}
+                        testID={options?.tabBarButtonTestID}
+                        onPress={onPress}
+                        onLongPress={onLongPress}
+                        style={({ pressed }) => [
+                          styles.tabButton,
+                          isFocused && slotWidth <= 0
+                            ? [
+                                styles.tabButtonActive,
+                                {
+                                  backgroundColor: activePillBg,
+                                  borderColor: activePillBorder,
+                                },
+                              ]
+                            : styles.tabButtonInactive,
+                          pressed && { opacity: 0.78, transform: [{ scale: 0.96 }] },
+                        ]}
+                      >
+                        <View style={styles.iconWrap}>
                           <HugeiconsIcon
                             icon={IconComponent}
                             size={19}
-                            color={isDark ? '#A1A1AA' : '#52525B'}
-                            strokeWidth={1.8}
+                            color={isFocused ? activeColor : colors.textMuted}
+                            strokeWidth={isFocused ? 2.2 : 1.8}
                           />
-                          <Text
-                            style={[
-                              styles.inactiveLabel,
-                              { color: isDark ? '#A1A1AA' : '#52525B' },
-                            ]}
-                            numberOfLines={1}
-                          >
-                            {config.label}
-                          </Text>
-                        </Pressable>
-                      )}
+                        </View>
+                        <Text
+                          style={[
+                            styles.tabLabel,
+                            {
+                              color: isFocused ? activeColor : colors.textMuted,
+                              fontWeight: isFocused ? '700' : '500',
+                            },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {config.label}
+                        </Text>
+                      </Pressable>
                     </TabMotion>
                   </View>
                 );
@@ -432,14 +403,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     zIndex: 9999,
   },
-  bottomGradientFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 100,
-    zIndex: 9998,
-  },
   floatingWrapper: {
     position: 'absolute',
     left: 16,
@@ -449,21 +412,20 @@ const styles = StyleSheet.create({
   },
   tabBarShadowWrapper: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 440,
     borderRadius: HOME_RADIUS.pill,
     overflow: 'visible',
   },
   tabBarContainer: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 440,
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    height: 62,
+    height: 64,
     borderRadius: HOME_RADIUS.pill,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderWidth: 0.5,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -477,10 +439,10 @@ const styles = StyleSheet.create({
   },
   slotsRow: {
     flex: 1,
-    height: 50,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     position: 'relative',
     gap: 6,
     zIndex: 3,
@@ -489,40 +451,141 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     borderRadius: HOME_RADIUS.pill,
   },
-  tabSlotWrapper: {
+  tabSlot: {
+    flex: 1,
+    minWidth: 0,
     zIndex: 1,
   },
-  activePill: {
-    flexDirection: 'row',
+  tabMotionFill: {
+    width: '100%',
+  },
+  tabButton: {
+    width: '100%',
+    height: 52,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: HOME_RADIUS.pill,
-    gap: 6,
-  },
-  activeLabel: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  inactiveButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 48,
-    minWidth: 50,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: HOME_RADIUS.pill,
     gap: 3,
   },
-  inactiveLabel: {
-    fontSize: 11, // At least 11px for WCAG AA readability as requested
-    fontWeight: '600',
+  tabButtonActive: {
+    borderWidth: 1,
+  },
+  tabButtonInactive: {
+    backgroundColor: 'transparent',
+  },
+  tabLabel: {
+    fontSize: 10.5,
     letterSpacing: -0.1,
-    includeFontPadding: false,
+  },
+  iconWrap: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+export interface BottomTabItem {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+export interface BottomTabBarProps {
+  items: BottomTabItem[];
+  activeKey: string;
+  onSelect: (key: string) => void;
+  safeBottomInset?: number;
+  modeOverride?: 'dark' | 'light';
+}
+
+/**
+ * Opaque bottom tab bar: surface fill, 1px top border, 4 items,
+ * active = brand icon + label, inactive = textTertiary, safe-area inset.
+ */
+export const BottomTabBar: React.FC<BottomTabBarProps> = ({
+  items,
+  activeKey,
+  onSelect,
+  safeBottomInset,
+  modeOverride,
+}) => {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
+  const insets = useSafeAreaInsets();
+  const bottomInset = safeBottomInset !== undefined ? safeBottomInset : insets.bottom;
+
+  return (
+    <View
+      style={[
+        bottomTabStyles.bar,
+        {
+          backgroundColor: tokens.surface,
+          borderTopColor: tokens.border,
+          paddingBottom: Math.max(bottomInset, 8),
+        },
+      ]}
+    >
+      {items.slice(0, 4).map((item) => {
+        const isActive = item.key === activeKey;
+        const color = isActive ? tokens.brand : tokens.textTertiary;
+        const IconComp = item.icon;
+        return (
+          <Pressable
+            key={item.key}
+            cssInterop={false}
+            onPress={() => onSelect(item.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected: isActive }}
+            style={({ pressed }) => [
+              bottomTabStyles.item,
+              { opacity: pressed ? 0.75 : 1 },
+            ]}
+          >
+            <IconComp size={20} strokeWidth={1.5} color={color} />
+            <Text
+              style={[
+                bottomTabStyles.label,
+                {
+                  color,
+                  fontWeight: isActive ? '600' : '500',
+                },
+              ]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
+
+const bottomTabStyles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingHorizontal: 8,
+  },
+  item: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
   },
 });
