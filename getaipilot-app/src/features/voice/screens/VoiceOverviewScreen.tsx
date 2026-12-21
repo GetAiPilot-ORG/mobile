@@ -349,120 +349,83 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
         </View>
 
         {/* 2. Phone Lines ("Your phone lines", matching Your channels / Your numbers) */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              Your phone lines
-            </Text>
-            <Pressable
-              cssInterop={false}
-              accessibilityRole="button"
-              accessibilityLabel="Manage phone lines"
-              onPress={() => navigate('contacts')}
-              hitSlop={8}
-              style={styles.headerLinkBtn}
-            >
-              <Text style={[styles.headerLinkText, { color: colors.link }]}>
-                {numbers.length > 0 ? 'Manage' : 'Setup'}
-              </Text>
-              <Ionicons name="chevron-forward" size={13} color={colors.link} />
-            </Pressable>
-          </View>
-
-          {numbers.length === 0 ? (
-            <View
-              style={[
-                styles.emptyCard,
-                { backgroundColor: colors.card },
-                cardBorderStyle,
-                getPlatformCardShadow(isDark, 'sm'),
-              ]}
-            >
-              <View style={[styles.emptyIconCircle, { backgroundColor: voiceSoft }]}>
-                <Ionicons name="phone-portrait-outline" size={22} color={voiceAccent} />
-              </View>
-              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-                No phone lines yet
-              </Text>
-              <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
-                Connect or claim a dedicated calling line to start inbound & outbound AI calls.
+        {numbers.length === 0 ? null : (
+          <View style={styles.sectionBlock}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                Your phone lines
               </Text>
               <Pressable
                 cssInterop={false}
+                accessibilityRole="button"
+                accessibilityLabel="Manage phone lines"
                 onPress={() => navigate('contacts')}
-                style={({ pressed }) => [
-                  styles.emptyActionBtn,
-                  {
-                    backgroundColor: colors.buttonPrimary,
-                    opacity: pressed ? 0.85 : 1,
-                  },
-                ]}
+                hitSlop={8}
+                style={styles.headerLinkBtn}
               >
-                <Text
-                  style={[
-                    styles.emptyActionText,
-                    { color: colors.buttonPrimaryForeground },
-                  ]}
-                >
-                  Manage lines
+                <Text style={[styles.headerLinkText, { color: colors.link }]}>
+                  Manage
                 </Text>
+                <Ionicons name="chevron-forward" size={13} color={colors.link} />
               </Pressable>
             </View>
-          ) : isCompactLines ? (
-            <View style={styles.linesRow}>
-              {numbers.map((number: any, idx: number) => (
-                <PhoneLineCard
-                  key={number.id ?? `num-${idx}`}
-                  phoneNumber={number.phone_number || 'Voice Line'}
-                  status={number.status || 'Active'}
-                  isDark={isDark}
+
+            {isCompactLines ? (
+              <View style={styles.linesRow}>
+                {numbers.map((number: any, idx: number) => (
+                  <PhoneLineCard
+                    key={number.id ?? `num-${idx}`}
+                    phoneNumber={number.phone_number || 'Voice Line'}
+                    status={number.status || 'Active'}
+                    isDark={isDark}
+                    colors={colors}
+                    voiceAccent={voiceAccent}
+                    voiceSoft={voiceSoft}
+                    cardBorderStyle={cardBorderStyle}
+                    flex={1}
+                    onPress={() => navigate('contacts')}
+                  />
+                ))}
+                <AddLineCard
                   colors={colors}
                   voiceAccent={voiceAccent}
-                  voiceSoft={voiceSoft}
                   cardBorderStyle={cardBorderStyle}
                   flex={1}
                   onPress={() => navigate('contacts')}
                 />
-              ))}
-              <AddLineCard
-                colors={colors}
-                voiceAccent={voiceAccent}
-                cardBorderStyle={cardBorderStyle}
-                flex={1}
-                onPress={() => navigate('contacts')}
-              />
-            </View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.horizontalBleed}
-              contentContainerStyle={styles.horizontalScrollContent}
-            >
-              {numbers.map((number: any, idx: number) => (
-                <PhoneLineCard
-                  key={number.id ?? `num-${idx}`}
-                  phoneNumber={number.phone_number || 'Voice Line'}
-                  status={number.status || 'Active'}
-                  isDark={isDark}
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.horizontalBleed}
+                contentContainerStyle={styles.horizontalScrollContent}
+              >
+                {numbers.map((number: any, idx: number) => (
+                  <PhoneLineCard
+                    key={number.id ?? `num-${idx}`}
+                    phoneNumber={number.phone_number || 'Voice Line'}
+                    status={number.status || 'Active'}
+                    isDark={isDark}
+                    colors={colors}
+                    voiceAccent={voiceAccent}
+                    voiceSoft={voiceSoft}
+                    cardBorderStyle={cardBorderStyle}
+                    width={186}
+                    onPress={() => navigate('contacts')}
+                  />
+                ))}
+                <AddLineCard
                   colors={colors}
                   voiceAccent={voiceAccent}
-                  voiceSoft={voiceSoft}
                   cardBorderStyle={cardBorderStyle}
-                  width={186}
+                  width={116}
                   onPress={() => navigate('contacts')}
                 />
-              ))}
-              <AddLineCard
-                colors={colors}
-                voiceAccent={voiceAccent}
-                cardBorderStyle={cardBorderStyle}
-                width={116}
-                onPress={() => navigate('contacts')}
-              />
-            </ScrollView>
-          )}
-        </View>
+              </ScrollView>
+            )}
+          </View>
+        )}
 
         {/* 3. At a glance (3-column stat tiles) */}
         <View style={styles.sectionBlock}>

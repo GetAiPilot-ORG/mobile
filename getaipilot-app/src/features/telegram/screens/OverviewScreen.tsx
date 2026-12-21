@@ -432,137 +432,94 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       </View>
 
       {/* 2. Connected Bots & Channels */}
-      <View style={styles.sectionBlock}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            Bots & channels
-          </Text>
-          <Pressable
-            cssInterop={false}
-            accessibilityRole="button"
-            accessibilityLabel={
-              channelItems.length > 0 ? 'Manage bots and channels' : 'Connect Telegram'
-            }
-            onPress={() => {
-              triggerHaptic();
-              if (channelItems.length > 0) {
-                onNavigate(botsTargetTab);
-              } else {
-                handleConnectAction();
-              }
-            }}
-            hitSlop={8}
-            style={styles.headerLinkBtn}
-          >
-            <Text style={[styles.headerLinkText, { color: colors.link }]}>
-              {channelItems.length > 0 ? 'Manage' : 'Connect'}
-            </Text>
-            <Ionicons name="chevron-forward" size={13} color={colors.link} />
-          </Pressable>
-        </View>
-
-        {channelItems.length === 0 ? (
-          <View
-            style={[
-              styles.emptyCard,
-              { backgroundColor: colors.card },
-              cardBorderStyle,
-              getPlatformCardShadow(isDark, 'sm'),
-            ]}
-          >
-            <View style={[styles.emptyIconCircle, { backgroundColor: telegramSoft }]}>
-              <Ionicons name="paper-plane-outline" size={22} color={telegramAccent} />
-            </View>
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-              Connect your Telegram bot or channel
-            </Text>
-            <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
-              Link your Telegram session or bot token to automate forwarding, tracking & VIP groups.
+      {channelItems.length === 0 ? null : (
+        <View style={styles.sectionBlock}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              Bots & channels
             </Text>
             <Pressable
               cssInterop={false}
-              onPress={handleConnectAction}
-              style={({ pressed }) => [
-                styles.emptyActionBtn,
-                {
-                  backgroundColor: colors.buttonPrimary,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Manage bots and channels"
+              onPress={() => {
+                triggerHaptic();
+                onNavigate(botsTargetTab);
+              }}
+              hitSlop={8}
+              style={styles.headerLinkBtn}
             >
-              <Text
-                style={[
-                  styles.emptyActionText,
-                  { color: colors.buttonPrimaryForeground },
-                ]}
-              >
-                Connect Telegram
+              <Text style={[styles.headerLinkText, { color: colors.link }]}>
+                Manage
               </Text>
+              <Ionicons name="chevron-forward" size={13} color={colors.link} />
             </Pressable>
           </View>
-        ) : isCompactChannels ? (
-          <View style={styles.channelsRow}>
-            {channelItems.map((item) => (
-              <ChannelCard
-                key={item.id}
-                title={item.title}
-                subtitle={item.subtitle}
-                kind={item.kind}
-                isDark={isDark}
+
+          {isCompactChannels ? (
+            <View style={styles.channelsRow}>
+              {channelItems.map((item) => (
+                <ChannelCard
+                  key={item.id}
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  kind={item.kind}
+                  isDark={isDark}
+                  colors={colors}
+                  telegramAccent={telegramAccent}
+                  telegramSoft={telegramSoft}
+                  cardBorderStyle={cardBorderStyle}
+                  flex={1}
+                  onPress={() => {
+                    triggerHaptic();
+                    onNavigate(item.kind === 'Bot' ? botsTargetTab : 'bots');
+                  }}
+                />
+              ))}
+              <AddChannelCard
                 colors={colors}
                 telegramAccent={telegramAccent}
-                telegramSoft={telegramSoft}
                 cardBorderStyle={cardBorderStyle}
                 flex={1}
-                onPress={() => {
-                  triggerHaptic();
-                  onNavigate(item.kind === 'Bot' ? botsTargetTab : 'bots');
-                }}
+                onPress={handleConnectAction}
               />
-            ))}
-            <AddChannelCard
-              colors={colors}
-              telegramAccent={telegramAccent}
-              cardBorderStyle={cardBorderStyle}
-              flex={1}
-              onPress={handleConnectAction}
-            />
-          </View>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.horizontalBleed}
-            contentContainerStyle={styles.horizontalScrollContent}
-          >
-            {channelItems.map((item) => (
-              <ChannelCard
-                key={item.id}
-                title={item.title}
-                subtitle={item.subtitle}
-                kind={item.kind}
-                isDark={isDark}
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.horizontalBleed}
+              contentContainerStyle={styles.horizontalScrollContent}
+            >
+              {channelItems.map((item) => (
+                <ChannelCard
+                  key={item.id}
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  kind={item.kind}
+                  isDark={isDark}
+                  colors={colors}
+                  telegramAccent={telegramAccent}
+                  telegramSoft={telegramSoft}
+                  cardBorderStyle={cardBorderStyle}
+                  width={186}
+                  onPress={() => {
+                    triggerHaptic();
+                    onNavigate(item.kind === 'Bot' ? botsTargetTab : 'bots');
+                  }}
+                />
+              ))}
+              <AddChannelCard
                 colors={colors}
                 telegramAccent={telegramAccent}
-                telegramSoft={telegramSoft}
                 cardBorderStyle={cardBorderStyle}
-                width={186}
-                onPress={() => {
-                  triggerHaptic();
-                  onNavigate(item.kind === 'Bot' ? botsTargetTab : 'bots');
-                }}
+                width={116}
+                onPress={handleConnectAction}
               />
-            ))}
-            <AddChannelCard
-              colors={colors}
-              telegramAccent={telegramAccent}
-              cardBorderStyle={cardBorderStyle}
-              width={116}
-              onPress={handleConnectAction}
-            />
-          </ScrollView>
-        )}
-      </View>
+            </ScrollView>
+          )}
+        </View>
+      )}
 
       {/* 3. At a glance (3-column stat tiles matching SocialOverviewTab & WhatsAppOverviewTab) */}
       <View style={styles.sectionBlock}>

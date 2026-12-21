@@ -302,9 +302,9 @@ export const getColors = (isDark: boolean = false) => ({
     socialDark: "#BE185D",
     socialSoft: isDark ? "#3E1930" : "#FBE5ED",
 
-    crm: "#F59E0B",
-    crmDark: "#B45309",
-    crmSoft: isDark ? "#3B2810" : "#FAEED8",
+    crm: isDark ? "#2DD4BF" : "#036A5A",
+    crmDark: "#036A5A",
+    crmSoft: isDark ? "rgba(20, 184, 166, 0.16)" : "#F0FDFA",
   },
 
   // INBOX
@@ -496,7 +496,7 @@ export const getColors = (isDark: boolean = false) => ({
       voice: "#7C3AED",
       links: "#EA580C",
       forms: "#D97706",
-      crm: "#D97706",
+      crm: "#036A5A",
       social: "#EA580C",
       system: "#6C55C5",
     },

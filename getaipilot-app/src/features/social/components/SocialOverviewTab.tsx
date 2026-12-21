@@ -446,105 +446,100 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         </View>
       </View>
     </View>
-    <View style={{ marginBottom: 16 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 8,
-        }}
-      >
-        <Text
+    {!connectedList.length ? null : (
+      <View style={{ marginBottom: 16 }}>
+        <View
           style={{
-            flex: 1,
-            color: colors.text,
-            fontSize: 17,
-            lineHeight: 22,
-            fontWeight: '600',
-            letterSpacing: -0.25,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            marginBottom: 8,
           }}
         >
-          Your channels
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Manage your channels"
-          onPress={onOpenAccountsModal}
-          hitSlop={8}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4 }}
-        >
-          <Text style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>Manage</Text>
-          <Ionicons name="chevron-forward" size={13} color={colors.link} />
-        </Pressable>
-      </View>
-      {!connectedList.length ? (
-        <ProductEmpty
-          title="Bring your channels together"
-          description="Connect a social account to start publishing."
-          action="Connect account"
-          onAction={connect}
-        />
-      ) : isCompact ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {connectedList.map((account, index) => (
-            <ChannelCard
-              key={account.id || index}
-              account={account}
-              toneBg={tones[index % tones.length]}
-              borderColor={colors.cardBorder}
-              isDark={isDark}
-              textColor={colors.text}
-              textSecondaryColor={colors.textSecondary}
-              flex={1}
-              onPress={onOpenAccountsModal}
-            />
-          ))}
-          {connectedList.length === 1 && connectedList.length < channelLimit && (
-            <ConnectCard
-              onPress={connect}
-              cardBg={colors.card}
-              borderSubtle={colors.cardBorder}
-              textSecondary={colors.textSecondary}
-              accentColor={colors.accent}
-              flex={1}
-            />
-          )}
+          <Text
+            style={{
+              flex: 1,
+              color: colors.text,
+              fontSize: 17,
+              lineHeight: 22,
+              fontWeight: '600',
+              letterSpacing: -0.25,
+            }}
+          >
+            Your channels
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Manage your channels"
+            onPress={onOpenAccountsModal}
+            hitSlop={8}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4 }}
+          >
+            <Text style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>Manage</Text>
+            <Ionicons name="chevron-forward" size={13} color={colors.link} />
+          </Pressable>
         </View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ marginHorizontal: -20 }}
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 4 }}
-        >
-          {connectedList.map((account, index) => (
-            <ChannelCard
-              key={account.id || index}
-              account={account}
-              toneBg={tones[index % tones.length]}
-              borderColor={colors.cardBorder}
-              isDark={isDark}
-              textColor={colors.text}
-              textSecondaryColor={colors.textSecondary}
-              width={164}
-              onPress={onOpenAccountsModal}
-            />
-          ))}
-          {connectedList.length < channelLimit && (
-            <ConnectCard
-              onPress={connect}
-              cardBg={colors.card}
-              borderSubtle={colors.cardBorder}
-              textSecondary={colors.textSecondary}
-              accentColor={colors.accent}
-              width={116}
-            />
-          )}
-        </ScrollView>
-      )}
-    </View>
+        {isCompact ? (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {connectedList.map((account, index) => (
+              <ChannelCard
+                key={account.id || index}
+                account={account}
+                toneBg={tones[index % tones.length]}
+                borderColor={colors.cardBorder}
+                isDark={isDark}
+                textColor={colors.text}
+                textSecondaryColor={colors.textSecondary}
+                flex={1}
+                onPress={onOpenAccountsModal}
+              />
+            ))}
+            {connectedList.length === 1 && connectedList.length < channelLimit && (
+              <ConnectCard
+                onPress={connect}
+                cardBg={colors.card}
+                borderSubtle={colors.cardBorder}
+                textSecondary={colors.textSecondary}
+                accentColor={colors.accent}
+                flex={1}
+              />
+            )}
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ marginHorizontal: -20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 4 }}
+          >
+            {connectedList.map((account, index) => (
+              <ChannelCard
+                key={account.id || index}
+                account={account}
+                toneBg={tones[index % tones.length]}
+                borderColor={colors.cardBorder}
+                isDark={isDark}
+                textColor={colors.text}
+                textSecondaryColor={colors.textSecondary}
+                width={164}
+                onPress={onOpenAccountsModal}
+              />
+            ))}
+            {connectedList.length < channelLimit && (
+              <ConnectCard
+                onPress={connect}
+                cardBg={colors.card}
+                borderSubtle={colors.cardBorder}
+                textSecondary={colors.textSecondary}
+                accentColor={colors.accent}
+                width={116}
+              />
+            )}
+          </ScrollView>
+        )}
+      </View>
+    )}
 
     {/* At a Glance with inline segmented range control & compact stat tiles */}
     <View style={{ marginBottom: 16 }}>

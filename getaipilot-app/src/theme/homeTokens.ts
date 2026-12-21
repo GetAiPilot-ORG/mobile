@@ -55,22 +55,22 @@ export function getPlatformCardShadow(
     Platform.select<ViewStyle>({
       ios: {
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: isMd ? 6 : 4 },
-        shadowOpacity: isDark ? (isMd ? 0.42 : 0.34) : isMd ? 0.10 : 0.07,
-        shadowRadius: isMd ? 14 : 10,
+        shadowOffset: { width: 0, height: isMd ? 2 : 1 },
+        shadowOpacity: isDark ? (isMd ? 0.16 : 0.10) : isMd ? 0.05 : 0.03,
+        shadowRadius: isMd ? 6 : 3,
       },
       android: {
-        elevation: isDark ? (isMd ? 8 : 5) : isMd ? 5 : 3,
+        elevation: isDark ? (isMd ? 2 : 1) : isMd ? 2 : 1,
         shadowColor: '#000000',
       },
       web: {
         boxShadow: isDark
           ? isMd
-            ? '0 6px 22px rgba(0, 0, 0, 0.48)'
-            : '0 4px 14px rgba(0, 0, 0, 0.36)'
+            ? '0 2px 8px rgba(0, 0, 0, 0.22)'
+            : '0 1px 4px rgba(0, 0, 0, 0.14)'
           : isMd
-            ? '0 6px 18px rgba(15, 23, 42, 0.09)'
-            : '0 3px 12px rgba(15, 23, 42, 0.06)',
+            ? '0 2px 8px rgba(15, 23, 42, 0.05)'
+            : '0 1px 3px rgba(15, 23, 42, 0.035)',
       } as ViewStyle,
       default: {},
     }) || {}

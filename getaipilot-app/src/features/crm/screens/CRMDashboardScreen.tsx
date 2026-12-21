@@ -195,15 +195,15 @@ export function CRMDashboardScreen({
     router.push('/account/plans?category=crm' as any);
   };
 
-  const crmAccent = isDark ? '#FBBF24' : '#D97706';
-  const crmSoft = isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB';
+  const crmAccent = isDark ? '#2DD4BF' : '#036A5A';
+  const crmSoft = isDark ? 'rgba(20, 184, 166, 0.16)' : '#F0FDFA';
   const cardBorderStyle = isDark
     ? { borderWidth: 0 }
     : { borderWidth: 1, borderColor: colors.cardBorder };
 
   const heroGradient = isDark
-    ? (['#26190B', '#1A172D', '#11172A'] as const)
-    : (['#FFFBEB', '#FEF8EC', '#FFFFFF'] as const);
+    ? (['#06211E', '#0B1D24', '#11172A'] as const)
+    : (['#F0FDFA', '#F4FFFC', '#FFFFFF'] as const);
 
   const orgDisplayName =
     org?.name && !isUuid(org.name) ? org.name : 'Sales & Operations';
@@ -267,7 +267,7 @@ export function CRMDashboardScreen({
                     : '#ECFDF5'
                   : crmSoft,
                 borderWidth: isDark ? 0 : 1,
-                borderColor: isPro ? '#A7F3D0' : '#FDE68A',
+                borderColor: isPro ? '#A7F3D0' : '#CCFBF1',
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -307,7 +307,7 @@ export function CRMDashboardScreen({
           style={[
             styles.heroCard,
             cardBorderStyle,
-            !isDark && { borderColor: '#FDE68A' },
+            !isDark && { borderColor: '#CCFBF1' },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
         >
@@ -325,8 +325,8 @@ export function CRMDashboardScreen({
               styles.heroGlowPrimary,
               {
                 backgroundColor: isDark
-                  ? 'rgba(245, 158, 11, 0.18)'
-                  : 'rgba(245, 158, 11, 0.12)',
+                  ? 'rgba(45, 212, 191, 0.18)'
+                  : 'rgba(3, 106, 90, 0.10)',
               },
             ]}
           />
@@ -359,7 +359,10 @@ export function CRMDashboardScreen({
               <View style={[styles.heroIconWrap, { backgroundColor: crmSoft }]}>
                 <Image
                   source={CRM_ICON}
-                  style={styles.heroProductImage}
+                  style={[
+                    styles.heroProductImage,
+                    isDark && { tintColor: '#2DD4BF' },
+                  ]}
                   resizeMode="contain"
                 />
               </View>
@@ -399,9 +402,7 @@ export function CRMDashboardScreen({
                       ? isDark
                         ? '#4ADE80'
                         : '#15803D'
-                      : isDark
-                        ? '#FDE68A'
-                        : '#B45309',
+                      : crmAccent,
                   },
                 ]}
               >
@@ -521,8 +522,8 @@ export function CRMDashboardScreen({
                 value: stats?.totalLeads ?? 0,
                 icon: 'funnel-outline' as const,
                 color: crmAccent,
-                bgLight: '#FFFBEB',
-                bgDark: 'rgba(245, 158, 11, 0.16)',
+                bgLight: '#F0FDFA',
+                bgDark: 'rgba(20, 184, 166, 0.16)',
                 onPress: () => navigateTo('/products/crm/leads'),
               },
               {
@@ -707,8 +708,8 @@ export function CRMDashboardScreen({
                 subtitle: 'Prospects',
                 icon: 'funnel-outline' as const,
                 color: crmAccent,
-                bgLight: '#FFFBEB',
-                bgDark: 'rgba(245, 158, 11, 0.16)',
+                bgLight: '#F0FDFA',
+                bgDark: 'rgba(20, 184, 166, 0.16)',
                 locked: false,
                 onPress: () => navigateTo('/products/crm/leads'),
               },
@@ -939,9 +940,9 @@ export function CRMDashboardScreen({
           style={[
             styles.planCard,
             {
-              backgroundColor: isDark ? colors.card : '#FFFBEB',
+              backgroundColor: isDark ? colors.card : '#F0FDFA',
               borderWidth: isDark ? 0 : 1,
-              borderColor: '#FDE68A',
+              borderColor: '#CCFBF1',
             },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
