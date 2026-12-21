@@ -1,18 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Image,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface AccountsModalProps {
@@ -33,7 +37,167 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const translateY = useRef(new Animated.Value(0)).current;
+  const sheetHeight = useRef(new Animated.Value(0)).current;
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
+  const compactHeightRef = useRef(Math.round(windowHeight * 0.55));
+  const isDraggingRef = useRef(false);
+
+  useEffect(() => {
+    if (visible) {
+      setIsExpanded(false);
+      translateY.setValue(0);
+      sheetHeight.setValue(0);
+    }
+  }, [visible, translateY, sheetHeight]);
+
+  const closeWithSlide = () => {
+    Animated.timing(translateY, {
+      toValue: windowHeight,
+      duration: 200,
+      useNativeDriver: false,
+    }).start(() => {
+      translateY.setValue(0);
+      sheetHeight.setValue(0);
+      setIsExpanded(false);
+      onClose();
+    });
+  };
+
+  const expandToFullScreen = () => {
+    setIsExpanded(true);
+    Animated.parallel([
+      Animated.spring(sheetHeight, {
+        toValue: windowHeight,
+        damping: 22,
+        stiffness: 240,
+        useNativeDriver: false,
+      }),
+      Animated.spring(translateY, {
+        toValue: 0,
+        damping: 22,
+        stiffness: 240,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  };
+
+  const collapseToCompact = () => {
+    Animated.parallel([
+      Animated.spring(sheetHeight, {
+        toValue: compactHeightRef.current,
+        damping: 22,
+        stiffness: 240,
+        useNativeDriver: false,
+      }),
+      Animated.spring(translateY, {
+        toValue: 0,
+        damping: 22,
+        stiffness: 240,
+        useNativeDriver: false,
+      }),
+    ]).start(() => {
+      setIsExpanded(false);
+      sheetHeight.setValue(0);
+    });
+  };
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 6,
+        onPanResponderGrant: () => {
+          isDraggingRef.current = true;
+        },
+        onPanResponderMove: (_, gesture) => {
+          const compactH = compactHeightRef.current;
+          if (isExpandedRef.current) {
+            if (gesture.dy <= 0) {
+              sheetHeight.setValue(windowHeight);
+              translateY.setValue(0);
+              return;
+            }
+            const nextH = windowHeight - gesture.dy;
+            if (nextH >= compactH) {
+              sheetHeight.setValue(nextH);
+              translateY.setValue(0);
+            } else {
+              sheetHeight.setValue(compactH);
+              translateY.setValue(compactH - nextH);
+            }
+            return;
+          }
+
+          // Compact mode
+          if (gesture.dy < 0) {
+            // Dragging UP: grow height from the bottom edge (never detach from bottom)
+            translateY.setValue(0);
+            sheetHeight.setValue(Math.min(windowHeight, compactH + Math.abs(gesture.dy)));
+          } else {
+            // Dragging DOWN: slide down to dismiss
+            sheetHeight.setValue(0);
+            translateY.setValue(gesture.dy);
+          }
+        },
+        onPanResponderRelease: (_, gesture) => {
+          isDraggingRef.current = false;
+          const { dy, vy } = gesture;
+
+          // Swipe up -> expand to full screen
+          if (dy < -45 || vy < -0.5) {
+            if (Platform.OS !== 'web') {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }
+            expandToFullScreen();
+            return;
+          }
+
+          // Swipe down when expanded -> collapse or close if strong swipe
+          if (isExpandedRef.current) {
+            if (dy > 200 || vy > 1.2) {
+              closeWithSlide();
+              return;
+            }
+            if (dy > 55 || vy > 0.45) {
+              if (Platform.OS !== 'web') {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              collapseToCompact();
+              return;
+            }
+            expandToFullScreen();
+            return;
+          }
+
+          // Swipe down when compact -> close modal
+          if (dy > 75 || vy > 0.6) {
+            if (Platform.OS !== 'web') {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }
+            closeWithSlide();
+            return;
+          }
+
+          collapseToCompact();
+        },
+        onPanResponderTerminate: () => {
+          isDraggingRef.current = false;
+          if (isExpandedRef.current) {
+            expandToFullScreen();
+          } else {
+            collapseToCompact();
+          }
+        },
+      }),
+    [windowHeight]
+  );
 
   if (!visible) return null;
 
@@ -105,32 +269,83 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={[styles.modalCard, isDark ? styles.modalCardDark : styles.modalCardLight]}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: isDark ? 'rgba(108, 85, 197, 0.15)' : '#F5F3FB' }]}>
-                <Ionicons name="link-outline" size={18} color="#6C55C5" />
-              </View>
-              <Text style={[styles.title, isDark ? styles.textLight : styles.textDark]}>
-                Connected Channels
-              </Text>
-            </View>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Animated.View
+          onLayout={(e) => {
+            if (!isExpandedRef.current && !isDraggingRef.current) {
+              const h = e.nativeEvent.layout.height;
+              if (h > 100) compactHeightRef.current = h;
+            }
+          }}
+          style={[
+            styles.modalCard,
+            isDark ? styles.modalCardDark : styles.modalCardLight,
+            { paddingBottom: Math.max(insets.bottom, 20) },
+            { minHeight: sheetHeight },
+            isExpanded && {
+              height: windowHeight,
+              maxHeight: '100%',
+              borderTopLeftRadius: 0,
+              borderTopRightRadius: 0,
+              paddingTop: Math.max(insets.top, 12),
+            },
+            { transform: [{ translateY }] },
+          ]}
+        >
+          {/* Drag Handle + Header (Swipe up to expand, swipe down to collapse/close) */}
+          <View {...panResponder.panHandlers}>
             <Pressable
+              cssInterop={false}
               onPress={() => {
                 if (Platform.OS !== 'web') {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 }
-                onClose();
+                if (isExpanded) {
+                  collapseToCompact();
+                } else {
+                  expandToFullScreen();
+                }
               }}
-              style={styles.closeBtn}
-              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={isExpanded ? 'Collapse channels sheet' : 'Expand channels sheet to full screen'}
+              style={styles.dragHandleTouch}
             >
-              <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
+              <View
+                style={[
+                  styles.dragHandle,
+                  { backgroundColor: isDark ? 'rgba(255,255,255,0.22)' : '#D5D1E3' },
+                ]}
+              />
             </Pressable>
+
+            <View style={styles.header}>
+              <View style={styles.headerLeft}>
+                <View style={[styles.iconWrap, { backgroundColor: isDark ? 'rgba(108, 85, 197, 0.15)' : '#F5F3FB' }]}>
+                  <Ionicons name="link-outline" size={18} color="#6C55C5" />
+                </View>
+                <Text style={[styles.title, isDark ? styles.textLight : styles.textDark]}>
+                  Connected Channels
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  if (Platform.OS !== 'web') {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
+                  onClose();
+                }}
+                style={styles.closeBtn}
+                hitSlop={8}
+              >
+                <Ionicons name="close" size={20} color={isDark ? '#ACA6BB' : '#696575'} />
+              </Pressable>
+            </View>
           </View>
 
-          <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={[styles.scrollBody, isExpanded && { flex: 1, maxHeight: undefined }]}
+            showsVerticalScrollIndicator={false}
+          >
             {accountList.length === 0 ? (
               <View style={styles.emptyWrap}>
                 <Ionicons name="cloud-offline-outline" size={40} color={isDark ? '#696575' : '#E9E6F2'} />
@@ -254,7 +469,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footer}>
+          <View style={[styles.footer, { marginTop: 'auto' }]}>
             <Pressable
               onPress={() => {
                 if (Platform.OS !== 'web') {
@@ -267,7 +482,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
               <Text style={[styles.doneBtnText, { color: colors.buttonPrimaryForeground }]}>Done</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -283,10 +498,22 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: HOME_RADIUS.large,
     borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '85%',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    paddingTop: 6,
     borderWidth: 0,
     borderBottomWidth: 0,
-
+  },
+  dragHandleTouch: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 6,
+    paddingBottom: 12,
+  },
+  dragHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
   },
   modalCardDark: {
     backgroundColor: '#1C1A25',
