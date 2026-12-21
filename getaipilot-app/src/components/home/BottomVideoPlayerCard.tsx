@@ -18,10 +18,11 @@ import {
   HOME_SPACING,
 } from '@/theme';
 
-const YOUTUBE_VIDEO_ID = 'Gog9ndw5vMQ';
-const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${YOUTUBE_VIDEO_ID}`;
+const YOUTUBE_VIDEO_ID = 'VhEAp5c5hoY';
+const YOUTUBE_PLAYLIST_ID = 'PLDj47nukHfiA';
+const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${YOUTUBE_VIDEO_ID}&list=${YOUTUBE_PLAYLIST_ID}`;
 const YOUTUBE_THUMBNAIL_URL = `https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`;
-const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?list=${YOUTUBE_PLAYLIST_ID}&autoplay=1&rel=0&playsinline=1&modestbranding=1`;
 
 const EMBED_HTML = `<!DOCTYPE html>
 <html>

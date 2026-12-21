@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path } from 'react-native-svg';
 import { NormalizedMessage, InboxChannel } from '../types';
 import { useAuthStore } from '../../../core/store/authStore';
 import { useChatTheme } from '../theme/ChatThemeContext';
@@ -170,21 +169,28 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   }
 
   const { bubble: b, timestamp: ts } = theme;
+  const showTail = b.hasTail && (!b.tailOnFirstOnly || isFirstInGroup);
   const groupedRadii = isOutbound
     ? {
         borderTopLeftRadius: b.radius,
         borderBottomLeftRadius: b.radius,
-        borderTopRightRadius: isFirstInGroup ? b.radius : b.groupedInnerRadius,
+        borderTopRightRadius: showTail
+          ? 4
+          : isFirstInGroup
+          ? b.radius
+          : b.groupedInnerRadius,
         borderBottomRightRadius: isLastInGroup ? b.radius : b.groupedInnerRadius,
       }
     : {
         borderTopRightRadius: b.radius,
         borderBottomRightRadius: b.radius,
-        borderTopLeftRadius: isFirstInGroup ? b.radius : b.groupedInnerRadius,
+        borderTopLeftRadius: showTail
+          ? 4
+          : isFirstInGroup
+          ? b.radius
+          : b.groupedInnerRadius,
         borderBottomLeftRadius: isLastInGroup ? b.radius : b.groupedInnerRadius,
       };
-
-  const showTail = b.hasTail && (!b.tailOnFirstOnly || isFirstInGroup);
   const useOutgoingGradient = isOutbound && Boolean(b.outgoingGradient);
 
   // Screen-relative gradient shift for Instagram-style fixed background gradient
@@ -276,14 +282,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       ]}
     >
       <View style={styles.bubbleRow}>
-        {showTail && !isOutbound ? (
-          <View style={styles.tailLeft} pointerEvents="none">
-            <Svg width="8" height="12" viewBox="0 0 8 12">
-              <Path d="M8 0 L0 0 Q6 4 8 12 Z" fill={b.incomingBg} />
-            </Svg>
-          </View>
-        ) : null}
-
         <Pressable
           cssInterop={false}
           onLongPress={() => onLongPress?.(message)}
@@ -330,14 +328,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             </View>
           )}
         </Pressable>
-
-        {showTail && isOutbound ? (
-          <View style={styles.tailRight} pointerEvents="none">
-            <Svg width="8" height="12" viewBox="0 0 8 12">
-              <Path d="M0 0 L8 0 Q2 4 0 12 Z" fill={b.outgoingBg} />
-            </Svg>
-          </View>
-        ) : null}
       </View>
 
       {isFailed && !hideFailureLine ? (

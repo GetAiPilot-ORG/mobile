@@ -71,6 +71,7 @@ export interface SendMessagePayload {
     type: 'image' | 'audio' | 'video' | 'document';
   }>;
   template?: any;
+  metadata?: Record<string, any>;
 }
 
 export interface TeamMember {

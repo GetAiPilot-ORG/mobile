@@ -374,7 +374,9 @@ export const ChatBotScreen: React.FC<Props> = () => {
                       {bot.support_name || bot.bot_name || 'AI Assistant'}
                     </Text>
                     <Text style={styles.botUsername} numberOfLines={1}>
-                      @{bot.bot_username || 'unknown_bot'}
+                      {bot.bot_username
+                        ? `@${String(bot.bot_username).replace(/^@/, '')}`
+                        : 'Username unavailable'}
                     </Text>
                   </View>
                 </View>
@@ -438,8 +440,12 @@ export const ChatBotScreen: React.FC<Props> = () => {
                     styles.openLinkBtn,
                   ]}
                   onPress={() => {
+                    if (!bot.bot_username) {
+                      Alert.alert('Unavailable', 'Bot username could not be resolved yet.');
+                      return;
+                    }
                     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                    Linking.openURL(`https://t.me/${bot.bot_username || ''}`);
+                    Linking.openURL(`https://t.me/${String(bot.bot_username).replace(/^@/, '')}`);
                   }}
                 >
                   <Ionicons name="paper-plane-outline" size={14} color="#6C55C5" />

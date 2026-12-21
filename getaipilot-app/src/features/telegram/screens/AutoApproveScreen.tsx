@@ -1,58 +1,85 @@
-import { ProductButton,ProductHeading,ProductRow,useProductPalette } from "@/components/ProductUI";
-import { Ionicons } from '@expo/vector-icons';
+import { ProductRow, useProductPalette } from "@/components/ProductUI";
 import * as Haptics from '@/utils/haptics';
 import React from 'react';
-import {
-Linking,
-Text,
-View
-} from 'react-native';
-import { useAuthStore } from '../../../core/store/authStore';
+import { Linking, Platform, Text, View } from 'react-native';
+import { ListCard, PrimaryButton, ScreenHeader } from '../components/ui';
 import { TelegramToolKey } from '../types';
 import { HOME_RADIUS } from '@/theme';
 
 interface Props {
   chats?: any[];
   summary?: any;
-  onOpenModal?: (key: TelegramToolKey) => void;
+  onOpenModal: (key: TelegramToolKey) => void;
 }
 
-export const AutoApproveScreen: React.FC<Props> = () => {
+const SETUP_STEPS = [
+  'Open @Gapautoapprovebot in Telegram and tap Start.',
+  'Add the bot as an Administrator to your channel or group with Invite Users permission.',
+  'Enable "Approve new members" in your channel settings to auto-accept join requests 24/7.',
+];
+
+export const AutoApproveScreen: React.FC<Props> = ({ summary }) => {
   const colors = useProductPalette();
-  const user = useAuthStore((s) => s.user);
+  const telegramUserId = summary?.telegramUserId;
 
-  const rawTgId =
-    (user as any)?.telegram_user_id ||
-    (user as any)?.user_metadata?.telegram_user_id ||
-    null;
-  const telegramUserId =
-    rawTgId && /^\d{5,16}$/.test(String(rawTgId).trim()) ? String(rawTgId).trim() : null;
-
-  const handleConnect = async () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const url = 'https://t.me/Gapautoapprovebot?start=true';
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        await Linking.openURL('https://t.me/Gapautoapprovebot?start=true');
-      }
-    } catch {
-      await Linking.openURL('https://t.me/Gapautoapprovebot?start=true');
+  const handleConnect = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
+    Linking.openURL('https://t.me/Gapautoapprovebot').catch(() => {});
   };
 
   return (
-    <View>
-      <ProductHeading title="Welcome people in" />
-      <View style={{ backgroundColor: colors.mint, borderRadius: HOME_RADIUS.large, padding: 26, gap: 22, marginBottom: 26 }}>
-        <Ionicons name="checkmark-done-outline" size={46} color={colors.text} />
-        <Text style={{ color: colors.text, fontSize: 23, fontWeight: '500' }}>Auto approve</Text>
-        <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 22 }}>Add the bot as a channel administrator to approve join requests automatically.</Text>
-        <ProductButton label="Open in Telegram" icon="open-outline" onPress={handleConnect} />
-      </View>
-      {telegramUserId && <ProductRow title="Your Telegram account" detail={String(telegramUserId)} icon="person-outline" />}
+    <View style={{ gap: 14 }}>
+      <ScreenHeader
+        title="Auto Approve"
+        subtitle="Accept channel and group join requests automatically."
+      />
+
+      <ListCard>
+        <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>
+          Setup Steps
+        </Text>
+        <View style={{ gap: 10 }}>
+          {SETUP_STEPS.map((step, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+              <View
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: HOME_RADIUS.pill,
+                  backgroundColor: `${colors.buttonPrimary}22`,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: 1,
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '700', color: colors.buttonPrimary }}>
+                  {idx + 1}
+                </Text>
+              </View>
+              <Text style={{ flex: 1, color: colors.textSecondary, fontSize: 13.5, lineHeight: 20 }}>
+                {step}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <View style={{ marginTop: 4 }}>
+          <PrimaryButton
+            label="Open in Telegram"
+            icon="open-outline"
+            onPress={handleConnect}
+          />
+        </View>
+      </ListCard>
+
+      {telegramUserId ? (
+        <ProductRow
+          title="Telegram Connected"
+          detail={`Account ID: ${String(telegramUserId)}`}
+          icon="checkmark-circle-outline"
+        />
+      ) : null}
     </View>
   );
 };
