@@ -392,6 +392,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
         message: payload.text,
         is_internal_note: payload.isNote,
         template: payload.template,
+        metadata: conversation.metadata,
       });
     },
     onMutate: async (payload) => {

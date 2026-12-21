@@ -200,7 +200,19 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
 
   const botUsername = dashboard?.botUsername || '@gaptgboostbot';
   const walletBalance = dashboard?.wallet?.balance ?? 0;
-  const autopilotRules: ReactionAutopilotRule[] = dashboard?.autopilotRules || [];
+  const rawAutopilotRules: ReactionAutopilotRule[] = dashboard?.autopilotRules || [];
+  const autopilotRules: ReactionAutopilotRule[] = React.useMemo(() => {
+    const seen = new Set<string>();
+    return rawAutopilotRules.filter((r) => {
+      const key = String(r.channel_username || (r as any).channelUsername || r.id)
+        .trim()
+        .toLowerCase()
+        .replace(/^@/, '');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [rawAutopilotRules]);
   const autopilotCount = autopilotRules.length;
   const orders: ReactionOrder[] = dashboard?.orders || (summaryData?.loadedReactionOrders as any[]) || [];
   const ordersCount = orders.length;
@@ -236,8 +248,21 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
   };
 
   const handleCreateRuleSubmit = async () => {
-    if (!newChannel.trim()) {
+    const trimmed = newChannel.trim();
+    if (!trimmed) {
       Alert.alert('Required', 'Please enter your channel username (e.g. @my_channel)');
+      return;
+    }
+    const normalized = trimmed.toLowerCase().replace(/^@/, '');
+    const alreadyExists = autopilotRules.some((r) => {
+      const existing = String(r.channel_username || (r as any).channelUsername || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^@/, '');
+      return existing === normalized;
+    });
+    if (alreadyExists) {
+      Alert.alert('Duplicate Channel', `@${normalized} is already added to Auto Reactions.`);
       return;
     }
     const minQ = parseInt(newMinQty, 10) || 10;
@@ -245,7 +270,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
     const limit = newPostsLimit.trim() ? parseInt(newPostsLimit, 10) : null;
 
     await createRule({
-      channelUsername: newChannel.trim(),
+      channelUsername: trimmed,
       minQuantity: minQ,
       maxQuantity: maxQ,
       reactions: newRuleEmojis,
@@ -380,13 +405,10 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                  opacity: isRefetching ? 0.5 : 1,
                 }}
               >
-                {isRefetching ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : (
-                  <Ionicons name="refresh" size={14} color={colors.textSecondary} />
-                )}
+                <Ionicons name="refresh" size={14} color={colors.textSecondary} />
               </Pressable>
             </View>
           </View>
@@ -525,6 +547,22 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
             </Pressable>
           </View>
 
+          {isLoading ? (
+            <View style={{ gap: 10 }}>
+              {[0, 1].map((idx) => (
+                <View
+                  key={idx}
+                  style={{
+                    height: 74,
+                    borderRadius: HOME_RADIUS.large,
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                    borderWidth: 1,
+                    borderColor: colors.cardBorder,
+                  }}
+                />
+              ))}
+            </View>
+          ) : (
           <FlatList
             data={autopilotRules}
             keyExtractor={(rule) => String(rule.id)}
@@ -595,6 +633,7 @@ export const ReactionsScreen: React.FC<Props> = ({ chats, onOpenModal }) => {
               </View>
             }
           />
+          )}
 
           {/* Footer Notice */}
           <View style={[styles.noticeFooter, { borderTopColor: colors.cardBorder }]}>

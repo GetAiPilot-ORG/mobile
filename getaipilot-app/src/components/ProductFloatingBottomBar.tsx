@@ -207,6 +207,23 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
 
   return (
     <View style={styles.dockRoot} pointerEvents="box-none">
+      <LinearGradient
+        colors={
+          isDark
+            ? ['rgba(10, 11, 15, 0)', 'rgba(10, 11, 15, 0.88)', '#0A0B0F']
+            : ['rgba(246, 247, 249, 0)', 'rgba(246, 247, 249, 0.88)', '#F6F7F9']
+        }
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: bottomOffset + 84,
+        }}
+        pointerEvents="none"
+      />
       {/* Floating Pill Control Bar */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
         <View
@@ -225,12 +242,12 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                 backgroundColor: Platform.OS === 'android'
                   ? tabBarBackground
                   : isDark
-                    ? 'rgba(17, 23, 42, 0.90)'
+                    ? 'rgba(19, 21, 28, 0.88)'
                     : 'rgba(255, 255, 255, 0.88)',
-                borderWidth: isDark ? 0 : 0.5,
+                borderWidth: 1,
                 borderColor: isDark
-                  ? 'transparent'
-                  : 'rgba(0, 0, 0, 0.14)',
+                  ? 'rgba(255, 255, 255, 0.06)'
+                  : 'rgba(0, 0, 0, 0.08)',
                 ...(Platform.OS === 'web'
                   ? ({
                     backdropFilter: 'blur(20px)',
@@ -363,6 +380,9 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           },
                         ]}
                         numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                        maxFontSizeMultiplier={1.25}
                       >
                         {displayLabel}
                       </Text>
@@ -621,11 +641,12 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     width: '100%',
+    minHeight: 48,
     height: 52,
     borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     paddingVertical: 6,
     gap: 3,
   },
