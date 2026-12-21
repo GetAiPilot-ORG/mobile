@@ -45,6 +45,46 @@ const QUICK_REPLIES = [
   'Could you please share your email or direct phone number?',
 ];
 
+const resolveInboxAvatarUri = (conv: any): string | null => {
+  if (!conv || typeof conv !== 'object') return null;
+  const rawAvatarUri =
+    conv.authorAvatar ||
+    conv.author_avatar ||
+    conv.profile_pic ||
+    conv.profilePicture ||
+    conv.profile_picture_url ||
+    conv.avatar ||
+    conv.participant?.profile_pic ||
+    conv.sender?.profile_pic ||
+    null;
+  const rawHandle = String(conv.authorHandle || '').trim().replace(/^@/, '');
+  const validHandle =
+    rawHandle &&
+    !rawHandle.toLowerCase().startsWith('instagram user') &&
+    !rawHandle.toLowerCase().startsWith('facebook user') &&
+    !/\s/.test(rawHandle)
+      ? rawHandle
+      : '';
+  const isInstagram = String(conv.platform || '').toLowerCase().includes('instagram');
+  if (typeof rawAvatarUri !== 'string' || !rawAvatarUri.trim()) {
+    if (Platform.OS === 'web' && isInstagram && validHandle) {
+      const bffBase = apiClient.getBaseUrl().replace(/\/$/, '');
+      return `${bffBase}/mobile/v1/social/avatar-proxy?handle=${encodeURIComponent(validHandle)}`;
+    }
+    return null;
+  }
+  const bffBase = apiClient.getBaseUrl().replace(/\/$/, '');
+  const isMetaCdn = /(?:cdninstagram\.com|fbcdn\.net|fbsbx\.com|instagram\.com)/i.test(rawAvatarUri);
+  if (Platform.OS === 'web' && isMetaCdn) {
+    const handleParam = isInstagram && validHandle ? `&handle=${encodeURIComponent(validHandle)}` : '';
+    return `${bffBase}/mobile/v1/social/avatar-proxy?url=${encodeURIComponent(rawAvatarUri)}${handleParam}`;
+  }
+  if (rawAvatarUri.startsWith('/')) {
+    return `${bffBase}${rawAvatarUri}`;
+  }
+  return rawAvatarUri;
+};
+
 const formatMessageTime = (dateStr?: string | null) => {
   if (!dateStr) return '';
   try {
@@ -97,6 +137,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const [selectedConversation, setSelectedConversation] = useState<SocialInboxConversationItem | null>(null);
   const [replyText, setReplyText] = useState('');
   const [sendErrorBanner, setSendErrorBanner] = useState<string | null>(null);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
 
   // 1. Fetch Conversations from Upstream API
   const {
@@ -277,247 +318,203 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* 1. Header Overview & Stats Card */}
-      <View
-        style={[
-          styles.headerCard,
-          {
-            backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-            borderColor: isDark ? '#252230' : '#E9E6F2',
-          },
-        ]}
-      >
-        <View style={styles.headerTopRow}>
-          <View style={{ flex: 1 }}>
-            <View style={styles.headerTitleRow}>
-              <View style={styles.livePulseDot} />
-              <Text style={[styles.tabHeading, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
-                Social Inbox
-              </Text>
+      {/* 1. Minimal Header + Refresh */}
+      <View style={styles.headerTopRow}>
+        <View style={styles.headerTitleRow}>
+          <Text style={[styles.tabHeading, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
+            Social Inbox
+          </Text>
+          {unreadCount > 0 && (
+            <View style={styles.unreadHeaderBadge}>
+              <View style={styles.unreadHeaderDot} />
+              <Text style={styles.unreadHeaderBadgeText}>{unreadCount} unread</Text>
             </View>
-            <Text style={[styles.tabSubheading, { color: isDark ? '#ACA6BB' : '#696575' }]}>
-              Instagram Direct Messages, Comments & Customer Inquiries
-            </Text>
-          </View>
-
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                refetchConversations();
-              }}
-              style={[
-                styles.iconBtn,
-                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
-              ]}
-            >
-              <Ionicons
-                name={convsRefetching ? 'sync' : 'refresh'}
-                size={16}
-                color={isDark ? '#E9E6F2' : '#696575'}
-              />
-            </Pressable>
-
-          </View>
-        </View>
-
-        {/* Quick Metric Pills */}
-        <View style={styles.statsRow}>
-          <View
-            style={[
-              styles.statPill,
-              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>{totalCount}</Text>
-            <Text style={styles.statLabel}>Total</Text>
-          </View>
-
-          <View
-            style={[
-              styles.statPill,
-              {
-                backgroundColor: unreadCount > 0 ? 'rgba(244, 63, 94, 0.12)' : isDark ? '#252230' : '#F5F3FB',
-                borderColor: unreadCount > 0 ? '#f43f5e' : isDark ? '#2E2B3F' : '#E9E6F2',
-              },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: unreadCount > 0 ? '#f43f5e' : isDark ? '#F5F3FB' : '#1C1A25' }]}>
-              {unreadCount}
-            </Text>
-            <Text style={styles.statLabel}>Unread</Text>
-          </View>
-
-          <View
-            style={[
-              styles.statPill,
-              { backgroundColor: isDark ? '#252230' : '#F5F3FB', borderColor: isDark ? '#2E2B3F' : '#E9E6F2' },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: '#22c55e' }]}>{repliedCount}</Text>
-            <Text style={styles.statLabel}>Replied</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 2. Platform Filter Chips */}
-      {!hidePlatformFilter && (
-        <View style={styles.filterRow}>
-          <Pressable
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setSelectedPlatform('all');
-            }}
-            style={[
-              styles.channelChip,
-              selectedPlatform === 'all'
-                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
-                : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
-            ]}
-          >
-            <Ionicons
-              name="chatbubbles"
-              size={14}
-              color={selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#ACA6BB' : '#696575'}
-            />
-            <Text
-              style={[
-                styles.channelChipText,
-                { color: selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
-              ]}
-            >
-              All Platforms
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setSelectedPlatform('instagram');
-            }}
-            style={[
-              styles.channelChip,
-              selectedPlatform === 'instagram'
-                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
-                : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
-            ]}
-          >
-            <Ionicons
-              name="logo-instagram"
-              size={14}
-              color={selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : '#e1306c'}
-            />
-            <Text
-              style={[
-                styles.channelChipText,
-                { color: selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
-              ]}
-            >
-              Instagram
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setSelectedPlatform('facebook');
-            }}
-            style={[
-              styles.channelChip,
-              selectedPlatform === 'facebook'
-                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
-                : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
-            ]}
-          >
-            <Ionicons
-              name="logo-facebook"
-              size={14}
-              color={selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : '#1877f2'}
-            />
-            <Text
-              style={[
-                styles.channelChipText,
-                { color: selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
-              ]}
-            >
-              Facebook
-            </Text>
-          </Pressable>
-        </View>
-      )}
-
-      {/* 3. Search and Status Row */}
-      <View
-        style={[
-          styles.searchContainer,
-          {
-            backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-            borderColor: isDark ? '#252230' : '#E9E6F2',
-          },
-        ]}
-      >
-        <View
-          style={[
-            styles.searchInputBox,
-            {
-              backgroundColor: isDark ? '#252230' : '#F5F3FB',
-              borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-            },
-          ]}
-        >
-          <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
-          <TextInput
-            style={[styles.searchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
-            placeholder="Search by username, handle or message..."
-            placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          {Boolean(searchQuery) && (
-            <Pressable onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
-            </Pressable>
           )}
         </View>
 
-        <View style={styles.statusChipsRow}>
-          {(['ALL', 'UNREAD', 'REPLIED'] as const).map((st) => {
-            const isSelected = statusFilter === st;
-            return (
-              <Pressable
-                key={st}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setStatusFilter(st);
-                }}
+        <Pressable
+          cssInterop={false}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            refetchConversations();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Refresh inbox"
+          style={({ pressed }) => [
+            styles.iconBtn,
+            {
+              backgroundColor: isDark ? '#252230' : '#F5F3FB',
+              opacity: pressed ? 0.75 : 1,
+            },
+          ]}
+        >
+          <Ionicons
+            name={convsRefetching ? 'sync' : 'refresh'}
+            size={15}
+            color={isDark ? '#E9E6F2' : '#6C55C5'}
+          />
+        </Pressable>
+      </View>
+
+      {/* 2. Compact Interactive Filter Stats (replaces duplicate stat boxes + status pills) */}
+      <View style={styles.statsRow}>
+        {[
+          {
+            key: 'ALL' as const,
+            label: 'All',
+            count: totalCount,
+            accent: '#6C55C5',
+            bgLight: '#F0EEF8',
+            bgDark: 'rgba(108, 85, 197, 0.2)',
+          },
+          {
+            key: 'UNREAD' as const,
+            label: 'Unread',
+            count: unreadCount,
+            accent: '#F43F5E',
+            bgLight: '#FFF1F2',
+            bgDark: 'rgba(244, 63, 94, 0.16)',
+          },
+          {
+            key: 'REPLIED' as const,
+            label: 'Replied',
+            count: repliedCount,
+            accent: '#10B981',
+            bgLight: '#ECFDF5',
+            bgDark: 'rgba(16, 185, 129, 0.16)',
+          },
+        ].map((item) => {
+          const active = statusFilter === item.key;
+          return (
+            <Pressable
+              key={item.key}
+              cssInterop={false}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setStatusFilter(item.key);
+              }}
+              style={({ pressed }) => [
+                styles.statPill,
+                {
+                  backgroundColor: active
+                    ? isDark
+                      ? item.bgDark
+                      : item.bgLight
+                    : isDark
+                      ? '#1C1A25'
+                      : '#FFFFFF',
+                  borderColor: active
+                    ? item.accent
+                    : isDark
+                      ? '#252230'
+                      : '#E9E6F2',
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <Text
                 style={[
-                  styles.statusChip,
-                  {
-                    backgroundColor: isSelected
-                      ? 'rgba(108, 85, 197, 0.14)'
-                      : isDark
-                        ? '#252230'
-                        : '#F0EEF8',
-                    borderColor: isSelected ? '#6C55C5' : 'transparent',
-                  },
+                  styles.statNum,
+                  { color: active ? item.accent : isDark ? '#F5F3FB' : '#1C1A25' },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.statusChipText,
-                    {
-                      color: isSelected ? '#6C55C5' : isDark ? '#ACA6BB' : '#696575',
-                      fontWeight: isSelected ? '700' : '500',
-                    },
-                  ]}
-                >
-                  {st === 'ALL' ? 'All Threads' : st === 'UNREAD' ? 'Unread' : 'Replied'}
-                </Text>
+                {item.count}
+              </Text>
+              <Text
+                style={[
+                  styles.statLabel,
+                  { color: active ? item.accent : isDark ? '#ACA6BB' : '#696575' },
+                ]}
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* 3. Capsule Search Bar */}
+      <View
+        style={[
+          styles.searchInputBox,
+          {
+            backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
+            borderColor: searchQuery ? '#6C55C5' : 'transparent',
+          },
+        ]}
+      >
+        <Ionicons name="search" size={15} color={isDark ? '#ACA6BB' : '#696575'} />
+        <TextInput
+          style={[styles.searchInput, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
+          placeholder="Search by username, handle or message..."
+          placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {Boolean(searchQuery) && (
+          <Pressable onPress={() => setSearchQuery('')} hitSlop={6}>
+            <Ionicons name="close-circle" size={16} color={isDark ? '#ACA6BB' : '#696575'} />
+          </Pressable>
+        )}
+      </View>
+
+      {/* 4. Minimal Underline Platform Tabs */}
+      {!hidePlatformFilter && (
+        <View
+          style={[
+            styles.filterRowWrap,
+            { borderBottomColor: isDark ? 'rgba(255,255,255,0.07)' : '#EFEDF6' },
+          ]}
+        >
+          {[
+            { id: 'all' as const, label: 'All Platforms', icon: 'chatbubbles-outline' as const, color: '#6C55C5' },
+            { id: 'instagram' as const, label: 'Instagram', icon: 'logo-instagram' as const, color: '#EC4899' },
+            { id: 'facebook' as const, label: 'Facebook', icon: 'logo-facebook' as const, color: '#1877F2' },
+          ].map((tab) => {
+            const active = selectedPlatform === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                cssInterop={false}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelectedPlatform(tab.id);
+                }}
+                style={({ pressed }) => [
+                  styles.platformUnderlineTab,
+                  { opacity: pressed ? 0.75 : 1 },
+                ]}
+              >
+                <View style={styles.platformTabInner}>
+                  <Ionicons
+                    name={tab.icon}
+                    size={13}
+                    color={active ? tab.color : isDark ? '#ACA6BB' : '#696575'}
+                  />
+                  <Text
+                    style={[
+                      styles.channelChipText,
+                      {
+                        color: active
+                          ? isDark
+                            ? '#FFFFFF'
+                            : '#1C1A25'
+                          : isDark
+                            ? '#ACA6BB'
+                            : '#696575',
+                        fontWeight: active ? '700' : '500',
+                      },
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </View>
+                {active && <View style={styles.platformUnderlineIndicator} />}
               </Pressable>
             );
           })}
         </View>
-      </View>
+      )}
 
       {/* 4. Conversations List */}
       {convsLoading && conversations.length === 0 ? (
@@ -553,135 +550,150 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           )}
         </View>
       ) : (
-        <View style={styles.conversationsList}>
-          {filteredConversations.map((conv) => {
+        <View
+          style={[
+            styles.conversationsList,
+            {
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: isDark ? '#252230' : '#E9E6F2',
+            },
+          ]}
+        >
+          {filteredConversations.map((conv, convIdx) => {
             const isInstagram = (conv.platform || '').toLowerCase().includes('instagram');
             const isGenericAuthor = !conv.authorName || conv.authorName.toLowerCase().startsWith('instagram user') || conv.authorName.toLowerCase().startsWith('facebook user');
             const hasValidHandle = conv.authorHandle && !conv.authorHandle.toLowerCase().startsWith('@instagram user') && !conv.authorHandle.toLowerCase().startsWith('@facebook user');
 
-            // If authorName is generic "Instagram user 12345", but handle is available, use handle as author
             let author = !isGenericAuthor ? conv.authorName! : (hasValidHandle ? conv.authorHandle!.replace(/^@/, '') : (isInstagram ? 'Instagram Contact' : 'Facebook Contact'));
             let handle = hasValidHandle ? conv.authorHandle! : `@${author.replace(/\s+/g, '_').toLowerCase()}`;
             const timeFormatted = formatMessageTime(conv.createdAt);
+            const convKey = String(conv.id || conv.databaseId || author);
+            const avatarUri = resolveInboxAvatarUri(conv);
+            const showAvatarImg =
+              typeof avatarUri === 'string' &&
+              avatarUri.trim().length > 0 &&
+              !failedAvatars[convKey];
 
             return (
-              <Pressable cssInterop={false}
+              <Pressable
+                cssInterop={false}
                 key={conv.id || conv.databaseId}
                 onPress={() => handleOpenConversation(conv)}
                 style={({ pressed }) => [
                   styles.convCard,
                   {
-                    backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                    borderColor: conv.unread
-                      ? '#6C55C5'
-                      : isDark
-                        ? '#252230'
-                        : '#E9E6F2',
-                    opacity: pressed ? 0.85 : 1,
+                    borderTopWidth: convIdx > 0 ? 1 : 0,
+                    borderTopColor: isDark ? '#252230' : '#F1EFF7',
+                    backgroundColor: conv.unread
+                      ? isDark
+                        ? 'rgba(108, 85, 197, 0.06)'
+                        : 'rgba(108, 85, 197, 0.025)'
+                      : 'transparent',
+                    opacity: pressed ? 0.78 : 1,
                   },
                 ]}
               >
-                {/* Avatar with Platform Pill */}
+                {/* Avatar with understated platform icon */}
                 <View style={styles.avatarContainer}>
                   <View
                     style={[
                       styles.avatarFallback,
                       {
-                        backgroundColor: isInstagram
-                          ? 'rgba(108, 85, 197, 0.16)'
-                          : 'rgba(24, 119, 242, 0.16)',
+                        backgroundColor: isDark ? '#252230' : '#F5F3FB',
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.avatarInitial,
-                        { color: isInstagram ? '#e1306c' : '#1877f2' },
+                        { color: isDark ? '#E9E6F2' : '#6C55C5' },
                       ]}
                     >
                       {author.charAt(0).toUpperCase()}
                     </Text>
                   </View>
-                  {typeof conv.authorAvatar === 'string' && conv.authorAvatar.length > 0 && (
+                  {showAvatarImg && (
                     <Image
-                      source={{ uri: conv.authorAvatar }}
+                      source={{ uri: avatarUri }}
                       style={[styles.avatarImg, { position: 'absolute', top: 0, left: 0 }]}
+                      onError={() => setFailedAvatars((prev) => ({ ...prev, [convKey]: true }))}
                     />
                   )}
 
                   <View
                     style={[
                       styles.platformBadgeWrap,
-                      { backgroundColor: isInstagram ? '#e1306c' : '#1877f2' },
+                      {
+                        backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+                        borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
+                      },
                     ]}
                   >
                     <Ionicons
                       name={isInstagram ? 'logo-instagram' : 'logo-facebook'}
                       size={10}
-                      color="#ffffff"
+                      color={isInstagram ? '#EC4899' : '#1877F2'}
                     />
                   </View>
                 </View>
 
-                {/* Content info */}
+                {/* Clean 3-line thread info */}
                 <View style={styles.convDetailsCol}>
                   <View style={styles.convHeaderRow}>
-                    <Text
-                      style={[
-                        styles.contactName,
-                        { color: isDark ? '#F5F3FB' : '#1C1A25' },
-                        conv.unread ? { fontWeight: '800' } : null,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {author}
-                    </Text>
-                    <Text style={styles.convTimeText}>{timeFormatted}</Text>
-                  </View>
-
-                  <View style={styles.convHandleRow}>
-                    <Text style={styles.convHandleText} numberOfLines={1}>
-                      {handle}
-                    </Text>
-                    {conv.accountName && (
-                      <Text style={styles.convAccountTag} numberOfLines={1}>
-                        · via {conv.accountName}
+                    <View style={styles.convNameGroup}>
+                      <Text
+                        style={[
+                          styles.contactName,
+                          { color: isDark ? '#F5F3FB' : '#1C1A25' },
+                          conv.unread ? { fontWeight: '700' } : null,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {author}
                       </Text>
-                    )}
+                      {conv.starred && (
+                        <Ionicons name="star" size={11} color="#F59E0B" />
+                      )}
+                    </View>
+                    <View style={styles.convTimeGroup}>
+                      <Text
+                        style={[
+                          styles.convTimeText,
+                          conv.unread && { color: '#6C55C5', fontWeight: '600' },
+                        ]}
+                      >
+                        {timeFormatted}
+                      </Text>
+                      {conv.unread && <View style={styles.unreadDot} />}
+                    </View>
                   </View>
 
                   <Text
                     style={[
                       styles.previewText,
-                      { color: isDark ? '#E9E6F2' : '#696575' },
-                      conv.unread ? { color: isDark ? '#ffffff' : '#1C1A25', fontWeight: '600' } : null,
+                      { color: isDark ? '#ACA6BB' : '#696575' },
+                      conv.unread ? { color: isDark ? '#F5F3FB' : '#1C1A25', fontWeight: '500' } : null,
                     ]}
-                    numberOfLines={2}
+                    numberOfLines={1}
                   >
                     {conv.text || 'Direct message thread'}
                   </Text>
 
-                  {/* Status Pills */}
-                  <View style={styles.convMetaBadgeRow}>
-                    {conv.unread ? (
-                      <View style={styles.unreadPill}>
-                        <View style={styles.unreadDot} />
-                        <Text style={styles.unreadPillText}>New Message</Text>
-                      </View>
-                    ) : conv.replied ? (
-                      <View style={styles.repliedPill}>
-                        <Ionicons name="checkmark-done" size={12} color="#16a34a" />
-                        <Text style={styles.repliedPillText}>Replied</Text>
-                      </View>
-                    ) : (
-                      <View style={styles.openPill}>
-                        <Text style={styles.openPillText}>Open Thread</Text>
-                      </View>
-                    )}
-
-                    {conv.starred && (
-                      <View style={styles.starredPill}>
-                        <Ionicons name="star" size={11} color="#eab308" />
+                  <View style={styles.convHandleRow}>
+                    <Text
+                      style={[
+                        styles.convHandleText,
+                        { color: isDark ? '#696575' : '#948EA5' },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {handle}
+                      {conv.accountName ? ` · ${conv.accountName}` : ''}
+                    </Text>
+                    {!conv.unread && conv.replied && (
+                      <View style={styles.repliedInline}>
+                        <Ionicons name="checkmark-done" size={12} color="#10B981" />
+                        <Text style={styles.repliedInlineText}>Replied</Text>
                       </View>
                     )}
                   </View>
@@ -689,8 +701,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
 
                 <Ionicons
                   name="chevron-forward"
-                  size={18}
-                  color={isDark ? '#696575' : '#E9E6F2'}
+                  size={14}
+                  color={isDark ? '#696575' : '#ACA6BB'}
                   style={{ alignSelf: 'center' }}
                 />
               </Pressable>
@@ -721,9 +733,9 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             ]}
           >
             <View style={styles.modalHeaderInfo}>
-              {selectedConversation?.authorAvatar ? (
+              {resolveInboxAvatarUri(selectedConversation) ? (
                 <Image
-                  source={{ uri: selectedConversation.authorAvatar }}
+                  source={{ uri: resolveInboxAvatarUri(selectedConversation)! }}
                   style={styles.modalAvatarImg}
                 />
               ) : (
@@ -996,137 +1008,114 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 14,
-  },
-  headerCard: {
-    padding: 16,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    gap: 14,
+    gap: 10,
   },
   headerTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 12,
+    alignItems: 'center',
+    gap: 10,
   },
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  livePulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#22c55e',
-  },
   tabHeading: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
-  tabSubheading: {
-    fontSize: 13,
-    marginTop: 3,
-    lineHeight: 16,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: HOME_RADIUS.button,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  channelsBtn: {
+  unreadHeaderBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: HOME_RADIUS.button,
-    backgroundColor: 'rgba(108, 85, 197, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: 'rgba(244, 63, 94, 0.12)',
   },
-  channelsBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#6C55C5',
+  unreadHeaderDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#F43F5E',
+  },
+  unreadHeaderBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#F43F5E',
+  },
+  iconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   statsRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   statPill: {
     flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
   },
   statNum: {
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  statLabel: {
-    fontSize: 11,
-    color: '#ACA6BB',
-    marginTop: 2,
-    fontWeight: '600',
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  channelChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: HOME_RADIUS.button,
-  },
-  channelChipActive: {},
-  channelChipText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
   },
-  searchContainer: {
-    padding: 12,
-    borderRadius: HOME_RADIUS.card,
-    borderWidth: 1,
-    gap: 10,
+  statLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  filterRowWrap: {
+    flexDirection: 'row',
+    gap: 16,
+    borderBottomWidth: 1,
+  },
+  platformUnderlineTab: {
+    position: 'relative',
+    paddingVertical: 6,
+  },
+  platformTabInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  platformUnderlineIndicator: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: '#6C55C5',
+  },
+  channelChipText: {
+    fontSize: 12.5,
   },
   searchInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    height: 36,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: HOME_RADIUS.button,
+    borderRadius: 999,
     borderWidth: 1,
   },
   searchInput: {
     flex: 1,
     fontSize: 13,
     paddingVertical: 0,
-  },
-  statusChipsRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  statusChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
-  },
-  statusChipText: {
-    fontSize: 11,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as any) : {}),
   },
   loadingCenter: {
     paddingVertical: 40,
@@ -1167,110 +1156,116 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   conversationsList: {
-    gap: 10,
-    paddingBottom: 110,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: 110,
   },
   convCard: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    padding: 14,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     gap: 12,
   },
   avatarContainer: {
     position: 'relative',
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     flexShrink: 0,
   },
   avatarImg: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: HOME_RADIUS.pill,
   },
   avatarFallback: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInitial: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
   },
   platformBadgeWrap: {
     position: 'absolute',
     bottom: -2,
     right: -2,
-    width: 18,
-    height: 18,
-    borderRadius: HOME_RADIUS.pill,
+    width: 17,
+    height: 17,
+    borderRadius: 8.5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#ffffff',
+    borderWidth: 1,
   },
   convDetailsCol: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   convHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  convNameGroup: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  convTimeGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    flexShrink: 0,
   },
   contactName: {
     fontSize: 14,
-    fontWeight: '700',
-    flex: 1,
+    fontWeight: '600',
+    flexShrink: 1,
   },
   convTimeText: {
-    fontSize: 11,
-    color: '#ACA6BB',
-    marginLeft: 6,
+    fontSize: 11.5,
+    color: '#948EA5',
   },
   convHandleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    marginBottom: 3,
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 1,
   },
   convHandleText: {
-    fontSize: 11,
-    color: '#6C55C5',
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontWeight: '500',
+    flexShrink: 1,
   },
-  convAccountTag: {
+  repliedInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    flexShrink: 0,
+  },
+  repliedInlineText: {
     fontSize: 11,
-    color: '#ACA6BB',
-    marginLeft: 4,
+    fontWeight: '600',
+    color: '#10B981',
   },
   previewText: {
     fontSize: 13,
-    lineHeight: 18,
-    marginBottom: 6,
-  },
-  convMetaBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  unreadPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: HOME_RADIUS.sm,
-    backgroundColor: 'rgba(244, 63, 94, 0.12)',
+    lineHeight: 17,
   },
   unreadDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#f43f5e',
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#6C55C5',
   },
   unreadPillText: {
     fontSize: 10,

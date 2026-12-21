@@ -93,150 +93,112 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
 
   return (
     <View style={styles.subContent}>
-      <View style={styles.headerActionRow}>
-        <View style={styles.headerTextCol}>
+      {/* Compact Queue Header + Inline Quota + Schedule CTA */}
+      <View
+        style={[
+          styles.compactQueueBar,
+          {
+            backgroundColor: isDark ? '#1C1A25' : '#F5F3FB',
+            borderColor: isQueueFull ? '#ef4444' : isDark ? '#2E2B3F' : '#E9E3FA',
+          },
+        ]}
+      >
+        <View style={styles.compactQueueLeft}>
           <Text style={[styles.subTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
-            Scheduled Broadcast Queue
+            Broadcast Queue
           </Text>
-          <Text style={[styles.subDesc, { color: isDark ? '#ACA6BB' : '#696575' }]}>
-            Pending publications automatically firing across channels
-          </Text>
-        </View>
-        <Pressable onPress={handleSchedulePress} style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}>
-          <Ionicons name="calendar-outline" size={14} color={colors.buttonPrimaryForeground} />
-          <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Schedule</Text>
-        </Pressable>
-      </View>
-
-      {/* Plan Queue Quota Banner */}
-      {!isUnlimitedQueue && (
-        <View
-          style={[
-            styles.queueQuotaBanner,
-            {
-              backgroundColor: isQueueFull
-                ? isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2'
-                : isDark ? 'rgba(108, 85, 197, 0.1)' : '#F5F3FB',
-              borderColor: isQueueFull ? '#ef4444' : isDark ? '#55419F' : '#E9E3FA',
-            },
-          ]}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-            <Ionicons
-              name={isQueueFull ? 'alert-circle' : 'information-circle'}
-              size={18}
-              color={isQueueFull ? '#ef4444' : '#6C55C5'}
-            />
-            <View style={{ flex: 1 }}>
-              <Text
-                style={[
-                  styles.queueQuotaTitle,
-                  { color: isQueueFull ? '#ef4444' : isDark ? '#B9A8FF' : '#6C55C5' },
-                ]}
-              >
-                {isQueueFull
-                  ? `Plan Queue Limit Reached (${queueCounts.scheduled}/${queueLimit})`
-                  : `Queue Quota: ${queueCounts.scheduled}/${queueLimit} scheduled posts`}
-              </Text>
-              <Text
-                style={[
-                  styles.queueQuotaSub,
-                  { color: isQueueFull ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#E9E6F2' : '#696575') },
-                ]}
-              >
-                {isQueueFull
-                  ? `Upgrade from ${planName} plan for unlimited scheduled broadcast queue.`
-                  : `${planName} tier allows ${queueLimit} posts queued simultaneously.`}
-              </Text>
-            </View>
-          </View>
-          {isQueueFull && (
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                router.push('/products/social/plans' as any);
-              }}
-              style={[styles.queueUpgradeBtn, { backgroundColor: colors.buttonPrimary }]}
+          {!isUnlimitedQueue && (
+            <Text
+              style={[
+                styles.compactQuotaText,
+                { color: isQueueFull ? '#ef4444' : isDark ? '#ACA6BB' : '#696575' },
+              ]}
             >
-              <Text style={[styles.queueUpgradeBtnText, { color: colors.buttonPrimaryForeground }]}>Upgrade</Text>
-            </Pressable>
+              {isQueueFull
+                ? `Limit reached (${queueCounts.scheduled}/${queueLimit}) · ${planName}`
+                : `${queueCounts.scheduled}/${queueLimit} scheduled · ${planName}`}
+            </Text>
           )}
         </View>
-      )}
 
-      {/* Status Bar at Top of the List */}
-      <View style={styles.statusFilterContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.statusFilterRow}
-        >
-          {[
-            { key: 'ALL', label: 'All', count: queueCounts.all, color: '#6C55C5' },
-            { key: 'scheduled', label: 'Scheduled', count: queueCounts.scheduled, color: '#6C55C5' },
-            { key: 'sent', label: 'Published', count: queueCounts.sent, color: '#22c55e' },
-            { key: 'failed', label: 'Failed', count: queueCounts.failed, color: '#ef4444' },
-          ].map((tab) => {
-            const isSelected = queueStatusFilter === tab.key;
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setQueueStatusFilter(tab.key as any);
-                }}
+        {isQueueFull ? (
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              router.push('/products/social/plans' as any);
+            }}
+            style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
+          >
+            <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Upgrade</Text>
+          </Pressable>
+        ) : (
+          <Pressable onPress={handleSchedulePress} style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}>
+            <Ionicons name="calendar-outline" size={13} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Schedule</Text>
+          </Pressable>
+        )}
+      </View>
+
+      {/* Clean Status Filter Pills */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.statusFilterRow}
+      >
+        {[
+          { key: 'ALL', label: 'All', count: queueCounts.all, color: '#6C55C5' },
+          { key: 'scheduled', label: 'Scheduled', count: queueCounts.scheduled, color: '#6C55C5' },
+          { key: 'sent', label: 'Published', count: queueCounts.sent, color: '#10B981' },
+          { key: 'failed', label: 'Failed', count: queueCounts.failed, color: '#EF4444' },
+        ].map((tab) => {
+          const isSelected = queueStatusFilter === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              cssInterop={false}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setQueueStatusFilter(tab.key as any);
+              }}
+              style={({ pressed }) => [
+                styles.statusFilterChip,
+                {
+                  backgroundColor: isSelected
+                    ? isDark
+                      ? 'rgba(108, 85, 197, 0.22)'
+                      : '#EDE9FE'
+                    : isDark
+                      ? '#252230'
+                      : '#F5F3FB',
+                  borderColor: 'transparent',
+                  opacity: pressed ? 0.78 : 1,
+                },
+              ]}
+            >
+              <Text
                 style={[
-                  styles.statusFilterChip,
+                  styles.statusFilterLabel,
                   {
-                    backgroundColor: isSelected
-                      ? isDark
-                        ? 'rgba(236, 72, 153, 0.2)'
-                        : 'rgba(236, 72, 153, 0.1)'
-                      : isDark
-                        ? '#252230'
-                        : '#F0EEF8',
-                    borderColor: isSelected ? tab.color : colors.cardBorder,
+                    color: isSelected ? tab.color : isDark ? '#ACA6BB' : '#696575',
                   },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.statusFilterLabel,
-                    {
-                      color: isSelected ? tab.color : isDark ? '#ACA6BB' : '#696575',
-                    },
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-                <View
-                  style={[
-                    styles.statusCountBadge,
-                    {
-                      backgroundColor: isSelected
-                        ? tab.color
-                        : isDark
-                          ? 'rgba(148, 163, 184, 0.2)'
-                          : 'rgba(148, 163, 184, 0.3)',
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.statusCountText,
-                      {
-                        color: isSelected ? '#ffffff' : isDark ? '#ACA6BB' : '#696575',
-                      },
-                    ]}
-                  >
-                    {tab.count}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
+                {tab.label}
+              </Text>
+              <Text
+                style={[
+                  styles.statusCountInline,
+                  {
+                    color: isSelected ? tab.color : isDark ? '#696575' : '#948EA5',
+                  },
+                ]}
+              >
+                {tab.count}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       {queueLoading ? (
         <ActivityIndicator size="large" color="#6C55C5" style={{ marginVertical: 40 }} />
@@ -265,8 +227,16 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
           )}
         </View>
       ) : (
-        <View style={styles.queueList}>
-          {filteredQueueList.map((item: any) => {
+        <View
+          style={[
+            styles.queueList,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.cardBorder,
+            },
+          ]}
+        >
+          {filteredQueueList.map((item: any, idx: number) => {
             const channels = filterAndNormalizeChannels(item.selected_channels);
             const statusMeta = getStatusMeta(item.status);
             const mediaUri =
@@ -327,37 +297,17 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
             return (
               <Pressable
                 key={item.id}
+                cssInterop={false}
                 onPress={() => onSelectPost(item)}
-                style={[
+                style={({ pressed }) => [
                   styles.card,
                   {
-                    backgroundColor: colors.card,
-                    borderColor: colors.cardBorder,
+                    borderTopWidth: idx > 0 ? 1 : 0,
+                    borderTopColor: colors.cardBorder,
+                    opacity: pressed ? 0.78 : 1,
                   },
                 ]}
               >
-                {/* Header: Status at Top + Channels */}
-                <View style={styles.cardHeader}>
-                  <View style={[styles.statusBadge, { backgroundColor: statusMeta.bg }]}>
-                    <Ionicons name={statusMeta.icon} size={12} color={statusMeta.color} />
-                    <Text style={[styles.statusBadgeText, { color: statusMeta.color }]}>
-                      {statusMeta.label}
-                    </Text>
-                  </View>
-                  <View style={styles.channelsRow}>
-                    {channels.map((ch: string, i: number) => {
-                      const meta = getChannelMeta(ch);
-                      return (
-                        <View key={i} style={[styles.chBadge, { backgroundColor: meta.bg }]}>
-                          <Ionicons name={meta.icon} size={12} color={meta.color} />
-                          <Text style={[styles.chBadgeText, { color: meta.color }]}>{meta.name}</Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-
-                {/* Middle Row: Media Thumbnail + Caption */}
                 <View style={styles.queueBodyRow}>
                   {mediaUri ? (
                     <View style={styles.queueThumbContainer}>
@@ -368,35 +318,67 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                         </View>
                       )}
                     </View>
-                  ) : isVideo ? (
+                  ) : (
                     <View
                       style={[
                         styles.queueThumbContainer,
                         {
-                          backgroundColor: isDark ? '#252230' : '#F0EEF8',
+                          backgroundColor: isDark ? '#252230' : '#F5F3FB',
                           justifyContent: 'center',
                           alignItems: 'center',
                         },
                       ]}
                     >
-                      <Ionicons name="videocam" size={20} color="#6C55C5" />
+                      <Ionicons
+                        name={
+                          isVideo
+                            ? 'videocam-outline'
+                            : channels.length > 0
+                              ? getChannelMeta(channels[0]).icon
+                              : 'document-text-outline'
+                        }
+                        size={18}
+                        color={channels.length > 0 ? getChannelMeta(channels[0]).color : '#6C55C5'}
+                      />
                     </View>
-                  ) : null}
+                  )}
 
                   <View style={styles.queueCaptionCol}>
-                    <Text
-                      style={[styles.postFullCaption, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
-                      numberOfLines={3}
-                    >
-                      {item.caption || 'No caption'}
-                    </Text>
-                    <View style={styles.scheduledTimeRow}>
-                      <Ionicons name={timingIcon} size={13} color={timingColor} />
-                      <Text style={[styles.scheduledTimeText, { color: timingColor }]}>
-                        {timingText}
+                    <View style={styles.queueTopMetaRow}>
+                      <Text
+                        style={[styles.postFullCaption, { color: isDark ? '#F5F3FB' : '#1C1A25', flex: 1 }]}
+                        numberOfLines={1}
+                      >
+                        {item.caption || 'No caption'}
+                      </Text>
+                      <View style={[styles.statusBadge, { backgroundColor: statusMeta.bg }]}>
+                        <Text style={[styles.statusBadgeText, { color: statusMeta.color }]}>
+                          {statusMeta.label}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.queueBottomMetaRow}>
+                      <View style={styles.channelsRow}>
+                        {channels.slice(0, 2).map((ch: string, i: number) => {
+                          const meta = getChannelMeta(ch);
+                          return (
+                            <View key={i} style={styles.chInline}>
+                              <Ionicons name={meta.icon} size={11} color={meta.color} />
+                              <Text style={[styles.chInlineText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
+                                {meta.name}
+                              </Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+                      <Text style={[styles.scheduledTimeText, { color: isDark ? '#696575' : '#948EA5' }]} numberOfLines={1}>
+                        · {timingText.replace(/^(Fires on|Published|Created):\s*/i, '')}
                       </Text>
                     </View>
                   </View>
+
+                  <Ionicons name="chevron-forward" size={14} color={isDark ? '#696575' : '#ACA6BB'} />
                 </View>
 
                 {/* Failure Banner if failed */}
@@ -409,40 +391,41 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
                   </View>
                 )}
 
-                {/* Footer Actions */}
-                <View style={styles.cardFooter}>
-                  <Pressable onPress={() => onSelectPost(item)} style={styles.actionLink}>
-                    <Text style={styles.actionLinkText}>Details & Preview</Text>
-                  </Pressable>
+                {/* Compact Contextual Actions (only when Retry / Watch / Cancel applies) */}
+                {(Boolean(liveUrl) ||
+                  (item.status === 'failed' && Boolean(onRetryPost)) ||
+                  item.status === 'scheduled' ||
+                  item.status === 'queued') && (
+                  <View style={styles.cardFooter}>
+                    {item.status === 'failed' && onRetryPost && (
+                      <Pressable
+                        onPress={() => onRetryPost(item.id)}
+                        style={[styles.actionLink, { borderColor: '#f59e0b' }]}
+                      >
+                        <Text style={[styles.actionLinkText, { color: '#f59e0b' }]}>Retry</Text>
+                      </Pressable>
+                    )}
 
-                  {item.status === 'failed' && onRetryPost && (
-                    <Pressable
-                      onPress={() => onRetryPost(item.id)}
-                      style={[styles.actionLink, { borderColor: '#f59e0b' }]}
-                    >
-                      <Text style={[styles.actionLinkText, { color: '#f59e0b' }]}>Retry</Text>
-                    </Pressable>
-                  )}
+                    {liveUrl && (
+                      <Pressable
+                        onPress={() => openUrlInAppBrowser(liveUrl)}
+                        style={[styles.actionLink, { borderColor: '#10B981', flexDirection: 'row', justifyContent: 'center' }]}
+                      >
+                        <Ionicons name="open-outline" size={12} color="#10B981" style={{ marginRight: 4 }} />
+                        <Text style={[styles.actionLinkText, { color: '#10B981' }]}>Watch</Text>
+                      </Pressable>
+                    )}
 
-                  {liveUrl && (
-                    <Pressable
-                      onPress={() => openUrlInAppBrowser(liveUrl)}
-                      style={[styles.actionLink, { borderColor: '#22c55e', flexDirection: 'row', justifyContent: 'center' }]}
-                    >
-                      <Ionicons name="open-outline" size={13} color="#22c55e" style={{ marginRight: 4 }} />
-                      <Text style={[styles.actionLinkText, { color: '#22c55e' }]}>Watch</Text>
-                    </Pressable>
-                  )}
-
-                  {(item.status === 'scheduled' || item.status === 'queued') && (
-                    <Pressable
-                      onPress={() => onCancelPost(item.id)}
-                      style={[styles.actionLink, { borderColor: '#ef4444' }]}
-                    >
-                      <Text style={[styles.actionLinkText, { color: '#ef4444' }]}>Cancel</Text>
-                    </Pressable>
-                  )}
-                </View>
+                    {(item.status === 'scheduled' || item.status === 'queued') && (
+                      <Pressable
+                        onPress={() => onCancelPost(item.id)}
+                        style={[styles.actionLink, { borderColor: '#ef4444' }]}
+                      >
+                        <Text style={[styles.actionLinkText, { color: '#ef4444' }]}>Cancel</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
               </Pressable>
             );
           })}
@@ -454,110 +437,93 @@ export const ActivityQueueSubTab: React.FC<ActivityQueueSubTabProps> = ({
 
 const styles = StyleSheet.create({
   subContent: {
-    gap: 16,
-  },
-  headerActionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
     gap: 10,
   },
-  headerTextCol: {
+  compactQueueBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  compactQueueLeft: {
     flex: 1,
-    minWidth: 180,
+    minWidth: 0,
+    gap: 2,
   },
   subTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: -0.2,
   },
-  subDesc: {
-    fontSize: 13,
-    marginTop: 2,
+  compactQuotaText: {
+    fontSize: 11.5,
+    fontWeight: '500',
   },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: HOME_RADIUS.sm,
-    alignSelf: 'center', minHeight: 44 },
+    height: 30,
+    borderRadius: 999,
+  },
   primaryActionBtnText: {
     color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  queueQuotaBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    gap: 12,
-    marginBottom: 10,
-  },
-  queueQuotaTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  queueQuotaSub: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  queueUpgradeBtn: {
-    backgroundColor: '#6C55C5',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: HOME_RADIUS.button,
-  },
-  queueUpgradeBtnText: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  statusFilterContainer: {
-    marginBottom: 10,
+    fontSize: 11.5,
+    fontWeight: '600',
   },
   statusFilterRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     paddingVertical: 2,
   },
   statusFilterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: HOME_RADIUS.button,
+    gap: 5,
+    paddingHorizontal: 11,
+    height: 28,
+    borderRadius: 999,
     borderWidth: 1,
   },
   statusFilterLabel: {
     fontSize: 12,
+    fontWeight: '600',
+  },
+  statusCountInline: {
+    fontSize: 11,
     fontWeight: '700',
   },
-  statusCountBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: HOME_RADIUS.button,
-    minWidth: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusCountText: {
-    fontSize: 10,
-    fontWeight: '800',
-  },
   card: {
-    borderRadius: HOME_RADIUS.large,
-    padding: 16,
-    borderWidth: 1,
-
-    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  queueTopMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  queueBottomMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+  },
+  chInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  chInlineText: {
+    fontSize: 11.5,
+    fontWeight: '500',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -607,9 +573,9 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   queueThumbContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: HOME_RADIUS.button,
+    width: 46,
+    height: 46,
+    borderRadius: 10,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#00000015',
@@ -687,7 +653,10 @@ const styles = StyleSheet.create({
     color: '#696575',
   },
   queueList: {
-    gap: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: 100,
   },
   emptyContainer: {
     alignItems: 'center',

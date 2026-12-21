@@ -5,6 +5,58 @@ import { HubAdapter } from './hub.adapter.js';
 import { UpstreamSessionService } from '../services/upstream-session.service.js';
 import { JWTPayload } from '../types/index.js';
 
+const IG_AVATAR_CACHE_TTL_MS = 30 * 60 * 1000;
+const igAvatarCache = new Map<string, { url: string | null; fetchedAt: number }>();
+
+export async function fetchInstagramAvatarByHandle(handle?: string | null): Promise<string | null> {
+  if (!handle || typeof handle !== 'string') return null;
+  const clean = handle.trim().replace(/^@/, '');
+  if (
+    !clean ||
+    clean.length < 2 ||
+    clean.length > 40 ||
+    /\s/.test(clean) ||
+    clean.toLowerCase().startsWith('instagram_user') ||
+    clean.toLowerCase().startsWith('facebook_user')
+  ) {
+    return null;
+  }
+
+  const cacheKey = clean.toLowerCase();
+  const cached = igAvatarCache.get(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < IG_AVATAR_CACHE_TTL_MS) {
+    return cached.url;
+  }
+
+  try {
+    const res = await fetch(`https://www.instagram.com/${encodeURIComponent(clean)}/`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) {
+      igAvatarCache.set(cacheKey, { url: null, fetchedAt: Date.now() });
+      return null;
+    }
+    const html = await res.text();
+    const match =
+      html.match(/property="og:image"\s+content="([^"]+)"/i) ||
+      html.match(/content="([^"]+)"\s+property="og:image"/i);
+    const rawUrl = match?.[1] ? match[1].replace(/&amp;/g, '&') : null;
+
+    if (igAvatarCache.size > 500) {
+      const firstKey = igAvatarCache.keys().next().value;
+      if (firstKey) igAvatarCache.delete(firstKey);
+    }
+    igAvatarCache.set(cacheKey, { url: rawUrl, fetchedAt: Date.now() });
+    return rawUrl;
+  } catch {
+    return null;
+  }
+}
+
 export interface SocialBroadcastFilter {
   status?: string;
   limit?: number;
@@ -907,7 +959,40 @@ export class SocialAdapter {
         user,
         params: { limit },
       });
-      return Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+      const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+      const enriched = await Promise.all(
+        list.map(async (c: any) => {
+          if (!c || typeof c !== 'object') return c;
+          let resolvedAvatar =
+            c.authorAvatar ||
+            c.author_avatar ||
+            c.profile_pic ||
+            c.profilePic ||
+            c.profilePicture ||
+            c.profile_picture_url ||
+            c.avatar ||
+            c.avatar_url ||
+            c.sender_avatar ||
+            c.senderAvatar ||
+            c.participant?.profile_pic ||
+            c.participant?.profilePicture ||
+            c.participant?.avatar ||
+            c.sender?.profile_pic ||
+            c.sender?.avatar ||
+            c.from?.profile_pic ||
+            c.contact?.avatar ||
+            null;
+
+          if (!resolvedAvatar && String(c.platform || '').toLowerCase().includes('instagram')) {
+            resolvedAvatar = await fetchInstagramAvatarByHandle(c.authorHandle || c.authorName);
+          }
+
+          return resolvedAvatar && !c.authorAvatar
+            ? { ...c, authorAvatar: resolvedAvatar }
+            : c;
+        })
+      );
+      return enriched;
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
       return [];
