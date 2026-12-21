@@ -76,7 +76,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -96,24 +96,24 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
   }> =
     connectedAccounts.length > 0
       ? connectedAccounts.map((acc) => ({
-          id: acc.id,
-          name: acc.name || 'WhatsApp Business',
-          phone: acc.display_phone_number,
-          quality: acc.quality_rating,
-          limit: acc.messaging_limit,
-          isActive: activeAccount ? activeAccount.id === acc.id : true,
-        }))
+        id: acc.id,
+        name: acc.name || 'WhatsApp Business',
+        phone: acc.display_phone_number,
+        quality: acc.quality_rating,
+        limit: acc.messaging_limit,
+        isActive: activeAccount ? activeAccount.id === acc.id : true,
+      }))
       : isConnected && connection?.phone_number
         ? [
-            {
-              id: 'primary',
-              name: connection.display_name || 'WhatsApp Business',
-              phone: connection.phone_number,
-              quality: connection.quality_rating,
-              limit: connection.messaging_limit,
-              isActive: true,
-            },
-          ]
+          {
+            id: 'primary',
+            name: connection.display_name || 'WhatsApp Business',
+            phone: connection.phone_number,
+            quality: connection.quality_rating,
+            limit: connection.messaging_limit,
+            isActive: true,
+          },
+        ]
         : [];
 
   const isCompactNumbers =
@@ -124,7 +124,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
     await Clipboard.setStringAsync(phone);
     if (Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-        () => {}
+        () => { }
       );
     }
   };
@@ -332,156 +332,92 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
       </View>
 
       {/* 2. Connected Numbers ("Your numbers", matching SocialOverviewTab "Your channels") */}
-      <View style={styles.sectionBlock}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            Your numbers
-          </Text>
-          <Pressable
-            cssInterop={false}
-            accessibilityRole="button"
-            accessibilityLabel={
-              connectedAccounts.length > 1
-                ? 'Switch WhatsApp number'
-                : 'Connect WhatsApp number'
-            }
-            onPress={() => {
-              triggerHaptic();
-              if (connectedAccounts.length > 1) {
-                onSwitchAccountPress();
-              } else {
-                onConnectPress();
-              }
-            }}
-            hitSlop={8}
-            style={styles.headerLinkBtn}
-          >
-            <Text style={[styles.headerLinkText, { color: colors.link }]}>
-              {connectedAccounts.length > 1 ? 'Switch' : 'Connect'}
-            </Text>
-            <Ionicons name="chevron-forward" size={13} color={colors.link} />
-          </Pressable>
-        </View>
-
-        {displayedNumbers.length === 0 ? (
-          <View
-            style={[
-              styles.emptyCard,
-              { backgroundColor: colors.card },
-              cardBorderStyle,
-              getPlatformCardShadow(isDark, 'sm'),
-            ]}
-          >
-            <View style={[styles.emptyIconCircle, { backgroundColor: emeraldSoft }]}>
-              <Ionicons name="logo-whatsapp" size={22} color={emeraldAccent} />
-            </View>
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-              Connect your WhatsApp number
-            </Text>
-            <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
-              Link Meta Cloud API to send broadcasts, sync templates, and automate chats.
+      {displayedNumbers.length === 0 ? null : (
+        <View style={styles.sectionBlock}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              Your numbers
             </Text>
             <Pressable
               cssInterop={false}
+              accessibilityRole="button"
+              accessibilityLabel={
+                connectedAccounts.length > 1
+                  ? 'Switch WhatsApp number'
+                  : 'Connect WhatsApp number'
+              }
               onPress={() => {
                 triggerHaptic();
-                onConnectPress();
+                if (connectedAccounts.length > 1) {
+                  onSwitchAccountPress();
+                } else {
+                  onConnectPress();
+                }
               }}
-              style={({ pressed }) => [
-                styles.emptyActionBtn,
-                {
-                  backgroundColor: colors.buttonPrimary,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
+              hitSlop={8}
+              style={styles.headerLinkBtn}
             >
-              <Text
-                style={[
-                  styles.emptyActionText,
-                  { color: colors.buttonPrimaryForeground },
-                ]}
-              >
-                Connect WhatsApp
+              <Text style={[styles.headerLinkText, { color: colors.link }]}>
+                {connectedAccounts.length > 1 ? 'Switch' : 'Connect'}
               </Text>
+              <Ionicons name="chevron-forward" size={13} color={colors.link} />
             </Pressable>
           </View>
-        ) : isCompactNumbers ? (
-          <View style={styles.numbersRow}>
-            {displayedNumbers.map((num) => (
-              <NumberCard
-                key={num.id}
-                name={num.name}
-                phone={num.phone}
-                quality={num.quality}
-                isActive={num.isActive}
-                isDark={isDark}
-                colors={colors}
-                emeraldAccent={emeraldAccent}
-                emeraldSoft={emeraldSoft}
-                cardBorderStyle={cardBorderStyle}
-                flex={1}
-                onPress={() =>
-                  connectedAccounts.length > 1
-                    ? onSwitchAccountPress()
-                    : void handleCopyPhone(num.phone)
-                }
-              />
-            ))}
-            {displayedNumbers.length === 1 && (
-              <AddNumberCard
-                isDark={isDark}
-                colors={colors}
-                emeraldAccent={emeraldAccent}
-                cardBorderStyle={cardBorderStyle}
-                flex={1}
-                onPress={() => {
-                  triggerHaptic();
-                  onConnectPress();
-                }}
-              />
-            )}
-          </View>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.horizontalBleed}
-            contentContainerStyle={styles.horizontalScrollContent}
-          >
-            {displayedNumbers.map((num) => (
-              <NumberCard
-                key={num.id}
-                name={num.name}
-                phone={num.phone}
-                quality={num.quality}
-                isActive={num.isActive}
-                isDark={isDark}
-                colors={colors}
-                emeraldAccent={emeraldAccent}
-                emeraldSoft={emeraldSoft}
-                cardBorderStyle={cardBorderStyle}
-                width={196}
-                onPress={() =>
-                  connectedAccounts.length > 1
-                    ? onSwitchAccountPress()
-                    : void handleCopyPhone(num.phone)
-                }
-              />
-            ))}
-            <AddNumberCard
-              isDark={isDark}
-              colors={colors}
-              emeraldAccent={emeraldAccent}
-              cardBorderStyle={cardBorderStyle}
-              width={118}
-              onPress={() => {
-                triggerHaptic();
-                onConnectPress();
-              }}
-            />
-          </ScrollView>
-        )}
-      </View>
+
+          {isCompactNumbers ? (
+            <View style={styles.numbersRow}>
+              {displayedNumbers.map((num) => (
+                <NumberCard
+                  key={num.id}
+                  name={num.name}
+                  phone={num.phone}
+                  quality={num.quality}
+                  isActive={num.isActive}
+                  isDark={isDark}
+                  colors={colors}
+                  emeraldAccent={emeraldAccent}
+                  emeraldSoft={emeraldSoft}
+                  cardBorderStyle={cardBorderStyle}
+                  flex={1}
+                  onPress={() =>
+                    connectedAccounts.length > 1
+                      ? onSwitchAccountPress()
+                      : void handleCopyPhone(num.phone)
+                  }
+                />
+              ))}
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.horizontalBleed}
+              contentContainerStyle={styles.horizontalScrollContent}
+            >
+              {displayedNumbers.map((num) => (
+                <NumberCard
+                  key={num.id}
+                  name={num.name}
+                  phone={num.phone}
+                  quality={num.quality}
+                  isActive={num.isActive}
+                  isDark={isDark}
+                  colors={colors}
+                  emeraldAccent={emeraldAccent}
+                  emeraldSoft={emeraldSoft}
+                  cardBorderStyle={cardBorderStyle}
+                  width={196}
+                  onPress={() =>
+                    connectedAccounts.length > 1
+                      ? onSwitchAccountPress()
+                      : void handleCopyPhone(num.phone)
+                  }
+                />
+              ))}
+            </ScrollView>
+          )}
+        </View>
+      )}
 
       {/* 3. At a glance (3-column stat tiles matching SocialOverviewTab) */}
       <View style={styles.sectionBlock}>
@@ -606,10 +542,10 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
                 {isLoading && !usage
                   ? 'Loading…'
                   : '₹' +
-                    (usage?.credits_balance ?? 0).toLocaleString('en-IN', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                  (usage?.credits_balance ?? 0).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
               </Text>
             </View>
             <View style={[styles.usageTag, { backgroundColor: emeraldSoft }]}>
@@ -848,9 +784,9 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
               const timeRaw = broadcast.scheduled_at || broadcast.created_at;
               const formattedDate = timeRaw
                 ? new Date(timeRaw).toLocaleDateString([], {
-                    month: 'short',
-                    day: 'numeric',
-                  })
+                  month: 'short',
+                  day: 'numeric',
+                })
                 : null;
 
               return (
@@ -1028,121 +964,70 @@ const NumberCard: React.FC<{
   flex,
   onPress,
 }) => (
-  <Pressable
-    cssInterop={false}
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityLabel={`${name}, ${phone}`}
-    style={({ pressed }) => [
-      {
-        flex,
-        width,
-        minWidth: 0,
-        opacity: pressed ? 0.84 : 1,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      },
-    ]}
-  >
-    <View
-      style={[
-        styles.numberCard,
-        { backgroundColor: colors.card },
-        cardBorderStyle,
-        getPlatformCardShadow(isDark, 'sm'),
+    <Pressable
+      cssInterop={false}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${phone}`}
+      style={({ pressed }) => [
+        {
+          flex,
+          width,
+          minWidth: 0,
+          opacity: pressed ? 0.84 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        },
       ]}
     >
       <View
-        pointerEvents="none"
         style={[
-          styles.numberTintOrb,
-          { backgroundColor: '#25D366', opacity: isDark ? 0.09 : 0.06 },
+          styles.numberCard,
+          { backgroundColor: colors.card },
+          cardBorderStyle,
+          getPlatformCardShadow(isDark, 'sm'),
         ]}
-      />
-      <View style={[styles.numberIconCircle, { backgroundColor: emeraldSoft }]}>
-        <Ionicons name="logo-whatsapp" size={19} color={emeraldAccent} />
-      </View>
+      >
+        <View
+          pointerEvents="none"
+          style={[
+            styles.numberTintOrb,
+            { backgroundColor: '#25D366', opacity: isDark ? 0.09 : 0.06 },
+          ]}
+        />
+        <View style={[styles.numberIconCircle, { backgroundColor: emeraldSoft }]}>
+          <Ionicons name="logo-whatsapp" size={19} color={emeraldAccent} />
+        </View>
 
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <View style={styles.numberTitleRow}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <View style={styles.numberTitleRow}>
+            <Text
+              numberOfLines={1}
+              style={[styles.numberName, { color: colors.textPrimary }]}
+            >
+              {name}
+            </Text>
+            {isActive ? (
+              <View style={[styles.activeDot, { backgroundColor: '#22C55E' }]} />
+            ) : null}
+          </View>
           <Text
             numberOfLines={1}
-            style={[styles.numberName, { color: colors.textPrimary }]}
+            style={[styles.numberPhone, { color: colors.textSecondary }]}
           >
-            {name}
+            {phone}
           </Text>
-          {isActive ? (
-            <View style={[styles.activeDot, { backgroundColor: '#22C55E' }]} />
+          {quality && quality !== 'UNKNOWN' ? (
+            <Text
+              numberOfLines={1}
+              style={[styles.numberQuality, { color: emeraldAccent }]}
+            >
+              {quality} quality
+            </Text>
           ) : null}
         </View>
-        <Text
-          numberOfLines={1}
-          style={[styles.numberPhone, { color: colors.textSecondary }]}
-        >
-          {phone}
-        </Text>
-        {quality && quality !== 'UNKNOWN' ? (
-          <Text
-            numberOfLines={1}
-            style={[styles.numberQuality, { color: emeraldAccent }]}
-          >
-            {quality} quality
-          </Text>
-        ) : null}
       </View>
-    </View>
-  </Pressable>
-);
-
-const AddNumberCard: React.FC<{
-  isDark: boolean;
-  colors: ReturnType<typeof getColors>;
-  emeraldAccent: string;
-  cardBorderStyle: object;
-  width?: number;
-  flex?: number;
-  onPress: () => void;
-}> = ({
-  isDark,
-  colors,
-  emeraldAccent,
-  cardBorderStyle,
-  width,
-  flex,
-  onPress,
-}) => (
-  <Pressable
-    cssInterop={false}
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityLabel="Connect another WhatsApp number"
-    style={({ pressed }) => [
-      {
-        flex,
-        width,
-        minWidth: 0,
-        opacity: pressed ? 0.84 : 1,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      },
-    ]}
-  >
-    <View
-      style={[
-        styles.addNumberCard,
-        { backgroundColor: colors.card },
-        cardBorderStyle,
-        getPlatformCardShadow(isDark, 'sm'),
-      ]}
-    >
-      <Ionicons name="add-circle-outline" size={18} color={emeraldAccent} />
-      <Text
-        style={[styles.addNumberText, { color: colors.textSecondary }]}
-        numberOfLines={1}
-      >
-        Connect
-      </Text>
-    </View>
-  </Pressable>
-);
+    </Pressable>
+  );
 
 const styles = StyleSheet.create({
   root: {
@@ -1376,21 +1261,6 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '600',
     textTransform: 'capitalize',
-  },
-  addNumberCard: {
-    width: '100%',
-    minHeight: 62,
-    flexDirection: 'row',
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-  },
-  addNumberText: {
-    fontSize: 12.5,
-    fontWeight: '600',
   },
   metaBadgePill: {
     paddingHorizontal: 10,
