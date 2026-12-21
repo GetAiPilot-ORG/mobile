@@ -954,15 +954,116 @@ export class SocialAdapter {
     }
   ): Promise<any> {
     try {
-      const replyBody = {
-        platform: payload.platform || 'instagram',
-        accountId: payload.accountId,
-        commentId: payload.commentId,
-        recipientId: payload.recipientId,
-        postId: payload.postId || null,
-        conversationDatabaseId: payload.conversationDatabaseId,
+      let platform = payload.platform || 'instagram';
+      let accountId = payload.accountId;
+      let commentId = payload.commentId;
+      let recipientId = payload.recipientId;
+      let postId = payload.postId || null;
+      let convDbId = payload.conversationDatabaseId;
+
+      if (
+        convDbId &&
+        this.socialSupabase &&
+        (!accountId || (!recipientId && !commentId))
+      ) {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(convDbId);
+
+        const { data: inboxConv } = isUuid
+          ? await this.socialSupabase
+              .from('inbox_conversations')
+              .select('id, platform, account_id, contact_external_id, external_conversation_id, external_post_id, thread_type')
+              .eq('id', convDbId)
+              .maybeSingle()
+          : { data: null };
+
+        if (inboxConv) {
+          platform = inboxConv.platform || platform;
+          accountId = accountId || inboxConv.account_id || undefined;
+          postId = postId || inboxConv.external_post_id || null;
+          if (inboxConv.thread_type === 'comment') {
+            commentId = commentId || inboxConv.external_conversation_id || undefined;
+          } else {
+            recipientId =
+              recipientId ||
+              inboxConv.contact_external_id ||
+              inboxConv.external_conversation_id ||
+              undefined;
+          }
+        } else {
+          const igQuery = this.socialSupabase
+            .from('instagram_conversations')
+            .select('id, instagram_account_id, instagram_user_id');
+          const { data: igConv } = await (isUuid
+            ? igQuery.eq('id', convDbId)
+            : igQuery.eq('instagram_username', convDbId).limit(1)
+          ).maybeSingle();
+
+          if (igConv) {
+            platform = 'instagram';
+            recipientId = recipientId || igConv.instagram_user_id || undefined;
+
+            if (!accountId && igConv.instagram_account_id) {
+              const { data: igAcc } = await this.socialSupabase
+                .from('instagram_accounts')
+                .select('instagram_business_account_id, instagram_user_id, page_id')
+                .eq('id', igConv.instagram_account_id)
+                .maybeSingle();
+
+              accountId =
+                igAcc?.instagram_business_account_id ||
+                igAcc?.instagram_user_id ||
+                igAcc?.page_id ||
+                igConv.instagram_account_id;
+            }
+
+            if (accountId && recipientId) {
+              const { data: linkedInbox } = await this.socialSupabase
+                .from('inbox_conversations')
+                .select('id')
+                .eq('account_id', accountId)
+                .eq('external_conversation_id', recipientId)
+                .limit(1)
+                .maybeSingle();
+              if (linkedInbox?.id) {
+                convDbId = linkedInbox.id;
+              }
+            }
+          }
+        }
+      }
+
+      // If accountId is still an internal instagram_accounts UUID, resolve to external IG account ID
+      if (
+        accountId &&
+        this.socialSupabase &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(accountId)
+      ) {
+        const { data: igAcc } = await this.socialSupabase
+          .from('instagram_accounts')
+          .select('instagram_business_account_id, instagram_user_id, page_id')
+          .eq('id', accountId)
+          .maybeSingle();
+        if (igAcc) {
+          accountId =
+            igAcc.instagram_business_account_id ||
+            igAcc.instagram_user_id ||
+            igAcc.page_id ||
+            accountId;
+        }
+      }
+
+      const replyBody: Record<string, any> = {
+        platform,
         text: payload.text,
       };
+      if (accountId) replyBody.accountId = accountId;
+      if (commentId) replyBody.commentId = commentId;
+      if (recipientId) replyBody.recipientId = recipientId;
+      if (postId) replyBody.postId = postId;
+      if (convDbId) {
+        replyBody.conversationDatabaseId = convDbId;
+      }
+
       const res: any = await this.requestUpstream('/api/inbox/reply', {
         method: 'POST',
         user,

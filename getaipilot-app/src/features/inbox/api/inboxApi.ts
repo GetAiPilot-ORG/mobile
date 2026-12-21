@@ -248,38 +248,7 @@ export const inboxApi = {
 
       const seenHandles = new Set<string>();
 
-      // 1. Map Instapilot automated lead/DM conversations
-      if (instapilotRes.status === 'fulfilled') {
-        const raw = instapilotRes.value;
-        const list = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
-        list.forEach((c: any) => {
-          const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
-            ? c.instagram_messages[c.instagram_messages.length - 1]
-            : null;
-          const uname = c.instagram_username || 'instagram_user';
-          seenHandles.add(uname.toLowerCase());
-          igList.push({
-            id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
-            organization_id: orgId || '',
-            contact: {
-              name: c.instagram_name || uname,
-              handle_or_phone: `@${uname}`,
-              avatar_url: c.profile_pic_url,
-            },
-            channel: 'instagram' as const,
-            last_message: {
-              content: lastMsg?.message_text || c.notes || 'Instagram DM active',
-              created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
-              direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
-            },
-            unread_count: c.unread_count || 0,
-            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
-            status: 'active' as const,
-          });
-        });
-      }
-
-      // 2. Map Social Inbox Instagram & Multi-platform conversations
+      // 1. Map Social Inbox Instagram & Multi-platform conversations FIRST (carries full reply metadata: accountId, replyRecipientId, databaseId)
       if (socialInboxRes.status === 'fulfilled') {
         const raw = socialInboxRes.value;
         const items = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw) ? raw : (raw?.conversations || []));
@@ -319,6 +288,46 @@ export const inboxApi = {
               postId: c.postId,
               platform: c.platform || 'instagram',
               databaseId: dbId,
+            },
+          });
+        });
+      }
+
+      // 2. Map Instapilot automated lead/DM conversations (fallback for any not already in Social Inbox)
+      if (instapilotRes.status === 'fulfilled') {
+        const raw = instapilotRes.value;
+        const list = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
+        list.forEach((c: any) => {
+          const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
+            ? c.instagram_messages[c.instagram_messages.length - 1]
+            : null;
+          const uname = c.instagram_username || 'instagram_user';
+          const handleKey = uname.toLowerCase();
+          if (seenHandles.has(handleKey)) return;
+          seenHandles.add(handleKey);
+          igList.push({
+            id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
+            database_id: c.id,
+            organization_id: orgId || '',
+            contact: {
+              name: c.instagram_name || uname,
+              handle_or_phone: `@${uname}`,
+              avatar_url: c.profile_pic_url,
+            },
+            channel: 'instagram' as const,
+            last_message: {
+              content: lastMsg?.message_text || c.notes || 'Instagram DM active',
+              created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
+              direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
+            },
+            unread_count: c.unread_count || 0,
+            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
+            status: 'active' as const,
+            metadata: {
+              accountId: c.instagram_account_id,
+              recipientId: c.instagram_user_id,
+              platform: 'instagram',
+              databaseId: c.id,
             },
           });
         });
@@ -527,6 +536,12 @@ export const inboxApi = {
             unread_count: found.unread_count || 0,
             status: 'active' as const,
             bot_enabled: found.status === 'bot_active' && !found.bot_paused,
+            metadata: {
+              accountId: found.instagram_account_id,
+              recipientId: found.instagram_user_id,
+              platform: 'instagram',
+              databaseId: found.id,
+            },
           };
 
           return { conversation: conv, messages: msgs };
@@ -889,9 +904,14 @@ export const inboxApi = {
         .replace('ig_inbox_', '')
         .replace('social_conv_', '');
       const nowIso = new Date().toISOString();
+      const meta = payload.metadata || {};
       await apiClient.post('/mobile/v1/social/inbox/reply', {
-        platform: payload.channel || 'instagram',
-        conversationDatabaseId: realConvId,
+        platform: meta.platform || payload.channel || 'instagram',
+        accountId: meta.accountId,
+        commentId: meta.commentId || undefined,
+        recipientId: meta.replyRecipientId || meta.recipientId || undefined,
+        postId: meta.postId || null,
+        conversationDatabaseId: meta.databaseId || realConvId,
         text: payload.message,
       });
       return {

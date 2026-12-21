@@ -1,112 +1,36 @@
 import React, { useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View
-} from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import * as Haptics from '@/utils/haptics';
-
-import {
-  SmileIcon,
-  UserAdd01Icon,
-  File01Icon,
-  Forward01Icon,
-  CrownIcon,
-  CheckmarkCircle01Icon,
-  Megaphone01Icon,
-  BotMessageSquareIcon,
-} from '@/constants/icons';
-import { ProductHeading, ProductMetrics, ProductRow, ProductSection, useProductPalette } from '@/components/ProductUI';
 import { usePlatformSubscription } from '@/hooks/usePlatformSubscription';
 import { FeaturePlanModal } from '@/components/FeaturePlanModal';
-import { TelegramHubTool, TelegramToolKey } from '../types';
-import { Ionicons } from '@expo/vector-icons';
-import { HOME_RADIUS } from '@/theme';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import {
+  TELEGRAM_FEATURES,
+  TelegramCategory as FeatureCategory,
+} from '../config/telegramFeatures';
+import { TG_TOKENS, useTelegramTheme } from '../theme/telegramTokens';
+import {
+  GroupedList,
+  PrimaryButton,
+  ScreenHeader,
+  SegmentedTabs,
+} from '../components/ui';
+import { TelegramToolKey } from '../types';
 
-type TelegramCategory = 'all' | 'automation' | 'monetization' | 'growth';
+type TelegramCategory = 'all' | FeatureCategory;
 
-const CATEGORIES: { key: TelegramCategory; label: string; icon: string }[] = [
-  { key: 'all', label: 'All', icon: 'grid-outline' },
-  { key: 'automation', label: 'Automation', icon: 'git-compare-outline' },
-  { key: 'monetization', label: 'Monetization', icon: 'card-outline' },
-  { key: 'growth', label: 'Growth', icon: 'trending-up-outline' },
-];
-
-const DEFAULT_TELEGRAM_TOOLS: TelegramHubTool[] = [
-  {
-    key: 'tracker',
-    title: 'GAP Tracker',
-    description: 'Connect Telegram bots, track channel joins, and generate deep tracking invite links.',
-    badge: 'POPULAR',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'share-social',
-  },
-  {
-    key: 'sub_manager',
-    title: 'GAP Sub Manager',
-    description: 'Manage gated subscription landing pages and process recurring community payments.',
-    badge: 'MONETIZE',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'card',
-  },
-  {
-    key: 'autoforward',
-    title: 'GAP Autoforwarding',
-    description: 'Mirror and auto-forward messages across public and private Telegram channels automatically.',
-    badge: 'AUTOMATION',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'git-compare-outline',
-  },
-  {
-    key: 'report_bot',
-    title: 'GAP Report Bot',
-    description: 'Turn Telegram trading calls and chart screenshots into branded SEBI research report PDFs.',
-    badge: 'SEBI',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'document-text',
-  },
-  {
-    key: 'reactions',
-    title: 'GAP Reactions',
-    description: 'Boost your post engagement with automated Telegram reaction emoji delivery.',
-    badge: 'ENGAGEMENT',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'sparkles',
-  },
-  {
-    key: 'auto_approve',
-    title: 'Auto-Approve Bot',
-    description: 'Instantly and automatically accept new group or channel join requests 24/7.',
-    badge: 'SMART GATE',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'checkmark-circle-outline',
-  },
-  {
-    key: 'chatbot',
-    title: 'AI Chat Bot',
-    description: 'Deploy intelligent ChatGPT-powered Telegram bots to handle user support & sales queries.',
-    badge: 'AI DRIVEN',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'chatbubbles',
-  },
-  {
-    key: 'broadcast',
-    title: 'Broadcast Msg',
-    description: 'Send high-converting instant announcements and mass broadcasts to all your bot subscribers.',
-    badge: 'BROADCAST',
-    isCompleted: true,
-    statusText: 'Active',
-    icon: 'megaphone',
-  },
+const CATEGORIES: { key: TelegramCategory; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'automation', label: 'Automation' },
+  { key: 'monetization', label: 'Monetize' },
+  { key: 'growth', label: 'Growth' },
 ];
 
 interface OverviewScreenProps {
@@ -114,6 +38,7 @@ interface OverviewScreenProps {
   realRevenue: number;
   deepLinksCount: number;
   botsList: any[];
+  botsTargetTab?: string;
   chats: any[];
   forwardRules: any[];
   subManagerPages: any[];
@@ -121,140 +46,346 @@ interface OverviewScreenProps {
   isRefetching: boolean;
   onRefresh: () => void;
   onNavigate: (tab: string) => void;
-  onOpenModal: (key: TelegramToolKey) => void;
+  onOpenModal: (
+    key: TelegramToolKey | 'sub_manager_create' | 'tracker_connect' | 'tracker_links'
+  ) => void;
 }
 
+const FeatureRowItem: React.FC<{
+  title: string;
+  description: string;
+  icon: any;
+  category: FeatureCategory;
+  isLocked: boolean;
+  onPress: () => void;
+}> = ({ title, description, icon, category, isLocked, onPress }) => {
+  const { colors } = useTelegramTheme();
+  const reducedMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const tint = colors.categoryTint[category];
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Animated.View style={animStyle}>
+      <Pressable
+        cssInterop={false}
+        onPressIn={() => {
+          if (!reducedMotion) scale.value = withTiming(0.98, { duration: 90 });
+        }}
+        onPressOut={() => {
+          if (!reducedMotion) scale.value = withTiming(1, { duration: 120 });
+        }}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        style={styles.featureRow}
+      >
+        <View style={[styles.iconTile, { backgroundColor: tint.bg }]}>
+          <HugeiconsIcon
+            icon={icon}
+            size={20}
+            color={tint.icon}
+            strokeWidth={1.75}
+          />
+        </View>
+
+        <View style={styles.rowTextWrap}>
+          <View style={styles.rowTitleLine}>
+            <Text
+              style={[styles.rowTitle, { color: colors.textPrimary }]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.25}
+            >
+              {title}
+            </Text>
+            {isLocked ? (
+              <Ionicons
+                name="lock-closed-outline"
+                size={13}
+                color={colors.textMuted}
+              />
+            ) : null}
+          </View>
+          <Text
+            style={[styles.rowDesc, { color: colors.textSecondary }]}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.25}
+          >
+            {description}
+          </Text>
+        </View>
+
+        <Ionicons
+          name="chevron-forward"
+          size={16}
+          color={colors.textMuted}
+        />
+      </Pressable>
+    </Animated.View>
+  );
+};
+
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
-  summary,
   realRevenue,
   deepLinksCount,
   botsList,
+  botsTargetTab = 'bots',
   chats,
   forwardRules,
-  subManagerPages,
-  subPlans,
-  isRefetching,
-  onRefresh,
   onNavigate,
   onOpenModal,
 }) => {
-  const colors = useProductPalette();
+  const { colors, cardShadow } = useTelegramTheme();
   const { hasTelegram } = usePlatformSubscription();
-  const [selectedCategory, setSelectedCategory] = useState<TelegramCategory>('all');
-  const [lockedModal, setLockedModal] = useState<{ visible: boolean; title: string } | null>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<TelegramCategory>('all');
+  const [lockedModal, setLockedModal] = useState<{
+    visible: boolean;
+    title: string;
+  } | null>(null);
 
-  const hub = summary?.hub || { totalModules: 8, completedModules: 8, tools: [] };
+  const filteredTools = TELEGRAM_FEATURES.filter((feature) =>
+    selectedCategory === 'all' ? true : feature.category === selectedCategory
+  );
 
-  const toolsSource: TelegramHubTool[] =
-    hub.tools && hub.tools.length > 0
-      ? hub.tools.map((t: TelegramHubTool) => {
-        const defaultDef = DEFAULT_TELEGRAM_TOOLS.find((d) => d.key === t.key);
-        return {
-          ...t,
-          badge: t.badge || defaultDef?.badge,
-          description: t.description || t.statusText || defaultDef?.description || '',
-        };
-      })
-      : DEFAULT_TELEGRAM_TOOLS;
+  const gateAction = (title: string, action: () => void) => {
+    if (!hasTelegram) {
+      if (Platform.OS !== 'web') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      }
+      setLockedModal({ visible: true, title });
+      return;
+    }
+    action();
+  };
 
-  const filteredTools = toolsSource.filter((tool: TelegramHubTool) => {
-    if (selectedCategory === 'all') return true;
-    if (selectedCategory === 'automation') return ['autoforward', 'auto_approve', 'chatbot', 'reactions'].includes(tool.key);
-    if (selectedCategory === 'monetization') return ['sub_manager', 'report_bot'].includes(tool.key);
-    if (selectedCategory === 'growth') return ['broadcast', 'tracker', 'auto_approve', 'reactions'].includes(tool.key);
-    return true;
-  });
-
-  const routeByTool: Record<string, string> = {
-    tracker: 'bots', autoforward: 'automations', sub_manager: 'sub_manager',
-    report_bot: 'report_bot', reactions: 'reactions', auto_approve: 'auto_approve',
-    chatbot: 'chatbot', broadcast: 'broadcast',
-  };
-  const names: Record<string, string> = {
-    tracker: 'Join tracker', autoforward: 'Auto forward', sub_manager: 'Subscriptions',
-    report_bot: 'Report bot', reactions: 'Reactions', auto_approve: 'Auto approve',
-    chatbot: 'AI chatbot', broadcast: 'Broadcasts',
-  };
-  const descriptions: Record<string, string> = {
-    tracker: 'Follow channel joins and invite links.', autoforward: 'Route messages between channels.',
-    sub_manager: 'Manage paid access to your community.', report_bot: 'Create research reports from trading calls.',
-    reactions: 'Manage reactions on channel posts.', auto_approve: 'Accept channel join requests automatically.',
-    chatbot: 'Set up automated replies.', broadcast: 'Send a message to your subscribers.',
-  };
-  const TOOL_ICONS: Record<string, any> = {
-    reactions: SmileIcon,
-    tracker: UserAdd01Icon,
-    report_bot: File01Icon,
-    autoforward: Forward01Icon,
-    sub_manager: CrownIcon,
-    auto_approve: CheckmarkCircle01Icon,
-    chatbot: BotMessageSquareIcon,
-    broadcast: Megaphone01Icon,
-  };
-  const tones = ['mint', 'lavender', 'peach', 'pink'] as const;
   return (
-    <View>
-      <ProductHeading title={"Your community,\nunder control."} />
-      <ProductMetrics items={[
-        { label: 'Bots', value: botsList.length, onPress: () => onNavigate('bots') },
-        { label: 'Channels', value: chats.length, onPress: () => onNavigate('bots') },
-        { label: 'Revenue', value: '₹' + realRevenue.toLocaleString(), onPress: () => onNavigate('sub_manager') },
-      ]} />
-      <View style={{ backgroundColor: colors.mint, borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: colors.cardBorder, padding: 22, marginBottom: 26, gap: 18 }}>
-        <Text style={{ fontSize: 21, fontWeight: '500', color: colors.text }}>Keep things moving</Text>
-        <View style={{ flexDirection: 'row', gap: 24 }}>
-          <View style={{ flex: 1, gap: 5 }}><Text style={{ fontSize: 24, color: colors.text }}>{forwardRules.length}</Text><Text style={{ fontSize: 12, color: colors.textSecondary }}>Forwarding rules</Text></View>
-          <View style={{ flex: 1, gap: 5 }}><Text style={{ fontSize: 24, color: colors.text }}>{deepLinksCount}</Text><Text style={{ fontSize: 12, color: colors.textSecondary }}>Tracking links</Text></View>
-        </View>
-        <Pressable
-          onPress={() => {
-            if (!hasTelegram) {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-              setLockedModal({ visible: true, title: 'Auto Forwarding Engine' });
-              return;
-            }
-            onNavigate('automations');
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Manage forwarding rules"
-          style={{ alignSelf: 'flex-start', backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button, paddingVertical: 12, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 }}
-        >
-          {!hasTelegram && <Ionicons name="lock-closed" size={13} color={colors.buttonPrimaryForeground} />}
-          <Text style={{ color: colors.buttonPrimaryForeground, fontSize: 13 }}>Manage rules</Text>
-        </Pressable>
-      </View>
-      <ProductSection title="Your tools">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
-          {CATEGORIES.map((cat) => <Pressable key={cat.key} onPress={() => setSelectedCategory(cat.key)} accessibilityRole="button" accessibilityState={{ selected: selectedCategory === cat.key }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: HOME_RADIUS.sm, borderWidth: 1, borderColor: selectedCategory === cat.key ? colors.accent : colors.cardBorder, backgroundColor: selectedCategory === cat.key ? colors.lavender : colors.card }}><Text style={{ fontSize: 13, color: selectedCategory === cat.key ? colors.accent : colors.textSecondary }}>{cat.label}</Text></Pressable>)}
-        </ScrollView>
-        {filteredTools.map((tool, index) => {
-          const isLocked = !hasTelegram;
-          return (
-            <ProductRow
-              key={tool.key}
-              title={names[tool.key] || tool.title}
-              detail={descriptions[tool.key] || tool.description}
-              icon={TOOL_ICONS[tool.key] || tool.icon}
-              tone={tones[index % 4]}
-              isLocked={isLocked}
-              onPress={() => {
-                if (isLocked) {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-                  setLockedModal({ visible: true, title: names[tool.key] || tool.title });
-                  return;
-                }
-                if (routeByTool[tool.key]) {
-                  onNavigate(routeByTool[tool.key]);
-                } else {
-                  onOpenModal(tool.key);
-                }
-              }}
-            />
-          );
-        })}
-      </ProductSection>
+    <View style={styles.root}>
+      <ScreenHeader title="Overview" />
 
-      {/* Plan Gate Modal */}
+      {/* 1. Revenue Hero Card with Channels, Bots, Links, and Rules below */}
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+          cardShadow,
+        ]}
+      >
+        <Pressable
+          cssInterop={false}
+          onPress={() => onNavigate('sub_manager')}
+          accessibilityRole="button"
+          accessibilityLabel="Total revenue"
+          style={styles.heroTop}
+        >
+          <Text
+            style={[styles.caption, { color: colors.textSecondary }]}
+            maxFontSizeMultiplier={1.25}
+          >
+            Total revenue
+          </Text>
+          <Text
+            style={[styles.heroNumber, { color: colors.textPrimary }]}
+            maxFontSizeMultiplier={1.15}
+          >
+            ₹{Math.round(realRevenue).toLocaleString('en-IN')}
+          </Text>
+        </Pressable>
+
+        <View
+          style={[styles.fullDivider, { backgroundColor: colors.border }]}
+        />
+
+        <View style={styles.heroGridRow}>
+          <Pressable
+            cssInterop={false}
+            onPress={() => onNavigate('bots')}
+            style={styles.heroGridCell}
+            accessibilityRole="button"
+          >
+            <Text
+              style={[styles.caption, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              Channels
+            </Text>
+            <Text
+              style={[styles.subMetricValue, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              {chats.length}
+            </Text>
+          </Pressable>
+
+          <View
+            style={[styles.verticalDivider, { backgroundColor: colors.border }]}
+          />
+
+          <Pressable
+            cssInterop={false}
+            onPress={() => onNavigate(botsTargetTab)}
+            style={styles.heroGridCell}
+            accessibilityRole="button"
+          >
+            <Text
+              style={[styles.caption, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              Bots
+            </Text>
+            <Text
+              style={[styles.subMetricValue, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              {botsList.length}
+            </Text>
+          </Pressable>
+        </View>
+
+        <View
+          style={[styles.fullDivider, { backgroundColor: colors.border }]}
+        />
+
+        <View style={styles.heroGridRow}>
+          <Pressable
+            cssInterop={false}
+            onPress={() => onNavigate('bots')}
+            style={styles.heroGridCell}
+            accessibilityRole="button"
+          >
+            <Text
+              style={[styles.caption, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              Links
+            </Text>
+            <Text
+              style={[styles.subMetricValue, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              {deepLinksCount}
+            </Text>
+          </Pressable>
+
+          <View
+            style={[styles.verticalDivider, { backgroundColor: colors.border }]}
+          />
+
+          <Pressable
+            cssInterop={false}
+            onPress={() => onNavigate('automations')}
+            style={styles.heroGridCell}
+            accessibilityRole="button"
+          >
+            <Text
+              style={[styles.caption, { color: colors.textSecondary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              Rules
+            </Text>
+            <Text
+              style={[styles.subMetricValue, { color: colors.textPrimary }]}
+              maxFontSizeMultiplier={1.25}
+            >
+              {forwardRules.length}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* 2. Quick Actions (One solid purple button + 3 tonal actions) */}
+      <View style={styles.sectionBlock}>
+        <Text
+          style={[styles.sectionHeading, { color: colors.textPrimary }]}
+          maxFontSizeMultiplier={1.25}
+        >
+          Quick actions
+        </Text>
+        <View style={styles.quickActionsGrid}>
+          <View style={styles.quickActionSlot}>
+            <PrimaryButton
+              label="Add rule"
+              icon={hasTelegram ? 'add' : 'lock-closed-outline'}
+              variant="solid"
+              onPress={() =>
+                gateAction('Auto Forward', () => onNavigate('automations'))
+              }
+            />
+          </View>
+          <View style={styles.quickActionSlot}>
+            <PrimaryButton
+              label="Create link"
+              icon="link-outline"
+              variant="tonal"
+              onPress={() =>
+                gateAction('Join Tracking', () => onOpenModal('tracker_links'))
+              }
+            />
+          </View>
+          <View style={styles.quickActionSlot}>
+            <PrimaryButton
+              label="New page"
+              icon="card-outline"
+              variant="tonal"
+              onPress={() =>
+                gateAction('Subscriptions', () =>
+                  onOpenModal('sub_manager_create')
+                )
+              }
+            />
+          </View>
+          <View style={styles.quickActionSlot}>
+            <PrimaryButton
+              label="Broadcast"
+              icon="megaphone-outline"
+              variant="tonal"
+              onPress={() =>
+                gateAction('Broadcast', () => onNavigate('broadcast'))
+              }
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* 3. Tools grouped by category */}
+      <View style={styles.sectionBlock}>
+        <Text
+          style={[styles.sectionHeading, { color: colors.textPrimary }]}
+          maxFontSizeMultiplier={1.25}
+        >
+          Tools
+        </Text>
+
+        <SegmentedTabs
+          items={CATEGORIES}
+          activeKey={selectedCategory}
+          onChange={setSelectedCategory}
+        />
+
+        <GroupedList
+          items={filteredTools}
+          keyExtractor={(item) => item.id}
+          renderItem={(feature) => (
+            <FeatureRowItem
+              title={feature.title}
+              description={feature.description}
+              icon={feature.icon}
+              category={feature.category}
+              isLocked={!hasTelegram}
+              onPress={() =>
+                gateAction(feature.title, () => onNavigate(feature.route))
+              }
+            />
+          )}
+        />
+      </View>
+
       <FeaturePlanModal
         visible={Boolean(lockedModal?.visible)}
         onClose={() => setLockedModal(null)}
@@ -264,3 +395,92 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  root: {
+    gap: TG_TOKENS.spacing.xl,
+  },
+  card: {
+    borderRadius: TG_TOKENS.radius.card,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  heroTop: {
+    padding: TG_TOKENS.spacing.lg,
+    gap: TG_TOKENS.spacing.xs,
+  },
+  heroNumber: {
+    ...TG_TOKENS.type.hero,
+  },
+  caption: {
+    ...TG_TOKENS.type.caption,
+  },
+  fullDivider: {
+    height: 1,
+  },
+  heroGridRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroGridCell: {
+    flex: 1,
+    paddingVertical: TG_TOKENS.spacing.md,
+    paddingHorizontal: TG_TOKENS.spacing.lg,
+    gap: 2,
+  },
+  verticalDivider: {
+    width: 1,
+    height: 32,
+  },
+  subMetricValue: {
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  sectionBlock: {
+    gap: TG_TOKENS.spacing.md,
+  },
+  sectionHeading: {
+    ...TG_TOKENS.type.section,
+  },
+  quickActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TG_TOKENS.spacing.sm,
+  },
+  quickActionSlot: {
+    width: '48.5%',
+  },
+  featureRow: {
+    minHeight: 64,
+    paddingHorizontal: TG_TOKENS.spacing.lg,
+    paddingVertical: TG_TOKENS.spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TG_TOKENS.spacing.md,
+  },
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: TG_TOKENS.radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  rowTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  rowTitleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  rowTitle: {
+    ...TG_TOKENS.type.body,
+  },
+  rowDesc: {
+    ...TG_TOKENS.type.caption,
+  },
+});

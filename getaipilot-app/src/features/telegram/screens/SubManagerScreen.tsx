@@ -19,7 +19,8 @@ import {
   View,
 } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { ProductHeading, ProductMetrics } from '@/components/ProductUI';
+import { ProductMetrics } from '@/components/ProductUI';
+import { EmptyState, PrimaryButton, ScreenHeader } from '../components/ui';
 import {
   SubManagerDashboardData,
   SubManagerPage,
@@ -103,6 +104,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
     url: '',
     title: '',
   });
+  const [overflowPage, setOverflowPage] = useState<SubManagerPage | null>(null);
   const [manualModalVisible, setManualModalVisible] = useState(false);
   const [manualTitle, setManualTitle] = useState('');
   const [manualChatId, setManualChatId] = useState('');
@@ -360,10 +362,17 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 
   return (
     <>
-      <ProductHeading
-        title="SubManager"
-        action="New page"
-        onAction={() => onOpenModal('sub_manager_create')}
+      <ScreenHeader
+        title="Subscriptions"
+        subtitle="Paid Telegram communities and checkout pages."
+        rightAction={
+          <PrimaryButton
+            label="New Page"
+            icon="add"
+            compact
+            onPress={() => onOpenModal('sub_manager_create')}
+          />
+        }
       />
 
       <ProductMetrics
@@ -565,7 +574,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     )}
                   </View>
 
-                  <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Pressable
                       style={[styles.pageBtn, { backgroundColor: colors.buttonPrimary }]}
                       onPress={() => Linking.openURL(page.url).catch(() => {})}
@@ -585,46 +594,19 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     </Pressable>
 
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
-                      onPress={() => setSubsModal({ visible: true, pageId: page.id, pageTitle: page.title })}
+                      style={[
+                        styles.pageBtn,
+                        {
+                          flex: 0.42,
+                          backgroundColor: colors.backgroundSecondary,
+                          borderWidth: 1,
+                          borderColor: colors.cardBorder,
+                        },
+                      ]}
+                      onPress={() => setOverflowPage(page)}
+                      accessibilityLabel={`More actions for ${page.title}`}
                     >
-                      <Ionicons name="people-outline" size={14} color={colors.text} />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Members</Text>
-                    </Pressable>
-                  </View>
-
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
-                      onPress={() => setQrModal({ visible: true, url: page.url, title: page.title })}
-                    >
-                      <Ionicons name="qr-code-outline" size={14} color={colors.text} />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>QR</Text>
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
-                      onPress={() => handleCopy(promoText, `promo_${page.id}`, 'Promo text copied')}
-                    >
-                      <Ionicons name={copiedId === `promo_${page.id}` ? 'checkmark' : 'share-social-outline'} size={14} color={colors.text} />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>
-                        {copiedId === `promo_${page.id}` ? 'Copied' : 'Promo'}
-                      </Text>
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.backgroundSecondary, borderWidth: 1, borderColor: colors.cardBorder }]}
-                      onPress={() => onOpenModal('sub_manager_create', page)}
-                    >
-                      <Ionicons name="create-outline" size={14} color={colors.text} />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>Edit</Text>
-                    </Pressable>
-
-                    <Pressable
-                      style={[styles.pageBtn, { flex: 0.45, backgroundColor: 'rgba(239,68,68,0.1)' }]}
-                      onPress={() => handleDeletePage(page)}
-                    >
-                      <Ionicons name="trash-outline" size={14} color="#EF4444" />
+                      <Ionicons name="ellipsis-horizontal" size={16} color={colors.text} />
                     </Pressable>
                   </View>
                 </View>
@@ -1171,6 +1153,121 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
               style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, width: '100%', marginTop: 16, borderRadius: HOME_RADIUS.button }]}
             >
               <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Close</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Subscription Card Overflow Menu */}
+      <Modal
+        visible={Boolean(overflowPage)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOverflowPage(null)}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setOverflowPage(null)}
+        >
+          <Pressable
+            style={[
+              styles.qrCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.cardBorder,
+                width: '88%',
+                maxWidth: 360,
+                alignItems: 'stretch',
+                gap: 8,
+              },
+            ]}
+          >
+            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 4 }} numberOfLines={1}>
+              {overflowPage?.title}
+            </Text>
+            {[
+              {
+                label: 'QR Code',
+                icon: 'qr-code-outline' as const,
+                onPress: () => {
+                  if (!overflowPage) return;
+                  const target = overflowPage;
+                  setOverflowPage(null);
+                  setQrModal({ visible: true, url: target.url, title: target.title });
+                },
+              },
+              {
+                label: 'Copy Promo Text',
+                icon: 'share-social-outline' as const,
+                onPress: () => {
+                  if (!overflowPage) return;
+                  const target = overflowPage;
+                  const promo = `Join ${target.title} on Telegram!\n\nGet instant private access here:\n${target.url}\n\nAutomated entry via @Gapsubmanagerbot`;
+                  setOverflowPage(null);
+                  handleCopy(promo, `promo_${target.id}`, 'Promo text copied');
+                },
+              },
+              {
+                label: 'Edit Page',
+                icon: 'create-outline' as const,
+                onPress: () => {
+                  if (!overflowPage) return;
+                  const target = overflowPage;
+                  setOverflowPage(null);
+                  onOpenModal('sub_manager_create', target);
+                },
+              },
+              {
+                label: 'Members',
+                icon: 'people-outline' as const,
+                onPress: () => {
+                  if (!overflowPage) return;
+                  const target = overflowPage;
+                  setOverflowPage(null);
+                  setSubsModal({ visible: true, pageId: target.id, pageTitle: target.title });
+                },
+              },
+            ].map((action) => (
+              <Pressable
+                key={action.label}
+                onPress={action.onPress}
+                style={{
+                  minHeight: 44,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingHorizontal: 12,
+                  borderRadius: HOME_RADIUS.sm,
+                  backgroundColor: colors.backgroundSecondary,
+                }}
+              >
+                <Ionicons name={action.icon} size={18} color={colors.text} />
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
+                  {action.label}
+                </Text>
+              </Pressable>
+            ))}
+            <Pressable
+              onPress={() => {
+                if (!overflowPage) return;
+                const target = overflowPage;
+                setOverflowPage(null);
+                handleDeletePage(target);
+              }}
+              style={{
+                minHeight: 44,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                paddingHorizontal: 12,
+                borderRadius: HOME_RADIUS.sm,
+                backgroundColor: 'rgba(239,68,68,0.1)',
+              }}
+            >
+              <Ionicons name="trash-outline" size={18} color="#EF4444" />
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#EF4444' }}>
+                Delete Page
+              </Text>
             </Pressable>
           </Pressable>
         </Pressable>
