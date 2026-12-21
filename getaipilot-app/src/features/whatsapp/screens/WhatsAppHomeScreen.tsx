@@ -1,6 +1,5 @@
 import { AppTopBar } from "@/components/AppTopBar";
 import { FeaturePlanModal } from "@/components/FeaturePlanModal";
-import { ProductActions, ProductEmpty, ProductHeading, ProductMetrics, ProductRow, ProductSection } from "@/components/ProductUI";
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
 import { MetaWhatsAppConnectModal } from "../components/MetaWhatsAppConnectModal";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,26 +7,23 @@ import * as Haptics from "@/utils/haptics";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-BackHandler,
-Modal,
-Platform,
-Pressable,
-RefreshControl,
-ScrollView,
-Text,
-View,
+  BackHandler,
+  Modal,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
 } from "react-native";
 import {
-ProductFloatingBottomBar,
-ProductTabItem,
-TabTransitionView,
+  ProductFloatingBottomBar,
+  ProductTabItem,
+  TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { WhatsAppHomeSkeleton } from "../../../components/skeletonScreen";
 import { getColors, useTheme, HOME_RADIUS } from "../../../theme";
-import {
-ConnectionStatusCard,
-UsageCard
-} from "../components";
+import { WhatsAppOverviewTab } from "../components";
 import { useWhatsAppAccounts } from "../hooks/useWhatsAppAccounts";
 import { useWhatsAppBroadcasts } from "../hooks/useWhatsAppBroadcasts";
 import { useWhatsAppContacts } from "../hooks/useWhatsAppContacts";
@@ -80,7 +76,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
     null,
   );
 
-  const { hasWhatsApp } = usePlatformSubscription();
+  const { hasWhatsApp, planLabel } = usePlatformSubscription();
   const [planModalVisible, setPlanModalVisible] = useState(false);
   const [lockedFeatureName, setLockedFeatureName] = useState("WhatsApp Automation");
 
@@ -203,20 +199,37 @@ export const WhatsAppHomeScreen: React.FC = () => {
           ) : (
             <ScrollView
               className="flex-1"
-              contentContainerStyle={{ padding: 20 }}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingHorizontal: 16,
+                paddingTop: 8,
+                paddingBottom: 140,
+                width: "100%",
+                maxWidth: 1100,
+                alignSelf: "center",
+              }}
               refreshControl={
                 <RefreshControl
                   refreshing={statusRefetching}
                   onRefresh={handleRefresh}
-                  tintColor="#25D366"
+                  tintColor={isDark ? "#34D399" : "#059669"}
                 />
               }
             >
-              <ProductHeading title={"Messages that\nbring people closer."} />
-              <ConnectionStatusCard
+              <WhatsAppOverviewTab
                 connection={currentConnection}
+                connectedAccounts={connectedAccounts}
+                activeAccount={activeAccount}
+                isConnected={isConnected}
                 isLoading={statusLoading}
-                hasMultipleAccounts={connectedAccounts.length > 1}
+                totalContactsCount={totalContactsCount}
+                approvedTemplatesCount={approvedTemplatesCount}
+                deliveryRate={deliveryRate}
+                usage={usage}
+                broadcasts={broadcastsData?.broadcasts ?? []}
+                hasWhatsApp={hasWhatsApp}
+                planLabel={planLabel}
+                onSelectTab={handleSelectTab}
                 onSwitchAccountPress={() => setShowAccountSwitcher(true)}
                 onConnectPress={() => {
                   if (!hasWhatsApp) {
@@ -225,100 +238,8 @@ export const WhatsAppHomeScreen: React.FC = () => {
                   }
                   setShowMetaConnectModal(true);
                 }}
+                onOpenLockModal={openLockModal}
               />
-              <ProductSection title="Your audience">
-                <ProductActions items={[
-                  { title: "Contacts", icon: "people-outline", tone: "mint", onPress: () => handleSelectTab("contacts") },
-                  {
-                    title: "Templates",
-                    icon: "document-text-outline",
-                    tone: "lavender",
-                    isLocked: !hasWhatsApp,
-                    onPress: () => {
-                      if (!hasWhatsApp) {
-                        openLockModal("WhatsApp Message Templates");
-                        return;
-                      }
-                      handleSelectTab("templates");
-                    },
-                  },
-                  {
-                    title: "Broadcasts",
-                    icon: "megaphone-outline",
-                    tone: "peach",
-                    isLocked: !hasWhatsApp,
-                    onPress: () => {
-                      if (!hasWhatsApp) {
-                        openLockModal("WhatsApp Broadcast Campaigns");
-                        return;
-                      }
-                      handleSelectTab("broadcasts");
-                    },
-                  },
-                ]} />
-              </ProductSection>
-              <ProductMetrics items={[
-                { label: "Contacts", value: totalContactsCount, onPress: () => handleSelectTab("contacts") },
-                {
-                  label: "Templates",
-                  value: approvedTemplatesCount,
-                  onPress: () => {
-                    if (!hasWhatsApp) {
-                      openLockModal("WhatsApp Message Templates");
-                      return;
-                    }
-                    handleSelectTab("templates");
-                  },
-                },
-                { label: "Delivery", value: deliveryRate },
-              ]} />
-              <ProductSection
-                title="Recent broadcasts"
-                onAction={() => {
-                  if (!hasWhatsApp) {
-                    openLockModal("WhatsApp Broadcast Campaigns");
-                    return;
-                  }
-                  handleSelectTab("broadcasts");
-                }}
-              >
-                {!broadcastsData?.broadcasts.length ? (
-                  <ProductEmpty
-                    title="Your next message starts here"
-                    description="Choose a template and reach your audience."
-                    action="View broadcasts"
-                    onAction={() => {
-                      if (!hasWhatsApp) {
-                        openLockModal("WhatsApp Broadcast Campaigns");
-                        return;
-                      }
-                      handleSelectTab("broadcasts");
-                    }}
-                  />
-                ) : (
-                  broadcastsData.broadcasts.map((broadcast) => (
-                    <ProductRow
-                      key={broadcast.id}
-                      title={broadcast.name}
-                      detail={broadcast.recipients_count + " recipients · " + broadcast.status}
-                      icon="megaphone-outline"
-                      tone="peach"
-                      isLocked={!hasWhatsApp}
-                      onPress={() => {
-                        if (!hasWhatsApp) {
-                          openLockModal("WhatsApp Broadcast Campaigns");
-                          return;
-                        }
-                        router.push(("/products/whatsapp/broadcasts/" + broadcast.id) as any);
-                      }}
-                    />
-                  ))
-                )}
-              </ProductSection>
-              <UsageCard usage={usage} isConnected={isConnected} />
-
-              {/* Bottom Spacing to avoid overlap with Floating Bottom Bar */}
-              <View style={{ height: 100 }} />
             </ScrollView>
           )}
         </View>
@@ -350,44 +271,46 @@ export const WhatsAppHomeScreen: React.FC = () => {
       >
         <View className="flex-1 bg-black/60 justify-end sm:justify-center items-center p-4">
           <View
-            className={`w-full max-w-[420px] p-5 ${
-              isDark
-                ? "bg-[#252230] border-[#3A3549]"
-                : "bg-white border-transparent"
-            }`}
             style={{
-              borderWidth: 0,
+              width: "100%",
+              maxWidth: 420,
+              padding: 20,
+              backgroundColor: color.modalBackground,
+              borderWidth: isDark ? 0 : 1,
+              borderColor: color.modalBorder,
               borderRadius: HOME_RADIUS.large,
             }}
           >
             <View className="flex-row justify-between items-center mb-4">
               <View>
                 <Text
-                  className={`text-lg font-bold ${
-                    isDark ? "text-white" : "text-slate-900"
-                  }`}
+                  style={{ color: color.textPrimary }}
+                  className="text-lg font-bold"
                 >
                   Switch Account
                 </Text>
                 <Text
-                  className={`text-xs ${
-                    isDark ? "text-[#8E8E93]" : "text-[#64748B]"
-                  }`}
+                  style={{ color: color.textSecondary }}
+                  className="text-xs"
                 >
                   Select active WhatsApp phone number
                 </Text>
               </View>
               <Pressable
                 onPress={() => setShowAccountSwitcher(false)}
-                className={`w-7 h-7 items-center justify-center ${
-                  isDark ? "bg-[#3A3549]" : "bg-[#F0EEF8]"
-                }`}
-                style={{ borderRadius: HOME_RADIUS.pill }}
+                style={{
+                  width: 28,
+                  height: 28,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: color.surfaceSecondary,
+                  borderRadius: HOME_RADIUS.pill,
+                }}
               >
                 <Ionicons
                   name="close"
                   size={18}
-                  color={isDark ? "#F0EEF8" : "#202027"}
+                  color={color.textPrimary}
                 />
               </Pressable>
             </View>
@@ -398,16 +321,16 @@ export const WhatsAppHomeScreen: React.FC = () => {
                 return (
                   <Pressable
                     key={account.id}
-                    className={`flex-row items-center p-3 active:opacity-75 ${
-                      isSelected
+                    className="flex-row items-center p-3 active:opacity-75"
+                    style={{
+                      borderWidth: 0,
+                      borderRadius: HOME_RADIUS.large,
+                      backgroundColor: isSelected
                         ? isDark
-                          ? "bg-[#25D366]/20"
-                          : "bg-[#25D366]/12"
-                        : isDark
-                        ? "bg-[#3A3549] border-transparent"
-                        : "bg-[#F5F3FB] border-transparent"
-                    }`}
-                    style={{ borderWidth: 0, borderRadius: HOME_RADIUS.large }}
+                          ? "rgba(37, 211, 102, 0.20)"
+                          : "rgba(37, 211, 102, 0.12)"
+                        : color.surfaceSecondary,
+                    }}
                     onPress={() => {
                       if (Platform.OS !== "web") {
                         Haptics.selectionAsync();
@@ -417,25 +340,28 @@ export const WhatsAppHomeScreen: React.FC = () => {
                     }}
                   >
                     <View
-                      className={`w-9 h-9 items-center justify-center mr-3 ${
-                        isDark ? "bg-[#3A3A3C]" : "bg-white"
-                      }`}
-                      style={{ borderRadius: HOME_RADIUS.card }}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginRight: 12,
+                        backgroundColor: color.card,
+                        borderRadius: HOME_RADIUS.card,
+                      }}
                     >
                       <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
                     </View>
                     <View className="flex-1">
                       <Text
-                        className={`text-sm font-bold ${
-                          isDark ? "text-white" : "text-slate-900"
-                        }`}
+                        style={{ color: color.textPrimary }}
+                        className="text-sm font-bold"
                       >
                         {account.name || "WhatsApp Business"}
                       </Text>
                       <Text
-                        className={`text-xs ${
-                          isDark ? "text-[#8E8E93]" : "text-[#64748B]"
-                        }`}
+                        style={{ color: color.textSecondary }}
+                        className="text-xs"
                       >
                         {account.display_phone_number}
                       </Text>
@@ -444,7 +370,7 @@ export const WhatsAppHomeScreen: React.FC = () => {
                       <Ionicons
                         name="checkmark-circle"
                         size={20}
-                        color={isDark ? "#25D366" : "#075E54"}
+                        color={isDark ? "#34D399" : "#075E54"}
                       />
                     )}
                   </Pressable>
