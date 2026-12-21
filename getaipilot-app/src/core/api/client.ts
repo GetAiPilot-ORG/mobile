@@ -67,6 +67,23 @@ let skipLocalBffUntil = 0;
 let supabaseOverrideUntil = 0;
 let supabaseTokenPromise: Promise<string | null> | null = null;
 
+function isSupabaseJwt(token?: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === 'function' ? globalThis.atob(padded) : '';
+    if (!decoded) return false;
+    const payload = JSON.parse(decoded);
+    return typeof payload?.iss === 'string' && payload.iss.includes('supabase.co');
+  } catch {
+    return false;
+  }
+}
+
 function isJwtValidSoon(token: string, minRemainingSeconds = 30): boolean {
   try {
     const parts = token.split('.');
@@ -299,7 +316,9 @@ class ApiClient {
           }
         }
 
-        throw new Error(errMessage);
+        const err: any = new Error(errMessage);
+        err.status = response.status;
+        throw err;
       }
 
       return await response.json();
@@ -343,7 +362,42 @@ class ApiClient {
 
     this.refreshPromise = (async () => {
       try {
-        const refreshToken = await authStorage.getRefreshToken();
+        const [accessToken, refreshToken] = await Promise.all([
+          authStorage.getAccessToken(),
+          authStorage.getRefreshToken(),
+        ]);
+
+        // WhatsApp OTP / Magic Link / OAuth sessions use Supabase JWTs and Supabase refresh tokens
+        if (isSupabaseJwt(accessToken)) {
+          // 1. Check if Supabase auto-refresh already rotated and persisted a newer session
+          const { data: currentSessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+          const currentSession = currentSessionData?.session;
+          if (currentSession?.access_token && currentSession.access_token !== accessToken) {
+            await authStorage.setTokens(
+              currentSession.access_token,
+              currentSession.refresh_token
+            );
+            if (__DEV__) console.log('[ApiClient] Synced newer Supabase session token');
+            return true;
+          }
+
+          // 2. Refresh using Supabase's internal latest refresh token first (avoid passing a stale rotated token)
+          let refreshRes = await supabase.auth.refreshSession().catch(() => ({ data: { session: null }, error: true as any }));
+          if ((refreshRes.error || !refreshRes.data?.session?.access_token) && refreshToken) {
+            refreshRes = await supabase.auth.refreshSession({ refresh_token: refreshToken }).catch(() => ({ data: { session: null }, error: true as any }));
+          }
+
+          if (!refreshRes.error && refreshRes.data?.session?.access_token) {
+            await authStorage.setTokens(
+              refreshRes.data.session.access_token,
+              refreshRes.data.session.refresh_token
+            );
+            if (__DEV__) console.log('[ApiClient] Supabase session refresh succeeded');
+            return true;
+          }
+          return false;
+        }
+
         if (!refreshToken) {
           return false;
         }

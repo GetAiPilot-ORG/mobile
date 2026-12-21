@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import Svg, { Circle, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 
 interface AnimatedAiLogoProps {
@@ -315,10 +315,6 @@ const styles = StyleSheet.create({
   },
   ambientCoreGlow: {
     position: 'absolute',
-    shadowColor: '#EC4899',
-    shadowOpacity: 0.9,
-    shadowRadius: 18,
-    elevation: 8,
   },
   orbitRingContainer: {
     position: 'absolute',

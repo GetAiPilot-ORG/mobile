@@ -67,7 +67,21 @@ export class InboxService {
     conversationId: string,
     user: JWTPayload
   ): Promise<{ conversation: NormalizedConversation | null; messages: NormalizedMessage[] }> {
-    const allConvs = await this.getConversations(user);
+    const fetchMessages = async (): Promise<NormalizedMessage[]> => {
+      if (conversationId.startsWith('tg_')) {
+        return TelegramAdapter.getMessages(conversationId);
+      }
+      if (conversationId.startsWith('ig_') || conversationId.startsWith('fb_')) {
+        return SocialAdapter.getMessages(conversationId);
+      }
+      return WhatsAppAdapter.getMessages(conversationId);
+    };
+
+    const [allConvs, messages] = await Promise.all([
+      this.getConversations(user),
+      fetchMessages(),
+    ]);
+
     let conversation = allConvs.find((c) => c.id === conversationId) || null;
 
     if (!conversation && conversationId.startsWith('conv_')) {
@@ -82,18 +96,8 @@ export class InboxService {
       }
     }
 
-    let messages: NormalizedMessage[] = [];
-
-    if (conversationId.startsWith('tg_')) {
-      messages = await TelegramAdapter.getMessages(conversationId);
-    } else if (conversationId.startsWith('ig_') || conversationId.startsWith('fb_')) {
-      messages = await SocialAdapter.getMessages(conversationId);
-    } else {
-      messages = await WhatsAppAdapter.getMessages(conversationId);
-    }
-
-    // Automatically mark conversation as read when details/messages are retrieved
-    await this.markConversationAsRead(conversationId, user).catch(() => {});
+    // Mark conversation as read in background without blocking response
+    this.markConversationAsRead(conversationId, user).catch(() => {});
     if (conversation) {
       conversation.unread_count = 0;
     }
@@ -139,7 +143,7 @@ export class InboxService {
     let sentMessage: NormalizedMessage;
 
     if (conversationId.startsWith('tg_')) {
-      sentMessage = await TelegramAdapter.sendMessage(conversationId, content, attachments);
+      sentMessage = await TelegramAdapter.sendMessage(conversationId, content, attachments, user.user_id);
     } else if (conversationId.startsWith('ig_') || conversationId.startsWith('fb_')) {
       sentMessage = await SocialAdapter.sendMessage(conversationId, content, attachments);
     } else {

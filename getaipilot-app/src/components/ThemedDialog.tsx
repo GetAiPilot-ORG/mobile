@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import {
   AlertTriangle,
   Check,
@@ -32,7 +32,7 @@ import {
   User,
   X,
 } from 'lucide-react-native';
-import { useTheme } from '@/theme';
+import { useTheme, HOME_RADIUS } from '@/theme';
 
 export type ThemedDialogType =
   | 'logout'
@@ -583,30 +583,12 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
       btnBg = palette.accent || colors.buttonPrimary;
       btnTextColor = '#FFFFFF';
       btnBorderColor = palette.accent || 'transparent';
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: '#7C3AED',
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.25,
-          shadowRadius: 5,
-        },
-        android: { elevation: 3 },
-      }) || {};
       defaultIcon = <Share2 size={15} color="#FFFFFF" strokeWidth={2.2} />;
     } else if (isSuccess) {
       // Success task: Save, Done, Confirm
       btnBg = palette.success || '#16A34A';
       btnTextColor = '#FFFFFF';
       btnBorderColor = 'transparent';
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: '#16A34A',
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.25,
-          shadowRadius: 5,
-        },
-        android: { elevation: 3 },
-      }) || {};
       defaultIcon = <Check size={15} color="#FFFFFF" strokeWidth={2.4} />;
     } else if (isSecondary) {
       // Passive/Dismiss task: Cancel, Back, Later
@@ -620,15 +602,6 @@ export const ThemedDialog: React.FC<ThemedDialogProps> = ({
       // Standard Primary task
       btnBg = palette.primary || colors.buttonPrimary;
       btnTextColor = palette.primaryForeground || colors.buttonPrimaryForeground;
-      btnShadow = Platform.select({
-        ios: {
-          shadowColor: palette.primary || colors.buttonPrimary,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.2,
-          shadowRadius: 4,
-        },
-        android: { elevation: 2 },
-      }) || {};
     }
 
     const finalBg = btn.backgroundColor || btnBg;
@@ -975,7 +948,7 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     width: '75%',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingTop: 24,
     paddingBottom: 20,
@@ -983,20 +956,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     position: 'relative',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.30,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 10,
-      },
-      web: {
-        boxShadow: '0 16px 40px -8px rgba(0, 0, 0, 0.35)',
-      },
-    }),
   },
   closeButton: {
     position: 'absolute',
@@ -1004,7 +963,7 @@ const styles = StyleSheet.create({
     right: 12,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -1012,7 +971,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1046,7 +1005,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.5,
     borderStyle: 'dashed',
   },
@@ -1069,7 +1028,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: HOME_RADIUS.button,
     gap: 4,
   },
   copyPillText: {
@@ -1081,7 +1040,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     gap: 8,
   },
   rewardText: {
@@ -1096,7 +1055,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 9,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 16,
     gap: 10,
@@ -1104,7 +1063,7 @@ const styles = StyleSheet.create({
   accountAvatarCircle: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1131,7 +1090,7 @@ const styles = StyleSheet.create({
   promptInput: {
     width: '100%',
     height: 46,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 14,
     fontSize: 15,
@@ -1151,7 +1110,7 @@ const styles = StyleSheet.create({
   },
   buttonBase: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

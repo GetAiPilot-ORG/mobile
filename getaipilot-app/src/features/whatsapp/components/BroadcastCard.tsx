@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useProductPalette } from '@/components/ProductUI';
 import { WhatsAppBroadcast } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 interface BroadcastCardProps { broadcast: WhatsAppBroadcast; onPress?: (broadcast: WhatsAppBroadcast) => void; }
 
@@ -19,7 +20,7 @@ export const BroadcastCard: React.FC<BroadcastCardProps> = ({ broadcast, onPress
       accessibilityLabel={broadcast.name}
       style={({ pressed }) => ({
         backgroundColor: colors.card,
-        borderRadius: 16,
+        borderRadius: HOME_RADIUS.sm,
         paddingHorizontal: 14,
         paddingVertical: 12,
         marginBottom: 8,
@@ -28,7 +29,7 @@ export const BroadcastCard: React.FC<BroadcastCardProps> = ({ broadcast, onPress
       })}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 34, height: 34, borderRadius: HOME_RADIUS.button, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="megaphone-outline" size={16} color={colors.text} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>

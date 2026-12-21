@@ -13,7 +13,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
   // ── Team Members ──────────────────────────────────────────────────────────────
 
   fastify.get(
-    "/",
+    "/team/members",
     { preHandler: [authenticateToken, requirePermission("crm.read")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
@@ -51,7 +51,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/team/members", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
+    "/team/members", { preHandler: [authenticateToken, requirePermission("crm.write")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       try {
@@ -70,7 +70,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
   );
 
-  fastify.patch("/team/members/:id", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
+  fastify.patch("/team/members/:id", { preHandler: [authenticateToken, requirePermission("crm.write")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -90,7 +90,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
   );
 
-  fastify.delete("/team/members/:id", { preHandler: [authenticateToken, requirePermission("billing.manage")] },
+  fastify.delete("/team/members/:id", { preHandler: [authenticateToken, requirePermission("crm.write")] },
     async (request, reply) => {
       const user = request.user as JWTPayload;
       const { id } = request.params as { id: string };
@@ -320,6 +320,23 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
   );
 
+  fastify.post(
+    "/team/birthdays",
+    { preHandler: [authenticateToken, requirePermission("crm.write")] },
+    async (request, reply) => {
+      const user = request.user as JWTPayload;
+      try {
+        const orgId = await resolveOrgId(user);
+        const entry = await CRMRepository.upsertBirthday(orgId, request.body as any);
+        return reply.status(201).send(entry);
+      } catch (err: any) {
+        return reply
+          .status(500)
+          .send({ statusCode: 500, message: err.message });
+      }
+    },
+  );
+
   // ── Holidays ──────────────────────────────────────────────────────────────────
 
   fastify.get(
@@ -331,6 +348,23 @@ export async function teamRoutes(fastify: FastifyInstance) {
         const orgId = await resolveOrgId(user);
         const holidays = await CRMRepository.getHolidays(orgId);
         return reply.send({ holidays });
+      } catch (err: any) {
+        return reply
+          .status(500)
+          .send({ statusCode: 500, message: err.message });
+      }
+    },
+  );
+
+  fastify.post(
+    "/team/holidays",
+    { preHandler: [authenticateToken, requirePermission("crm.write")] },
+    async (request, reply) => {
+      const user = request.user as JWTPayload;
+      try {
+        const orgId = await resolveOrgId(user);
+        const holiday = await CRMRepository.createHoliday(orgId, request.body as any);
+        return reply.status(201).send(holiday);
       } catch (err: any) {
         return reply
           .status(500)

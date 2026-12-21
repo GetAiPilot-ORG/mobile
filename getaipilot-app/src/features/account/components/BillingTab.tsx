@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from '@/utils/haptics';
 import { useRouter } from 'expo-router';
 import {
   AccountCard,
@@ -14,7 +15,11 @@ import {
   SecondaryButton,
   SectionHeading,
   getAccountPalette,
+  safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
+import { validateProfileEmail } from '../utils/profileValidation';
+import { HOME_RADIUS } from '@/theme';
 
 interface BillingTabProps {
   subData: any;
@@ -67,19 +72,43 @@ export const BillingTab: React.FC<BillingTabProps> = ({
 }) => {
   const router = useRouter();
   const palette = getAccountPalette(isDark);
+  const { isCompact } = useAccountLayout();
+  const [billingEmailError, setBillingEmailError] = useState<string | undefined>();
+  const [billingEmailTouched, setBillingEmailTouched] = useState(false);
+
+  const handleBillingEmailChange = (val: string) => {
+    setBillingEmail(val);
+    if (billingEmailTouched || billingEmailError) {
+      const res = validateProfileEmail(val);
+      setBillingEmailError(res.isValid ? undefined : res.error);
+    }
+  };
+
+  const handleValidateAndSaveBilling = () => {
+    const emailResult = validateProfileEmail(billingEmail);
+    setBillingEmailTouched(true);
+    setBillingEmailError(emailResult.isValid ? undefined : emailResult.error);
+
+    if (!emailResult.isValid) {
+      safeHaptic.notification(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    onSaveBilling();
+  };
 
   const displayPlanName = isActive
     ? (planLabel && planLabel.toLowerCase() !== 'free'
-        ? planLabel
-        : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
-            ? subData.plan_label
-            : 'Active Plan'))
+      ? planLabel
+      : (subData?.plan_label && !String(subData.plan_label).trim().startsWith('[')
+        ? subData.plan_label
+        : 'Active Plan'))
     : 'No subscription active';
 
   const priceFormatted = isActive
     ? (subData?.plan_price_paise
-        ? `₹${(subData.plan_price_paise / 100).toFixed(0)} / ${subData.billing_interval || 'month'}`
-        : 'Active Subscription')
+      ? `₹${(subData.plan_price_paise / 100).toFixed(0)} / ${subData.billing_interval || 'month'}`
+      : 'Active Subscription')
     : 'Free Access Limits Active';
 
   const totalDurationDays = subData?.plan_duration_days || 180;
@@ -109,24 +138,22 @@ export const BillingTab: React.FC<BillingTabProps> = ({
             style={[
               styles.activeStatusPill,
               {
-                backgroundColor: isActive
-                  ? 'rgba(22, 163, 74, 0.12)'
-                  : isDark
-                    ? '#252230'
-                    : '#F0EEF8',
+                backgroundColor: palette.primaryLight,
+                borderWidth: 1,
+                borderColor: palette.border,
               },
             ]}
           >
             <View
               style={[
                 styles.statusDot,
-                { backgroundColor: isActive ? '#16A34A' : palette.textSecondary },
+                { backgroundColor: isActive ? palette.textPrimary : palette.textSecondary },
               ]}
             />
             <Text
               style={[
                 styles.activeStatusText,
-                { color: isActive ? '#16A34A' : palette.textSecondary },
+                { color: isActive ? palette.textPrimary : palette.textSecondary },
               ]}
             >
               {isActive ? 'Active' : 'Free'}
@@ -143,7 +170,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
             <Text
               style={[
                 styles.progressDays,
-                { color: isDark ? '#B9A8FF' : '#7055E8' },
+                { color: palette.textPrimary },
               ]}
             >
               {daysLeft} Days Remaining
@@ -152,7 +179,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
           <View
             style={[
               styles.progressTrack,
-              { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
+              { backgroundColor: isDark ? '#26262A' : '#E5E7EB' },
             ]}
           >
             <View
@@ -231,8 +258,8 @@ export const BillingTab: React.FC<BillingTabProps> = ({
                   >
                     {amountVal}
                   </Text>
-                  <View style={styles.paidBadge}>
-                    <Text style={styles.paidBadgeText}>
+                  <View style={[styles.paidBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                    <Text style={[styles.paidBadgeText, { color: palette.textPrimary }]}>
                       {inv.payment_status || 'Paid'}
                     </Text>
                   </View>
@@ -270,10 +297,17 @@ export const BillingTab: React.FC<BillingTabProps> = ({
         <InputField
           label="Billing Email"
           value={billingEmail}
-          onChangeText={setBillingEmail}
+          onChangeText={handleBillingEmailChange}
+          onBlur={() => {
+            setBillingEmailTouched(true);
+            const res = validateProfileEmail(billingEmail);
+            setBillingEmailError(res.isValid ? undefined : res.error);
+          }}
+          error={billingEmailError}
           placeholder="billing@example.com"
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           isDark={isDark}
         />
         <InputField
@@ -292,7 +326,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
           isDark={isDark}
         />
 
-        <View style={styles.twoColRow}>
+        <View style={[styles.twoColRow, isCompact && { flexDirection: 'column' }]}>
           <View style={{ flex: 1 }}>
             <InputField
               label="City"
@@ -318,7 +352,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
         <View style={{ marginTop: 6 }}>
           <PrimaryButton
             label="Save Billing Information"
-            onPress={onSaveBilling}
+            onPress={handleValidateAndSaveBilling}
             isLoading={isSavingBilling}
             isDark={isDark}
             icon="checkmark-outline"
@@ -335,6 +369,7 @@ const styles = StyleSheet.create({
   },
   planHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
@@ -354,7 +389,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   statusDot: {
     width: 6,
@@ -397,6 +432,7 @@ const styles = StyleSheet.create({
   },
   invoiceRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -418,7 +454,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   paidBadgeText: {
     color: '#16A34A',

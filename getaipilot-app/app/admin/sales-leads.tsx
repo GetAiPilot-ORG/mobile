@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors, AppColors } from '@/theme';
+import { useTheme, getColors, AppColors, HOME_RADIUS } from '@/theme';
 import { supabase } from '../../src/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { usePlatformSubscription } from '../../src/hooks/usePlatformSubscription';
@@ -155,7 +155,7 @@ export default function SalesLeadsScreen() {
                       style={[styles.actionCall, !(lead.phone || lead.mobile_number) && { opacity: 0.45 }]}
                       onPress={() => handleCall(lead.phone || lead.mobile_number)}
                     >
-                      <Text style={styles.actionText}>Call</Text>
+                      <Text style={[styles.actionText, { color: colors.buttonPrimaryForeground }]}>Call</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -185,7 +185,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   summaryCard: {
     flex: 1,
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 0,
     borderColor: colors.border,
@@ -206,7 +206,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 44,
     borderWidth: 1,
@@ -227,7 +227,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   leadCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 0,
     borderColor: colors.border,
@@ -257,7 +257,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: 'rgba(22, 184, 130, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   leadBadgeText: {
     fontSize: 10.5,
@@ -286,13 +286,13 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.products.whatsapp,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   actionCall: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   actionText: {
     color: '#FFFFFF',
@@ -303,7 +303,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
   },
   emptyText: {
     color: colors.mutedForeground,

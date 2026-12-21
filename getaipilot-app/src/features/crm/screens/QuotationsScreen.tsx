@@ -1,12 +1,14 @@
 import {
   Ionicons
 } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Linking,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -14,9 +16,11 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from '@/utils/haptics';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { crmApi } from '../api/crm.api';
+import { CreateQuotationModal } from '../components/CreateQuotationModal';
 import { CRMQuotation, QuotationStatus } from '../types';
 
 const WEB_APP_URL = 'https://getaipilot.in';
@@ -77,8 +81,25 @@ export interface QuotationsScreenProps {
 
 export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const createQuotationMutation = useMutation({
+    mutationFn: (payload: Partial<Omit<CRMQuotation, 'items'>> & { items?: any[] }) =>
+      crmApi.createQuotation(payload as Partial<CRMQuotation>),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-quotations'] });
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      }
+      Alert.alert('Quotation Created', 'Your quotation has been created successfully.');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to create quotation');
+    },
+  });
 
   const handleBack = () => {
     if (onBack) {
@@ -136,11 +157,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
   // ---------------------------------------------
 
   const openCreateQuotation = () => {
-    const url = `${WEB_APP_URL}/dashboard/crm/quotations/create`;
-
-    Linking.openURL(url).catch(() => {
-      // Ignore URL open errors
-    });
+    setShowCreateModal(true);
   };
 
   // ---------------------------------------------
@@ -375,12 +392,12 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={styles.headerLeft}>
           <Pressable
             style={{
               width: 36,
               height: 36,
-              borderRadius: 18,
+              borderRadius: HOME_RADIUS.sm,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: card,
@@ -394,6 +411,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
           </Pressable>
           <View style={styles.headerContent}>
             <Text
+              numberOfLines={1}
               style={[
                 styles.title,
                 {
@@ -405,6 +423,7 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
             </Text>
 
             <Text
+              numberOfLines={1}
               style={[
                 styles.subtitle,
                 {
@@ -558,6 +577,15 @@ export function QuotationsScreen({ onBack }: QuotationsScreenProps = {}) {
           )}
         />
       )}
+
+      <CreateQuotationModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        isLoading={createQuotationMutation.isPending}
+        onSubmit={async (payload) => {
+          await createQuotationMutation.mutateAsync(payload);
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -575,14 +603,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 12,
   },
 
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+
   headerContent: {
     flex: 1,
-    paddingRight: 12,
+    minWidth: 0,
   },
 
   title: {
@@ -604,12 +641,13 @@ const styles = StyleSheet.create({
   // ---------------------------------------------
 
   createButton: {
+    flexShrink: 0,
     minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: PRIMARY,
     gap: 5,
   },
@@ -639,7 +677,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
 
@@ -674,8 +712,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 14,
-    borderRadius: 24,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1 },
 
   quotationLeft: {
     flex: 1,
@@ -700,7 +738,7 @@ const styles = StyleSheet.create({
   documentIcon: {
     width: 38,
     height: 38,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -762,7 +800,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 25,
     paddingHorizontal: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 7,
     gap: 5,
   },
@@ -807,7 +845,7 @@ const styles = StyleSheet.create({
   emptyIconContainer: {
     width: 84,
     height: 84,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -834,7 +872,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 42,
     paddingHorizontal: 16,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: PRIMARY,
     marginTop: 18,
     gap: 5,

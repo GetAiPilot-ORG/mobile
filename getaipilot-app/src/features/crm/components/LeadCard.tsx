@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Linking,Pressable,Text,View } from 'react-native';
 import { CRMContact,ContactStatus } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 interface LeadCardProps {
   lead: CRMContact;
@@ -86,7 +87,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
       accessibilityLabel={"Open " + name}
       style={{
         backgroundColor: colors.card,
-        borderRadius: 16,
+        borderRadius: HOME_RADIUS.large,
         paddingVertical: 10,
         paddingHorizontal: 12,
         marginBottom: 8,
@@ -100,7 +101,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           style={{
             width: 38,
             height: 38,
-            borderRadius: 12,
+            borderRadius: HOME_RADIUS.card,
             backgroundColor: colors.peach,
             alignItems: 'center',
             justifyContent: 'center',
@@ -129,7 +130,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             <View
               style={{
                 backgroundColor: colors.lavender,
-                borderRadius: 8,
+                borderRadius: HOME_RADIUS.sm,
                 paddingHorizontal: 7,
                 paddingVertical: 1.5,
               }}
@@ -202,7 +203,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: HOME_RADIUS.sm,
                 backgroundColor: colors.mint,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -220,7 +221,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: HOME_RADIUS.sm,
                 backgroundColor: colors.lavender,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -238,7 +239,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: 15,
+                borderRadius: HOME_RADIUS.sm,
                 backgroundColor: colors.peach,
                 alignItems: 'center',
                 justifyContent: 'center',

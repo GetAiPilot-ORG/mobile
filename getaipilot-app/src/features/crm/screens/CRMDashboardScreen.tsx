@@ -9,7 +9,7 @@ import {
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
 import { getColors, useTheme } from '../../../theme';
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
@@ -25,6 +25,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { teamApi } from "../../team/api/team.api";
 import { crmApi } from "../api/crm.api";
+import { HOME_RADIUS } from '@/theme';
 
 const isUuid = (val?: string | null) =>
   Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim()));
@@ -77,6 +78,22 @@ const ENTITY_TILES = [
     icon: "receipt",
     color: "#06B6D4",
     route: "/crm/invoices",
+  },
+  {
+    key: "quotations",
+    label: "Quotations",
+    subtitle: "Proposals & estimates",
+    icon: "document-text",
+    color: "#8B5CF6",
+    route: "/crm/quotations",
+  },
+  {
+    key: "billing-settings",
+    label: "Billing Settings",
+    subtitle: "Tax, bank & prefixes",
+    icon: "settings",
+    color: "#6C55C5",
+    route: "/crm/billing-settings",
   },
 ];
 
@@ -284,7 +301,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
         <View
           style={{
             backgroundColor: colors.accentSoft,
-            borderRadius: 26,
+            borderRadius: HOME_RADIUS.large,
             padding: 22,
             marginBottom: 26,
             gap: 18,
@@ -306,7 +323,7 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
               }
               style={{
                 backgroundColor: colors.buttonPrimary,
-                borderRadius: 24,
+                borderRadius: HOME_RADIUS.button,
                 paddingVertical: 10,
                 paddingHorizontal: 16,
                 flexDirection: "row",
@@ -432,7 +449,7 @@ const s = StyleSheet.create({
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -458,7 +475,7 @@ const s = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   planPillText: {
@@ -469,13 +486,13 @@ const s = StyleSheet.create({
   iconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   heroCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 18,
     marginBottom: 18,
@@ -507,7 +524,7 @@ const s = StyleSheet.create({
     backgroundColor: "#6C55C5",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
   },
   heroCtaText: {
     color: "#FFFFFF",
@@ -518,7 +535,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.07)",
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 12,
     paddingHorizontal: 8,
   },
@@ -567,7 +584,7 @@ const s = StyleSheet.create({
     marginBottom: 20,
   },
   bentoCard: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },
@@ -580,14 +597,14 @@ const s = StyleSheet.create({
   bentoIcon: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
   },
   lockChip: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: "rgba(245, 158, 11, 0.16)",
     alignItems: "center",
     justifyContent: "center",
@@ -609,7 +626,7 @@ const s = StyleSheet.create({
     marginBottom: 16,
   },
   moduleCard: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },
@@ -622,7 +639,7 @@ const s = StyleSheet.create({
   moduleIcon: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -633,7 +650,7 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.16)",
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   proTagText: {
     fontSize: 10,
@@ -653,7 +670,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
   },

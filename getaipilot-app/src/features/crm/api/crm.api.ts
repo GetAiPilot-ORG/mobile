@@ -522,6 +522,15 @@ export const crmApi = {
     return await apiClient.delete<{ success: boolean; id: string }>(`/mobile/v1/crm/quotations/${id}`);
   },
 
+  // ── Billing Settings ─────────────────────────────────────────────────────
+  getBillingSettings: async (): Promise<Record<string, any>> => {
+    return await apiClient.get<Record<string, any>>('/mobile/v1/crm/billing-settings');
+  },
+
+  updateBillingSettings: async (settings: Record<string, any>): Promise<Record<string, any>> => {
+    return await apiClient.patch<Record<string, any>>('/mobile/v1/crm/billing-settings', settings);
+  },
+
   // ── Billing Profiles (Client Profiles) ───────────────────────────────────
   getBillingProfiles: async (params?: { contact_id?: string; limit?: number }): Promise<PaginatedBillingProfilesResponse> => {
     try {

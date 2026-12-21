@@ -6,6 +6,7 @@ import {
   FlatList,
   StyleSheet,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -15,8 +16,8 @@ import {
   Facebook01Icon,
 } from '@/constants/icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export type ChannelFilterId = 'all' | 'whatsapp' | 'telegram' | 'instagram' | 'facebook';
 
@@ -95,6 +96,9 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const horizontalPad = isCompact ? 12 : 16;
   const flatListRef = useRef<FlatList>(null);
 
   // Auto-scroll selected channel chip into view
@@ -121,12 +125,14 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
           showsHorizontalScrollIndicator={false}
           data={CHANNELS}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.contentContainer}
+          contentContainerStyle={[
+            styles.contentContainer,
+            { paddingLeft: horizontalPad, paddingRight: 36, gap: isCompact ? 6 : 8 },
+          ]}
           onScrollToIndexFailed={() => { }}
           renderItem={({ item: ch }) => {
             const isSelected = selectedChannel === ch.id;
             const count = channelCounts[ch.id] || 0;
-            const activeBg = isDark ? ch.activeBgDark : ch.activeBgLight;
 
             return (
               <Pressable
@@ -142,25 +148,27 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${ch.label} channel, ${count} conversations`}
-                style={[
+                style={({ pressed }) => [
                   styles.chip,
                   {
-                    backgroundColor: isSelected ? activeBg : colors.card,
+                    backgroundColor: isSelected
+                      ? colors.inbox.chipActiveBg
+                      : pressed
+                        ? colors.inbox.rowPressedBg
+                        : colors.inbox.chipInactiveBg,
+                    borderWidth: isDark ? 0 : 1,
                     borderColor: isSelected
-                      ? ch.activeColor
-                      : isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : 'rgba(0, 0, 0, 0.06)',
+                      ? colors.inbox.chipActiveBg
+                      : colors.inbox.chipInactiveBorder,
                   },
                 ]}
               >
                 {ch.icon ? (
                   <HugeiconsIcon
                     icon={ch.icon}
-                    size={14}
-                    color={isSelected ? ch.activeColor : colors.textSecondary}
+                    size={15}
+                    color={isSelected ? colors.inbox.chipActiveText : colors.inbox.chipInactiveText}
                     strokeWidth={2}
-                    style={{ marginRight: 6 }}
                   />
                 ) : null}
 
@@ -168,10 +176,13 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                   style={[
                     styles.chipLabel,
                     {
-                      color: isSelected ? ch.activeColor : colors.textSecondary,
+                      color: isSelected
+                        ? colors.inbox.chipActiveText
+                        : colors.inbox.chipInactiveText,
                       fontWeight: isSelected ? '700' : '600',
                     },
                   ]}
+                  maxFontSizeMultiplier={1.3}
                 >
                   {ch.label}
                 </Text>
@@ -181,18 +192,21 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     styles.countBadge,
                     {
                       backgroundColor: isSelected
-                        ? ch.activeColor
-                        : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : 'rgba(0, 0, 0, 0.06)',
+                        ? colors.inbox.chipActiveCountBg
+                        : colors.inbox.chipInactiveCountBg,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.countText,
-                      { color: isSelected ? '#FFFFFF' : colors.textSecondary },
+                      {
+                        color: isSelected
+                          ? colors.inbox.chipActiveText
+                          : colors.inbox.chipInactiveCountText,
+                      },
                     ]}
+                    maxFontSizeMultiplier={1.3}
                   >
                     {count}
                   </Text>
@@ -202,12 +216,9 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
           }}
         />
 
-        {/* Soft Right-Edge Gradient Fade to indicate horizontal scrollability */}
+        {/* Right-edge fade to indicate horizontal scrollability */}
         <LinearGradient
-          colors={[
-            'transparent',
-            isDark ? 'rgba(13, 11, 20, 0.85)' : 'rgba(247, 246, 251, 0.85)',
-          ]}
+          colors={['transparent', colors.inbox.fadeBg]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.rightFade}
@@ -226,7 +237,10 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
               ...telegramBots,
             ]}
             keyExtractor={(b) => b.id}
-            contentContainerStyle={styles.botScrollContent}
+            contentContainerStyle={[
+              styles.botScrollContent,
+              { paddingLeft: horizontalPad, paddingRight: 24 },
+            ]}
             renderItem={({ item: bot }) => {
               const isSelected = selectedTelegramBot === bot.id;
               return (
@@ -242,11 +256,10 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                           ? 'rgba(2, 132, 199, 0.25)'
                           : '#E0F2FE'
                         : colors.card,
+                      borderWidth: isDark ? 0 : 1,
                       borderColor: isSelected
                         ? '#0284C7'
-                        : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : 'rgba(0, 0, 0, 0.06)',
+                        : colors.cardBorder,
                     },
                   ]}
                 >
@@ -255,6 +268,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                       styles.botName,
                       { color: isSelected ? '#0284C7' : colors.textSecondary },
                     ]}
+                    numberOfLines={1}
                   >
                     {bot.name}
                   </Text>
@@ -291,81 +305,87 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 12,
+    marginBottom: 8,
   },
   scrollWrapper: {
     position: 'relative',
   },
   contentContainer: {
-    paddingHorizontal: 16,
-    paddingRight: 32,
+    alignItems: 'center',
+    paddingLeft: 16,
+    paddingRight: 36,
     gap: 8,
   },
   chip: {
     height: 36,
-    paddingHorizontal: 13,
-    borderRadius: 18,
+    paddingHorizontal: 12,
+    borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    gap: 5,
+    justifyContent: 'center',
+    gap: 6,
   },
   chipLabel: {
-    fontSize: 12.5,
-    marginRight: 6,
+    fontSize: 13,
     letterSpacing: -0.1,
+    includeFontPadding: false,
   },
   countBadge: {
-    minWidth: 19,
-    height: 19,
-    borderRadius: 9.5,
-    paddingHorizontal: 5,
+    minWidth: 20,
+    height: 20,
+    borderRadius: HOME_RADIUS.button,
+    paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 11.5,
+    fontWeight: '700',
+    includeFontPadding: false,
   },
   rightFade: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
-    width: 28,
+    width: 32,
   },
   botRowWrapper: {
     marginTop: 8,
   },
   botScrollContent: {
+    alignItems: 'center',
     paddingHorizontal: 16,
     paddingRight: 24,
     gap: 6,
   },
   botChip: {
-    height: 28,
+    height: 32,
     paddingHorizontal: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.large,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
+    gap: 6,
   },
   botName: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    marginRight: 5,
+    maxWidth: 160,
+    includeFontPadding: false,
   },
   botCountBadge: {
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: HOME_RADIUS.button,
+    paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   botCountText: {
-    fontSize: 9.5,
+    fontSize: 11,
     fontWeight: '700',
+    includeFontPadding: false,
   },
 });
 

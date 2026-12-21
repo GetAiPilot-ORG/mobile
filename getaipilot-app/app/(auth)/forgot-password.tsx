@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 18,
   },
   feedbackBannerError: {
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     backgroundColor: '#F0EEF8',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     marginBottom: 20,
   },
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#D1D5DB',
     justifyContent: 'center',
     alignItems: 'center',
@@ -340,20 +340,14 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#17171C',
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-    shadowColor: '#17171C',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   primaryButtonDisabled: {
     backgroundColor: '#F0EEF8',
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonText: {
     color: '#FFFFFF',
@@ -367,7 +361,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: '#F0EEF8',
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,

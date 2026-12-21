@@ -2,9 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { FeaturePlanModal } from "@/components/FeaturePlanModal";
 import { ProductActions, ProductButton, ProductEmpty, ProductMetrics, ProductRow, ProductSection, useProductPalette } from "@/components/ProductUI";
 import { usePlatformSubscription } from "@/hooks/usePlatformSubscription";
-import { useTheme } from "@/theme";
+import { useTheme, HOME_RADIUS } from "@/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import React, { useState } from "react";
 import {
   Platform,
@@ -128,7 +128,9 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
             style={{
               flex: 1,
               backgroundColor: palette.card,
-              borderRadius: 24,
+              borderRadius: HOME_RADIUS.large,
+              borderWidth: 1,
+              borderColor: palette.cardBorder,
               padding: 18,
               justifyContent: "space-between",
               gap: 16,
@@ -168,7 +170,9 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
             style={{
               flex: 1,
               backgroundColor: palette.lavender,
-              borderRadius: 24,
+              borderRadius: HOME_RADIUS.large,
+              borderWidth: 1,
+              borderColor: palette.cardBorder,
               padding: 18,
               justifyContent: "space-between",
               gap: 16,
@@ -305,6 +309,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                 trailing={
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Pressable
+                      cssInterop={false}
                       hitSlop={8}
                       accessibilityRole="button"
                       accessibilityLabel={`Edit ${assistant.name}`}
@@ -314,7 +319,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                         gap: 4,
                         paddingHorizontal: 10,
                         paddingVertical: 6,
-                        borderRadius: 14,
+                        borderRadius: HOME_RADIUS.sm,
                         backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F0EEF8",
                         borderWidth: 1,
                         borderColor: isDark ? "rgba(255,255,255,0.12)" : "#E9E6F2",

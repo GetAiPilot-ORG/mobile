@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Skeleton, SkeletonCard, SkeletonCircle, SkeletonRow, SkeletonText } from "../Skeleton";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function TemplatesListSkeleton() {
   const { isDark } = useTheme();
@@ -84,7 +84,7 @@ export function ProductsSkeleton() {
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 140 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <SkeletonCard key={i} style={{ marginBottom: 14, padding: 16, borderRadius: 20 }}>
+        <SkeletonCard key={i} style={{ marginBottom: 14, padding: 16, borderRadius: HOME_RADIUS.large }}>
           <SkeletonRow>
             <Skeleton width={48} height={48} borderRadius={12} style={{ marginRight: 14 }} />
             <View style={{ flex: 1 }}>
@@ -98,6 +98,57 @@ export function ProductsSkeleton() {
           </SkeletonRow>
         </SkeletonCard>
       ))}
+    </View>
+  );
+}
+
+export function ToolsGridSkeleton() {
+  return (
+    <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 120 }}>
+      {/* Featured Card Skeleton */}
+      <SkeletonCard style={{ marginBottom: 16, padding: 16, borderRadius: HOME_RADIUS.large }}>
+        <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 12 }}>
+          <Skeleton width={40} height={40} borderRadius={12} />
+          <Skeleton width={56} height={22} borderRadius={6} />
+        </SkeletonRow>
+        <SkeletonText width={150} height={15} style={styles.mb6} />
+        <SkeletonText width="88%" height={13} style={styles.mb4} />
+        <SkeletonText width="64%" height={13} style={styles.mb12} />
+        <Skeleton width={120} height={36} borderRadius={10} />
+      </SkeletonCard>
+
+      {/* 2-Column Grid Skeletons */}
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          rowGap: 12,
+        }}
+      >
+        {[1, 2, 3, 4].map((i) => (
+          <SkeletonCard
+            key={i}
+            style={{
+              width: "48.2%",
+              padding: 16,
+              borderRadius: HOME_RADIUS.large,
+              minHeight: 156,
+              justifyContent: "space-between",
+            }}
+          >
+            <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 14 }}>
+              <Skeleton width={40} height={40} borderRadius={12} />
+              <Skeleton width={50} height={22} borderRadius={6} />
+            </SkeletonRow>
+            <View>
+              <SkeletonText width="78%" height={15} style={styles.mb6} />
+              <SkeletonText width="95%" height={13} style={styles.mb4} />
+              <SkeletonText width="68%" height={13} />
+            </View>
+          </SkeletonCard>
+        ))}
+      </View>
     </View>
   );
 }

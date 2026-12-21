@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -34,7 +34,7 @@ interface ChatMessage {
 }
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { useQuery } from '@tanstack/react-query';
 import { telegramSupabase } from '../api/telegramSupabase';
 import { ProductHeading, ProductMetrics } from "@/components/ProductUI";
@@ -286,8 +286,13 @@ export const ChatBotScreen: React.FC<Props> = () => {
 
       {/* 3. Action Toolbar */}
       <View
-        className="w-full flex-row items-center justify-between p-3.5 rounded-2xl mb-1"
-        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }}
+        className="w-full flex-row items-center justify-between p-3.5 mb-1"
+        style={{
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.cardBorder,
+          borderRadius: HOME_RADIUS.large,
+        }}
       >
         <View className="flex-1 pr-3">
           <Text className="text-xs font-bold" style={{ color: colors.text }}>
@@ -299,8 +304,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
         </View>
 
         <TouchableOpacity
-          className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl shadow-sm"
-          style={{ backgroundColor: colors.primary }}
+          className="flex-row items-center gap-1.5 px-3 py-2"
+          style={{ backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button }}
           activeOpacity={0.8}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -315,8 +320,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             }
           }}
         >
-          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color="#FFFFFF" />
-          <Text className="text-white text-xs font-bold">Connect Bot</Text>
+          <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={13} color={colors.buttonPrimaryForeground} />
+          <Text className="text-xs font-bold" style={{ color: colors.buttonPrimaryForeground }}>Connect Bot</Text>
         </TouchableOpacity>
       </View>
 
@@ -335,7 +340,7 @@ export const ChatBotScreen: React.FC<Props> = () => {
             Connect an AI assistant to handle your Telegram bot's user queries automatically.
           </Text>
           <TouchableOpacity
-            style={styles.connectBotBtn}
+            style={[styles.connectBotBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               if (!hasTelegram) {
@@ -349,8 +354,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
               }
             }}
           >
-            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color="#FFFFFF" />
-            <Text style={styles.connectBotBtnText}>Connect a Bot</Text>
+            <Ionicons name={hasTelegram ? "add" : "lock-closed"} size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.connectBotBtnText, { color: colors.buttonPrimaryForeground }]}>Connect a Bot</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -870,8 +875,8 @@ export const ChatBotScreen: React.FC<Props> = () => {
             </View>
 
             {/* Save Button */}
-            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.primary }]} onPress={handleSaveConfig}>
-              <Text style={styles.saveSettingsBtnText}>Save Bot Configuration</Text>
+            <TouchableOpacity activeOpacity={0.8} style={[styles.saveSettingsBtn, { backgroundColor: colors.buttonPrimary }]} onPress={handleSaveConfig}>
+              <Text style={[styles.saveSettingsBtnText, { color: colors.buttonPrimaryForeground }]}>Save Bot Configuration</Text>
             </TouchableOpacity>
           </ScrollView>
         </AppScreen>
@@ -933,13 +938,13 @@ const styles = StyleSheet.create({
   emptyContainer: {
     padding: 24,
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   emptyIconCircle: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -952,7 +957,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
   },
   connectBotBtnText: {
     color: '#FFFFFF',
@@ -961,7 +966,7 @@ const styles = StyleSheet.create({
   },
 
   botCard: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     marginBottom: 16,
@@ -969,11 +974,7 @@ const styles = StyleSheet.create({
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   cardDark: {
     backgroundColor: '#121212',
@@ -993,7 +994,7 @@ const styles = StyleSheet.create({
   botIconWrapper: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1014,7 +1015,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 9,
     paddingVertical: 4.5,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
   },
   statusBadgeActive: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -1036,7 +1037,7 @@ const styles = StyleSheet.create({
   specsStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingVertical: 9,
     paddingHorizontal: 8,
@@ -1075,7 +1076,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 40,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   chatsBtn: {
@@ -1108,7 +1109,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 7.5,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   footerBtnLight: { backgroundColor: '#FFFFFF', borderColor: '#E9E6F2' },
@@ -1130,7 +1131,7 @@ const styles = StyleSheet.create({
   botIconMini: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1140,7 +1141,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1164,7 +1165,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   userPillLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
@@ -1173,7 +1174,7 @@ const styles = StyleSheet.create({
   userAvatarMini: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#CBD5E1',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1200,7 +1201,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: '#E9E6F2',
   },
@@ -1211,7 +1212,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
@@ -1226,7 +1227,7 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
   },
   msgBubbleUser: {
     backgroundColor: '#6C55C5',
@@ -1237,11 +1238,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     borderWidth: 1,
     borderBottomLeftRadius: 2,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   msgBubbleBotDark: {
     backgroundColor: '#1E2430',
@@ -1261,7 +1258,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FDE68A',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     marginVertical: 4,
   },
   errorBubbleText: {
@@ -1291,7 +1288,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#024AD8',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   goToPromptText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 
@@ -1300,7 +1297,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   connectedBadgeText: { fontSize: 9.5, fontWeight: '800', color: '#6C55C5' },
   fieldLabel: { fontSize: 11, fontWeight: '800', marginBottom: 6, letterSpacing: 0.3 },
@@ -1315,7 +1312,7 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1323,7 +1320,7 @@ const styles = StyleSheet.create({
   },
   inputMulti: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1332,7 +1329,7 @@ const styles = StyleSheet.create({
   },
   inputMultiLarge: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -1350,14 +1347,14 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(108, 85, 197, 0.06)',
     padding: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 6,
   },
   knowledgeNoteText: { fontSize: 10.5, color: '#6C55C5', fontWeight: '500' },
 
   imageRagBox: {
     height: 100,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     justifyContent: 'center',
@@ -1370,7 +1367,7 @@ const styles = StyleSheet.create({
 
   pdfUploadBox: {
     height: 70,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     justifyContent: 'center',
@@ -1387,7 +1384,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   pdfDocItemLight: { backgroundColor: '#F5F3FB', borderColor: '#E9E6F2' },
@@ -1397,7 +1394,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   trainedBadgeText: { fontSize: 9.5, fontWeight: '800', color: '#059669' },
 
@@ -1406,7 +1403,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 12,
   },
   apiKeyInput: { flex: 1, paddingVertical: 10, fontSize: 13 },
@@ -1421,7 +1418,7 @@ const styles = StyleSheet.create({
   saveSettingsBtn: {
     backgroundColor: '#024AD8',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     marginTop: 10,
     marginBottom: 30,

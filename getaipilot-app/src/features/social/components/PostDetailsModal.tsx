@@ -12,8 +12,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { openUrlInAppBrowser } from '../utils/socialHandoff';
 import { filterAndNormalizeChannels, formatUserFriendlyError, getChannelMeta } from './activity/socialActivityHelpers';
 
 interface PostDetailsModalProps {
@@ -274,7 +275,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {pinterestPinUrl && (
                       <Pressable
-                        onPress={() => Linking.openURL(pinterestPinUrl)}
+                        onPress={() => openUrlInAppBrowser(pinterestPinUrl)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#e60023" />
@@ -311,7 +312,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {(post.youtube_url || post.youtube_shorts_url) && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.youtube_shorts_url || post.youtube_url)}
+                        onPress={() => openUrlInAppBrowser(post.youtube_shorts_url || post.youtube_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#ef4444" />
@@ -348,7 +349,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.instagram_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.instagram_url)}
+                        onPress={() => openUrlInAppBrowser(post.instagram_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#6C55C5" />
@@ -385,7 +386,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.facebook_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.facebook_url)}
+                        onPress={() => openUrlInAppBrowser(post.facebook_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#1877f2" />
@@ -422,7 +423,7 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
 
                     {post.x_url && (
                       <Pressable
-                        onPress={() => Linking.openURL(post.x_url)}
+                        onPress={() => openUrlInAppBrowser(post.x_url)}
                         style={styles.openPlatformBtn}
                       >
                         <Ionicons name="open-outline" size={15} color="#38bdf8" />
@@ -510,14 +511,14 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
               <Pressable
                 onPress={() => onRetry(post.id)}
                 disabled={isActionLoading}
-                style={[styles.actionBtn, styles.retryBtn]}
+                style={[styles.actionBtn, styles.retryBtn, { backgroundColor: colors.buttonPrimary }]}
               >
                 {isActionLoading ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="refresh" size={16} color="#ffffff" />
-                    <Text style={styles.actionBtnText}>Retry Broadcast</Text>
+                    <Ionicons name="refresh" size={16} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Retry Broadcast</Text>
                   </>
                 )}
               </Pressable>
@@ -569,15 +570,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '90%',
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0,
-    shadowRadius: 16,
-    elevation: 20, borderRadius: 24 , borderWidth: 0 },
+
+ borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -595,7 +593,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusDot: {
     width: 6,
@@ -627,14 +625,14 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   channelText: {
     fontSize: 10,
     fontWeight: '700',
   },
   mediaContainer: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     overflow: 'hidden',
     marginBottom: 14,
     height: 180,
@@ -651,9 +649,9 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   captionCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
-    marginBottom: 14, borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 14, borderWidth: 0 },
   captionText: {
     fontSize: 14,
     lineHeight: 20,
@@ -674,9 +672,9 @@ const styles = StyleSheet.create({
   metricCard: {
     flex: 1,
     padding: 12,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
-    gap: 4, borderWidth: 0 , shadowOpacity: 0 },
+    gap: 4, borderWidth: 0 },
   metricValue: {
     fontSize: 15,
     fontWeight: '800',
@@ -692,11 +690,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   deliveryTile: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     gap: 8,
     borderWidth: 0,
-    borderColor: 'rgba(148, 163, 184, 0.1)', shadowOpacity: 0 },
+    borderColor: 'rgba(148, 163, 184, 0.1)'},
   deliveryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -712,7 +710,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   deliveryBadgeText: {
     fontSize: 11,
@@ -739,7 +737,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 14,
   },
   errorTitle: {
@@ -763,7 +761,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -787,7 +785,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
   },
   copyBtnText: {
     fontSize: 11,

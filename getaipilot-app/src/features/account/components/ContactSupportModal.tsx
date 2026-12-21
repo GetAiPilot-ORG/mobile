@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useState } from 'react';
 import {
   Linking,
@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { getAccountPalette, safeHaptic } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 export interface ContactSupportModalProps {
   visible: boolean;
@@ -141,14 +142,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onPress={() => toggleAccordion('phone')}
               >
                 <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#D1FAE5' },
-                    ]}
-                  >
-                    <Ionicons name="call" size={17} color="#10B981" />
-                  </View>
+                  <Ionicons name="call-outline" size={20} color={palette.textSecondary} />
                   <View>
                     <Text style={[styles.itemTitle, { color: palette.textPrimary }]}>
                       Phone & WhatsApp
@@ -229,14 +223,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onPress={() => toggleAccordion('email')}
               >
                 <View style={styles.rowLeft}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      { backgroundColor: isDark ? 'rgba(56, 189, 248, 0.16)' : '#E0F2FE' },
-                    ]}
-                  >
-                    <Ionicons name="mail" size={17} color="#0284C7" />
-                  </View>
+                  <Ionicons name="mail-outline" size={20} color={palette.textSecondary} />
                   <View>
                     <Text style={[styles.itemTitle, { color: palette.textPrimary }]}>
                       Email Support
@@ -306,17 +293,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   handleBar: {
     width: 38,
@@ -345,7 +328,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   accordionItem: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -359,13 +342,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   itemTitle: {
     fontSize: 14,
@@ -389,7 +365,7 @@ const styles = StyleSheet.create({
   actionPill: {
     flex: 1,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -403,7 +379,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

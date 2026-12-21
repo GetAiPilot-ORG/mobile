@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { getRemainingCooldown } from "../../lib/phoneAuthService";
 import { maskPhoneDisplay } from "../../lib/phoneUtils";
+import { getColors, HOME_RADIUS, useTheme } from '@/theme';
 
 interface WhatsAppOtpVerificationProps {
   phone: string;
@@ -28,9 +29,12 @@ export function WhatsAppOtpVerification({
   onResend,
   onChangePhone,
   loading,
-  isDark = false,
+  isDark: isDarkProp,
   buttonLabel = "Verify & Continue",
 }: WhatsAppOtpVerificationProps) {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = isDarkProp ?? themeIsDark;
+  const colors = getColors(isDark);
   const [otp, setOtp] = useState("");
   const [countdown, setCountdown] = useState(() => {
     const remaining = getRemainingCooldown(phone);
@@ -90,7 +94,7 @@ export function WhatsAppOtpVerification({
       </View>
 
       {/* 6-Digit OTP Boxes */}
-      <Text style={[styles.label, isDark && styles.labelDark]}>
+      <Text style={[styles.label, isDark && { color: colors.textSecondary }]}>
         ENTER 6-DIGIT CODE
       </Text>
 
@@ -118,11 +122,20 @@ export function WhatsAppOtpVerification({
               key={index}
               style={[
                 styles.otpBox,
-                isDark && styles.otpBoxDark,
-                isFocused && (isDark ? styles.otpBoxFocusedDark : styles.otpBoxFocused),
+                isDark && {
+                  backgroundColor: colors.inputBackground,
+                  borderWidth: 0,
+                },
+                isFocused &&
+                  (isDark
+                    ? {
+                        borderColor: colors.inputBorderFocus,
+                        backgroundColor: colors.surfaceSecondary,
+                      }
+                    : styles.otpBoxFocused),
               ]}
             >
-              <Text style={[styles.otpDigit, isDark && styles.otpDigitDark]}>
+              <Text style={[styles.otpDigit, isDark && { color: colors.textPrimary }]}>
                 {char}
               </Text>
             </View>
@@ -134,7 +147,11 @@ export function WhatsAppOtpVerification({
       <Pressable
         style={[
           styles.primaryButton,
-          (otp.length < 6 || loading) && styles.primaryButtonDisabled,
+          isDark && { backgroundColor: colors.buttonPrimary },
+          (otp.length < 6 || loading) &&
+            (isDark
+              ? { backgroundColor: colors.buttonDisabled }
+              : styles.primaryButtonDisabled),
         ]}
         onPress={() => {
           if (otp.length === 6 && !loading) onVerify(otp);
@@ -142,12 +159,16 @@ export function WhatsAppOtpVerification({
         disabled={otp.length < 6 || loading}
       >
         {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.buttonPrimaryForeground} />
         ) : (
           <Text
             style={[
               styles.primaryButtonText,
-              otp.length < 6 && styles.primaryButtonTextDisabled,
+              isDark && { color: colors.buttonPrimaryForeground },
+              otp.length < 6 &&
+                (isDark
+                  ? { color: colors.buttonDisabledForeground }
+                  : styles.primaryButtonTextDisabled),
             ]}
           >
             {buttonLabel}
@@ -166,15 +187,15 @@ export function WhatsAppOtpVerification({
           <Ionicons
             name="create-outline"
             size={14}
-            color={isDark ? "#9CA3AF" : "#6B7280"}
+            color={isDark ? colors.textSecondary : "#6B7280"}
           />
-          <Text style={[styles.footerText, isDark && styles.footerTextDark]}>
+          <Text style={[styles.footerText, isDark && { color: colors.textSecondary }]}>
             Edit phone number
           </Text>
         </Pressable>
 
         {countdown > 0 ? (
-          <Text style={[styles.countdownText, isDark && styles.countdownTextDark]}>
+          <Text style={[styles.countdownText, isDark && { color: colors.textSecondary }]}>
             Resend code in {countdown}s
           </Text>
         ) : (
@@ -187,9 +208,9 @@ export function WhatsAppOtpVerification({
             <Ionicons
               name="refresh"
               size={14}
-              color={isDark ? "#34D399" : "#059669"}
+              color={isDark ? colors.success : "#059669"}
             />
-            <Text style={[styles.resendText, isDark && styles.resendTextDark]}>
+            <Text style={[styles.resendText, isDark && { color: colors.success }]}>
               {resending ? "Sending..." : "Resend Code"}
             </Text>
           </Pressable>
@@ -207,7 +228,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ECFDF5",
     borderWidth: 1,
     borderColor: "#A7F3D0",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 14,
     marginBottom: 20,
     gap: 4,
@@ -273,7 +294,7 @@ const styles = StyleSheet.create({
   otpBox: {
     flex: 1,
     height: 52,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: "#F0EEF8",
     borderWidth: 1.5,
     borderColor: "#E2DFF0",
@@ -303,7 +324,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#17171C",
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

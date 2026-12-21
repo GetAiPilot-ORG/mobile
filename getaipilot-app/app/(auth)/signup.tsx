@@ -13,7 +13,7 @@ import {
   Keyboard,
 } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import * as Linking from 'expo-linking';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,7 @@ import { useAuthStore } from '../../src/core/store/authStore';
 import { PhoneInputField } from '../../src/components/auth/PhoneInputField';
 import { WhatsAppOtpVerification } from '../../src/components/auth/WhatsAppOtpVerification';
 import { sendWhatsAppOtp, verifyWhatsAppOtp } from '../../src/lib/phoneAuthService';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { savePendingReferralCode, getPendingReferralCode } from '../../src/services/referralService';
 
@@ -488,7 +488,7 @@ export default function SignupScreen() {
               <Pressable
                 style={[
                   styles.primaryButton,
-                  isDark && styles.primaryButtonDark,
+                  { backgroundColor: colors.buttonPrimary },
                   !isPhoneValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
                   loading && { opacity: 0.8 },
                 ]}
@@ -496,11 +496,12 @@ export default function SignupScreen() {
                 disabled={!isPhoneValid || loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} />
                 ) : (
                   <Text
                     style={[
                       styles.primaryButtonText,
+                      { color: colors.buttonPrimaryForeground },
                       !isPhoneValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                     ]}
                   >
@@ -591,7 +592,7 @@ export default function SignupScreen() {
           <Pressable
             style={[
               styles.primaryButton,
-              isDark && styles.primaryButtonDark,
+              { backgroundColor: colors.buttonPrimary },
               !isFormValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
               loading && { opacity: 0.8 },
             ]}
@@ -599,11 +600,12 @@ export default function SignupScreen() {
             disabled={!isFormValid || loading}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <Text
                 style={[
                   styles.primaryButtonText,
+                  { color: colors.buttonPrimaryForeground },
                   !isFormValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                 ]}
               >
@@ -680,7 +682,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 18,
   },
   feedbackBannerError: {
@@ -703,7 +705,7 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     backgroundColor: '#F0EEF8',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     marginBottom: 16,
   },
@@ -766,33 +768,24 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#2563EB',
     height: 50,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 8,
-    elevation: 3,
+
     gap: 8,
   },
   primaryButtonDark: {
     backgroundColor: '#2563EB',
-    shadowColor: '#2563EB',
   },
   primaryButtonDisabled: {
     backgroundColor: '#E2DFEC',
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonDisabledDark: {
     backgroundColor: '#252230',
     borderWidth: 1,
     borderColor: '#363148',
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonText: {
     fontSize: 16,
@@ -808,7 +801,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -828,14 +821,10 @@ const styles = StyleSheet.create({
   /* Verification Card Styles */
   verifyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    elevation: 2,
+
     borderWidth: 1,
     borderColor: 'rgba(226, 232, 240, 0.8)',
     marginBottom: 16,
@@ -847,7 +836,7 @@ const styles = StyleSheet.create({
   verifyIconBadge: {
     width: 68,
     height: 68,
-    borderRadius: 34,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(37, 99, 235, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -879,7 +868,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.2)',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     gap: 10,
     marginBottom: 16,
@@ -935,7 +924,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5',
     borderWidth: 1,
     borderColor: '#A7F3D0',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     marginBottom: 16,
   },
@@ -946,7 +935,7 @@ const styles = StyleSheet.create({
   referralBannerIconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(16, 185, 129, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -974,7 +963,7 @@ const styles = StyleSheet.create({
   methodSwitcher: {
     flexDirection: 'row',
     backgroundColor: '#EAE7F5',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 16,
     gap: 4,
@@ -989,15 +978,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.sm,
   },
   methodTabActive: {
     backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   methodTabActiveDark: {
     backgroundColor: '#2C283A',

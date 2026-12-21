@@ -1,552 +1,506 @@
-import React from 'react';
-import { StyleSheet, Text, View, Pressable, Linking } from 'react-native';
+import React, { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
 import { NormalizedMessage, InboxChannel } from '../types';
 import { useAuthStore } from '../../../core/store/authStore';
-import { useTheme, getColors } from '@/theme';
+import { useChatTheme } from '../theme/ChatThemeContext';
+import { DeliveryStatus } from './DeliveryStatus';
+import {
+  TemplateMessageCard,
+  humanizeTemplateName,
+} from './TemplateMessageCard';
 
 interface MessageBubbleProps {
   message: NormalizedMessage;
   channel?: InboxChannel;
+  isFirstInGroup?: boolean;
+  isLastInGroup?: boolean;
+  hideFailureLine?: boolean;
+  scrollY?: number;
+  viewportHeight?: number;
+  onRetry?: (message: NormalizedMessage) => void;
+  onShowFailureDetails?: (message: NormalizedMessage) => void;
+  onLongPress?: (message: NormalizedMessage) => void;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, channel: propChannel }) => {
-  const { isDark } = useTheme();
-  const colors = getColors(isDark);
+const RAW_TEMPLATE_REGEX = /^\[Template:\s*([^\]]+)\]\s*(.*)$/is;
 
-  const channel = (message.channel || propChannel || 'whatsapp') as InboxChannel;
-  const isInstagram = channel === 'instagram';
-  const isTelegram = channel === 'telegram';
-  const isWhatsApp = !isInstagram && !isTelegram;
+export const MessageBubble: React.FC<MessageBubbleProps> = ({
+  message,
+  isFirstInGroup = true,
+  isLastInGroup = true,
+  hideFailureLine = false,
+  scrollY = 0,
+  viewportHeight = 700,
+  onRetry,
+  onShowFailureDetails,
+  onLongPress,
+}) => {
+  const theme = useChatTheme();
+  const [bubbleTopY, setBubbleTopY] = useState(0);
 
   const user = useAuthStore((s) => s.user);
   const currentUserId = user?.id;
   const currentUserName = user?.name;
   const currentUserEmail = user?.email;
-  const currentEmailPrefix = currentUserEmail ? currentUserEmail.split('@')[0] : '';
+  const currentEmailPrefix = currentUserEmail
+    ? currentUserEmail.split('@')[0]
+    : '';
 
   const isOutbound = message.direction === 'outbound';
-  const isBot =
+  const isBot = Boolean(
     message.is_bot_reply ||
-    message.sender?.type === 'bot' ||
-    message.sender_type === 'bot' ||
-    message.sender_type === 'ai_agent';
-  const isInternalNote = message.is_internal_note;
+      message.sender?.type === 'bot' ||
+      message.sender_type === 'bot' ||
+      message.sender_type === 'ai_agent'
+  );
+  const isInternalNote = Boolean(message.is_internal_note);
 
-  // Determine if this message was sent by the currently logged-in user
-  const rawSenderName = message.sender?.name || '';
+  const rawSenderName = (message.sender?.name || '').trim();
   const isMe =
     isOutbound &&
     !isBot &&
-    ((message.sender_user_id && currentUserId && message.sender_user_id === currentUserId) ||
+    ((message.sender_user_id &&
+      currentUserId &&
+      message.sender_user_id === currentUserId) ||
       rawSenderName === 'You' ||
       rawSenderName === 'Agent Support' ||
-      (currentUserName && rawSenderName.toLowerCase() === currentUserName.toLowerCase()) ||
-      (currentEmailPrefix && rawSenderName.toLowerCase() === currentEmailPrefix.toLowerCase()) ||
+      (currentUserName &&
+        rawSenderName.toLowerCase() === currentUserName.toLowerCase()) ||
+      (currentEmailPrefix &&
+        rawSenderName.toLowerCase() === currentEmailPrefix.toLowerCase()) ||
       !message.sender_user_id);
 
-  const outboundLabel = isMe
-    ? 'You'
-    : rawSenderName && rawSenderName !== 'Agent Support'
-    ? rawSenderName
-    : 'Agent';
+  const outgoingTeammateOrBotLabel = isBot
+    ? 'Bot'
+    : !isMe && rawSenderName && rawSenderName !== 'Agent Support'
+      ? rawSenderName
+      : null;
 
-  // Format date/time (e.g. "10:51 AM" or "Oct 15")
+  const senderForA11y = isInternalNote
+    ? 'Internal note'
+    : isOutbound
+      ? outgoingTeammateOrBotLabel || 'You'
+      : rawSenderName || 'Customer';
+
   const dateObj = new Date(message.created_at);
   const time = !isNaN(dateObj.getTime())
     ? dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '';
 
-  const renderDeliveryStatus = () => {
-    if (!isOutbound || isInternalNote) return null;
+  const isFailed = message.status === 'failed';
+  const statusLabel = message.status || 'sent';
 
-    let tickColor: string;
-    if (isInstagram) {
-      tickColor = 'rgba(255, 255, 255, 0.9)';
-    } else if (isTelegram) {
-      tickColor = 'rgba(255, 255, 255, 0.9)';
-    } else {
-      tickColor = message.status === 'read' ? '#53bdeb' : isDark ? '#8696a0' : '#64748b';
-    }
+  const rawMatch = (message.content || '').trim().match(RAW_TEMPLATE_REGEX);
+  const isTemplateMessage = Boolean(message.template || rawMatch);
+  const templateName = message.template?.name || rawMatch?.[1];
+  const templateBody =
+    message.template?.body ||
+    (rawMatch && rawMatch[2] ? rawMatch[2].trim() : undefined);
 
-    switch (message.status) {
-      case 'read':
-      case 'delivered':
-        return <Ionicons name="checkmark-done" size={13} color={tickColor} style={styles.statusIcon} />;
-      case 'sent':
-        return <Ionicons name="checkmark" size={13} color={tickColor} style={styles.statusIcon} />;
-      case 'failed':
-        return <Ionicons name="alert-circle" size={13} color="#ef4444" style={styles.statusIcon} />;
-      default:
-        return <Ionicons name="checkmark-done" size={13} color={tickColor} style={styles.statusIcon} />;
-    }
-  };
+  const firstImage = message.media?.find((m) => m.type === 'image' && m.url);
 
-  // 1. Internal Team Note Rendering
+  const readableContentForA11y = isTemplateMessage
+    ? `Template ${humanizeTemplateName(templateName)}${templateBody ? `: ${templateBody}` : ''}`
+    : message.content || 'Message';
+
+  const accessibilityLabel = `${senderForA11y}, ${readableContentForA11y}, ${time}, ${statusLabel}`;
+
+  // Internal notes always look clearly different (dashed amber border + amber tint + "Internal note" label)
   if (isInternalNote) {
+    const noteAuthor =
+      outgoingTeammateOrBotLabel ||
+      (rawSenderName && rawSenderName !== 'You' ? rawSenderName : 'Team');
     return (
-      <View style={styles.internalNoteWrapper}>
-        <View style={[styles.internalNoteBubble, isDark ? styles.internalNoteBubbleDark : styles.internalNoteBubbleLight]}>
+      <Pressable
+        cssInterop={false}
+        onLongPress={() => onLongPress?.(message)}
+        accessibilityLabel={accessibilityLabel}
+        style={[
+          styles.internalNoteWrapper,
+          { marginBottom: isLastInGroup ? 8 : 3 },
+        ]}
+      >
+        <View
+          style={[
+            styles.internalNoteBubble,
+            {
+              backgroundColor: theme.internalNote.bg,
+              borderColor: theme.internalNote.borderColor,
+            },
+          ]}
+        >
           <View style={styles.internalNoteHeader}>
-            <Ionicons name="lock-closed" size={13} color="#f59e0b" />
-            <Text style={[styles.internalNoteTitle, { color: isDark ? '#fbbf24' : '#b45309' }]}>
-              Internal Note • {outboundLabel}
+            <Ionicons
+              name="lock-closed-outline"
+              size={12}
+              color={theme.internalNote.accentColor}
+            />
+            <Text
+              style={[
+                styles.internalNoteTitle,
+                { color: theme.internalNote.accentColor },
+              ]}
+              maxFontSizeMultiplier={1.3}
+            >
+              Internal note · {noteAuthor}
             </Text>
           </View>
-          <Text style={[styles.internalNoteContent, { color: isDark ? '#fef3c7' : '#78350f' }]}>
+          <Text
+            style={[styles.messageText, { color: theme.internalNote.textColor }]}
+            maxFontSizeMultiplier={1.3}
+          >
             {message.content}
           </Text>
-          <Text style={[styles.internalNoteTime, { color: isDark ? '#b45309' : '#92400e' }]}>{time}</Text>
+          <Text
+            style={[
+              styles.timestampText,
+              styles.internalNoteTime,
+              { color: theme.internalNote.accentColor },
+            ]}
+            maxFontSizeMultiplier={1.3}
+          >
+            {time}
+          </Text>
         </View>
-      </View>
+      </Pressable>
     );
   }
 
-  const template = message.template;
+  const { bubble: b, timestamp: ts } = theme;
+  const groupedRadii = isOutbound
+    ? {
+        borderTopLeftRadius: b.radius,
+        borderBottomLeftRadius: b.radius,
+        borderTopRightRadius: isFirstInGroup ? b.radius : b.groupedInnerRadius,
+        borderBottomRightRadius: isLastInGroup ? b.radius : b.groupedInnerRadius,
+      }
+    : {
+        borderTopRightRadius: b.radius,
+        borderBottomRightRadius: b.radius,
+        borderTopLeftRadius: isFirstInGroup ? b.radius : b.groupedInnerRadius,
+        borderBottomLeftRadius: isLastInGroup ? b.radius : b.groupedInnerRadius,
+      };
 
-  // Text color per platform
-  let textColor: string;
-  if (isOutbound) {
-    if (isInstagram || isTelegram) {
-      textColor = '#FFFFFF';
-    } else {
-      textColor = isDark ? '#e9edef' : '#111b21';
-    }
-  } else {
-    if (isInstagram) {
-      textColor = isDark ? '#FFFFFF' : '#111827';
-    } else if (isTelegram) {
-      textColor = isDark ? '#FFFFFF' : '#0F172A';
-    } else {
-      textColor = isDark ? '#e9edef' : '#111b21';
-    }
-  }
+  const showTail = b.hasTail && (!b.tailOnFirstOnly || isFirstInGroup);
+  const useOutgoingGradient = isOutbound && Boolean(b.outgoingGradient);
 
-  // Time color per platform
-  let timeColor: string;
-  if (isOutbound) {
-    if (isInstagram || isTelegram) {
-      timeColor = 'rgba(255, 255, 255, 0.85)';
-    } else {
-      timeColor = isDark ? 'rgba(233, 237, 239, 0.65)' : '#667781';
-    }
-  } else {
-    if (isInstagram) {
-      timeColor = '#9CA3AF';
-    } else if (isTelegram) {
-      timeColor = '#94A3B8';
-    } else {
-      timeColor = isDark ? '#8696a0' : '#667781';
-    }
-  }
+  // Screen-relative gradient shift for Instagram-style fixed background gradient
+  const screenProgress = b.fixedGradientToScreen
+    ? Math.max(0, Math.min(1, (bubbleTopY - scrollY) / Math.max(viewportHeight, 1)))
+    : 0;
+  const gradStart = b.fixedGradientToScreen
+    ? { x: 0, y: Math.max(-0.4, screenProgress - 0.5) }
+    : { x: 0, y: 0 };
+  const gradEnd = b.fixedGradientToScreen
+    ? { x: 1, y: Math.min(1.4, screenProgress + 0.5) }
+    : { x: 1, y: 1 };
 
-  // Bubble style selection
-  let bubbleStyle;
-  if (isOutbound) {
-    if (isInstagram) {
-      bubbleStyle = styles.instagramOutbound;
-    } else if (isTelegram) {
-      bubbleStyle = styles.telegramOutbound;
-    } else {
-      bubbleStyle = isBot
-        ? isDark
-          ? styles.botBubbleDark
-          : styles.botBubbleLight
-        : isDark
-        ? styles.outboundBubbleDark
-        : styles.outboundBubbleLight;
-    }
-  } else {
-    if (isInstagram) {
-      bubbleStyle = isDark ? styles.instagramInboundDark : styles.instagramInboundLight;
-    } else if (isTelegram) {
-      bubbleStyle = isDark ? styles.telegramInboundDark : styles.telegramInboundLight;
-    } else {
-      bubbleStyle = isDark ? styles.inboundBubbleDark : styles.inboundBubbleLight;
-    }
-  }
+  const showInsideMeta = ts.placement === 'inside';
 
-  return (
-    <View style={[styles.wrapper, isOutbound ? styles.outboundWrapper : styles.inboundWrapper]}>
-      <View style={[styles.bubble, bubbleStyle]}>
-        {/* Only WhatsApp displays the header/chips inside the bubble. Instagram & Telegram are clean as shown in screenshots */}
-        {isWhatsApp && (
-          <View style={styles.senderHeader}>
-            {isBot ? (
-              <View style={styles.botBadge}>
-                <Ionicons name="hardware-chip-outline" size={11} color="#00a884" style={{ marginRight: 3 }} />
-                <Text style={styles.botBadgeText}>GAP AI Pilot</Text>
-              </View>
-            ) : isOutbound ? (
-              <Text style={[styles.outboundSenderText, isMe && styles.outboundSenderYou]}>
-                {outboundLabel}
-              </Text>
-            ) : (
-              <Text style={styles.inboundSenderText}>{message.sender?.name || 'Contact'}</Text>
-            )}
-          </View>
-        )}
+  const bubbleInner = (
+    <>
+      {isFirstInGroup && isOutbound && outgoingTeammateOrBotLabel ? (
+        <Text
+          style={[styles.senderLabel, { color: ts.colorOutgoing }]}
+          maxFontSizeMultiplier={1.3}
+        >
+          {outgoingTeammateOrBotLabel}
+        </Text>
+      ) : null}
 
-        {/* Template Message Card */}
-        {template ? (
-          <View style={styles.templateCard}>
-            {template.header?.text && (
-              <Text style={[styles.templateHeader, { color: isInstagram ? '#db2777' : isTelegram ? '#0284c7' : '#00a884' }]}>
-                {template.header.text}
-              </Text>
-            )}
-            <Text style={[styles.content, { color: textColor }]}>
-              {template.body || message.content}
-            </Text>
-            {template.footer && (
-              <Text style={[styles.templateFooter, { color: isDark ? '#8696a0' : '#64748b' }]}>
-                {template.footer}
-              </Text>
-            )}
+      {firstImage ? (
+        <Image
+          source={{ uri: firstImage.url }}
+          style={styles.mediaImage}
+          resizeMode="cover"
+        />
+      ) : null}
 
-            {/* Template Interactive Action Buttons */}
-            {template.buttons && template.buttons.length > 0 && (
-              <View style={[styles.templateButtonsContainer, isDark ? styles.borderDark : styles.borderLight]}>
-                {template.buttons.map((btn, idx) => (
-                  <Pressable
-                    key={idx}
-                    style={[styles.templateButton, isDark ? styles.templateBtnDark : styles.templateBtnLight]}
-                    onPress={() => {
-                      if (btn.url) Linking.openURL(btn.url).catch(() => {});
-                    }}
-                  >
-                    <Ionicons
-                      name={btn.url ? 'open-outline' : btn.phone_number ? 'call-outline' : 'chatbubble-ellipses-outline'}
-                      size={14}
-                      color={isInstagram ? '#db2777' : isTelegram ? '#0284c7' : '#00a884'}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text
-                      style={[
-                        styles.templateButtonText,
-                        { color: isInstagram ? '#db2777' : isTelegram ? '#0284c7' : '#00a884' },
-                      ]}
-                    >
-                      {btn.text}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </View>
-        ) : (
-          /* Standard Free-form Message Content */
-          <Text style={[styles.content, { color: textColor }]}>
-            {message.content}
-          </Text>
-        )}
+      {isTemplateMessage ? (
+        <TemplateMessageCard
+          name={templateName}
+          headerText={message.template?.header?.text}
+          body={templateBody}
+          footer={message.template?.footer}
+          buttons={message.template?.buttons}
+          isOutbound={isOutbound}
+        />
+      ) : message.content ? (
+        <Text
+          style={[
+            styles.messageText,
+            { color: isOutbound ? b.outgoingText : b.incomingText },
+          ]}
+          maxFontSizeMultiplier={1.3}
+        >
+          {message.content}
+        </Text>
+      ) : null}
 
-        {/* Media Attachments Preview */}
-        {message.media && message.media.length > 0 && (
-          <View style={styles.mediaContainer}>
-            {message.media.map((med, idx) => (
-              <View key={idx} style={[styles.mediaBox, isDark ? styles.mediaBoxDark : styles.mediaBoxLight]}>
-                <Ionicons
-                  name={med.type === 'image' ? 'image' : med.type === 'audio' ? 'mic' : 'document'}
-                  size={16}
-                  color={isDark ? '#E9E6F2' : '#475569'}
-                />
-                <Text style={[styles.mediaText, { color: isDark ? '#F5F3FB' : '#1e293b' }]}>
-                  {med.type === 'image' ? 'Photo' : med.type === 'audio' ? 'Voice Note' : 'Document'}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {/* Footer Timestamp & Delivery Ticks */}
-        <View style={styles.footerRow}>
-          <Text style={[styles.time, { color: timeColor }]}>
+      {showInsideMeta ? (
+        <View style={styles.metaRow}>
+          <Text
+            style={[
+              styles.timestampText,
+              {
+                fontSize: ts.size,
+                color: isOutbound ? ts.colorOutgoing : ts.colorIncoming,
+              },
+            ]}
+            maxFontSizeMultiplier={1.3}
+          >
             {time}
           </Text>
-          {renderDeliveryStatus()}
+          {isOutbound ? (
+            <DeliveryStatus status={message.status} placement="inside" />
+          ) : null}
         </View>
+      ) : null}
+    </>
+  );
+
+  return (
+    <View
+      onLayout={(e) => {
+        if (b.fixedGradientToScreen) {
+          setBubbleTopY(e.nativeEvent.layout.y);
+        }
+      }}
+      style={[
+        styles.wrapper,
+        isOutbound ? styles.outboundAlign : styles.inboundAlign,
+        { marginBottom: isLastInGroup ? 8 : 3 },
+      ]}
+    >
+      <View style={styles.bubbleRow}>
+        {showTail && !isOutbound ? (
+          <View style={styles.tailLeft} pointerEvents="none">
+            <Svg width="8" height="12" viewBox="0 0 8 12">
+              <Path d="M8 0 L0 0 Q6 4 8 12 Z" fill={b.incomingBg} />
+            </Svg>
+          </View>
+        ) : null}
+
+        <Pressable
+          cssInterop={false}
+          onLongPress={() => onLongPress?.(message)}
+          accessibilityLabel={accessibilityLabel}
+          style={({ pressed }) => [
+            styles.bubblePressable,
+            {
+              maxWidth: b.maxWidthPercent,
+              opacity: pressed ? 0.9 : 1,
+            },
+          ]}
+        >
+          {useOutgoingGradient && b.outgoingGradient ? (
+            <LinearGradient
+              colors={b.outgoingGradient}
+              start={gradStart}
+              end={gradEnd}
+              style={[
+                styles.bubbleBox,
+                groupedRadii,
+                {
+                  paddingHorizontal: b.paddingHorizontal,
+                  paddingVertical: b.paddingVertical,
+                },
+              ]}
+            >
+              {bubbleInner}
+            </LinearGradient>
+          ) : (
+            <View
+              style={[
+                styles.bubbleBox,
+                groupedRadii,
+                {
+                  backgroundColor: isOutbound ? b.outgoingBg : b.incomingBg,
+                  borderWidth: !isOutbound && b.incomingBorderColor ? 1 : 0,
+                  borderColor: b.incomingBorderColor,
+                  paddingHorizontal: b.paddingHorizontal,
+                  paddingVertical: b.paddingVertical,
+                },
+              ]}
+            >
+              {bubbleInner}
+            </View>
+          )}
+        </Pressable>
+
+        {showTail && isOutbound ? (
+          <View style={styles.tailRight} pointerEvents="none">
+            <Svg width="8" height="12" viewBox="0 0 8 12">
+              <Path d="M0 0 L8 0 Q2 4 0 12 Z" fill={b.outgoingBg} />
+            </Svg>
+          </View>
+        ) : null}
       </View>
+
+      {isFailed && !hideFailureLine ? (
+        <View style={styles.failedRow}>
+          <Pressable
+            cssInterop={false}
+            onPress={() => onRetry?.(message)}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Message not delivered. Tap to retry"
+            style={styles.failedTouch}
+          >
+            <Text
+              style={[styles.failedText, { color: theme.systemBanner.dangerColor }]}
+              maxFontSizeMultiplier={1.3}
+            >
+              Not delivered · Tap to retry
+            </Text>
+          </Pressable>
+
+          {onShowFailureDetails ? (
+            <>
+              <Text
+                style={[styles.failedDot, { color: theme.systemBanner.dangerColor }]}
+                maxFontSizeMultiplier={1.3}
+              >
+                ·
+              </Text>
+              <Pressable
+                cssInterop={false}
+                onPress={() => onShowFailureDetails(message)}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="View delivery failure details"
+                style={styles.failedTouch}
+              >
+                <Text
+                  style={[
+                    styles.failedDetailsLink,
+                    { color: theme.systemBanner.dangerColor },
+                  ]}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Details
+                </Text>
+              </Pressable>
+            </>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginVertical: 4,
+    width: '100%',
+  },
+  outboundAlign: {
+    alignItems: 'flex-end',
+  },
+  inboundAlign: {
+    alignItems: 'flex-start',
+  },
+  bubbleRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
+    maxWidth: '100%',
   },
-  outboundWrapper: {
-    justifyContent: 'flex-end',
+  bubblePressable: {
+    flexShrink: 1,
   },
-  inboundWrapper: {
-    justifyContent: 'flex-start',
+  bubbleBox: {
+    gap: 4,
+    overflow: 'hidden',
   },
-  bubble: {
-    maxWidth: '82%',
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+  tailLeft: {
+    marginRight: -2,
+    marginTop: 0,
   },
-
-  // ── 1. InstaPilot (Instagram) ────────────────────────────────────────────
-  // Exactly matches Screenshot 1: Rich Magenta / Hot Pink outbound, Clean White inbound with gray border
-  instagramOutbound: {
-    backgroundColor: '#DB2777', // Rich Instagram Pink / Magenta
-    borderRadius: 18,
-    shadowColor: '#DB2777',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 1,
+  tailRight: {
+    marginLeft: -2,
+    marginTop: 0,
   },
-  instagramInboundLight: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  instagramInboundDark: {
-    backgroundColor: '#262626',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#363636',
-  },
-
-  // ── 2. Telegram ──────────────────────────────────────────────────────────
-  // Exactly matches Screenshot 2: Vibrant Blue outbound, Crisp White card inbound
-  telegramOutbound: {
-    backgroundColor: '#0284C7', // Vibrant Telegram Blue
-    borderRadius: 18,
-    shadowColor: '#0284C7',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  telegramInboundLight: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  telegramInboundDark: {
-    backgroundColor: '#182533',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#242F3D',
-  },
-
-  // ── 3. WhatsApp ──────────────────────────────────────────────────────────
-  outboundBubbleDark: {
-    backgroundColor: '#005c4b',
-    borderRadius: 14,
-    borderBottomRightRadius: 2,
-  },
-  outboundBubbleLight: {
-    backgroundColor: '#d9fdd3',
-    borderRadius: 14,
-    borderBottomRightRadius: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 1,
-    elevation: 1,
-  },
-  botBubbleDark: {
-    backgroundColor: '#004c3e',
-    borderRadius: 14,
-    borderBottomRightRadius: 2,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 132, 0.4)',
-  },
-  botBubbleLight: {
-    backgroundColor: '#cbfcd4',
-    borderRadius: 14,
-    borderBottomRightRadius: 2,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 132, 0.3)',
-  },
-  inboundBubbleDark: {
-    backgroundColor: '#202c33',
-    borderRadius: 14,
-    borderBottomLeftRadius: 2,
-  },
-  inboundBubbleLight: {
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
-    borderBottomLeftRadius: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 1,
-    elevation: 1,
-  },
-
-  // ── Typography & Headers ─────────────────────────────────────────────────
-  senderHeader: {
-    marginBottom: 3,
-  },
-  botBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 168, 132, 0.15)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    marginBottom: 2,
-  },
-  botBadgeText: {
-    color: '#00a884',
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  outboundSenderText: {
-    color: '#8696a0',
-    fontSize: 10.5,
+  senderLabel: {
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: '600',
   },
-  outboundSenderYou: {
-    color: '#0084ff',
-    fontWeight: '700',
+  mediaImage: {
+    width: 220,
+    height: 160,
+    borderRadius: 10,
+    marginBottom: 4,
   },
-  inboundSenderText: {
-    color: '#00a884',
-    fontSize: 11,
-    fontWeight: '700',
+  messageText: {
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '400',
   },
-  content: {
-    fontSize: 14.5,
-    lineHeight: 20.5,
-  },
-
-  // ── Templates ────────────────────────────────────────────────────────────
-  templateCard: {
-    gap: 4,
-  },
-  templateHeader: {
-    fontSize: 13,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  templateFooter: {
-    fontSize: 11.5,
-    marginTop: 4,
-  },
-  templateButtonsContainer: {
-    marginTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 6,
-    gap: 6,
-  },
-  borderDark: {
-    borderTopColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  borderLight: {
-    borderTopColor: 'rgba(0, 0, 0, 0.08)',
-  },
-  templateButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-  },
-  templateBtnDark: {
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
-  },
-  templateBtnLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.04)',
-  },
-  templateButtonText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-
-  // ── Media ────────────────────────────────────────────────────────────────
-  mediaContainer: {
-    marginTop: 6,
-    gap: 4,
-  },
-  mediaBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-    gap: 8,
-  },
-  mediaBoxDark: {
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
-  },
-  mediaBoxLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-  },
-  mediaText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-  },
-
-  // ── Footers ──────────────────────────────────────────────────────────────
-  footerRow: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    marginTop: 3,
     gap: 3,
+    marginTop: 2,
   },
-  time: {
-    fontSize: 10.5,
+  timestampText: {
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '500',
   },
-  statusIcon: {
-    marginLeft: 2,
-  },
-
-  // ── Internal Notes ───────────────────────────────────────────────────────
-  internalNoteWrapper: {
-    marginVertical: 4,
+  failedRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    gap: 6,
+    marginTop: 4,
+    paddingHorizontal: 4,
+  },
+  failedTouch: {
+    minHeight: 28,
+    justifyContent: 'center',
+  },
+  failedText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  failedDot: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  failedDetailsLink: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+  internalNoteWrapper: {
+    width: '100%',
+    alignItems: 'flex-end',
   },
   internalNoteBubble: {
-    borderRadius: 14,
-    padding: 10,
-    maxWidth: '92%',
-    width: '100%',
-    borderWidth: 1,
-  },
-  internalNoteBubbleDark: {
-    backgroundColor: '#3b200b',
-    borderColor: '#78350f',
-  },
-  internalNoteBubbleLight: {
-    backgroundColor: '#fffbeb',
-    borderColor: '#fde68a',
+    maxWidth: '80%',
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    gap: 4,
   },
   internalNoteHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginBottom: 4,
   },
   internalNoteTitle: {
-    fontSize: 11.5,
-    fontWeight: '600',
-  },
-  internalNoteContent: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
   },
   internalNoteTime: {
-    fontSize: 10,
-    marginTop: 4,
     alignSelf: 'flex-end',
+    marginTop: 2,
   },
 });

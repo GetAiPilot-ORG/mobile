@@ -6,40 +6,81 @@ import {
   Text,
   TextInput,
   TextInputProps,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
+import { getColors } from '@/theme';
+
+// ─── Strict 8pt Spacing Scale ──────────────────────────────────────────────────
+export const ACCOUNT_SPACING = {
+  s4: HOME_SPACING.xxs, // 4
+  s8: HOME_SPACING.xs,  // 8
+  s12: HOME_SPACING.sm, // 12
+  s16: HOME_SPACING.md, // 16
+  s24: HOME_SPACING.lg, // 24
+  s32: HOME_SPACING.xl, // 32
+} as const;
+
+// Extra right padding on interactive rows so controls stay clear of the floating assistant bubble
+export const SAFE_BUBBLE_RIGHT_PADDING = 52;
+
+// ─── Responsive Layout Hook for All Phone & Tablet Screens ───────────────────
+export function useAccountLayout() {
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const isNarrow = width < 390;
+  const isWide = width >= 640;
+
+  return {
+    width,
+    isCompact,
+    isNarrow,
+    isWide,
+    horizontalPadding: isCompact ? 12 : ACCOUNT_SPACING.s16,
+    cardPadding: isCompact ? 12 : ACCOUNT_SPACING.s16,
+    rowRightPadding: isCompact
+      ? 24
+      : SAFE_BUBBLE_RIGHT_PADDING - ACCOUNT_SPACING.s16,
+    avatarSize: isCompact ? 48 : 56,
+    contentMaxWidth: isWide ? 680 : undefined,
+  };
+}
 
 // ─── Safe Haptic Helper (Prevents UnavailabilityError crashes on Android / Web) ─
 export const safeHaptic = {
   impact: (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     try {
-      Haptics.impactAsync(style).catch(() => {});
-    } catch {}
+      Haptics.impactAsync(style).catch(() => { });
+    } catch { }
   },
   selection: () => {
     try {
-      Haptics.selectionAsync().catch(() => {});
-    } catch {}
+      Haptics.selectionAsync().catch(() => { });
+    } catch { }
   },
   notification: (type: Haptics.NotificationFeedbackType = Haptics.NotificationFeedbackType.Success) => {
     try {
-      Haptics.notificationAsync(type).catch(() => {});
-    } catch {}
+      Haptics.notificationAsync(type).catch(() => { });
+    } catch { }
   },
 };
 
-// ─── Theme Colors ─────────────────────────────────────────────────────────────
+// ─── Theme Colors (Derived from codebase theme tokens) ────────────────────────
 export interface AccountPalette {
   background: string;
   card: string;
   primary: string;
   primaryLight: string;
+  accent: string;
+  accentSoft: string;
+  accentForeground: string;
   textPrimary: string;
   textSecondary: string;
+  textMuted: string;
   border: string;
   success: string;
   danger: string;
@@ -47,18 +88,23 @@ export interface AccountPalette {
 }
 
 export function getAccountPalette(isDark: boolean): AccountPalette {
+  const themeColors = getColors(isDark);
   const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
   return {
-    background: isDark ? '#0C0716' : '#FAF5FF',
-    card: isDark ? '#16112C' : '#FFFFFF',
-    primary: isDark ? '#C084FC' : '#7C3AED',
-    primaryLight: isDark ? 'rgba(168, 85, 247, 0.16)' : '#F3E8FF',
-    textPrimary: contrast.textPrimary,
-    textSecondary: contrast.textSecondary,
-    border: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
-    success: '#10B981',
-    danger: '#EF4444',
-    divider: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.045)',
+    background: themeColors.background,
+    card: themeColors.card,
+    primary: themeColors.textPrimary,
+    primaryLight: themeColors.surfaceSecondary,
+    accent: themeColors.accent,
+    accentSoft: themeColors.accentSoft,
+    accentForeground: themeColors.accentForeground,
+    textPrimary: themeColors.textPrimary,
+    textSecondary: isDark ? contrast.textSecondary : themeColors.textSecondary,
+    textMuted: isDark ? themeColors.textMuted : themeColors.textTertiary,
+    border: themeColors.cardBorder,
+    success: themeColors.success,
+    danger: themeColors.destructive,
+    divider: themeColors.divider,
   };
 }
 
@@ -70,17 +116,23 @@ export const AccountCard: React.FC<{
   noPadding?: boolean;
 }> = ({ children, isDark, style, noPadding = false }) => {
   const palette = getAccountPalette(isDark);
+  const { cardPadding } = useAccountLayout();
   return (
     <View
       style={[
         styles.cardOuter,
         {
           backgroundColor: palette.card,
-          borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+          borderWidth: 1,
           borderColor: palette.border,
-          shadowColor: isDark ? '#000000' : '#6D28D9',
-          shadowOpacity: isDark ? 0.22 : 0.045,
-          padding: noPadding ? 0 : HOME_SPACING.md,
+          padding: noPadding ? 0 : cardPadding,
+        },
+        !isDark && {
+          shadowColor: '#0F172A',
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 2,
         },
         style,
       ]}
@@ -130,6 +182,87 @@ export const InfoRow: React.FC<{
         {value || '—'}
       </Text>
     </View>
+  );
+};
+
+// ─── Aligned Settings Row (Grid + Vertically Centered Control) ────────────────
+export const SettingsRow: React.FC<{
+  icon?: keyof typeof Ionicons.glyphMap;
+  iconBg?: string;
+  iconColor?: string;
+  title: string;
+  subtitle?: string;
+  rightControl: React.ReactNode;
+  onPress?: () => void;
+  isDark: boolean;
+  isLast?: boolean;
+  reserveBubbleSpace?: boolean;
+}> = ({
+  icon,
+  iconBg,
+  iconColor,
+  title,
+  subtitle,
+  rightControl,
+  onPress,
+  isDark,
+  isLast = false,
+  reserveBubbleSpace = false,
+}) => {
+  const palette = getAccountPalette(isDark);
+  const content = (
+    <View
+      style={[
+        styles.settingsRow,
+        reserveBubbleSpace && { paddingRight: SAFE_BUBBLE_RIGHT_PADDING },
+        !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
+      ]}
+    >
+      {Boolean(icon) && (
+        <View
+          style={[
+            styles.squircleIcon,
+            {
+              backgroundColor: iconBg || palette.primaryLight,
+              borderWidth: 1,
+              borderColor: palette.border,
+            },
+          ]}
+        >
+          <Ionicons name={icon!} size={17} color={iconColor || palette.textPrimary} />
+        </View>
+      )}
+      <View style={styles.settingsRowTextCol}>
+        <Text style={[styles.navRowTitle, { color: palette.textPrimary }]} numberOfLines={1}>
+          {title}
+        </Text>
+        {Boolean(subtitle) && (
+          <Text style={[styles.navRowSubtitle, { color: palette.textSecondary }]} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        )}
+      </View>
+      <View style={styles.settingsRowControl}>{rightControl}</View>
+    </View>
+  );
+
+  if (!onPress) return content;
+
+  return (
+    <Pressable
+      cssInterop={false}
+      onPress={() => {
+        safeHaptic.impact();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={({ pressed }) => [
+        pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] },
+      ]}
+    >
+      {content}
+    </Pressable>
   );
 };
 
@@ -196,6 +329,8 @@ export const InputField: React.FC<InputFieldProps> = ({
   isDark,
   error,
   style,
+  onFocus,
+  onBlur,
   ...props
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -208,20 +343,26 @@ export const InputField: React.FC<InputFieldProps> = ({
         style={[
           styles.textInput,
           {
-            backgroundColor: isDark ? '#211B38' : '#F4F1FA',
-            borderWidth: error || isFocused ? 0.8 : 0,
+            backgroundColor: isDark ? '#18181C' : '#FAFAFB',
+            borderWidth: 1,
             borderColor: error
               ? palette.danger
               : isFocused
-                ? palette.primary
-                : 'transparent',
+                ? (isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(15, 23, 42, 0.35)')
+                : palette.border,
             color: palette.textPrimary,
           },
           style,
         ]}
         placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        onFocus={(e) => {
+          setIsFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setIsFocused(false);
+          onBlur?.(e);
+        }}
         {...props}
       />
       {Boolean(error) && (
@@ -253,19 +394,20 @@ export const PrimaryButton: React.FC<{
         styles.primaryBtn,
         {
           backgroundColor: palette.primary,
+          borderWidth: 0,
           opacity: disabled || isLoading ? 0.6 : pressed ? 0.85 : 1,
         },
         style,
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator color="#FFFFFF" size="small" />
+        <ActivityIndicator color={isDark ? '#000000' : '#FFFFFF'} size="small" />
       ) : (
         <>
           {Boolean(icon) && (
-            <Ionicons name={icon} size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+            <Ionicons name={icon} size={16} color={isDark ? '#000000' : '#FFFFFF'} style={{ marginRight: 6 }} />
           )}
-          <Text style={styles.primaryBtnText}>{label}</Text>
+          <Text style={[styles.primaryBtnText, { color: isDark ? '#000000' : '#FFFFFF' }]}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -290,7 +432,9 @@ export const SecondaryButton: React.FC<{
       style={({ pressed }) => [
         styles.secondaryBtn,
         {
-          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F4F1FA',
+          backgroundColor: palette.primaryLight,
+          borderWidth: 1,
+          borderColor: palette.border,
           opacity: pressed ? 0.75 : 1,
         },
         style,
@@ -329,43 +473,66 @@ export const DangerButton: React.FC<{
       style={({ pressed }) => [
         styles.dangerBtn,
         {
-          backgroundColor: isDark ? 'rgba(229, 72, 77, 0.12)' : '#FDECEC',
+          backgroundColor: palette.primaryLight,
+          borderWidth: 1,
+          borderColor: palette.border,
           opacity: pressed ? 0.75 : 1,
         },
         style,
       ]}
     >
-      <Ionicons name={icon} size={16} color={palette.danger} style={{ marginRight: 6 }} />
-      <Text style={[styles.dangerBtnText, { color: palette.danger }]}>{label}</Text>
+      <Ionicons name={icon} size={16} color={palette.textPrimary} style={{ marginRight: 6 }} />
+      <Text style={[styles.dangerBtnText, { color: palette.textPrimary }]}>{label}</Text>
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   cardOuter: {
-    borderRadius: 22,
-    marginBottom: 14,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    elevation: 2,
+    borderRadius: HOME_RADIUS.large,
+    marginBottom: ACCOUNT_SPACING.s12,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
-    marginTop: 8,
-    paddingHorizontal: 4,
+    gap: ACCOUNT_SPACING.s8,
+    marginBottom: ACCOUNT_SPACING.s8,
+    marginTop: ACCOUNT_SPACING.s24,
+    paddingHorizontal: ACCOUNT_SPACING.s4,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
+  },
+  settingsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: ACCOUNT_SPACING.s16,
+    paddingVertical: ACCOUNT_SPACING.s12,
+    gap: ACCOUNT_SPACING.s12,
+    minHeight: 56,
+  },
+  settingsRowTextCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+    justifyContent: 'center',
+  },
+  settingsRowControl: {
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    marginLeft: ACCOUNT_SPACING.s8,
+    flexShrink: 0,
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: ACCOUNT_SPACING.s8,
     paddingVertical: 13,
   },
   infoLabel: {
@@ -389,7 +556,7 @@ const styles = StyleSheet.create({
   squircleIcon: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -413,7 +580,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     fontSize: 14,
   },
@@ -423,7 +590,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 48,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -437,7 +604,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     height: 46,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -450,7 +617,7 @@ const styles = StyleSheet.create({
   },
   dangerBtn: {
     height: 48,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: HOME_RADIUS.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

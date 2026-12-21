@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { HOME_SPACING, HOME_RADIUS } from '@/theme/homeTokens';
+import { getColors, HOME_SPACING, HOME_RADIUS, getHomeCardStyle } from '@/theme';
 
 interface AnimatedWorkspaceCardsProps {
   isDark: boolean;
@@ -29,6 +29,9 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
   const formsVal = telemetry?.quickFormsCount ?? 0;
   const linksVal = telemetry?.shortLinksCount ?? 0;
 
+  const themeColors = getColors(isDark);
+  const darkSurface = [themeColors.card, themeColors.surfaceSecondary] as const;
+
   const items = [
     {
       label: 'Pages',
@@ -36,11 +39,10 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       subLine: pagesVal > 0 ? `${pagesVal} published` : '0 published',
       route: '/tools/my-designs',
       image: require('../../../assets/icons/my-design.webp'),
-      gradientLight: ['#F5EFFF', '#E7D8FD'] as const,
-      gradientDark: ['#2C1A48', '#1B0F2E'] as const,
-      borderColorLight: 'rgba(168, 85, 247, 0.25)',
-      borderColorDark: 'rgba(192, 132, 252, 0.32)',
-      shadowColor: '#8B5CF6',
+      gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+      gradientDark: darkSurface,
+      borderColorLight: 'rgba(15, 23, 42, 0.08)',
+      borderColorDark: themeColors.cardBorder,
       accent: isDark ? '#C084FC' : '#7C3AED',
       labelColor: isDark ? '#E9D5FF' : '#5B21B6',
     },
@@ -48,15 +50,14 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       label: 'Forms',
       value: formsVal,
       // For 0 Forms: "Tap to create your first form" in the accent color
-      subLine: formsVal === 0 ? 'Tap to create your first form' : `${formsVal} active`,
+      subLine: formsVal === 0 ? 'Create your first' : `${formsVal} active`,
       route: '/tools/quick-forms',
       image: require('../../../assets/icons/quick-form.webp'),
-      gradientLight: ['#FFF4EB', '#FDE3CE'] as const,
-      gradientDark: ['#3D2214', '#24130A'] as const,
-      borderColorLight: 'rgba(245, 158, 11, 0.25)',
-      borderColorDark: 'rgba(251, 191, 36, 0.32)',
-      shadowColor: '#F59E0B',
-      accent: isDark ? '#FBBF24' : '#D97706',
+      gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+      gradientDark: darkSurface,
+      borderColorLight: 'rgba(15, 23, 42, 0.08)',
+      borderColorDark: themeColors.cardBorder,
+      accent: isDark ? '#FBBF24' : '#B45309',
       labelColor: isDark ? '#FEF3C7' : '#92400E',
     },
     {
@@ -65,11 +66,10 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
       subLine: linksVal > 0 ? `${linksVal} live links` : '+1 this week',
       route: '/tools/link-shortener',
       image: require('../../../assets/icons/link-shortner.webp'),
-      gradientLight: ['#E7F7FC', '#CEF0FA'] as const,
-      gradientDark: ['#10303D', '#0A1D25'] as const,
-      borderColorLight: 'rgba(6, 182, 212, 0.25)',
-      borderColorDark: 'rgba(56, 189, 248, 0.32)',
-      shadowColor: '#06B6D4',
+      gradientLight: ['#FFFFFF', '#FFFFFF'] as const,
+      gradientDark: darkSurface,
+      borderColorLight: 'rgba(15, 23, 42, 0.08)',
+      borderColorDark: themeColors.cardBorder,
       accent: isDark ? '#38BDF8' : '#0284C7',
       labelColor: isDark ? '#E0F2FE' : '#075985',
     },
@@ -78,7 +78,7 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
   return (
     <View style={styles.row}>
       {items.map((item) => {
-        const isZeroForm = item.label === 'Forms' && item.value === 0;
+        const isZero = item.value === 0;
 
         return (
           <Pressable
@@ -86,15 +86,13 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
             cssInterop={false}
             onPress={() => onOpen(item.route)}
             accessibilityRole="button"
-            accessibilityLabel={`${item.value} ${item.label}. ${item.subLine}`}
+            accessibilityLabel={`${isZero ? 'Create' : item.value} ${item.label}. ${item.subLine}`}
             style={({ pressed }) => [
               styles.card,
+              getHomeCardStyle(isDark, 'sm'),
               {
-                borderColor: isDark ? item.borderColorDark : item.borderColorLight,
-                shadowColor: item.shadowColor,
-                shadowOpacity: isDark ? 0.3 : 0.08,
-                transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
-                opacity: pressed ? 0.92 : 1,
+                transform: [{ scale: pressed && !reducedMotion ? 0.98 : 1 }],
+                opacity: pressed ? 0.85 : 1,
               },
             ]}
           >
@@ -130,17 +128,41 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
 
             {/* 4. Card Content */}
             <View style={styles.cardContent}>
-              {/* Top Row: Big Metric + Sleek Diagonal Action Arrow */}
+              {/* Top Row: Big Metric or "+ Create" affordance for zero values */}
               <View style={styles.topRow}>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.metricText,
-                    { color: color.text },
-                  ]}
-                >
-                  {item.value}
-                </Text>
+                {isZero ? (
+                  <View
+                    style={{
+                      paddingHorizontal: HOME_SPACING.xs,
+                      paddingVertical: 3,
+                      borderRadius: HOME_RADIUS.pill,
+                      backgroundColor: isDark ? `${item.accent}24` : `${item.accent}16`,
+                      borderWidth: 1,
+                      borderColor: isDark ? `${item.accent}44` : `${item.accent}30`,
+                    }}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color: item.accent,
+                      }}
+                    >
+                      + Create
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.metricText,
+                      { color: color.text },
+                    ]}
+                  >
+                    {item.value}
+                  </Text>
+                )}
                 <View
                   style={[
                     styles.arrowBadge,
@@ -180,12 +202,12 @@ export const AnimatedWorkspaceCards: React.FC<AnimatedWorkspaceCardsProps> = ({
                   style={[
                     styles.subLineText,
                     {
-                      color: isZeroForm
+                      color: isZero
                         ? item.accent
                         : isDark
-                        ? '#B3ACCD'
-                        : '#5C566E',
-                      fontWeight: isZeroForm ? '700' : '500',
+                        ? '#C4BEDB'
+                        : '#4A4658',
+                      fontWeight: isZero ? '700' : '500',
                     },
                   ]}
                 >
@@ -207,14 +229,11 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    minHeight: 76,
-    borderRadius: HOME_RADIUS.medium,
-    borderWidth: 0.1,
+    minHeight: 82,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 0,
     position: 'relative',
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 3,
   },
   graphicWatermark: {
     position: 'absolute',
@@ -242,7 +261,7 @@ const styles = StyleSheet.create({
   arrowBadge: {
     width: 22,
     height: 22,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

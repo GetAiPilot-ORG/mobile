@@ -17,7 +17,7 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 
 export interface SkeletonProps {
   width?: DimensionValue;
@@ -196,15 +196,11 @@ const styles = StyleSheet.create({
     left: "10%",
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     marginBottom: 12,
-    shadowColor: "transparent",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+
   },
   row: {
     flexDirection: "row",

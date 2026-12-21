@@ -6,7 +6,7 @@ import {
   View,
   Platform,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import {
   Pin,
   BellOff,
@@ -20,7 +20,7 @@ import {
 import { NormalizedConversation } from '../types';
 import { DeterministicAvatar } from './DeterministicAvatar';
 import { ChannelBadge } from './ChannelBadge';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import {
   formatSmartTime,
   calculateSlaStatus,
@@ -124,10 +124,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
   const cardBorder = isUnread
     ? isDark
       ? 'rgba(129, 140, 248, 0.32)'
-      : 'rgba(112, 85, 232, 0.22)'
-    : isDark
-    ? 'rgba(255, 255, 255, 0.06)'
-    : 'rgba(0, 0, 0, 0.05)';
+      : '#000000'
+    : colors.cardBorder;
 
   return (
     <Pressable
@@ -146,6 +144,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
               ? 'rgba(129, 140, 248, 0.18)'
               : 'rgba(112, 85, 232, 0.12)'
             : cardBg,
+          borderWidth: isDark ? 0 : 1,
           borderColor: isSelected
             ? '#7055E8'
             : cardBorder,
@@ -421,17 +420,13 @@ export const ConversationCard: React.FC<ConversationCardProps> = memo(({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 13,
     marginBottom: 11,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   avatarWrapper: {
     justifyContent: 'center',
@@ -446,7 +441,7 @@ const styles = StyleSheet.create({
   checkboxCircle: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.8,
     borderColor: '#A1A1AA',
     alignItems: 'center',
@@ -467,6 +462,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
     marginRight: 8,
   },
   contactName: {
@@ -491,7 +487,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   slaText: {
     fontSize: 10.5,
@@ -521,8 +517,8 @@ const styles = StyleSheet.create({
   botChip: {
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 8,
-    borderWidth: 0.5,
+    borderRadius: HOME_RADIUS.button,
+    borderWidth: 1,
   },
   botChipText: {
     fontSize: 10.5,
@@ -533,7 +529,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   assigneeText: {
     fontSize: 10.5,
@@ -542,8 +538,8 @@ const styles = StyleSheet.create({
   unassignedChip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 7,
-    borderWidth: 0.8,
+    borderRadius: HOME_RADIUS.sm,
+    borderWidth: 1,
   },
   unassignedText: {
     fontSize: 10,
@@ -553,7 +549,7 @@ const styles = StyleSheet.create({
   tagChip: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
   },
   tagText: {
     fontSize: 10,
@@ -563,7 +559,7 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 20,
     paddingHorizontal: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

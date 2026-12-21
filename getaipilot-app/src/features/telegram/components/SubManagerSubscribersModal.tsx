@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { SubManagerSubscriber, subManagerService } from '../api/subManagerService';
 
 interface SubManagerSubscribersModalProps {
@@ -141,7 +141,7 @@ export const SubManagerSubscribersModal: React.FC<SubManagerSubscribersModalProp
                       style={{
                         paddingHorizontal: 8,
                         paddingVertical: 3,
-                        borderRadius: 999,
+                        borderRadius: HOME_RADIUS.pill,
                         backgroundColor: isExpired
                           ? 'rgba(239,68,68,0.12)'
                           : item.status === 'active'
@@ -210,15 +210,15 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 17, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 34, height: 34, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
   },
-  rowCard: { borderRadius: 14, borderWidth: 1, padding: 14 },
+  rowCard: { borderRadius: HOME_RADIUS.card, borderWidth: 1, padding: 14 },
   center: { paddingVertical: 48, alignItems: 'center', justifyContent: 'center' },
 });

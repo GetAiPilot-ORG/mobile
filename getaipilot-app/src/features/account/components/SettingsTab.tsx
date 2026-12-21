@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -8,13 +7,15 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import {
+  ACCOUNT_SPACING,
   AccountCard,
   SectionHeading,
+  SettingsRow,
   getAccountPalette,
   safeHaptic,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 interface SettingsTabProps {
   soundEnabled: boolean;
@@ -51,79 +52,49 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 }) => {
   const palette = getAccountPalette(isDark);
 
+  const switchTrackOff = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.14)';
+
   return (
     <View style={styles.container}>
-      {/* 1. Sound & Feedback */}
+      {/* 1. Sound & Audio Feedback */}
       <SectionHeading title="Sound & Audio Feedback" isDark={isDark} />
       <AccountCard isDark={isDark} noPadding>
-        {/* UI Sounds */}
-        <View
-          style={[
-            styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
-          ]}
-        >
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(112, 85, 232, 0.15)' : '#EEE8FF' },
-            ]}
-          >
-            <Ionicons name="volume-medium-outline" size={17} color={palette.primary} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
-                Button & UI Sounds
-              </Text>
-              {soundEnabled && <View style={styles.greenDot} />}
-            </View>
-            <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
-              Synthesized audio cues on taps and actions
-            </Text>
-          </View>
-          <Switch
-            value={soundEnabled}
-            onValueChange={onToggleSound}
-            trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: palette.primary,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+        <SettingsRow
+          icon="volume-medium-outline"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
+          title="Button & UI Sounds"
+          subtitle="Synthesized audio cues on taps and actions"
+          isDark={isDark}
+          reserveBubbleSpace
+          rightControl={
+            <Switch
+              value={soundEnabled}
+              onValueChange={onToggleSound}
+              trackColor={{ false: switchTrackOff, true: palette.accent }}
+              thumbColor="#FFFFFF"
+            />
+          }
+        />
 
-        {/* Haptics */}
-        <View style={styles.settingRow}>
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(22, 163, 74, 0.15)' : '#DCFCE7' },
-            ]}
-          >
-            <Ionicons name="radio-outline" size={17} color="#16A34A" />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
-                Haptic Vibrations
-              </Text>
-              {hapticsEnabled && <View style={styles.greenDot} />}
-            </View>
-            <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
-              Tactile motor feedback on taps and card scrolls
-            </Text>
-          </View>
-          <Switch
-            value={hapticsEnabled}
-            onValueChange={onToggleHaptics}
-            trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: '#16A34A',
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+        <SettingsRow
+          icon="radio-outline"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
+          title="Haptic Vibrations"
+          subtitle="Tactile motor feedback on taps and card scrolls"
+          isDark={isDark}
+          isLast
+          reserveBubbleSpace
+          rightControl={
+            <Switch
+              value={hapticsEnabled}
+              onValueChange={onToggleHaptics}
+              trackColor={{ false: switchTrackOff, true: palette.accent }}
+              thumbColor="#FFFFFF"
+            />
+          }
+        />
       </AccountCard>
 
       {/* 2. Appearance & Theme */}
@@ -142,32 +113,31 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 cssInterop={false}
                 onPress={() => {
                   safeHaptic.impact();
-                  onSelectTheme(item.id as any);
+                  onSelectTheme(item.id as 'light' | 'dark' | 'system');
                 }}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.label} theme`}
+                accessibilityState={{ selected: isSelected }}
                 style={({ pressed }) => [
                   styles.themePill,
                   {
-                    backgroundColor: isSelected
-                      ? isDark
-                        ? 'rgba(185, 168, 255, 0.2)'
-                        : '#EEE8FF'
-                      : isDark
-                        ? '#252230'
-                        : '#F4F1FA',
-                    opacity: pressed ? 0.75 : 1,
+                    backgroundColor: isSelected ? palette.accentSoft : palette.primaryLight,
+                    borderWidth: 1,
+                    borderColor: isSelected ? palette.accent : palette.border,
                   },
+                  pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
                 ]}
               >
                 <Ionicons
                   name={item.icon}
                   size={15}
-                  color={isSelected ? palette.primary : palette.textSecondary}
+                  color={isSelected ? palette.accent : palette.textSecondary}
                 />
                 <Text
                   style={[
                     styles.themePillText,
                     {
-                      color: isSelected ? palette.primary : palette.textSecondary,
+                      color: isSelected ? palette.textPrimary : palette.textSecondary,
                       fontWeight: isSelected ? '700' : '500',
                     },
                   ]}
@@ -183,81 +153,60 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* 3. Application Preferences */}
       <SectionHeading title="Application Preferences" isDark={isDark} />
       <AccountCard isDark={isDark} noPadding>
-        {/* Push Notifications */}
-        <View
-          style={[
-            styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
-          ]}
-        >
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
-                Push Notifications
-              </Text>
-              {pushEnabled && <View style={styles.greenDot} />}
-            </View>
-            <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
-              Receive instant alerts on campaigns, bots, and events
-            </Text>
-          </View>
-          <Switch
-            value={pushEnabled}
-            onValueChange={onTogglePush}
-            trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: palette.primary,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+        <SettingsRow
+          icon="notifications-outline"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
+          title="Push Notifications"
+          subtitle="Receive instant alerts on campaigns, bots, and events"
+          isDark={isDark}
+          reserveBubbleSpace
+          rightControl={
+            <Switch
+              value={pushEnabled}
+              onValueChange={onTogglePush}
+              trackColor={{ false: switchTrackOff, true: palette.accent }}
+              thumbColor="#FFFFFF"
+            />
+          }
+        />
 
-        {/* Email Digests */}
-        <View
-          style={[
-            styles.settingRow,
-            { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
-          ]}
-        >
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
-              Email Digests
-            </Text>
-            <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
-              Weekly summary of automation performance and metrics
-            </Text>
-          </View>
-          <Switch
-            value={emailAlerts}
-            onValueChange={onToggleEmailAlerts}
-            trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: palette.primary,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+        <SettingsRow
+          icon="mail-outline"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
+          title="Email Digests"
+          subtitle="Weekly summary of automation performance and metrics"
+          isDark={isDark}
+          reserveBubbleSpace
+          rightControl={
+            <Switch
+              value={emailAlerts}
+              onValueChange={onToggleEmailAlerts}
+              trackColor={{ false: switchTrackOff, true: palette.accent }}
+              thumbColor="#FFFFFF"
+            />
+          }
+        />
 
-        {/* Biometric App Lock Shortcut */}
-        <View style={styles.settingRow}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.settingTitle, { color: palette.textPrimary }]}>
-              {biometricLabel} Lock
-            </Text>
-            <Text style={[styles.settingSub, { color: palette.textSecondary }]}>
-              Lock app whenever minimized or closed
-            </Text>
-          </View>
-          <Switch
-            value={biometricEnabled}
-            onValueChange={onToggleBiometric}
-            trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: '#16A34A',
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+        <SettingsRow
+          icon="finger-print-outline"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
+          title={`${biometricLabel} Lock`}
+          subtitle="Lock app whenever minimized or closed"
+          isDark={isDark}
+          isLast
+          reserveBubbleSpace
+          rightControl={
+            <Switch
+              value={biometricEnabled}
+              onValueChange={onToggleBiometric}
+              trackColor={{ false: switchTrackOff, true: palette.accent }}
+              thumbColor="#FFFFFF"
+            />
+          }
+        />
       </AccountCard>
     </View>
   );
@@ -267,37 +216,9 @@ const styles = StyleSheet.create({
   container: {
     gap: 0,
   },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    gap: 12,
-  },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  settingTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  settingSub: {
-    fontSize: 12,
-    fontWeight: '400',
-  },
-  greenDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#16A34A',
-  },
   themeSelectorRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: ACCOUNT_SPACING.s8,
   },
   themePill: {
     flex: 1,
@@ -305,12 +226,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
-    borderRadius: 9999,
-    borderWidth: 0,
+    minHeight: 44,
+    paddingVertical: ACCOUNT_SPACING.s8,
+    borderRadius: HOME_RADIUS.card,
   },
   themePillText: {
     fontSize: 12.5,
   },
 });
-

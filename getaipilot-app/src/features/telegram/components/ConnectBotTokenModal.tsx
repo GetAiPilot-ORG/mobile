@@ -15,9 +15,9 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { Link2, X } from 'lucide-react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface TelegramBotInfo {
   id: number;
@@ -354,6 +354,7 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                 style={({ pressed }) => [
                   styles.submitBtn,
                   {
+                    backgroundColor: colors.buttonPrimary,
                     opacity: !botToken.trim() || isLoading ? 0.65 : pressed ? 0.88 : 1,
                     transform: [{ scale: pressed && botToken.trim() && !isLoading ? 0.98 : 1 }],
                   },
@@ -364,9 +365,9 @@ export const ConnectBotTokenModal: React.FC<ConnectBotTokenModalProps> = ({
                 accessibilityLabel="Submit Integration"
               >
                 {isLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
-                  <Text style={styles.submitBtnText}>Submit Integration</Text>
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Submit Integration</Text>
                 )}
               </Pressable>
             </View>
@@ -392,25 +393,11 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 22,
     paddingTop: 22,
     paddingBottom: 24,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.28,
-        shadowRadius: 24,
-      },
-      android: {
-        elevation: 10,
-      },
-      web: {
-        boxShadow: '0 20px 48px -12px rgba(0, 0, 0, 0.35)',
-      },
-    }),
   },
   header: {
     flexDirection: 'row',
@@ -426,7 +413,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 46,
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -448,7 +435,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -456,7 +443,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   infoText: {
@@ -483,7 +470,7 @@ const styles = StyleSheet.create({
   input: {
     width: '100%',
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.2,
     paddingHorizontal: 14,
     fontSize: 14,
@@ -499,19 +486,15 @@ const styles = StyleSheet.create({
     marginTop: 18,
     width: '100%',
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#7DD3FC', // Matching the soft sky blue from the screenshot
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#38BDF8',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.25,
-        shadowRadius: 6,
+
       },
       android: {
-        elevation: 3,
       },
     }),
   },

@@ -13,8 +13,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { SubManagerLinkedAccount, subManagerService } from '../api/subManagerService';
 
 interface SubManagerPayoutModalProps {
@@ -198,7 +198,7 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                   style={{
                     paddingHorizontal: 10,
                     paddingVertical: 4,
-                    borderRadius: 999,
+                    borderRadius: HOME_RADIUS.pill,
                     backgroundColor: isVerified ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)',
                   }}
                 >
@@ -278,13 +278,13 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                           style={{
                             paddingHorizontal: 12,
                             paddingVertical: 7,
-                            borderRadius: 999,
-                            backgroundColor: active ? colors.primary : colors.backgroundSecondary,
+                            borderRadius: HOME_RADIUS.sm,
+                            backgroundColor: active ? colors.buttonPrimary : colors.backgroundSecondary,
                             borderWidth: 1,
-                            borderColor: active ? colors.primary : colors.cardBorder,
+                            borderColor: active ? colors.buttonPrimary : colors.cardBorder,
                           }}
                         >
-                          <Text style={{ fontSize: 12, fontWeight: '600', color: active ? '#FFF' : colors.text }}>
+                          <Text style={{ fontSize: 12, fontWeight: '600', color: active ? colors.buttonPrimaryForeground : colors.text }}>
                             {bt.label}
                           </Text>
                         </Pressable>
@@ -415,16 +415,16 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                   style={{
                     width: 20,
                     height: 20,
-                    borderRadius: 6,
+                    borderRadius: HOME_RADIUS.sm,
                     borderWidth: 1.5,
-                    borderColor: tncAccepted ? colors.primary : colors.cardBorder,
-                    backgroundColor: tncAccepted ? colors.primary : 'transparent',
+                    borderColor: tncAccepted ? colors.buttonPrimary : colors.cardBorder,
+                    backgroundColor: tncAccepted ? colors.buttonPrimary : 'transparent',
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginTop: 2,
                   }}
                 >
-                  {tncAccepted && <Ionicons name="checkmark" size={14} color="#FFF" />}
+                  {tncAccepted && <Ionicons name="checkmark" size={14} color={colors.buttonPrimaryForeground} />}
                 </View>
                 <Text style={{ flex: 1, fontSize: 12, lineHeight: 18, color: colors.textSecondary }}>
                   I accept the Razorpay Route Linked Account terms, 10% platform fee, and 24-hour rolling security hold policy.
@@ -443,14 +443,14 @@ export const SubManagerPayoutModal: React.FC<SubManagerPayoutModalProps> = ({
                 <Pressable
                   onPress={handleSubmit}
                   disabled={saving}
-                  style={[styles.primaryBtn, { flex: 2, backgroundColor: colors.primary }]}
+                  style={[styles.primaryBtn, { flex: 2, backgroundColor: colors.buttonPrimary }]}
                 >
                   {saving ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="shield-checkmark-outline" size={17} color="#FFF" />
-                      <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF' }}>
+                      <Ionicons name="shield-checkmark-outline" size={17} color={colors.buttonPrimaryForeground} />
+                      <Text style={{ fontSize: 14, fontWeight: '700', color: colors.buttonPrimaryForeground }}>
                         {linkedAccount ? 'Save Bank Details' : 'Connect Payout Account'}
                       </Text>
                     </>
@@ -477,9 +477,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 18, fontWeight: '800' },
   headerSub: { fontSize: 12, marginTop: 2 },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: 18, borderWidth: 1, padding: 16 },
-  iconBadge: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 34, height: 34, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 16 },
+  iconBadge: { width: 40, height: 40, borderRadius: HOME_RADIUS.card, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '800' },
   detailRow: {
     flexDirection: 'row',
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 11, fontWeight: '700', marginBottom: 5 },
   input: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 13,
   },
   secondaryBtn: {
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingVertical: 12,
   },

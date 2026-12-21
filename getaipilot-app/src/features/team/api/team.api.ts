@@ -280,8 +280,25 @@ export const teamApi = {
   getBirthdays: async (): Promise<{ birthdays: BirthdayEntry[] }> => {
     return await apiClient.get('/mobile/v1/team/birthdays');
   },
+  createBirthday: async (payload: {
+    member_id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    birthday: string;
+  }): Promise<any> => {
+    return await apiClient.post('/mobile/v1/team/birthdays', payload);
+  },
   getHolidays: async (): Promise<{ holidays: CompanyHoliday[] }> => {
     return await apiClient.get('/mobile/v1/team/holidays');
+  },
+  createHoliday: async (payload: {
+    title: string;
+    holiday_date: string;
+    description?: string;
+    category?: string;
+  }): Promise<CompanyHoliday> => {
+    return await apiClient.post('/mobile/v1/team/holidays', payload);
   },
   getWFH: async (): Promise<{ wfh: LeaveRequest[]; total_count: number }> => {
     return await apiClient.get('/mobile/v1/team/wfh');

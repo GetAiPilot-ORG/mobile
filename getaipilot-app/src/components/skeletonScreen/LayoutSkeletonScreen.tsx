@@ -13,7 +13,7 @@ import {
   SkeletonRow,
   SkeletonText,
 } from '../Skeleton';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function LayoutSkeletonScreen() {
   const insets = useSafeAreaInsets();
@@ -259,14 +259,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 380,
     height: 58,
-    borderRadius: 29,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+    borderWidth: 1,
+
   },
   tabItem: {
     flex: 1,

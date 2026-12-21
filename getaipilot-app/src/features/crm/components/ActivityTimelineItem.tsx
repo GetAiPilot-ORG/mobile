@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     borderWidth: 1,
     marginBottom: 8,
@@ -131,11 +131,7 @@ const styles = StyleSheet.create({
   contentLight: {
     backgroundColor: '#F5F3FB',
     borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   header: {
     flexDirection: 'row',

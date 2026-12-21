@@ -1,49 +1,40 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { SkeletonCircle, SkeletonText, SkeletonRow } from '@/components/Skeleton';
-import { useTheme, getColors } from '@/theme';
+import { SkeletonCircle, SkeletonText } from '@/components/Skeleton';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
+const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7];
+
+/**
+ * Dense list skeleton rows matching ConversationRow geometry (44px avatar + 2 text lines).
+ */
 export const InboxSkeleton: React.FC = () => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
   return (
-    <View style={styles.container}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <View
-          key={i}
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.05)'
-                : 'rgba(0, 0, 0, 0.04)',
-            },
-          ]}
-        >
-          {/* Avatar Skeleton */}
-          <SkeletonCircle size={46} style={{ marginRight: 12 }} />
-
-          {/* Body Skeleton */}
-          <View style={{ flex: 1 }}>
-            {/* Top row: Name & Timestamp */}
-            <View style={styles.topRow}>
-              <SkeletonText width={130} height={15} style={{ borderRadius: 6 }} />
-              <SkeletonText width={40} height={12} style={{ borderRadius: 4 }} />
-            </View>
-
-            {/* Preview row: 2 lines */}
-            <SkeletonText width={'85%'} height={12} style={{ marginTop: 8, borderRadius: 4 }} />
-            <SkeletonText width={'60%'} height={12} style={{ marginTop: 5, borderRadius: 4 }} />
-
-            {/* Meta chips row */}
-            <View style={styles.metaRow}>
-              <SkeletonText width={64} height={18} style={{ borderRadius: 9 }} />
-              <SkeletonText width={80} height={18} style={{ borderRadius: 9 }} />
-              <SkeletonText width={50} height={18} style={{ borderRadius: 9 }} />
+    <View style={[styles.container, { backgroundColor: colors.inbox.pageBg }]}>
+      {SKELETON_ROWS.map((i, idx) => (
+        <View key={i}>
+          <View style={styles.row}>
+            <SkeletonCircle size={44} style={{ marginRight: 12 }} />
+            <View style={styles.textColumn}>
+              <View style={styles.topRow}>
+                <SkeletonText width={136} height={15} style={{ borderRadius: HOME_RADIUS.sm }} />
+                <SkeletonText width={44} height={12} style={{ borderRadius: 4 }} />
+              </View>
+              <SkeletonText
+                width="78%"
+                height={14}
+                style={{ marginTop: 6, borderRadius: 4 }}
+              />
             </View>
           </View>
+          {idx < SKELETON_ROWS.length - 1 && (
+            <View
+              style={[styles.insetDivider, { backgroundColor: colors.inbox.divider }]}
+            />
+          )}
         </View>
       ))}
     </View>
@@ -52,27 +43,26 @@ export const InboxSkeleton: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
+    flex: 1,
     paddingTop: 4,
   },
-  card: {
-    borderRadius: 20,
-    padding: 13,
-    marginBottom: 11,
+  row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    borderWidth: 1,
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    minHeight: 68,
+  },
+  textColumn: {
+    flex: 1,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 10,
+  insetDivider: {
+    height: 1,
+    marginLeft: 72,
   },
 });
-

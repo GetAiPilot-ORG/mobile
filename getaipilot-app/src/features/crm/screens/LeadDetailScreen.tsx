@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -651,11 +651,11 @@ export const LeadDetailScreen: React.FC<LeadDetailScreenProps> = ({
                   onChangeText={setQuickNote}
                 />
                 <Pressable
-                  style={[styles.quickNoteSendBtn, !quickNote.trim() && { opacity: 0.5 }]}
+                  style={[styles.quickNoteSendBtn, { backgroundColor: colors.buttonPrimary }, !quickNote.trim() && { opacity: 0.5 }]}
                   onPress={handleSendQuickNote}
                   disabled={!quickNote.trim() || addLeadNote.isPending}
                 >
-                  <Ionicons name="send" size={16} color="#FFFFFF" />
+                  <Ionicons name="send" size={16} color={colors.buttonPrimaryForeground} />
                 </Pressable>
               </View>
 
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
   },
   iconBtn: {
     padding: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   headerTitle: {
     fontSize: 28,
@@ -744,28 +744,18 @@ const styles = StyleSheet.create({
   },
   cardDark: {
     backgroundColor: '#1C1A25',
-    borderColor: '#2E2B3F',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
+    borderColor: '#26262A',
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E9E6F2',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    borderColor: '#000000',
   },
   profileCard: {
     marginHorizontal: 16,
     marginTop: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 1 },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -773,7 +763,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -800,7 +790,7 @@ const styles = StyleSheet.create({
   dealValBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     marginLeft: 8,
   },
   dealValBadgeText: {
@@ -821,7 +811,7 @@ const styles = StyleSheet.create({
   statusTab: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusTabText: {
@@ -835,7 +825,7 @@ const styles = StyleSheet.create({
   },
   touchpointLargeBtn: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 12,
     paddingHorizontal: 6,
     alignItems: 'center',
@@ -848,7 +838,7 @@ const styles = StyleSheet.create({
   touchpointIconCircle: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
@@ -864,9 +854,9 @@ const styles = StyleSheet.create({
   stepperCard: {
     marginHorizontal: 16,
     marginTop: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 1 },
   stepperHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -896,7 +886,7 @@ const styles = StyleSheet.create({
   stepCircle: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -905,11 +895,7 @@ const styles = StyleSheet.create({
   },
   stepCircleCurrent: {
     backgroundColor: '#6C55C5',
-    shadowColor: '#6C55C5',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 3,
+
   },
   stepCircleFutureDark: {
     backgroundColor: '#252230',
@@ -943,9 +929,9 @@ const styles = StyleSheet.create({
   scoreCard: {
     marginHorizontal: 16,
     marginTop: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 1 },
   scoreTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -966,7 +952,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   scoreBadgeNumber: {
     color: '#10B981',
@@ -1000,7 +986,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(150, 150, 150, 0.08)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   scoreChipText: {
     fontSize: 11,
@@ -1042,13 +1028,13 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   infoCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 1 },
   infoCardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    marginBottom: 14, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 14, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1083,7 +1069,7 @@ const styles = StyleSheet.create({
   subHeaderBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   subHeaderBtnText: {
     color: '#6C55C5',
@@ -1091,12 +1077,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   emptyTabCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0,
-    borderStyle: 'dashed', shadowOpacity: 0 },
+    borderStyle: 'dashed'},
   emptyTabText: {
     fontSize: 13,
     marginTop: 8,
@@ -1106,7 +1092,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 8,
     borderWidth: 1,
     marginBottom: 16,
@@ -1120,7 +1106,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

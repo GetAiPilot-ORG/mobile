@@ -1,9 +1,9 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View, Platform } from 'react-native';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { TelegramHubTool } from '../types';
 
 interface ToolCardProps {
@@ -102,8 +102,13 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
 
   return (
     <Pressable
-      className="rounded-[24px] border-0 p-3.5 mb-3 active:opacity-85  shadow-black/5"
-      style={{ backgroundColor: colors.card, borderColor: colors.border }}
+      className="p-3.5 mb-3 active:opacity-85"
+      style={{
+        backgroundColor: colors.card,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: HOME_RADIUS.large,
+      }}
       onPress={handlePress}
     >
       {/* Top Row: Icon + Title & Badge */}
@@ -113,8 +118,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
             colors={visual.gradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className="rounded-xl justify-center items-center shadow-sm shadow-black/20"
-            style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 50 }}
+            className="justify-center items-center"
+            style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: HOME_RADIUS.pill }}
           >
             <Ionicons name={visual.icon} size={22} color="#FFFFFF" />
           </LinearGradient>
@@ -134,8 +139,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
 
         {badgeText ? (
           <View
-            className="px-2 py-1 rounded-full self-start"
-            style={{ backgroundColor: visual.badgeBg }}
+            className="px-2 py-1 self-start"
+            style={{ backgroundColor: visual.badgeBg, borderRadius: HOME_RADIUS.pill }}
           >
             <Text
               className="text-[10px] font-semibold "
@@ -167,8 +172,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onPress }) => {
           Launch Module
         </Text>
         <View
-          className="w-6 h-6 rounded-full justify-center items-center"
-          style={{ backgroundColor: visual.badgeBg }}
+          className="w-6 h-6 justify-center items-center"
+          style={{ backgroundColor: visual.badgeBg, borderRadius: HOME_RADIUS.pill }}
         >
           <Ionicons
             name="arrow-forward"

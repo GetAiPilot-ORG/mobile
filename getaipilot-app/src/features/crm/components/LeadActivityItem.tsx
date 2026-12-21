@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, getColors } from '@/features/theme';
 import { CRMActivity } from '../types';
+import { HOME_RADIUS } from '@/theme';
 
 interface LeadActivityItemProps {
   activity: CRMActivity;
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,

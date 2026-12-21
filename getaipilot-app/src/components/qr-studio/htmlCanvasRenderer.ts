@@ -316,8 +316,8 @@ export function buildCanvasHtml(
           <div class="w-full pb-7 pt-1 px-6 flex flex-col items-center bg-white z-20">
             <div class="w-14 h-14 rounded-lg border-2 border-dashed ${t.border} flex flex-col items-center justify-center p-1 mb-3 bg-slate-50/50 shadow-xs animate-icon-float overflow-hidden">
               ${config.logoUrl
-                ? `<img src="${escapeHtml(config.logoUrl)}" alt="Brand Logo" class="w-full h-full object-contain" />`
-                : `<div class="flex flex-col items-center justify-center leading-none">
+          ? `<img src="${escapeHtml(config.logoUrl)}" alt="Brand Logo" class="w-full h-full object-contain" />`
+          : `<div class="flex flex-col items-center justify-center leading-none">
                      <span class="text-[7.5px] font-black tracking-wider text-slate-700 uppercase">${escapeHtml(logoWord1)}</span>
                      <span class="text-[8px] font-black tracking-wider text-slate-800 uppercase mt-0.5">${escapeHtml(logoWord2)}</span>
                    </div>`}
@@ -953,8 +953,8 @@ export function buildCanvasHtml(
             <div class="absolute inset-0 rounded-t-[22px] bg-gradient-to-tr from-transparent via-white/15 to-white/35 pointer-events-none"></div>
             <div class="relative z-10 flex flex-col items-center mb-4">
               ${config.logoUrl
-                ? `<img src="${escapeHtml(config.logoUrl)}" alt="Logo" class="w-14 h-14 object-contain rounded-full border border-black/10 p-1 mb-2 bg-white" />`
-                : `<div class="w-12 h-12 rounded-full border border-dashed border-slate-400 flex flex-col items-center justify-center text-[9px] font-bold text-slate-500 mb-2 leading-none"><span>YOUR</span><span>LOGO</span></div>`}
+          ? `<img src="${escapeHtml(config.logoUrl)}" alt="Logo" class="w-14 h-14 object-contain rounded-full border border-black/10 p-1 mb-2 bg-white" />`
+          : `<div class="w-12 h-12 rounded-full border border-dashed border-slate-400 flex flex-col items-center justify-center text-[9px] font-bold text-slate-500 mb-2 leading-none"><span>YOUR</span><span>LOGO</span></div>`}
               <h3 class="text-xs font-black tracking-widest uppercase ${isDark ? 'text-white' : 'text-slate-800'}">${escapeHtml(config.brandName || 'YOUR BRAND HERE')}</h3>
             </div>
             <div class="relative z-10 p-3 bg-white rounded-2xl shadow-md border border-slate-100">${qrSvg}</div>
@@ -1492,14 +1492,14 @@ export function buildCanvasHtml(
           <div class="w-full flex items-center justify-between pt-2 border-t border-slate-100 relative z-10 px-2">
             <div class="flex items-center gap-2">
               ${config.logoUrl
-                ? `<img src="${escapeHtml(config.logoUrl)}" alt="Logo" class="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0" />`
-                : showLadybug
-                  ? `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#ea580c] to-[#b91c1c] border border-black flex items-center justify-center relative shrink-0">
+          ? `<img src="${escapeHtml(config.logoUrl)}" alt="Logo" class="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0" />`
+          : showLadybug
+            ? `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#ea580c] to-[#b91c1c] border border-black flex items-center justify-center relative shrink-0">
                        <div class="w-2 h-2 rounded-full bg-black -mt-3.5"></div>
                        <div class="w-1.5 h-1.5 rounded-full bg-black absolute top-2 left-1.5"></div>
                        <div class="w-1.5 h-1.5 rounded-full bg-black absolute top-2 right-1.5"></div>
                      </div>`
-                  : `<div class="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold shrink-0">${escapeHtml((c.brandName || config.brandName || 'G').charAt(0))}</div>`}
+            : `<div class="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold shrink-0">${escapeHtml((c.brandName || config.brandName || 'G').charAt(0))}</div>`}
               <div class="text-left">
                 <h4 class="text-base font-serif-display font-black tracking-tight text-[#1c1917]">${escapeHtml(c.brandName || config.brandName || 'GetAiPilot')}</h4>
                 <p class="text-[8.5px] uppercase tracking-widest text-[#4a7c59] font-bold -mt-0.5">${escapeHtml(c.tagline || 'ORGANIC ESSENCE')}</p>

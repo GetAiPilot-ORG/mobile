@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { HOME_RADIUS } from '@/theme';
 
 export const TrendGridSkeleton: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const shimmerAnim = useRef(new Animated.Value(0.3)).current;
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
   skeletonCard: {
     width: '48%',
     flexGrow: 1,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
   },
   skeletonBtn: {
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 4,
   },
 });

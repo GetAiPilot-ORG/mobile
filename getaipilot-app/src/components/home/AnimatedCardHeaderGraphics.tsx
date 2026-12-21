@@ -523,7 +523,6 @@ export function AnimatedCardHeaderGraphics({
               styles.crmBeacon,
               {
                 backgroundColor: accent,
-                shadowColor: accent,
                 transform: [
                   { translateX: crmTravelerX },
                   { translateY: crmTravelerY },
@@ -703,10 +702,7 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 4.5,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 5,
-    elevation: 4,
+
   },
 
   // Social Pilot Styles

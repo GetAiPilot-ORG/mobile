@@ -9,9 +9,9 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 
 interface BuyDedicatedNumberModalProps {
   visible: boolean;
@@ -238,16 +238,16 @@ export const BuyDedicatedNumberModal: React.FC<
 
           {/* Action Button */}
           <Pressable
-            style={[styles.claimButton, isLoading && styles.btnDisabled]}
+            style={[styles.claimButton, { backgroundColor: colors.buttonPrimary }, isLoading && styles.btnDisabled]}
             onPress={handleClaim}
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="card" size={18} color="#FFFFFF" />
-                <Text style={styles.claimBtnText}>
+                <Ionicons name="card" size={18} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.claimBtnText, { color: colors.buttonPrimaryForeground }]}>
                   Claim Number (?1,499/mo)
                 </Text>
               </>
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -294,13 +294,13 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "rgba(239, 68, 68, 0.1)",
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   errorText: { color: "#EF4444", fontSize: 12.5, fontWeight: "600", flex: 1 },
   pricingCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 18,
-    borderWidth: 0, shadowOpacity: 0 },
+    borderWidth: 0},
   pricingCardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
   pricingCardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   badgeRow: {
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(109, 60, 245, 0.15)",
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   proPillText: {
     fontSize: 10,
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.5,
   },
   numberOptionLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(48, 209, 88, 0.12)",
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusPillText: { fontSize: 11, color: "#30D158", fontWeight: "700" },
   claimButton: {
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#6D3CF5",
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 8,
   },
   claimBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

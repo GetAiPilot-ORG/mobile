@@ -10,9 +10,9 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 
 interface CreateContactModalProps {
   visible: boolean;
@@ -212,16 +212,16 @@ export const CreateContactModal: React.FC<CreateContactModalProps> = ({
 
           {/* Action */}
           <Pressable
-            style={[styles.submitButton, isLoading && styles.btnDisabled]}
+            style={[styles.submitButton, { backgroundColor: colors.buttonPrimary }, isLoading && styles.btnDisabled]}
             onPress={handleSubmit}
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <>
-                <Ionicons name="person-add" size={18} color="#FFFFFF" />
-                <Text style={styles.submitBtnText}>Save Contact</Text>
+                <Ionicons name="person-add" size={18} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Save Contact</Text>
               </>
             )}
           </Pressable>
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "rgba(239, 68, 68, 0.1)",
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   errorText: { color: "#EF4444", fontSize: 12.5, fontWeight: "600", flex: 1 },
   fieldGroup: { gap: 6 },
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 48,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 14,
     fontSize: 14,
     borderWidth: 0, minHeight: 48 },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#6D3CF5",
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 8,
   },
   submitBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },

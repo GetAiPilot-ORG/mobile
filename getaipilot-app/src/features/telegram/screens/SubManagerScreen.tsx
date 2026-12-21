@@ -1,7 +1,7 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -419,10 +419,10 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
           ))}
           <Pressable
             onPress={nextStepAction.onPress}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary, marginTop: 6, paddingVertical: 10, borderRadius: 12 }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, marginTop: 6, paddingVertical: 10, borderRadius: HOME_RADIUS.button }]}
           >
-            <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{nextStepAction.label}</Text>
-            <Ionicons name="arrow-forward" size={14} color="#FFF" />
+            <Text style={{ color: colors.buttonPrimaryForeground, fontSize: 12, fontWeight: '700' }}>{nextStepAction.label}</Text>
+            <Ionicons name="arrow-forward" size={14} color={colors.buttonPrimaryForeground} />
           </Pressable>
         </View>
       )}
@@ -448,14 +448,14 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 gap: 6,
                 paddingHorizontal: 14,
                 paddingVertical: 8,
-                borderRadius: 9999,
-                backgroundColor: isSelected ? colors.primary : colors.card,
+                borderRadius: HOME_RADIUS.sm,
+                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
                 borderWidth: 1,
-                borderColor: isSelected ? colors.primary : colors.cardBorder,
+                borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
               }}
             >
-              <Ionicons name={tab.icon} size={14} color={isSelected ? '#FFFFFF' : colors.textSecondary} />
-              <Text style={{ fontSize: 13, fontWeight: '600', color: isSelected ? '#FFFFFF' : colors.text }}>
+              <Ionicons name={tab.icon} size={14} color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary} />
+              <Text style={{ fontSize: 13, fontWeight: '600', color: isSelected ? colors.buttonPrimaryForeground : colors.text }}>
                 {tab.label}
               </Text>
               {tab.count !== undefined && tab.count !== null && (
@@ -463,11 +463,13 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   style={{
                     paddingHorizontal: 6,
                     paddingVertical: 1,
-                    borderRadius: 9999,
-                    backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : colors.backgroundSecondary,
+                    borderRadius: HOME_RADIUS.pill,
+                    backgroundColor: isSelected
+                      ? (isDark ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.22)')
+                      : colors.backgroundSecondary,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: isSelected ? '#FFFFFF' : colors.textSecondary }}>
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary }}>
                     {tab.count}
                   </Text>
                 </View>
@@ -484,7 +486,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             gap: 6,
             paddingHorizontal: 14,
             paddingVertical: 8,
-            borderRadius: 9999,
+            borderRadius: HOME_RADIUS.sm,
             backgroundColor: colors.card,
             borderWidth: 1,
             borderColor: colors.cardBorder,
@@ -523,7 +525,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     backgroundColor: colors.card,
                     borderWidth: 1,
                     borderColor: colors.cardBorder,
-                    borderRadius: 18,
+                    borderRadius: HOME_RADIUS.large,
                     padding: 16,
                     marginBottom: 12,
                   }}
@@ -534,7 +536,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         style={{
                           width: 38,
                           height: 38,
-                          borderRadius: 11,
+                          borderRadius: HOME_RADIUS.card,
                           backgroundColor: page.is_active ? 'rgba(16,185,129,0.12)' : 'rgba(148,163,184,0.12)',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -565,11 +567,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 
                   <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
                     <Pressable
-                      style={[styles.pageBtn, { backgroundColor: colors.primary }]}
+                      style={[styles.pageBtn, { backgroundColor: colors.buttonPrimary }]}
                       onPress={() => Linking.openURL(page.url).catch(() => {})}
                     >
-                      <Ionicons name="open-outline" size={14} color="#FFFFFF" />
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: '#FFFFFF' }}>Open</Text>
+                      <Ionicons name="open-outline" size={14} color={colors.buttonPrimaryForeground} />
+                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.buttonPrimaryForeground }}>Open</Text>
                     </Pressable>
 
                     <Pressable
@@ -642,11 +644,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
           />
 
           <Pressable
-            style={[styles.primaryBtn, { backgroundColor: colors.primary, borderRadius: 14 }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, borderRadius: HOME_RADIUS.button }]}
             onPress={() => onOpenModal('sub_manager_create')}
           >
-            <Ionicons name="add" size={16} color="#FFFFFF" />
-            <Text style={styles.primaryBtnText}>Create New Subscription Page</Text>
+            <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Create New Subscription Page</Text>
           </Pressable>
         </View>
       )}
@@ -682,26 +684,26 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   styles.primaryBtn,
                   {
                     flex: 1,
-                    backgroundColor: data.availableToWithdraw > 0 ? '#10B981' : colors.backgroundSecondary,
-                    borderRadius: 12,
+                    backgroundColor: data.availableToWithdraw > 0 ? colors.buttonPrimary : colors.backgroundSecondary,
+                    borderRadius: HOME_RADIUS.button,
                     paddingVertical: 11,
                   },
                 ]}
               >
                 {releasingPayout ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
                   <>
                     <Ionicons
                       name="arrow-down-circle-outline"
                       size={16}
-                      color={data.availableToWithdraw > 0 ? '#FFF' : colors.textSecondary}
+                      color={data.availableToWithdraw > 0 ? colors.buttonPrimaryForeground : colors.textSecondary}
                     />
                     <Text
                       style={{
                         fontSize: 12,
                         fontWeight: '700',
-                        color: data.availableToWithdraw > 0 ? '#FFF' : colors.textSecondary,
+                        color: data.availableToWithdraw > 0 ? colors.buttonPrimaryForeground : colors.textSecondary,
                       }}
                     >
                       Withdraw ₹{Math.round(data.availableToWithdraw).toLocaleString('en-IN')}
@@ -719,7 +721,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     backgroundColor: colors.backgroundSecondary,
                     borderWidth: 1,
                     borderColor: colors.cardBorder,
-                    borderRadius: 12,
+                    borderRadius: HOME_RADIUS.sm,
                     paddingVertical: 11,
                   },
                 ]}
@@ -783,7 +785,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 onPress={() => setPayoutModalVisible(true)}
                 style={{
                   padding: 14,
-                  borderRadius: 14,
+                  borderRadius: HOME_RADIUS.button,
                   backgroundColor: 'rgba(245,158,11,0.1)',
                   borderWidth: 1,
                   borderColor: 'rgba(245,158,11,0.25)',
@@ -827,13 +829,13 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     style={[
                       styles.filterPill,
                       {
-                        backgroundColor: txnFilter === f ? colors.primary : colors.backgroundSecondary,
-                        borderColor: txnFilter === f ? colors.primary : colors.cardBorder,
+                        backgroundColor: txnFilter === f ? colors.buttonPrimary : colors.backgroundSecondary,
+                        borderColor: txnFilter === f ? colors.buttonPrimary : colors.cardBorder,
                       },
                     ]}
                     onPress={() => setTxnFilter(f)}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: txnFilter === f ? '#FFF' : colors.text }}>
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: txnFilter === f ? colors.buttonPrimaryForeground : colors.text }}>
                       {f}
                     </Text>
                   </Pressable>
@@ -925,16 +927,16 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     gap: 5,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 10,
-                    backgroundColor: colors.primary,
+                    borderRadius: HOME_RADIUS.sm,
+                    backgroundColor: colors.buttonPrimary,
                   }}
                 >
                   {syncingChats ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="sync" size={14} color="#FFF" />
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFF' }}>Sync</Text>
+                      <Ionicons name="sync" size={14} color={colors.buttonPrimaryForeground} />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Sync</Text>
                     </>
                   )}
                 </Pressable>
@@ -944,11 +946,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   style={{
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 10,
-                    backgroundColor: colors.primary,
+                    borderRadius: HOME_RADIUS.sm,
+                    backgroundColor: colors.buttonPrimary,
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFF' }}>Connect</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Connect</Text>
                 </Pressable>
               )}
             </View>
@@ -961,7 +963,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                   key={t}
                   style={[
                     styles.chanTab,
-                    { backgroundColor: channelTab === t ? colors.primary : colors.backgroundSecondary },
+                    { backgroundColor: channelTab === t ? colors.buttonPrimary : colors.backgroundSecondary },
                   ]}
                   onPress={() => setChannelTab(t)}
                 >
@@ -969,7 +971,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                     style={{
                       fontSize: 12,
                       fontWeight: '700',
-                      color: channelTab === t ? '#FFFFFF' : colors.text,
+                      color: channelTab === t ? colors.buttonPrimaryForeground : colors.text,
                     }}
                   >
                     {t === 'monetized'
@@ -995,7 +997,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                 onPress={() => setManualModalVisible(true)}
                 style={{
                   paddingHorizontal: 12,
-                  borderRadius: 12,
+                  borderRadius: HOME_RADIUS.sm,
                   backgroundColor: colors.backgroundSecondary,
                   borderWidth: 1,
                   borderColor: colors.cardBorder,
@@ -1049,10 +1051,10 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         <Text style={{ fontSize: 11, fontWeight: '600', color: '#EF4444' }}>Remove</Text>
                       </Pressable>
                       <Pressable
-                        style={styles.createPageBtn}
+                        style={[styles.createPageBtn, { backgroundColor: colors.buttonPrimary }]}
                         onPress={() => onOpenModal('sub_manager_create', { community_id: ch.id })}
                       >
-                        <Text style={styles.createPageBtnText}>Create Page →</Text>
+                        <Text style={[styles.createPageBtnText, { color: colors.buttonPrimaryForeground }]}>Create Page →</Text>
                       </Pressable>
                     </View>
                   </View>
@@ -1088,7 +1090,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         </Text>
                       </View>
                       <Pressable
-                        style={styles.createPageBtn}
+                        style={[styles.createPageBtn, { backgroundColor: colors.buttonPrimary }]}
                         onPress={() =>
                           handleVerifyBotAdmin({
                             title: disc.chat_title,
@@ -1099,11 +1101,11 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
                         disabled={verifyingChatId === disc.chat_id}
                       >
                         {verifyingChatId === disc.chat_id ? (
-                          <ActivityIndicator size="small" color="#FFF" />
+                          <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                         ) : (
                           <>
-                            <Ionicons name="shield-checkmark-outline" size={13} color="#FFFFFF" />
-                            <Text style={styles.createPageBtnText}>Verify Bot</Text>
+                            <Ionicons name="shield-checkmark-outline" size={13} color={colors.buttonPrimaryForeground} />
+                            <Text style={[styles.createPageBtnText, { color: colors.buttonPrimaryForeground }]}>Verify Bot</Text>
                           </>
                         )}
                       </Pressable>
@@ -1158,7 +1160,7 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 16 }}>
               Scan to open checkout page
             </Text>
-            <View style={{ padding: 14, backgroundColor: '#FFFFFF', borderRadius: 16 }}>
+            <View style={{ padding: 14, backgroundColor: '#FFFFFF', borderRadius: HOME_RADIUS.large }}>
               {qrModal.url ? <QRCode value={qrModal.url} size={180} /> : null}
             </View>
             <Text style={{ fontSize: 11, color: colors.primary, marginTop: 12 }} numberOfLines={1}>
@@ -1166,9 +1168,9 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
             </Text>
             <Pressable
               onPress={() => setQrModal({ visible: false, url: '', title: '' })}
-              style={[styles.primaryBtn, { backgroundColor: colors.primary, width: '100%', marginTop: 16, borderRadius: 12 }]}
+              style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary, width: '100%', marginTop: 16, borderRadius: HOME_RADIUS.button }]}
             >
-              <Text style={styles.primaryBtnText}>Close</Text>
+              <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Close</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -1235,12 +1237,12 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
               <Pressable
                 onPress={handleSaveManualChannel}
                 disabled={savingManual}
-                style={[styles.pageBtn, { backgroundColor: colors.primary }]}
+                style={[styles.pageBtn, { backgroundColor: colors.buttonPrimary }]}
               >
                 {savingManual ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                 ) : (
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFF' }}>Save Channel</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.buttonPrimaryForeground }}>Save Channel</Text>
                 )}
               </Pressable>
             </View>
@@ -1252,25 +1254,25 @@ export const SubManagerScreen: React.FC<SubManagerScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  sectionIconCircle: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  sectionIconCircle: { width: 32, height: 32, borderRadius: HOME_RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   launchBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
   },
   launchTitle: { fontSize: 13, fontWeight: '700' },
-  readyBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  readyBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: HOME_RADIUS.button },
   readyBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  launchExpanded: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 10 },
+  launchExpanded: { borderRadius: HOME_RADIUS.large, borderWidth: 1, padding: 14, gap: 10 },
   launchItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 2 },
   launchItemText: { fontSize: 13, fontWeight: '600' },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     borderWidth: 1,
     minHeight: 44,
@@ -1282,7 +1284,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.sm,
   },
   primaryBtn: {
     flexDirection: 'row',
@@ -1293,7 +1295,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  sectionCard: { padding: 16, borderRadius: 18, borderWidth: 1 },
+  sectionCard: { padding: 16, borderRadius: HOME_RADIUS.large, borderWidth: 1 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '700', flex: 1 },
   finRow: {
@@ -1306,31 +1308,31 @@ const styles = StyleSheet.create({
   finLabel: { fontSize: 12, fontWeight: '600' },
   finVal: { fontSize: 15, fontWeight: '800' },
   kycRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  kycIconCircle: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  kycIconCircle: { width: 32, height: 32, borderRadius: HOME_RADIUS.sm, alignItems: 'center', justifyContent: 'center' },
   kycLabel: { fontSize: 13, fontWeight: '600' },
   kycSub: { fontSize: 11, marginTop: 1 },
-  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: HOME_RADIUS.large, borderWidth: 1 },
   txnRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginBottom: 6,
   },
   txnId: { fontSize: 12, fontWeight: '700' },
   txnDate: { fontSize: 10, color: '#64748B', marginTop: 1 },
   txnAmount: { fontSize: 14, fontWeight: '800' },
-  txnStatusBadge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
+  txnStatusBadge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: HOME_RADIUS.sm },
   txnStatusSuccess: { backgroundColor: 'rgba(16,185,129,0.12)' },
   txnStatusPending: { backgroundColor: 'rgba(245,158,11,0.12)' },
   txnStatusText: { fontSize: 9, fontWeight: '800' },
-  chanTab: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
-  chanCard: { padding: 12, borderRadius: 14 },
+  chanTab: { flex: 1, paddingVertical: 9, borderRadius: HOME_RADIUS.button, alignItems: 'center' },
+  chanCard: { padding: 12, borderRadius: HOME_RADIUS.card },
   chanAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1345,7 +1347,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16,185,129,0.12)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   chanActionBtn: {
     flexDirection: 'row',
@@ -1353,7 +1355,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   chanActionBtnText: { fontSize: 11, fontWeight: '600' },
@@ -1361,10 +1363,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#6C55C5',
+    backgroundColor: '#111111',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginLeft: 'auto',
   },
   createPageBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
@@ -1378,7 +1380,7 @@ const styles = StyleSheet.create({
   qrCard: {
     width: '100%',
     maxWidth: 340,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 20,
     alignItems: 'center',
@@ -1386,13 +1388,13 @@ const styles = StyleSheet.create({
   manualCard: {
     width: '100%',
     maxWidth: 380,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 20,
   },
   manualInput: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,

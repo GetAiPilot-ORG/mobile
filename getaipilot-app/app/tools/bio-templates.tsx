@@ -20,7 +20,7 @@ import {
 } from "../../src/lib/template-deep-link";
 import { supabase } from "../../src/lib/supabase";
 import { soundService } from "../../src/services/soundFeedbackService";
-import { useTheme, getColors, AppColors } from "@/theme";
+import { useTheme, getColors, AppColors, HOME_RADIUS } from "@/theme";
 import { TemplatesListSkeleton } from "../../src/components/skeletonScreen";
 
 type TemplateFormData = {
@@ -338,7 +338,7 @@ export default function BioTemplatesScreen() {
                     backgroundColor: colors.buttonPrimary,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
-                    borderRadius: 8,
+                    borderRadius: HOME_RADIUS.button,
                     marginRight: 8,
                   }}
                   onPress={handleOpenBioDashboard}
@@ -367,7 +367,7 @@ export default function BioTemplatesScreen() {
                   backgroundColor: colors.buttonPrimary,
                   paddingHorizontal: 18,
                   paddingVertical: 12,
-                  borderRadius: 10,
+                  borderRadius: HOME_RADIUS.button,
                   marginTop: 16,
                 }}
                 onPress={() => handleOpenEditor({ id: "creators-v1" } as any)}
@@ -426,7 +426,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     borderColor: colors.border,
     padding: 16,
@@ -448,7 +448,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   countBadge: {
     minWidth: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.large,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.muted,
@@ -462,7 +462,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
 
   templateCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     borderColor: colors.border,
     overflow: "hidden",
@@ -498,7 +498,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     left: 12,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: "rgba(0,0,0,0.65)",
   },
 
@@ -565,14 +565,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   previewButton: {
     flex: 1,
     height: 42,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
   },
 
   previewButtonText: {
-    color: "#FFFFFF",
+    color: colors.buttonPrimaryForeground,
     fontSize: 13,
     fontWeight: "800",
   },
@@ -580,14 +580,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   editButton: {
     width: 72,
     height: 42,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primary,
+    backgroundColor: colors.buttonPrimary,
   },
 
   editButtonText: {
-    color: "#FFFFFF",
+    color: colors.buttonPrimaryForeground,
     fontSize: 13,
     fontWeight: "800",
   },
@@ -595,7 +595,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   deleteButton: {
     width: 90,
     height: 42,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.muted,

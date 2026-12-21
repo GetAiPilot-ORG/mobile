@@ -8,15 +8,21 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { safeHaptic } from './AccountUIComponents';
-import { HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
+import {
+  ACCOUNT_SPACING,
+  getAccountPalette,
+  safeHaptic,
+  useAccountLayout,
+} from './AccountUIComponents';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { HOME_RADIUS } from '@/theme';
 
 export type AccountTab = 'overview' | 'security' | 'billing' | 'preferences';
 
 interface TabItem {
   id: AccountTab;
   label: string;
+  compactLabel?: string;
   icon: keyof typeof Ionicons.glyphMap;
 }
 
@@ -24,23 +30,27 @@ export const ACCOUNT_TABS: TabItem[] = [
   { id: 'overview', label: 'Profile', icon: 'person-outline' },
   { id: 'security', label: 'Security', icon: 'shield-checkmark-outline' },
   { id: 'billing', label: 'Billing', icon: 'card-outline' },
-  { id: 'preferences', label: 'Preferences', icon: 'settings-outline' },
+  { id: 'preferences', label: 'Preferences', compactLabel: 'Prefs', icon: 'settings-outline' },
 ];
 
-interface AccountTabsNavProps {
+export interface AccountTabsNavProps {
   activeTab: AccountTab;
   onChangeTab: (tab: AccountTab) => void;
   isDark: boolean;
 }
 
-export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
+export const TabSwitcher: React.FC<AccountTabsNavProps> = ({
   activeTab,
   onChangeTab,
   isDark,
 }) => {
-  const contrast = HOME_CONTRAST_COLORS[isDark ? 'dark' : 'light'];
+  const palette = getAccountPalette(isDark);
+  const { width } = useAccountLayout();
   const reducedMotion = useReducedMotion();
   const [trackWidth, setTrackWidth] = useState(0);
+  const effectiveWidth = trackWidth > 0 ? trackWidth : width;
+  const isStackedTabs = effectiveWidth < 460;
+  const isCompact = effectiveWidth < 330;
 
   const activeIndex = Math.max(
     0,
@@ -69,7 +79,7 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
     }
   };
 
-  const trackPadding = 4;
+  const trackPadding = ACCOUNT_SPACING.s4;
   const tabWidth = trackWidth > trackPadding * 2
     ? (trackWidth - trackPadding * 2) / ACCOUNT_TABS.length
     : 0;
@@ -86,21 +96,19 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   };
 
   return (
-    <View style={styles.outerContainer}>
+    <View style={[styles.stickyWrapper, { backgroundColor: palette.background }]}>
       <View
         onLayout={handleTrackLayout}
         style={[
           styles.tabsTrack,
           {
-            backgroundColor: isDark ? '#16112C' : '#FFFFFF',
-            borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
-            borderColor: 'rgba(255, 255, 255, 0.06)',
-            shadowColor: isDark ? '#000000' : '#6D28D9',
-            shadowOpacity: isDark ? 0.2 : 0.045,
+            backgroundColor: isDark ? palette.card : '#EAEBF2',
+            borderWidth: 1,
+            borderColor: palette.border,
           },
         ]}
       >
-        {/* Sliding Animated Pill Highlight */}
+        {/* Sliding Animated Pill Highlight + Accent Underline */}
         {tabWidth > 0 && (
           <Animated.View
             pointerEvents="none"
@@ -108,17 +116,34 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
               styles.slidingPill,
               {
                 width: tabWidth,
-                backgroundColor: isDark
-                  ? 'rgba(168, 85, 247, 0.24)'
-                  : '#F3E8FF',
+                backgroundColor: isDark ? '#232329' : palette.card,
+                borderWidth: 1,
+                borderColor: isDark
+                  ? 'rgba(196, 181, 253, 0.25)'
+                  : 'rgba(108, 85, 197, 0.16)',
                 transform: [{ translateX: pillTranslateX }],
               },
+              !isDark && {
+                shadowColor: '#0F172A',
+                shadowOpacity: 0.06,
+                shadowRadius: 6,
+                shadowOffset: { width: 0, height: 2 },
+                elevation: 1,
+              },
             ]}
-          />
+          >
+            <View
+              style={[
+                styles.accentUnderline,
+                { backgroundColor: palette.accent },
+              ]}
+            />
+          </Animated.View>
         )}
 
         {ACCOUNT_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
+          const displayLabel = isCompact && tab.compactLabel ? tab.compactLabel : tab.label;
           return (
             <Pressable
               key={tab.id}
@@ -129,27 +154,33 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
               accessibilityState={{ selected: isActive }}
               style={({ pressed }) => [
                 styles.tabItem,
-                { opacity: pressed ? 0.75 : 1 },
+                {
+                  flexDirection: isStackedTabs ? 'column' : 'row',
+                  gap: isStackedTabs ? 2 : 5,
+                  paddingVertical: isStackedTabs ? 6 : ACCOUNT_SPACING.s8,
+                  paddingHorizontal: isStackedTabs ? 2 : ACCOUNT_SPACING.s4,
+                  minHeight: isStackedTabs ? 48 : 44,
+                },
+                pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
               ]}
             >
               <Ionicons
                 name={tab.icon}
-                size={14}
-                color={isActive ? (isDark ? '#C084FC' : '#7C3AED') : contrast.textSecondary}
+                size={isStackedTabs ? 16 : 15}
+                color={isActive ? palette.accent : palette.textSecondary}
               />
               <Text
                 style={[
                   styles.tabLabel,
                   {
-                    color: isActive ? (isDark ? '#FFFFFF' : '#7C3AED') : contrast.textSecondary,
+                    fontSize: isCompact ? 10 : isStackedTabs ? 11 : 12,
+                    color: isActive ? palette.textPrimary : palette.textSecondary,
                     fontWeight: isActive ? '700' : '500',
                   },
                 ]}
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
               >
-                {tab.label}
+                {displayLabel}
               </Text>
             </Pressable>
           );
@@ -159,28 +190,37 @@ export const AccountTabsNav: React.FC<AccountTabsNavProps> = ({
   );
 };
 
+export const AccountTabsNav = TabSwitcher;
+
 const styles = StyleSheet.create({
-  outerContainer: {
+  stickyWrapper: {
     width: '100%',
-    marginBottom: 14,
+    paddingTop: ACCOUNT_SPACING.s4,
+    paddingBottom: ACCOUNT_SPACING.s12,
   },
   tabsTrack: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    padding: 4,
-    borderRadius: HOME_RADIUS.pill,
+    padding: ACCOUNT_SPACING.s4,
+    borderRadius: HOME_RADIUS.card,
     position: 'relative',
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 10,
-    elevation: 2,
   },
   slidingPill: {
     position: 'absolute',
-    top: 4,
-    bottom: 4,
-    left: 4,
-    borderRadius: HOME_RADIUS.pill,
+    top: ACCOUNT_SPACING.s4,
+    bottom: ACCOUNT_SPACING.s4,
+    left: ACCOUNT_SPACING.s4,
+    borderRadius: HOME_RADIUS.button,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  accentUnderline: {
+    width: '44%',
+    height: 2.5,
+    borderRadius: 2,
+    marginBottom: 2,
   },
   tabItem: {
     flex: 1,
@@ -188,10 +228,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    paddingHorizontal: 4,
-    paddingVertical: 9,
-    borderRadius: HOME_RADIUS.pill,
-    minHeight: 38,
+    paddingHorizontal: ACCOUNT_SPACING.s4,
+    paddingVertical: ACCOUNT_SPACING.s8,
+    borderRadius: HOME_RADIUS.button,
+    minHeight: 44,
     zIndex: 1,
   },
   tabLabel: {

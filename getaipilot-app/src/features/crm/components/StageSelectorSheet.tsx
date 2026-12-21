@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, Modal, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DealStage } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface StageSelectorSheetProps {
   visible: boolean;
@@ -106,17 +106,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 32,
     borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 8,
+
   },
   dragHandle: {
     width: 36,
@@ -136,7 +132,7 @@ const styles = StyleSheet.create({
     fontWeight: '500', lineHeight: 36 , letterSpacing: -0.5 },
   closeBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   stageList: {
     gap: 8,
@@ -145,13 +141,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   colorDot: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.pill,
     marginRight: 12,
   },
   stageInfo: {

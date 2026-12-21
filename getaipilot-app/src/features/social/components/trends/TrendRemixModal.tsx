@@ -21,12 +21,13 @@ import {
   Rocket01Icon,
 } from '@/constants/icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../../core/api/client';
 import { supabase } from '../../../../lib/supabase';
 import { TrendItem, TrendRemixData } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import { getBestMediaUrl } from './trendUtils';
+import { getColors, HOME_RADIUS } from '@/theme';
 
 const QUICKPOST_API_URL = 'https://api.getaipilot.in';
 const QUICKPOST_SUPABASE_URL = 'https://oqaysrnncwbtrujnxsdo.supabase.co';
@@ -215,6 +216,7 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
   onSendToComposer,
   isDark,
 }) => {
+  const colors = getColors(isDark);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [remixData, setRemixData] = useState<TrendRemixData | null>(null);
@@ -484,9 +486,9 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                 <Pressable
                   cssInterop={false}
                   onPress={() => void fetchRemix(trend)}
-                  style={styles.primaryBtn}
+                  style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                 >
-                  <Text style={styles.primaryBtnText}>Try Again</Text>
+                  <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Try Again</Text>
                 </Pressable>
               </View>
             ) : !remixData ? null : (
@@ -657,10 +659,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Forward01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Script in Post Composer</Text>
+                      <HugeiconsIcon icon={Forward01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Script in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -717,10 +719,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Forward01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Thread in Post Composer</Text>
+                      <HugeiconsIcon icon={Forward01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Thread in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -785,10 +787,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={Layout01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Use Carousel in Composer</Text>
+                      <HugeiconsIcon icon={Layout01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Use Carousel in Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -849,10 +851,10 @@ export const TrendRemixModal: React.FC<TrendRemixModalProps> = ({
                           trend,
                         });
                       }}
-                      style={styles.primaryBtn}
+                      style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
                     >
-                      <HugeiconsIcon icon={File01Icon} size={14} color="#FFFFFF" strokeWidth={2} />
-                      <Text style={styles.primaryBtnText}>Open in Post Composer</Text>
+                      <HugeiconsIcon icon={File01Icon} size={14} color={colors.buttonPrimaryForeground} strokeWidth={2} />
+                      <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Open in Post Composer</Text>
                     </Pressable>
                   </View>
                 )}
@@ -877,8 +879,8 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxHeight: '88%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     overflow: 'hidden',
   },
@@ -898,7 +900,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -913,7 +915,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -928,7 +930,7 @@ const styles = StyleSheet.create({
   contextThumb: {
     width: 42,
     height: 36,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   contextPlatform: {
     fontSize: 9.5,
@@ -944,7 +946,7 @@ const styles = StyleSheet.create({
   regenBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   regenText: {
@@ -999,7 +1001,7 @@ const styles = StyleSheet.create({
   },
   itemBox: {
     padding: 13,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 6,
   },
@@ -1027,7 +1029,7 @@ const styles = StyleSheet.create({
   miniUseBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.button,
   },
   miniUseText: {
     fontSize: 11,
@@ -1072,7 +1074,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
     padding: 11,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   pointNum: {
@@ -1087,7 +1089,7 @@ const styles = StyleSheet.create({
   slideBadge: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1117,7 +1119,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     height: 44,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#6C55C5',
     flexDirection: 'row',
     alignItems: 'center',
@@ -1132,7 +1134,7 @@ const styles = StyleSheet.create({
   fallbackNote: {
     paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginBottom: 10,
   },

@@ -325,6 +325,16 @@ export class CRMService {
     return await CRMRepository.getBillingProfiles(ctx.crmOrgId, filters);
   }
 
+  public static async getBillingSettings(user: JWTPayload): Promise<any | null> {
+    const ctx = await CRMRepository.resolveCrmContext(user);
+    return await CRMRepository.getBillingSettings(ctx.crmOrgId);
+  }
+
+  public static async updateBillingSettings(user: JWTPayload, settings: any): Promise<any> {
+    const ctx = await CRMRepository.resolveCrmContext(user);
+    return await CRMRepository.upsertBillingSettings(ctx.crmOrgId, settings);
+  }
+
   public static async getBillingProfileById(user: JWTPayload, id: string): Promise<any> {
     const ctx = await CRMRepository.resolveCrmContext(user);
     return await CRMRepository.getBillingProfileById(ctx.crmOrgId, id);

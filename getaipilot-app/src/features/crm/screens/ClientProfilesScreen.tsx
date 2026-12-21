@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -20,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CrmListSkeleton } from '../../../components/skeletonScreen';
 import { crmApi } from '../api/crm.api';
 import { CreateBillingProfileModal } from '../components/CreateBillingProfileModal';
-import { useCreateBillingProfile } from '../hooks/useBillingProfiles';
+import { useCreateBillingProfile, useUpdateBillingProfile } from '../hooks/useBillingProfiles';
 import { CRMBillingProfile } from '../types';
 
 const WEB_APP_URL = 'https://getaipilot.in';
@@ -36,7 +36,9 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
 
   const [search, setSearch] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<CRMBillingProfile | null>(null);
   const createProfile = useCreateBillingProfile();
+  const updateProfile = useUpdateBillingProfile();
 
   const handleBack = () => {
     if (onBack) {
@@ -162,7 +164,7 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
           </Text>
           {!search && (
             <Pressable
-              style={styles.emptyBtn}
+              style={[styles.emptyBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={() => {
                 if (Platform.OS !== 'web') {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -170,8 +172,8 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                 setShowCreateModal(true);
               }}
             >
-              <Ionicons name="add" size={16} color="#FFFFFF" />
-              <Text style={styles.emptyBtnText}>Create Profile</Text>
+              <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.emptyBtnText, { color: colors.buttonPrimaryForeground }]}>Create Profile</Text>
             </Pressable>
           )}
         </View>
@@ -230,7 +232,28 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
                       <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
                         {displayName}
                       </Text>
-                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                      <Pressable
+                        onPress={() => {
+                          if (Platform.OS !== 'web') {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                          }
+                          setEditingProfile(item);
+                          setShowCreateModal(true);
+                        }}
+                        hitSlop={8}
+                        style={{
+                          paddingHorizontal: 8,
+                          paddingVertical: 4,
+                          borderRadius: HOME_RADIUS.sm,
+                          backgroundColor: isDark ? 'rgba(108,85,197,0.16)' : '#EDE9FE',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <Ionicons name="create-outline" size={14} color="#6C55C5" />
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#6C55C5' }}>Edit</Text>
+                      </Pressable>
                     </View>
 
                     {contactName ? (
@@ -289,23 +312,35 @@ export function ClientProfilesScreen({ onBack }: ClientProfilesScreenProps = {})
         />
       )}
 
-      {/* Create Billing Profile Modal */}
+      {/* Create / Update Billing Profile Modal */}
       <CreateBillingProfileModal
         visible={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
+        initialProfile={editingProfile}
+        onClose={() => {
+          setShowCreateModal(false);
+          setEditingProfile(null);
+        }}
         onSubmit={async (profile) => {
           try {
-            await createProfile.mutateAsync(profile);
-            if (Platform.OS !== 'web') {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+            if (editingProfile?.id) {
+              await updateProfile.mutateAsync({ id: editingProfile.id, patch: profile });
+              if (Platform.OS !== 'web') {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+              }
+              Alert.alert('Profile Updated', `${profile.legal_name || 'Client profile'} was updated.`);
+            } else {
+              await createProfile.mutateAsync(profile);
+              if (Platform.OS !== 'web') {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+              }
+              Alert.alert('Profile Created', `${profile.legal_name || 'Billing profile'} was added.`);
             }
-            Alert.alert('Profile Created', `${profile.legal_name || 'Billing profile'} was added.`);
           } catch (err: any) {
-            Alert.alert('Error', err?.message || 'Failed to create billing profile');
+            Alert.alert('Error', err?.message || (editingProfile ? 'Failed to update client profile' : 'Failed to create billing profile'));
             throw err;
           }
         }}
-        isLoading={createProfile.isPending}
+        isLoading={createProfile.isPending || updateProfile.isPending}
       />
     </SafeAreaView>
   );
@@ -330,7 +365,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   titleRow: {
     flexDirection: 'row',
@@ -344,8 +379,8 @@ const styles = StyleSheet.create({
   countBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
-    borderWidth: 0.5,
+    borderRadius: HOME_RADIUS.button,
+    borderWidth: 1,
   },
   countText: {
     fontSize: 12,
@@ -362,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -372,7 +407,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginHorizontal: 16,
@@ -387,18 +422,18 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
   },
   card: {
-    borderRadius: 24,
-    borderWidth: 0,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1,
     padding: 14,
-    marginBottom: 10, shadowOpacity: 0 },
+    marginBottom: 10},
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 12, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   avatar: {
     width: 42,
     height: 42,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -409,12 +444,12 @@ const styles = StyleSheet.create({
   },
   cardMain: {
     flex: 1,
-    minWidth: 0, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    minWidth: 0, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 8, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   name: {
     fontSize: 15,
     fontWeight: '700',
@@ -439,7 +474,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeText: {
     fontSize: 11,
@@ -478,7 +513,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 12,
   },
   emptyBtnText: {

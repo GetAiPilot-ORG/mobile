@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useMemo, useState } from 'react';
 import {
   Dimensions,
@@ -43,11 +43,11 @@ const NEXT_STAGE_MAP: Record<DealStage, DealStage | null> = {
 };
 
 function formatCurrency(val: number): string {
-  if (!val || isNaN(val)) return '?0';
-  if (val >= 10000000) return `?${(val / 10000000).toFixed(1)}Cr`;
-  if (val >= 100000) return `?${(val / 100000).toFixed(1)}L`;
-  if (val >= 1000) return `?${(val / 1000).toFixed(0)}k`;
-  return `?${val.toLocaleString()}`;
+  if (!val || isNaN(val)) return '₹0';
+  if (val >= 10000000) return `₹${(val / 10000000).toFixed(1)}Cr`;
+  if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+  if (val >= 1000) return `₹${(val / 1000).toFixed(0)}k`;
+  return `₹${val.toLocaleString('en-IN')}`;
 }
 
 interface PipelineScreenProps {
@@ -59,7 +59,6 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
   const { isDark } = useTheme();
   const colors = getColors(isDark);
 
-  const [viewMode, setViewMode] = useState<'board' | 'list'>('board');
   const [selectedStageFilter, setSelectedStageFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAddDeal, setShowAddDeal] = useState<boolean>(false);
@@ -160,53 +159,23 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
               <Ionicons name="arrow-back" size={20} color={colors.text} />
             </Pressable>
           ) : null}
-          <View>
-            <Text style={[styles.title, { color: colors.text }]}>Your pipeline</Text>
-            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>Your pipeline</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
               {allDeals.length} active deals · {formatCurrency(totalPipelineValue)}
             </Text>
           </View>
         </View>
 
         <View style={styles.headerRight}>
-          {/* Board / List Toggle */}
-          <View style={[styles.toggleContainer, { backgroundColor: colors.surface }]}>
-            <Pressable
-              style={[styles.toggleBtn, viewMode === 'board' && styles.toggleBtnActive]}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-                setViewMode('board');
-              }}
-            >
-              <Ionicons
-                name="grid-outline"
-                size={16}
-                color={viewMode === 'board' ? colors.text : colors.textMuted}
-              />
-            </Pressable>
-            <Pressable
-              style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
-                setViewMode('list');
-              }}
-            >
-              <Ionicons
-                name="list-outline"
-                size={16}
-                color={viewMode === 'list' ? colors.text : colors.textMuted}
-              />
-            </Pressable>
-          </View>
-
           {/* New Deal Button */}
           <Pressable
-            style={styles.addBtn}
+            style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => handleOpenAddDeal('lead')}
             hitSlop={8}
           >
-            <Ionicons name="add" size={18} color="#FFFFFF" />
-            <Text style={styles.addBtnText}>Deal</Text>
+            <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>Deal</Text>
           </Pressable>
         </View>
       </View>
@@ -262,10 +231,10 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
         ) : null}
       </View>
 
-      {/* Main Content: Kanban Board vs List View */}
+      {/* Main Content: List View */}
       {isLoading && !allDeals ? (
         <CrmPipelineSkeleton />
-      ) : viewMode === 'board' ? (
+      ) : false ? (
         /* HORIZONTAL SWIPEABLE KANBAN BOARD */
         <ScrollView
           horizontal
@@ -291,7 +260,10 @@ export const PipelineScreen: React.FC<PipelineScreenProps> = ({ onBack, onSelect
                 key={stageCfg.key}
                 style={[
                   styles.kanbanColumn,
-                  { backgroundColor: colors.background, borderColor: colors.border },
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(108,85,197,0.04)',
+                    borderColor: colors.border,
+                  },
                 ]}
               >
                 {/* Column Header */}
@@ -486,12 +458,14 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '500',
-    letterSpacing: -0.5, lineHeight: 36 },
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+    lineHeight: 28,
+  },
   subtitle: {
     fontSize: 13,
     marginTop: 2,
@@ -500,12 +474,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 3,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   toggleBtn: {
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
   },
   toggleBtnActive: {
     backgroundColor: '#6C55C5',
@@ -517,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -528,7 +502,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 16,
     marginBottom: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 0,
@@ -556,7 +530,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginHorizontal: 16,
     marginBottom: 12,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     paddingHorizontal: 12,
     height: 42, minHeight: 48 },
@@ -572,7 +546,7 @@ const styles = StyleSheet.create({
   },
   kanbanColumn: {
     width: COLUMN_WIDTH,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     overflow: 'hidden',
     display: 'flex',
@@ -604,7 +578,7 @@ const styles = StyleSheet.create({
   countBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   countBadgeText: {
     fontSize: 11,
@@ -617,29 +591,29 @@ const styles = StyleSheet.create({
   addDealInStageBtn: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   columnCardsScroll: {
-    flex: 1, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    flex: 1, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   columnCardsContainer: {
     padding: 12,
     paddingBottom: 40,
-    gap: 10, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    gap: 10, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   kanbanCardWrapper: {
-    position: 'relative', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    position: 'relative', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   advanceStageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 8,
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
-    marginTop: -4,
-    marginBottom: 6,
+    marginTop: 0,
+    marginBottom: 8,
   },
   advanceStageText: {
     color: '#6C55C5',
@@ -673,7 +647,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     gap: 6,
   },

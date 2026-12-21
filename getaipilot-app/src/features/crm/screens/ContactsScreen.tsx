@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -59,14 +59,14 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({ onSelectContact,
         </View>
 
         <Pressable
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() =>
             setShowAddModal(true)
           }
           hitSlop={8}
         >
-          <Ionicons name="person-add" size={16} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>Contact</Text>
+          <Ionicons name="person-add" size={16} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>Contact</Text>
         </Pressable>
       </View>
 
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
   },
   title: {
     fontSize: 28,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 6,
     marginHorizontal: 16,

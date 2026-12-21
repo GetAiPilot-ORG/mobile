@@ -1,4 +1,4 @@
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -15,7 +15,6 @@ import { AppScreen } from "../../src/components/AppScreen";
 import { StatusBadge } from "../../src/components/StatusBadge";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { usePlatformSubscription } from "../../src/hooks/usePlatformSubscription";
-import { radius } from "../../src/theme/radius";
 import { spacing } from "../../src/theme/spacing";
 
 interface ProductItem {
@@ -47,7 +46,7 @@ export default function AdminMonetizeScreen() {
       paddingVertical: 6,
       paddingHorizontal: 12,
       backgroundColor: colors.secondary,
-      borderRadius: radius.md,
+      borderRadius: HOME_RADIUS.button,
       marginBottom: spacing.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -62,7 +61,7 @@ export default function AdminMonetizeScreen() {
       backgroundColor: "rgba(22, 184, 130, 0.15)",
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
       marginBottom: 6,
       borderWidth: 1,
       borderColor: "rgba(22, 184, 130, 0.35)",
@@ -87,7 +86,7 @@ export default function AdminMonetizeScreen() {
     tabsContainer: {
       flexDirection: "row",
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 4,
       marginBottom: 20,
       borderWidth: 1,
@@ -97,7 +96,7 @@ export default function AdminMonetizeScreen() {
       flex: 1,
       paddingVertical: 10,
       alignItems: "center",
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.button,
     },
     tabButtonActive: {
       backgroundColor: colors.primary,
@@ -114,7 +113,7 @@ export default function AdminMonetizeScreen() {
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       marginBottom: 16,
       borderWidth: 0,
@@ -145,7 +144,7 @@ export default function AdminMonetizeScreen() {
     metricCard: {
       width: "48%",
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 14,
       borderWidth: 0,
       borderColor: colors.border,
@@ -183,7 +182,7 @@ export default function AdminMonetizeScreen() {
       backgroundColor: colors.primary,
       paddingHorizontal: 12,
       paddingVertical: 6,
-      borderRadius: radius.md,
+      borderRadius: HOME_RADIUS.button,
     },
     addButtonText: {
       color: colors.primaryForeground,
@@ -192,7 +191,7 @@ export default function AdminMonetizeScreen() {
     },
     addFormCard: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       marginBottom: 16,
       borderWidth: 0,
@@ -215,7 +214,7 @@ export default function AdminMonetizeScreen() {
       backgroundColor: colors.secondary,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       paddingHorizontal: 12,
       paddingVertical: 8,
       fontSize: 13,
@@ -224,7 +223,7 @@ export default function AdminMonetizeScreen() {
     submitBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       alignItems: "center",
       marginTop: 14,
     },
@@ -235,7 +234,7 @@ export default function AdminMonetizeScreen() {
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 16,
       marginBottom: 12,
       borderWidth: 0,
@@ -267,7 +266,7 @@ export default function AdminMonetizeScreen() {
     actionBtn: {
       paddingVertical: 6,
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.secondary,
       borderWidth: 1,
       borderColor: colors.border,
@@ -282,7 +281,7 @@ export default function AdminMonetizeScreen() {
       justifyContent: "space-between",
       alignItems: "center",
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       padding: 14,
       marginBottom: 8,
       borderWidth: 1,
@@ -342,7 +341,7 @@ export default function AdminMonetizeScreen() {
     saveBtn: {
       backgroundColor: colors.primary,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.button,
       alignItems: "center",
       marginTop: 14,
     },

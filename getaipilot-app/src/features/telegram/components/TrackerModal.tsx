@@ -13,10 +13,10 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { telegramApi } from '../api/telegramApi';
 import { TelegramTrackerBot } from '../types';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 
 type TrackerTab = 'connect' | 'links' | 'joins';
 
@@ -288,16 +288,16 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                 />
 
                 <Pressable
-                  style={[styles.submitBtn, connectingBot && styles.submitBtnDisabled]}
+                  style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, connectingBot && styles.submitBtnDisabled]}
                   onPress={handleConnectBot}
                   disabled={connectingBot}
                 >
                   {connectingBot ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color="#FFFFFF" />
-                      <Text style={styles.submitBtnText}>Verify & Connect Bot</Text>
+                      <Ionicons name="shield-checkmark-outline" size={16} color={colors.buttonPrimaryForeground} />
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Verify & Connect Bot</Text>
                     </>
                   )}
                 </Pressable>
@@ -472,16 +472,16 @@ export const TrackerModal: React.FC<TrackerModalProps> = ({
                 />
 
                 <Pressable
-                  style={[styles.submitBtn, creatingLink && styles.submitBtnDisabled]}
+                  style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, creatingLink && styles.submitBtnDisabled]}
                   onPress={handleCreateLink}
                   disabled={creatingLink}
                 >
                   {creatingLink ? (
-                    <ActivityIndicator color="#FFFFFF" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} />
                   ) : (
                     <>
-                      <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-                      <Text style={styles.submitBtnText}>Generate Deep Link</Text>
+                      <Ionicons name="sparkles" size={16} color={colors.buttonPrimaryForeground} />
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Generate Deep Link</Text>
                     </>
                   )}
                 </Pressable>
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   modalBox: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 20,
     borderWidth: 1,
     maxHeight: '85%',
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
   },
   fieldInput: {
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
@@ -555,14 +555,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   dropdownMenu: {
     marginTop: 6,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     overflow: 'hidden',
   },
   dropdownItem: {
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   botChip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: HOME_RADIUS.button,
   },
   submitBtn: {
     flexDirection: 'row',
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: '#6C55C5',
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     minHeight: 46,
     marginTop: 6,
   },

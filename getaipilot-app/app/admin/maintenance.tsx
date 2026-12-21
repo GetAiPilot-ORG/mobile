@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { AppScreen } from '../../src/components/AppScreen';
 import { AppTopBar } from '../../src/components/AppTopBar';
-import { useTheme, getColors, AppColors } from '@/theme';
+import { useTheme, getColors, AppColors, HOME_RADIUS } from '@/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { usePlatformSubscription } from '../../src/hooks/usePlatformSubscription';
 import { supabase } from '../../src/lib/supabase';
@@ -525,7 +525,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 16,
     borderWidth: 0,
@@ -559,7 +559,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   tabChip: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: colors.card,
     alignItems: 'center',
     borderWidth: 1,
@@ -585,7 +585,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   serviceCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 12,
     borderWidth: 0,
@@ -609,7 +609,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   badge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeText: {
     fontSize: 10,
@@ -639,7 +639,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.secondary,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -650,7 +650,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   logCard: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     marginBottom: 10,
     borderWidth: 0,
@@ -685,7 +685,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
   },
   emptyText: {
     color: colors.mutedForeground,
@@ -716,7 +716,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 20,
     borderWidth: 1,
     borderColor: colors.border,
@@ -743,7 +743,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13.5,
@@ -769,7 +769,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.secondary,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
@@ -783,7 +783,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.primary,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   saveBtnText: {

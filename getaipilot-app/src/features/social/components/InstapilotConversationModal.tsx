@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { InstapilotConversation } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { openUrlInAppBrowser } from '../utils/socialHandoff';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface InstapilotConversationModalProps {
   visible: boolean;
@@ -37,7 +38,7 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
 
   const openInstagramProfile = () => {
     if (conversation.instagram_username) {
-      Linking.openURL(`https://instagram.com/${conversation.instagram_username}`);
+      openUrlInAppBrowser(`https://instagram.com/${conversation.instagram_username}`);
     }
   };
 
@@ -273,10 +274,10 @@ export const InstapilotConversationModal: React.FC<InstapilotConversationModalPr
           <View style={styles.modalFooter}>
             <Pressable
               onPress={openInstagramProfile}
-              style={[styles.primaryActionBtn, { backgroundColor: '#6C55C5' }]}
+              style={[styles.primaryActionBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Ionicons name="logo-instagram" size={16} color="#ffffff" />
-              <Text style={styles.primaryActionBtnText}>Open on Instagram</Text>
+              <Ionicons name="logo-instagram" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Open on Instagram</Text>
             </Pressable>
             <Pressable onPress={onClose} style={styles.dismissBtn}>
               <Text style={[styles.dismissBtnText, { color: isDark ? '#ACA6BB' : '#696575' }]}>
@@ -297,15 +298,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '90%',
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0,
-    shadowRadius: 16,
-    elevation: 20, borderRadius: 24 , borderWidth: 0 },
+
+ borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -323,12 +321,12 @@ const styles = StyleSheet.create({
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.pill,
   },
   avatarFallback: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#6C55C5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -353,7 +351,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   botBadgeText: {
     fontSize: 10,
@@ -377,7 +375,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(148, 163, 184, 0.12)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   metaBadgeText: {
     fontSize: 10,
@@ -391,7 +389,7 @@ const styles = StyleSheet.create({
   },
   igProfileBtn: {
     padding: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   closeBtn: {
@@ -402,11 +400,11 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   leadCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
     borderWidth: 0,
     marginBottom: 16,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   leadHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -415,7 +413,7 @@ const styles = StyleSheet.create({
   leadIconCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(22, 163, 74, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -477,7 +475,7 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     gap: 4,
   },
   bubbleInbound: {
@@ -496,10 +494,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   metaCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 12,
     gap: 8,
-    marginBottom: 16, borderWidth: 0 , shadowOpacity: 0 },
+    marginBottom: 16, borderWidth: 0 },
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -530,7 +528,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 13,

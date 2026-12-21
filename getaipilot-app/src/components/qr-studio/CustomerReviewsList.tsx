@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ReviewFeedback } from './types';
-import { useTheme, getColors } from '@/theme';
-import * as Haptics from 'expo-haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import * as Haptics from '@/utils/haptics';
 
 interface CustomerReviewsListProps {
   feedbacks: ReviewFeedback[];
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   refreshBtnText: {
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -207,13 +207,10 @@ const styles = StyleSheet.create({
   },
   feedbackCard: {
     padding: 16,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 10,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+
   },
   cardTopRow: {
     flexDirection: 'row',

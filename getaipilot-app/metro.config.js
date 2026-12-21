@@ -90,13 +90,20 @@ config.resolver.blockList = [
   ...defaultBlockList,
   new RegExp(`^${escapeRegex(path.resolve(__dirname, 'dist'))}([\\\\/].*)?$`),
   new RegExp(`^${escapeRegex(path.resolve(__dirname, 'android'))}([\\\\/].*)?$`),
+  new RegExp(`^${escapeRegex(path.resolve(__dirname, 'ios'))}([\\\\/].*)?$`),
   new RegExp(`^${escapeRegex(path.resolve(__dirname, 'docs'))}([\\\\/].*)?$`),
   new RegExp(`^${escapeRegex(path.resolve(__dirname, 'Getaipilot-bff'))}([\\\\/].*)?$`),
+  new RegExp(`^${escapeRegex(path.resolve(__dirname, '.git'))}([\\\\/].*)?$`),
+  new RegExp(`^${escapeRegex(path.resolve(__dirname, 'tmp'))}([\\\\/].*)?$`),
 ];
 
 const finalConfig = withNativeWind(config, { input: './src/global.css' });
 
-// Use 2-4 workers so Metro bundles fast without overwhelming Windows file handles
-finalConfig.maxWorkers = Math.max(2, Math.min(4, Math.floor(os.cpus().length / 2)));
+// On Windows, keep maxWorkers=1 so Metro runs transforms in-process (covered by graceful-fs)
+// and avoids spawning jest-worker threads that hit EMFILE: too many open files.
+finalConfig.maxWorkers =
+  process.platform === 'win32'
+    ? 1
+    : Math.max(2, Math.min(4, Math.floor(os.cpus().length / 2)));
 
 module.exports = finalConfig;

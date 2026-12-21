@@ -1,6 +1,6 @@
 import { ProductPageHeader } from "@/components/ProductUI";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getColors, useTheme } from "@/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { WhatsAppTemplatesSkeleton } from "../../../components/skeletonScreen";
 import { TemplateCard } from "../components";
 import { useWhatsAppTemplates } from "../hooks/useWhatsAppTemplates";
@@ -113,26 +113,23 @@ export const WhatsAppTemplatesScreen: React.FC<
 
         {/* Filter & Search Controls Card */}
         <View
-          className={`m-3.5 p-3 rounded-[24px] border-0  ${
+          className={`m-3.5 p-3 border-0  ${
             isDark
               ? "bg-[#252230] border-[#3A3549]"
               : "bg-white border-transparent"
           }`}
+          style={{ borderRadius: HOME_RADIUS.large }}
         >
           {/* Search Bar */}
           <View
-            className={`flex-row items-center rounded-xl px-3 h-10 border mb-2.5 ${
+            className={`flex-row items-center px-3 h-10 border mb-2.5 ${
               isDark
                 ? "bg-[#121214] border-[#3A3549]"
                 : "bg-[#F5F3FB] border-[#E9E6F2]"
             }`}
             style={{
               borderWidth: 0,
-              elevation: 2,
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: isDark ? 0.25 : 0.05,
-              shadowRadius: 4,
+              borderRadius: HOME_RADIUS.card,
             }}
           >
             <Ionicons
@@ -247,7 +244,7 @@ export const WhatsAppTemplatesScreen: React.FC<
             <View className="flex-row items-center gap-1.5 flex-wrap flex-1">
               {/* All Badge */}
               <Pressable
-                className={`px-2 py-1 rounded-md border active:opacity-75 ${
+                className={`px-2 py-1 border active:opacity-75 ${
                   activeStatus === "ALL"
                     ? isDark
                       ? "bg-white/10 border-white/20"
@@ -256,6 +253,7 @@ export const WhatsAppTemplatesScreen: React.FC<
                     ? "bg-white/[0.04] border-transparent"
                     : "bg-black/[0.04] border-transparent"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.sm }}
                 onPress={() => {
                   if (Platform.OS !== "web") {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -281,11 +279,12 @@ export const WhatsAppTemplatesScreen: React.FC<
 
               {/* Approved Badge */}
               <Pressable
-                className={`flex-row items-center gap-1 px-2 py-1 rounded-md border active:opacity-75 ${
+                className={`flex-row items-center gap-1 px-2 py-1 border active:opacity-75 ${
                   activeStatus === "APPROVED"
                     ? "bg-emerald-500/20 border-emerald-500/40"
                     : "bg-emerald-500/10 border-transparent"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.sm }}
                 onPress={() => {
                   if (Platform.OS !== "web") {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -303,11 +302,12 @@ export const WhatsAppTemplatesScreen: React.FC<
 
               {/* Pending Badge */}
               <Pressable
-                className={`flex-row items-center gap-1 px-2 py-1 rounded-md border active:opacity-75 ${
+                className={`flex-row items-center gap-1 px-2 py-1 border active:opacity-75 ${
                   activeStatus === "PENDING"
                     ? "bg-amber-500/20 border-amber-500/40"
                     : "bg-amber-500/10 border-transparent"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.sm }}
                 onPress={() => {
                   if (Platform.OS !== "web") {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -325,11 +325,12 @@ export const WhatsAppTemplatesScreen: React.FC<
 
               {/* Rejected Badge */}
               <Pressable
-                className={`flex-row items-center gap-1 px-2 py-1 rounded-md border active:opacity-75 ${
+                className={`flex-row items-center gap-1 px-2 py-1 border active:opacity-75 ${
                   activeStatus === "REJECTED"
                     ? "bg-red-500/20 border-red-500/40"
                     : "bg-red-500/10 border-transparent"
                 }`}
+                style={{ borderRadius: HOME_RADIUS.sm }}
                 onPress={() => {
                   if (Platform.OS !== "web") {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -348,9 +349,10 @@ export const WhatsAppTemplatesScreen: React.FC<
 
             {/* Sync Meta Templates Button */}
             <Pressable
-              className={`flex-row items-center px-2.5 py-1 rounded-full active:opacity-75 ${
+              className={`flex-row items-center px-2.5 py-1 active:opacity-75 ${
                 isDark ? "bg-white/[0.06]" : "bg-black/[0.04]"
               }`}
+              style={{ borderRadius: HOME_RADIUS.pill }}
               onPress={() => {
                 if (Platform.OS !== "web") {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

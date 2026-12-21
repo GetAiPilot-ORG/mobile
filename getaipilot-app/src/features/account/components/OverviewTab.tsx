@@ -9,16 +9,18 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 
 import {
+  ACCOUNT_SPACING,
   AccountCard,
   DangerButton,
   SectionHeading,
   getAccountPalette,
   safeHaptic,
+  useAccountLayout,
 } from './AccountUIComponents';
 import { ContactSupportModal } from './ContactSupportModal';
 import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS } from '@/theme/homeTokens';
@@ -58,6 +60,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 }) => {
   const router = useRouter();
   const palette = getAccountPalette(isDark);
+  const { rowRightPadding, isCompact } = useAccountLayout();
 
   // Phone masking & 10s auto-remask timer
   const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
@@ -138,19 +141,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <SectionHeading title="Account Information" isDark={isDark} />
       <AccountCard isDark={isDark}>
         {/* Email Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Email</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2, minWidth: 0 }}>
               <Text
                 style={[styles.infoValueMain, { color: palette.textPrimary }]}
                 numberOfLines={1}
               >
                 {email || '—'}
               </Text>
-              <View style={[styles.microBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#DCFCE7' }]}>
-                <Ionicons name="checkmark-circle" size={10} color="#16A34A" />
-                <Text style={styles.microBadgeText}>Verified</Text>
+              <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                <Ionicons name="checkmark-circle-outline" size={10} color={palette.success} />
+                <Text style={[styles.microBadgeText, { color: palette.textPrimary }]}>Verified</Text>
               </View>
             </View>
           </View>
@@ -164,9 +167,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             style={({ pressed }) => [
               styles.iconActionBtn,
               {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
-                opacity: pressed ? 0.7 : 1,
+                backgroundColor: palette.primaryLight,
+                borderWidth: 1,
+                borderColor: palette.border,
               },
+              pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
             ]}
           >
             <Ionicons name="copy-outline" size={15} color={palette.primary} />
@@ -174,10 +179,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Phone Row with Eye Reveal & Auto-Mask after 10s */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.infoLabelCol}>
             <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Phone Number</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2, minWidth: 0 }}>
               <Text
                 style={[styles.infoValueMain, { color: palette.textPrimary }]}
                 numberOfLines={1}
@@ -185,17 +190,27 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 {isPhoneRevealed ? (phone || 'Not provided') : maskedPhone}
               </Text>
               {phone ? (
-                <View style={[styles.microBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#DCFCE7' }]}>
-                  <Ionicons name="checkmark-circle" size={10} color="#16A34A" />
-                  <Text style={styles.microBadgeText}>Verified</Text>
+                <View style={[styles.microBadge, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                  <Ionicons name="checkmark-circle-outline" size={10} color={palette.success} />
+                  <Text style={[styles.microBadgeText, { color: palette.textPrimary }]}>Verified</Text>
                 </View>
               ) : (
                 <Pressable
                   cssInterop={false}
                   onPress={onEditProfile}
-                  style={[styles.microBadge, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7' }]}
+                  style={({ pressed }) => [
+                    styles.microBadge,
+                    {
+                      backgroundColor: palette.accentSoft,
+                      borderWidth: 1,
+                      borderColor: isDark
+                        ? 'rgba(196, 181, 253, 0.30)'
+                        : 'rgba(108, 85, 197, 0.25)',
+                    },
+                    pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] },
+                  ]}
                 >
-                  <Text style={[styles.microBadgeText, { color: '#D97706' }]}>+ Add Phone</Text>
+                  <Text style={[styles.microBadgeText, { color: palette.accent }]}>+ Add Phone</Text>
                 </Pressable>
               )}
             </View>
@@ -212,7 +227,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 style={({ pressed }) => [
                   styles.iconActionBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
+                    backgroundColor: palette.primaryLight,
+                    borderWidth: 1,
+                    borderColor: palette.border,
                     opacity: pressed ? 0.7 : 1,
                   },
                 ]}
@@ -234,7 +251,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               style={({ pressed }) => [
                 styles.iconActionBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F5F3FF',
+                  backgroundColor: palette.primaryLight,
+                  borderWidth: 1,
+                  borderColor: palette.border,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}
@@ -245,37 +264,37 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </View>
 
         {/* Platform Status Row */}
-        <View style={[styles.infoRow, { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, flexWrap: 'wrap', gap: 8, borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Active Platform</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={[styles.activeDotPulse, { backgroundColor: isActive ? '#10B981' : '#9CA3AF' }]} />
-            <Text style={[styles.infoValueText, { color: isActive ? '#16A34A' : palette.textSecondary }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+            <View style={[styles.activeDotPulse, { backgroundColor: isActive ? palette.textPrimary : palette.textSecondary }]} />
+            <Text style={[styles.infoValueText, { color: isActive ? palette.textPrimary : palette.textSecondary }]}>
               {isActive ? 'All Systems Operational' : 'Free Sandbox Mode'}
             </Text>
           </View>
         </View>
 
         {/* Access Role Row */}
-        <View style={styles.infoRow}>
+        <View style={[styles.infoRow, { paddingRight: rowRightPadding, flexWrap: 'wrap', gap: 8 }]}>
           <Text style={[styles.infoLabel, { color: palette.textSecondary }]}>Role</Text>
           <View
             style={[
               styles.roleBadge,
               {
-                backgroundColor: isAdmin
-                  ? isDark ? 'rgba(185, 168, 255, 0.16)' : '#EEE8FF'
-                  : isDark ? 'rgba(255, 255, 255, 0.06)' : '#F4F1FA',
+                backgroundColor: palette.primaryLight,
+                borderWidth: 1,
+                borderColor: palette.border,
               },
             ]}
           >
-            {isAdmin && <Ionicons name="shield-checkmark" size={11} color={palette.primary} />}
+            {isAdmin && <Ionicons name="shield-checkmark-outline" size={12} color={palette.accent} />}
             <Text
               style={[
                 styles.roleBadgeText,
-                { color: isAdmin ? palette.primary : palette.textSecondary },
+                { color: isAdmin ? palette.accent : palette.textSecondary },
               ]}
             >
-              {isAdmin ? 'Administrator' : 'Standard Member'}
+              {isAdmin ? 'Admin' : 'Member'}
             </Text>
           </View>
         </View>
@@ -286,8 +305,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <AccountCard isDark={isDark}>
         <SettingsRowItem
           icon="diamond-outline"
-          iconBg={isDark ? 'rgba(245, 158, 11, 0.16)' : '#FEF3C7'}
-          iconColor="#F59E0B"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Plans & Subscriptions"
           subtitle="Manage active tier, AI quotas, and limits"
           rightBadge={isActive && planLabel && planLabel.toLowerCase() !== 'free' ? planLabel : 'Free'}
@@ -296,8 +315,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="receipt-outline"
-          iconBg={isDark ? 'rgba(139, 92, 246, 0.16)' : '#EDE9FE'}
-          iconColor="#8B5CF6"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Billing & Invoices"
           subtitle="Payment receipts, GST invoices & cards"
           onPress={() => onNavigateTab('billing')}
@@ -305,8 +324,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="hardware-chip-outline"
-          iconBg={isDark ? 'rgba(6, 182, 212, 0.16)' : '#E0F2FE'}
-          iconColor="#06B6D4"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Devices & Sessions"
           subtitle="Active mobile, desktop and web logins"
           rightBadge={`${deviceCount} active`}
@@ -315,8 +334,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="notifications-outline"
-          iconBg={isDark ? 'rgba(236, 72, 153, 0.16)' : '#FCE7F3'}
-          iconColor="#EC4899"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Notifications"
           subtitle="Push notifications, critical bot alerts"
           rightBadge={pushEnabled ? 'Active' : 'Off'}
@@ -331,8 +350,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <AccountCard isDark={isDark}>
         <SettingsRowItem
           icon="color-palette-outline"
-          iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#DCFCE7'}
-          iconColor="#10B981"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Customize App"
           subtitle="Custom theme accents, colors, and layout"
           onPress={() => onNavigateTab('preferences')}
@@ -340,8 +359,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="language-outline"
-          iconBg={isDark ? 'rgba(59, 130, 246, 0.16)' : '#DBEAFE'}
-          iconColor="#3B82F6"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Language"
           subtitle="App interface language and date formatting"
           rightBadge="English (US)"
@@ -351,8 +370,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         {/* Inline Theme Segmented Control Row */}
         <View style={styles.themeRow}>
-          <View style={[styles.squircleIcon, { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.16)' : '#EDE9FE' }]}>
-            <Ionicons name="moon-outline" size={18} color="#8B5CF6" />
+          <View style={[styles.squircleIcon, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+            <Ionicons name="moon-outline" size={18} color={palette.textPrimary} />
           </View>
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={[styles.navTitle, { color: palette.textPrimary }]}>Theme</Text>
@@ -365,7 +384,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           style={[
             styles.themeSegmentTrack,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F4F1FA',
+              backgroundColor: palette.primaryLight,
+              borderWidth: 1,
+              borderColor: palette.border,
             },
           ]}
         >
@@ -385,12 +406,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 style={[
                   styles.themeSegmentBtn,
                   isSelected && {
-                    backgroundColor: isDark ? '#2D2845' : '#FFFFFF',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 1 },
-                    shadowOpacity: 0.1,
-                    shadowRadius: 2,
-                    elevation: 2,
+                    backgroundColor: isDark ? '#000000' : '#FFFFFF',
+                    borderWidth: 1,
+                    borderColor: palette.border,
                   },
                 ]}
               >
@@ -404,10 +422,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   style={[
                     styles.themeSegmentText,
                     {
+                      fontSize: isCompact ? 11 : 12,
                       color: isSelected ? palette.primary : palette.textSecondary,
                       fontWeight: isSelected ? '700' : '500',
                     },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
                 >
                   {mode.charAt(0).toUpperCase() + mode.slice(1)}
                 </Text>
@@ -422,12 +444,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <AccountCard isDark={isDark}>
         <SettingsRowItem
           icon="gift-outline"
-          iconBg={isDark ? 'rgba(234, 179, 8, 0.16)' : '#FEF08A'}
-          iconColor="#CA8A04"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Invite Friends"
           subtitle="Share your link & earn ₹100 cash every referral"
           rightBadge="Earn ₹100"
-          badgeColor="#EAB308"
           onPress={() => router.push('/Referral' as any)}
           isDark={isDark}
           isLast
@@ -439,8 +460,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <AccountCard isDark={isDark}>
         <SettingsRowItem
           icon="book-outline"
-          iconBg={isDark ? 'rgba(112, 85, 232, 0.16)' : '#EEE8FF'}
-          iconColor={palette.primary}
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Help Center & Docs"
           subtitle="Guides, APIs, FAQs and platform documentation"
           onPress={() => router.push('/account/help' as any)}
@@ -448,8 +469,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="chatbubbles-outline"
-          iconBg={isDark ? 'rgba(6, 182, 212, 0.16)' : '#E0F2FE'}
-          iconColor="#06B6D4"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Contact Support"
           subtitle="Direct phone, WhatsApp & email concierge"
           onPress={() => setIsContactSupportOpen(true)}
@@ -457,8 +478,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
         <SettingsRowItem
           icon="shield-half-outline"
-          iconBg={isDark ? 'rgba(100, 116, 139, 0.16)' : '#F1F5F9'}
-          iconColor="#64748B"
+          iconBg={palette.primaryLight}
+          iconColor={palette.textPrimary}
           title="Privacy & Data"
           subtitle="Manage cloud telemetry, GDPR & privacy policy"
           onPress={handleOpenPrivacy}
@@ -542,6 +563,7 @@ const SettingsRowItem: React.FC<{
   isLast = false,
 }) => {
   const palette = getAccountPalette(isDark);
+  const { rowRightPadding } = useAccountLayout();
 
   return (
     <Pressable
@@ -554,14 +576,15 @@ const SettingsRowItem: React.FC<{
       accessibilityLabel={`${title}. ${subtitle || ''}`}
       style={({ pressed }) => [
         styles.navRow,
+        { paddingRight: rowRightPadding },
         !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
-        { opacity: pressed ? 0.75 : 1 },
+        pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] },
       ]}
     >
-      <View style={[styles.squircleIcon, { backgroundColor: iconBg }]}>
+      <View style={[styles.squircleIcon, { backgroundColor: iconBg, borderWidth: 1, borderColor: palette.border }]}>
         <Ionicons name={icon} size={18} color={iconColor} />
       </View>
-      <View style={{ flex: 1, gap: 1 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <Text style={[styles.navTitle, { color: palette.textPrimary }]}>
           {title}
         </Text>
@@ -577,16 +600,16 @@ const SettingsRowItem: React.FC<{
           style={[
             styles.rightBadgePill,
             {
-              backgroundColor: badgeColor
-                ? `${badgeColor}18`
-                : isDark ? 'rgba(185, 168, 255, 0.14)' : '#EEE8FF',
+              backgroundColor: palette.primaryLight,
+              borderWidth: 1,
+              borderColor: palette.border,
             },
           ]}
         >
           <Text
             style={[
               styles.rightBadgeText,
-              { color: badgeColor || (isDark ? '#B9A8FF' : '#7055E8') },
+              { color: palette.textPrimary },
             ]}
           >
             {rightBadge}
@@ -607,10 +630,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: ACCOUNT_SPACING.s12,
   },
   infoLabelCol: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 10,
   },
   infoLabel: {
@@ -621,6 +645,7 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontWeight: '700',
     letterSpacing: -0.2,
+    flexShrink: 1,
   },
   infoValueText: {
     fontSize: 13,
@@ -629,7 +654,7 @@ const styles = StyleSheet.create({
   iconActionBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -668,14 +693,14 @@ const styles = StyleSheet.create({
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
-    gap: 12,
+    paddingVertical: ACCOUNT_SPACING.s12,
+    gap: ACCOUNT_SPACING.s12,
     minHeight: 56, // Accessible 56px minimum height
   },
   squircleIcon: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -694,6 +719,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3.5,
     borderRadius: HOME_RADIUS.pill,
     borderWidth: 0,
+    flexShrink: 0,
   },
   rightBadgeText: {
     fontSize: 11,
@@ -721,7 +747,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: HOME_RADIUS.pill,
+    borderRadius: HOME_RADIUS.button,
   },
   themeSegmentText: {
     fontSize: 12,
@@ -742,6 +768,8 @@ const styles = StyleSheet.create({
   },
   legalLinksRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: 12,
   },

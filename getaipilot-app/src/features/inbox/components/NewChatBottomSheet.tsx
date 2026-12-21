@@ -9,7 +9,9 @@ import {
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   Cancel01Icon,
@@ -21,8 +23,8 @@ import {
   ArrowRight01Icon,
   Add01Icon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { ContactItem, InboxChannel, MetaTemplate } from '../types';
 
 interface NewChatBottomSheetProps {
@@ -44,6 +46,10 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isCompact = width < 375;
+  const contactListMaxHeight = Math.max(180, Math.round(height * 0.36));
 
   const [selectedChannel, setSelectedChannel] = useState<InboxChannel>('whatsapp');
   const [searchQuery, setSearchQuery] = useState('');
@@ -98,19 +104,20 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
               styles.sheetContainer,
               {
                 backgroundColor: colors.card,
-                borderTopColor: isDark
-                  ? 'rgba(255, 255, 255, 0.12)'
-                  : 'rgba(0, 0, 0, 0.08)',
+                paddingHorizontal: isCompact ? 14 : 18,
+                paddingBottom: Math.max(insets.bottom + 14, 24),
+                borderTopWidth: isDark ? 0 : 1,
+                borderTopColor: 'rgba(0, 0, 0, 0.08)',
               },
             ]}
           >
             {/* Header */}
             <View style={styles.header}>
-              <View>
-                <Text style={[styles.title, { color: colors.textPrimary }]}>
+              <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+                <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
                   Start New Chat
                 </Text>
-                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+                <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={2}>
                   Select a channel and contact to start a live conversation
                 </Text>
               </View>
@@ -132,7 +139,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
             </View>
 
             {/* Channel Selection Chips */}
-            <View style={styles.channelRow}>
+            <View style={[styles.channelRow, isCompact && { gap: 6 }]}>
               {[
                 { id: 'whatsapp' as const, label: 'WhatsApp', icon: WhatsappIcon, color: '#16A34A', bg: 'rgba(34, 197, 94, 0.12)' },
                 { id: 'telegram' as const, label: 'Telegram', icon: TelegramIcon, color: '#0284C7', bg: 'rgba(14, 165, 233, 0.12)' },
@@ -147,20 +154,25 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                       styles.channelChip,
                       {
                         backgroundColor: isSelected ? ch.bg : isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-                        borderColor: isSelected ? ch.color : isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                        borderWidth: isDark ? 0 : 1,
+                        borderColor: isSelected ? ch.color : colors.cardBorder,
                       },
                     ]}
                   >
                     <HugeiconsIcon
                       icon={ch.icon}
-                      size={15}
+                      size={isCompact ? 13 : 15}
                       color={isSelected ? ch.color : colors.textSecondary}
                       strokeWidth={2}
-                      style={{ marginRight: 6 }}
+                      style={{ marginRight: isCompact ? 4 : 6 }}
                     />
                     <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
                       style={[
                         styles.channelChipText,
+                        isCompact && { fontSize: 11 },
                         {
                           color: isSelected ? ch.color : colors.textSecondary,
                           fontWeight: isSelected ? '700' : '500',
@@ -179,16 +191,15 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
               style={[
                 styles.directInputRow,
                 {
-                  backgroundColor: colors.background,
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: colors.inputBackground,
+                  borderWidth: isDark ? 0 : 1,
+                  borderColor: colors.cardBorder,
                 },
               ]}
             >
               <TextInput
                 style={[styles.directInput, { color: colors.textPrimary }]}
-                placeholder="Enter phone with country code (e.g. +91 9876543210)..."
+                placeholder="Enter phone with country code..."
                 placeholderTextColor={colors.textSecondary}
                 value={customPhone}
                 onChangeText={setCustomPhone}
@@ -199,10 +210,10 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                   onPress={handleStartCustomPhone}
                   style={[
                     styles.directSubmitBtn,
-                    { backgroundColor: colors.primary },
+                    { backgroundColor: colors.buttonPrimary },
                   ]}
                 >
-                  <Text style={styles.directSubmitText}>Chat</Text>
+                  <Text style={[styles.directSubmitText, { color: colors.buttonPrimaryForeground }]}>Chat</Text>
                 </Pressable>
               )}
             </View>
@@ -212,10 +223,9 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
               style={[
                 styles.searchBox,
                 {
-                  backgroundColor: colors.background,
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : 'rgba(0, 0, 0, 0.06)',
+                  backgroundColor: colors.inputBackground,
+                  borderWidth: isDark ? 0 : 1,
+                  borderColor: colors.cardBorder,
                 },
               ]}
             >
@@ -237,7 +247,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
 
             {/* Contacts Scrollable List */}
             <ScrollView
-              style={styles.contactList}
+              style={{ maxHeight: contactListMaxHeight }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
@@ -256,9 +266,7 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                       styles.contactRow,
                       {
                         backgroundColor: colors.card,
-                        borderColor: isDark
-                          ? 'rgba(255, 255, 255, 0.06)'
-                          : 'rgba(0, 0, 0, 0.05)',
+                        borderColor: colors.cardBorder,
                       },
                     ]}
                   >
@@ -323,13 +331,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingTop: 18,
-    paddingHorizontal: 18,
-    paddingBottom: 28,
-    maxHeight: '85%',
+    maxHeight: '86%',
   },
   header: {
     flexDirection: 'row',
@@ -356,35 +364,38 @@ const styles = StyleSheet.create({
   },
   channelChip: {
     flex: 1,
+    minWidth: 0,
     height: 38,
-    borderRadius: 14,
+    paddingHorizontal: 6,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   channelChipText: {
     fontSize: 12,
+    flexShrink: 1,
   },
   directInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 44,
-    borderWidth: 1,
     marginBottom: 10,
   },
   directInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 12.5,
     padding: 0,
   },
   directSubmitBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     marginLeft: 6,
+    flexShrink: 0,
   },
   directSubmitText: {
     color: '#FFFFFF',
@@ -394,14 +405,14 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 42,
-    borderWidth: 1,
     marginBottom: 12,
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 12.5,
     padding: 0,
   },
@@ -412,14 +423,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 8,
   },
   contactAvatar: {
     width: 38,
     height: 38,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

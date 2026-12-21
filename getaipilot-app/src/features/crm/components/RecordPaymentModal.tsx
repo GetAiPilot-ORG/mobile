@@ -1,6 +1,6 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -317,16 +317,16 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               <Text style={[styles.cancelBtnText, { color: colors.text }]}>Cancel</Text>
             </Pressable>
             <Pressable
-              style={[styles.submitBtn, { backgroundColor: '#EC4899', opacity: isLoading ? 0.7 : 1 }]}
+              style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary, opacity: isLoading ? 0.7 : 1 }]}
               onPress={handleSubmit}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={16} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>Record Payment</Text>
+                  <Ionicons name="checkmark-circle" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Record Payment</Text>
                 </>
               )}
             </Pressable>
@@ -343,8 +343,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     maxHeight: '90%',
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 12,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
   },
   errorText: {
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 0,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14, minHeight: 48 },
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   methodText: {
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginRight: 8,
   },
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
   },
   submitBtnText: {
     color: '#FFFFFF',

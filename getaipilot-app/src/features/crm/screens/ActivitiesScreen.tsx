@@ -1,4 +1,4 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
@@ -62,12 +62,12 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onBack }) =>
         </View>
 
         <Pressable
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.buttonPrimary }]}
           onPress={() => setShowLogModal(true)}
           hitSlop={8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>Log Event</Text>
+          <Ionicons name="add" size={18} color={colors.buttonPrimaryForeground} />
+          <Text style={[styles.addBtnText, { color: colors.buttonPrimaryForeground }]}>Log Event</Text>
         </Pressable>
       </View>
 
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     padding: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   title: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 28, minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, minHeight: 44 },
   addBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   tabChipSelectedDark: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
   },
   emptyBtnText: {
     color: '#FFFFFF',

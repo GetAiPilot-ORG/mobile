@@ -10,8 +10,8 @@ import {
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
-import { useTheme, getColors } from "@/theme";
+import * as Haptics from "@/utils/haptics";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 
 export interface DedicatedNumber {
   id: string;
@@ -373,16 +373,16 @@ export const AssignNumberModal: React.FC<AssignNumberModalProps> = ({
               disabled={isLoading || !selectedAstId}
               style={[
                 styles.saveBtn,
-                { backgroundColor: colors.primary },
+                { backgroundColor: colors.buttonPrimary },
                 (!selectedAstId || isLoading) && { opacity: 0.5 },
               ]}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="link" size={16} color="#FFFFFF" />
-                  <Text style={styles.saveBtnText}>
+                  <Ionicons name="link" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.saveBtnText, { color: colors.buttonPrimaryForeground }]}>
                     {selectedAstId === currentAssignedId
                       ? "Save Binding"
                       : "Bind to Assistant"}
@@ -407,8 +407,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     maxHeight: "85%",
     paddingBottom: Platform.OS === "ios" ? 30 : 16,
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -457,10 +457,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   infoCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     padding: 14,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   infoRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   statusBadgeText: {
     fontSize: 10.5,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 8,
   },
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1.5,
     marginBottom: 8,
   },
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   astAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   radioCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   unassignBtnText: {
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 48,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.button, backgroundColor: '#6D3CF5' , minHeight: 44 },
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,

@@ -9,8 +9,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface TelegramConnectModalProps {
   visible: boolean;
@@ -209,12 +209,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleStartLogin}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Send Verification Code</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Send Verification Code</Text>
                     )}
                   </Pressable>
                 </View>
@@ -244,12 +244,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleVerifyOtp}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Verify Code</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Verify Code</Text>
                     )}
                   </Pressable>
                 </View>
@@ -279,12 +279,12 @@ export const TelegramConnectModal: React.FC<TelegramConnectModalProps> = ({
                   <Pressable
                     onPress={handleVerifyPassword}
                     disabled={loading}
-                    style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }, loading && { opacity: 0.7 }]}
                   >
                     {loading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
                     ) : (
-                      <Text style={styles.submitBtnText}>Complete Authentication</Text>
+                      <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>Complete Authentication</Text>
                     )}
                   </Pressable>
                 </View>
@@ -304,10 +304,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     padding: 20,
-    paddingBottom: 36, borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    paddingBottom: 36, borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   errorText: {
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 0,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     backgroundColor: '#0ea5e9',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(34, 197, 94, 0.1)',
   },
   accountPhone: {
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     borderColor: '#ef4444',
   },

@@ -18,6 +18,7 @@ import {
 import { TrendItem } from '../../types';
 import { PinterestBrandIcon, YouTubeShortsBrandIcon } from './PlatformBrandIcons';
 import { getPlatformMeta } from './trendUtils';
+import { HOME_RADIUS } from '@/theme';
 
 interface SavedIdeasModalProps {
   visible: boolean;
@@ -242,8 +243,8 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxHeight: '85%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderTopWidth: 1,
     overflow: 'hidden',
   },
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -315,13 +316,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 12,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   thumb: {
     width: 58,
     height: 58,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   platformTag: {
     fontSize: 10,
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.button,
   },
   remixText: {
     fontSize: 11,
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   composeText: {

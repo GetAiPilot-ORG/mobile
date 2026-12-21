@@ -1,8 +1,8 @@
 import { supabase } from '@/lib/supabase';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   },
   modePill: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     padding: 2,
     borderWidth: 1,
   },
@@ -763,13 +763,10 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
   },
   modeBtnActive: {
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   modeBtnText: {
     fontSize: 11.5,
@@ -778,7 +775,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
     paddingHorizontal: 5,
     paddingVertical: 1,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   badgeCountText: {
     color: '#B91C1C',
@@ -787,12 +784,9 @@ const styles = StyleSheet.create({
   },
   wizardContainer: {
     padding: 8,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
+
   },
   wizardRow: {
     flexDirection: 'row',
@@ -801,7 +795,7 @@ const styles = StyleSheet.create({
   stepBtn: {
     flex: 1,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   stepTitleRow: {

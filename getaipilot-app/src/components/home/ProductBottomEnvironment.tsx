@@ -9,6 +9,7 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
+import { HOME_RADIUS } from '@/theme';
 
 interface EnvironmentProps {
   productId: string;
@@ -957,7 +958,7 @@ const styles = StyleSheet.create({
     top: 15,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#38BDF8',
   },
   photonWrapper: {
@@ -973,11 +974,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.pill,
     opacity: 0.6,
-    shadowColor: '#38BDF8',
-    shadowOpacity: 0.9,
-    shadowRadius: 5,
   },
   photonCore: {
     width: 6,
@@ -993,7 +991,7 @@ const styles = StyleSheet.create({
     top: 10,
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     borderColor: '#34D399',
   },
@@ -1019,7 +1017,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 12,
     height: 12,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#10B981',
     opacity: 0.45,
   },
@@ -1055,9 +1053,6 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: '#F0ABFC',
-    shadowColor: '#E879F9',
-    shadowRadius: 4,
-    shadowOpacity: 0.9,
   },
 
   // 4. Smart CRM
@@ -1073,7 +1068,7 @@ const styles = StyleSheet.create({
   stageNode: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1.2,
   },
   pipeConnector: {
@@ -1093,13 +1088,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#10B981',
   },
   wonNodeCore: {
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1123,7 +1118,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 12,
     height: 12,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#F59E0B',
     opacity: 0.6,
   },
@@ -1166,12 +1161,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#F472B6',
     opacity: 0.6,
-    shadowColor: '#EC4899',
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
   },
   satelliteBody: {
     width: 5.5,

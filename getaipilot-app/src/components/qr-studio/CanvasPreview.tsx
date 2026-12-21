@@ -10,11 +10,11 @@ import {
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { CanvasConfig, CanvasTemplateId, QRStyles, QRType } from './types';
 import { buildCanvasHtml } from './htmlCanvasRenderer';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface CanvasPreviewProps {
   canvasId: CanvasTemplateId;
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   viewportCard: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     minHeight: 460,
     alignItems: 'center',
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   webViewContainer: {
     width: '100%',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
   },
   webView: {
@@ -231,15 +231,12 @@ const styles = StyleSheet.create({
   },
   downloadBtn: {
     height: 50,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   downloadBtnText: {
     color: '#FFFFFF',
@@ -248,7 +245,7 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     height: 44,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',

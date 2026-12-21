@@ -2,10 +2,10 @@ import {
   AppScreen
 } from "@/components/AppScreen";
 import { NetworkStatusScreen } from "@/components/StatusScreen";
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import {
@@ -487,7 +487,7 @@ export default function LoginScreen() {
               <Pressable
                 style={[
                   styles.primaryButton,
-                  isDark && styles.primaryButtonDark,
+                  { backgroundColor: colors.buttonPrimary },
                   !isPhoneValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
                   loading && { opacity: 0.8 },
                 ]}
@@ -495,11 +495,12 @@ export default function LoginScreen() {
                 disabled={!isPhoneValid || loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={colors.buttonPrimaryForeground} />
                 ) : (
                   <Text
                     style={[
                       styles.primaryButtonText,
+                      { color: colors.buttonPrimaryForeground },
                       !isPhoneValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                     ]}
                   >
@@ -619,7 +620,7 @@ export default function LoginScreen() {
           <Pressable
             style={[
               styles.primaryButton,
-              isDark && styles.primaryButtonDark,
+              { backgroundColor: colors.buttonPrimary },
               !isFormValid && (isDark ? styles.primaryButtonDisabledDark : styles.primaryButtonDisabled),
               loading && { opacity: 0.8 },
             ]}
@@ -627,11 +628,12 @@ export default function LoginScreen() {
             disabled={!isFormValid || loading}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonPrimaryForeground} />
             ) : (
               <Text
                 style={[
                   styles.primaryButtonText,
+                  { color: colors.buttonPrimaryForeground },
                   !isFormValid && (isDark ? styles.primaryButtonTextDisabledDark : styles.primaryButtonTextDisabled),
                 ]}
               >
@@ -739,7 +741,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 18,
   },
   feedbackBannerError: {
@@ -762,7 +764,7 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     backgroundColor: "#F0EEF8",
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     overflow: "hidden",
     marginBottom: 16,
   },
@@ -799,7 +801,7 @@ const styles = StyleSheet.create({
   clearBtn: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: "#D1D5DB",
     justifyContent: "center",
     alignItems: "center",
@@ -831,7 +833,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1.8,
     borderColor: "#777383",
     backgroundColor: "transparent",
@@ -861,31 +863,22 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: "#2563EB",
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
-    shadowColor: "#2563EB",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 8,
-    elevation: 3,
+
   },
   primaryButtonDark: {
     backgroundColor: "#2563EB",
-    shadowColor: "#2563EB",
   },
   primaryButtonDisabled: {
     backgroundColor: "#F0EEF8",
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonDisabledDark: {
     backgroundColor: "#252230",
     borderWidth: 1,
     borderColor: "#363148",
-    shadowOpacity: 0,
-    elevation: 0,
   },
   primaryButtonText: {
     color: "#FFFFFF",
@@ -902,7 +895,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: "#F0EEF8",
     paddingVertical: 15,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
@@ -947,7 +940,7 @@ const styles = StyleSheet.create({
   methodSwitcher: {
     flexDirection: "row",
     backgroundColor: "#EAE7F5",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 16,
     gap: 4,
@@ -962,15 +955,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.sm,
   },
   methodTabActive: {
     backgroundColor: "#FFFFFF",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   methodTabActiveDark: {
     backgroundColor: "#2C283A",

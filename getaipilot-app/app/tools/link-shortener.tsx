@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import QRCode from 'react-native-qrcode-svg';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
@@ -32,7 +32,7 @@ import { AppTopBar } from '../../src/components/AppTopBar';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { authStorage } from '../../src/core/storage/authStorage';
 import { supabase } from '../../src/lib/supabase';
-import { useTheme, getColors, AppColors } from '@/theme';
+import { useTheme, getColors, AppColors, HOME_RADIUS } from '@/theme';
 
 function decodeJwtPayload(token?: string | null): Record<string, any> | null {
   if (!token) return null;
@@ -641,10 +641,10 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     metricCard: {
       flex: 1,
       backgroundColor: colors.card,
-      borderRadius: 18,
+      borderRadius: HOME_RADIUS.large,
       padding: 14,
       alignItems: 'center',
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     metricLabel: {
@@ -660,10 +660,10 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     cardHeaderRow: {
@@ -675,7 +675,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     headerIconBubble: {
       width: 38,
       height: 38,
-      borderRadius: 12,
+      borderRadius: HOME_RADIUS.card,
       backgroundColor: colors.accentSoft,
       alignItems: 'center',
       justifyContent: 'center',
@@ -706,7 +706,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     quickPasteBtn: {
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.button,
       backgroundColor: colors.accentSoft,
     },
     quickPasteText: {
@@ -721,7 +721,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : colors.cardBorder,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       paddingHorizontal: 12,
       paddingVertical: Platform.OS === 'ios' ? 12 : 9,
     },
@@ -729,7 +729,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: colors.accentSoft,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
     },
     domainPrefixText: {
       fontSize: 13,
@@ -746,7 +746,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       marginTop: 18,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 14,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.button,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -759,10 +759,10 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     resultCard: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
       marginBottom: 14,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     resultHeader: {
@@ -778,7 +778,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: 'rgba(16, 185, 129, 0.12)',
       paddingHorizontal: 9,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: HOME_RADIUS.pill,
     },
     resultBadgeText: {
       fontSize: 10,
@@ -793,7 +793,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 9,
       paddingVertical: 4.5,
-      borderRadius: 10,
+      borderRadius: HOME_RADIUS.sm,
     },
     qrToggleBtnActive: {
       backgroundColor: colors.accentSoft,
@@ -810,7 +810,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : colors.surfaceSecondary,
       paddingHorizontal: 14,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.card,
       marginBottom: 14,
     },
     shortUrlText: {
@@ -832,12 +832,8 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     qrFrameInner: {
       backgroundColor: '#FFFFFF',
       padding: 12,
-      borderRadius: 16,
-      shadowColor: '#29213E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 10,
-      elevation: 3,
+      borderRadius: HOME_RADIUS.large,
+
       marginBottom: 8,
     },
     qrScanHint: {
@@ -856,7 +852,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.buttonPrimary,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.button,
     },
     actionBtnPrimaryText: {
       fontSize: 13,
@@ -871,7 +867,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       gap: 6,
       backgroundColor: colors.accentSoft,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnSecondaryText: {
       fontSize: 13,
@@ -888,7 +884,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       borderWidth: 1.2,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : colors.cardBorder,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: HOME_RADIUS.sm,
     },
     actionBtnOutlineText: {
       fontSize: 13,
@@ -897,9 +893,9 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     },
     historyCard: {
       backgroundColor: colors.card,
-      borderRadius: 24,
+      borderRadius: HOME_RADIUS.large,
       padding: 18,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : colors.cardBorder,
     },
     historyHeader: {
@@ -951,7 +947,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
       backgroundColor: 'rgba(16, 185, 129, 0.12)',
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: HOME_RADIUS.sm,
     },
     clicksPillText: {
       fontSize: 10,
@@ -969,7 +965,7 @@ const createStyles = (colors: AppColors, isDark: boolean) =>
     linkActionBtn: {
       width: 32,
       height: 32,
-      borderRadius: 9,
+      borderRadius: HOME_RADIUS.button,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : colors.surfaceSecondary,

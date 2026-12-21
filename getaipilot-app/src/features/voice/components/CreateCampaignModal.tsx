@@ -10,9 +10,9 @@ import {
   ScrollView,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 
 interface CreateCampaignModalProps {
   visible: boolean;
@@ -538,7 +538,7 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
               style={({ pressed }) => [
                 styles.submitBtn,
                 {
-                  backgroundColor: canSubmit ? colors.primary : colors.surfaceAlt,
+                  backgroundColor: canSubmit ? colors.buttonPrimary : colors.surfaceAlt,
                   opacity: canSubmit ? (pressed ? 0.85 : 1) : 0.5,
                 },
               ]}
@@ -546,19 +546,19 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
               onPress={handleLaunch}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
                   <Ionicons
                     name="paper-plane-outline"
                     size={15}
-                    color={canSubmit ? "#FFFFFF" : colors.textSecondary}
+                    color={canSubmit ? colors.buttonPrimaryForeground : colors.textSecondary}
                   />
                   <Text
                     style={[
                       styles.submitBtnText,
                       {
-                        color: canSubmit ? "#FFFFFF" : colors.textSecondary,
+                        color: canSubmit ? colors.buttonPrimaryForeground : colors.textSecondary,
                       },
                     ]}
                   >
@@ -587,13 +587,9 @@ const styles = StyleSheet.create({
     height: Platform.OS === "web" ? "auto" : "100%",
     maxHeight: Platform.OS === "web" ? "88%" : undefined,
     borderRadius: Platform.OS === "web" ? 16 : 0,
-    borderWidth: Platform.OS === "web" ? 1 : 0,
+    borderWidth: Platform.OS === "web" ? 0.1 : 0,
     overflow: "hidden",
-    shadowColor: "#202027",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
-    elevation: 8,
+
     flexDirection: "column",
   },
   header: {
@@ -625,7 +621,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -642,7 +638,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
   },
   bannerText: {
@@ -669,7 +665,7 @@ const styles = StyleSheet.create({
   },
   inputWrap: {
     height: 44,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     justifyContent: "center",
@@ -682,7 +678,7 @@ const styles = StyleSheet.create({
   },
   textAreaWrap: {
     height: 94,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -703,7 +699,7 @@ const styles = StyleSheet.create({
   counterBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   counterBadgeText: {
     fontSize: 11,
@@ -714,7 +710,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   emptyNoticeText: {
@@ -728,13 +724,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 10,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0 },
+    gap: 10},
   assistantIconBox: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -764,7 +760,7 @@ const styles = StyleSheet.create({
   radioCircle: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
@@ -775,7 +771,7 @@ const styles = StyleSheet.create({
     gap: 9,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 0,
   },
   callerIdBannerTitle: {
@@ -800,7 +796,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -812,7 +808,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 18,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

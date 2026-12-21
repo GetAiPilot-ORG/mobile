@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,7 +27,7 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import Logout01Icon from '@hugeicons/core-free-icons/Logout01Icon';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { AnimatedAiLogo } from '../src/components/home/AnimatedAiLogo';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useAuthStore } from '../src/core/store/authStore';
@@ -1121,9 +1121,9 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(226, 232, 240, 0.8)',
   },
   navPillBtnDark: {
@@ -1156,7 +1156,7 @@ const styles = StyleSheet.create({
   stepperSegment: {
     width: 18,
     height: 4,
-    borderRadius: 2,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#E2E8F0',
   },
   stepperSegmentDark: {
@@ -1188,18 +1188,17 @@ const styles = StyleSheet.create({
   aiLogoHalo: {
     width: 86,
     height: 86,
-    borderRadius: 43,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.18)',
     marginBottom: 16,
   },
   aiLogoHaloDark: {
     backgroundColor: 'rgba(28, 29, 41, 0.65)',
     borderColor: 'rgba(96, 165, 250, 0.24)',
-    shadowOpacity: 0.28,
   },
   stepPillBadge: {
     flexDirection: 'row',
@@ -1207,9 +1206,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(37, 99, 235, 0.08)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(37, 99, 235, 0.18)',
     marginBottom: 10,
   },
@@ -1258,11 +1257,11 @@ const styles = StyleSheet.create({
   /* Error Banner */
   errorBanner: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.25)',
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
   },
   errorBannerDark: {
     backgroundColor: 'rgba(239, 68, 68, 0.16)',
@@ -1286,7 +1285,7 @@ const styles = StyleSheet.create({
      ======================================================== */
   accountCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
@@ -1294,34 +1293,22 @@ const styles = StyleSheet.create({
   accountCardDark: {
     backgroundColor: '#151622',
     borderColor: 'rgba(255, 255, 255, 0.08)',
-    shadowColor: '#000000',
-    shadowOpacity: 0.3,
   },
   accountCardActiveBusiness: {
     borderColor: '#2563EB',
     backgroundColor: '#F8FAFC',
-    shadowColor: '#2563EB',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2,
   },
   accountCardActiveBusinessDark: {
     backgroundColor: '#141829',
     borderColor: '#3B82F6',
-    shadowOpacity: 0.25,
   },
   accountCardActivePersonal: {
     borderColor: '#8B5CF6',
     backgroundColor: '#FAF8FF',
-    shadowColor: '#8B5CF6',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2,
   },
   accountCardActivePersonalDark: {
     backgroundColor: '#1B1429',
     borderColor: '#A855F7',
-    shadowOpacity: 0.25,
   },
 
   cardHeaderRow: {
@@ -1332,7 +1319,7 @@ const styles = StyleSheet.create({
   cardIconSquircle: {
     width: 48,
     height: 48,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1353,7 +1340,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(37, 99, 235, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   popularTagText: {
     fontSize: 9,
@@ -1365,7 +1352,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(139, 92, 246, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   soloTagText: {
     fontSize: 9,
@@ -1384,7 +1371,7 @@ const styles = StyleSheet.create({
   selectorCircle: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     borderColor: '#CBD5E1',
     alignItems: 'center',
@@ -1416,9 +1403,9 @@ const styles = StyleSheet.create({
     gap: 4.5,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: '#F8FAFC',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   featurePillDark: {
@@ -1436,7 +1423,7 @@ const styles = StyleSheet.create({
 
   /* Primary High-Impact CTA Button */
   primaryCtaWrapper: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     overflow: 'hidden',
     marginTop: 8,
   },
@@ -1457,7 +1444,7 @@ const styles = StyleSheet.create({
   primaryCtaIconCircle: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1470,9 +1457,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: '#FFFFFF',
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   backNavBtnDark: {
@@ -1518,8 +1505,8 @@ const styles = StyleSheet.create({
   },
   glassInputCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
   },
@@ -1559,8 +1546,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 16,
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.button,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   categoryChipDark: {
@@ -1592,9 +1579,9 @@ const styles = StyleSheet.create({
   segmentedWrapper: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     padding: 4,
-    borderWidth: 0.1,
+    borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   segmentedWrapperDark: {
@@ -1605,7 +1592,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
   },
   segmentPillDark: {},
   segmentPillActive: {
@@ -1631,7 +1618,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   discountBadgeText: {
     color: '#10B981',

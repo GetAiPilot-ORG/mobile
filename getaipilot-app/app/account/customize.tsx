@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AppScreen } from '../../src/components/AppScreen';
-import { useTheme, getColors, ThemeMode, ThemeSelector, spacing, radius } from '@/features/theme';
+import { useTheme, getColors, ThemeMode, ThemeSelector, spacing } from '@/features/theme';
+import { HOME_RADIUS } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface ShortcutConfig {
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: radius.md,
+    borderRadius: HOME_RADIUS.button,
     marginBottom: spacing.md,
     borderWidth: 1,
   },
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   card: {
-    borderRadius: radius.xl,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderWidth: 0,
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.25)',
     paddingVertical: 14,
-    borderRadius: radius.lg,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     marginTop: spacing.md,
   },
@@ -396,9 +397,9 @@ const styles = StyleSheet.create({
   },
   themeCard: {
     flex: 1,
-    borderRadius: radius.xl,
+    borderRadius: HOME_RADIUS.card,
     padding: 14,
-    borderWidth: 0.5,
+    borderWidth: 1,
     alignItems: 'center',
     position: 'relative',
     minHeight: 120,
@@ -418,7 +419,7 @@ const styles = StyleSheet.create({
   themeIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -439,7 +440,7 @@ const styles = StyleSheet.create({
     right: 8,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { TrendItem } from '../../types';
 
 const LEGACY_STORAGE_KEY = '@socialpilot_saved_trends_v1';

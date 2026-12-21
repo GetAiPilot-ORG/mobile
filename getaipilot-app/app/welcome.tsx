@@ -14,12 +14,13 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { soundService } from "../src/services/soundFeedbackService";
 import { useAuthStore } from "../src/core/store/authStore";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 
 export const HAS_SEEN_TOUR_KEY = "@gap_has_seen_app_tour";
 
@@ -72,6 +73,11 @@ export default function LiquidWelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const authStatus = useAuthStore((s) => s.authStatus);
+  const { isDark } = useTheme();
+  const themeColors = getColors(isDark);
+  const slideBgPalette = isDark
+    ? ["#000000", "#0A0A0C", "#121215"]
+    : ["#FFFFFF", "#F6F7F9", "#ECEEF2"];
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentIndexRef = useRef(0);
@@ -142,6 +148,10 @@ export default function LiquidWelcomeScreen() {
   const currentSlide = SLIDES[currentIndex];
   const nextTargetIndex = Math.min(SLIDES.length - 1, currentIndex + 1);
   const nextSlide = SLIDES[nextTargetIndex];
+  const currentBgColor = slideBgPalette[currentIndex] || themeColors.background;
+  const incomingBgColor =
+    slideBgPalette[incomingSlideIndex !== null ? incomingSlideIndex : nextTargetIndex] ||
+    themeColors.background;
 
   // Complete tour and navigate to login screen
   const handleFinish = useCallback(async () => {
@@ -355,11 +365,9 @@ export default function LiquidWelcomeScreen() {
     outputRange: [0, 3, 0],
   });
 
-  const incomingColor = incomingSlideIndex !== null ? SLIDES[incomingSlideIndex].bgColor : nextSlide.bgColor;
-
   const dynamicSlideColor = waveAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [currentSlide.bgColor, incomingColor],
+    outputRange: [currentBgColor, incomingBgColor],
   });
 
   const outgoingTranslateX = waveAnim.interpolate({
@@ -390,27 +398,34 @@ export default function LiquidWelcomeScreen() {
       <View style={styles.slideContentWrapper}>
         {/* Top Bar: Counter (01 / 03), Segmented Bars, and Skip button */}
         <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
-          <Text style={styles.counterText}>{`0${slideIdx + 1} / 0${SLIDES.length}`}</Text>
+          <Text style={[styles.counterText, { color: themeColors.textPrimary }]}>{`0${slideIdx + 1} / 0${SLIDES.length}`}</Text>
           <View style={styles.progressSegmentsRow}>
             {SLIDES.map((_, pIdx) => (
               <View
                 key={pIdx}
                 style={[
                   styles.progressSegment,
-                  pIdx <= slideIdx ? styles.progressSegmentActive : styles.progressSegmentInactive,
+                  {
+                    backgroundColor:
+                      pIdx <= slideIdx
+                        ? themeColors.textPrimary
+                        : isDark
+                          ? "rgba(255, 255, 255, 0.25)"
+                          : "rgba(0, 0, 0, 0.16)",
+                  },
                 ]}
               />
             ))}
           </View>
           <Pressable onPress={() => void handleFinish()} hitSlop={12}>
-            <Text style={styles.skipText}>Skip</Text>
+            <Text style={[styles.skipText, { color: themeColors.textSecondary }]}>Skip</Text>
           </Pressable>
         </View>
 
         {/* Top-Left Title and Subtitle */}
         <View style={styles.topHeader}>
-          <Text style={styles.titleText}>{slide.title}</Text>
-          <Text style={styles.subtitleText}>{slide.subtitle}</Text>
+          <Text style={[styles.titleText, { color: themeColors.textPrimary }]}>{slide.title}</Text>
+          <Text style={[styles.subtitleText, { color: themeColors.textSecondary }]}>{slide.subtitle}</Text>
         </View>
 
         {/* Left-Aligned & Enlarged Static 3D Image */}
@@ -449,14 +464,14 @@ export default function LiquidWelcomeScreen() {
       ]}
       {...panResponder.panHandlers}
     >
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Layer 1: CURRENT ACTIVE SLIDE */}
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: currentSlide.bgColor,
+            backgroundColor: currentBgColor,
             opacity: outgoingOpacity,
             transform: [{ translateX: outgoingTranslateX }],
           },
@@ -469,7 +484,7 @@ export default function LiquidWelcomeScreen() {
       {currentIndex < SLIDES.length - 1 && (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-            <Path d={computeLiquidWavePath(animProgress, touchY)} fill={incomingColor} />
+            <Path d={computeLiquidWavePath(animProgress, touchY)} fill={incomingBgColor} />
           </Svg>
 
           {/* Circular Arrow Button ( > ) */}
@@ -491,8 +506,15 @@ export default function LiquidWelcomeScreen() {
                   },
                 ]}
               >
-                <View style={styles.waveHandleCircle}>
-                  <Ionicons name="chevron-forward" size={19} color={incomingColor} />
+                <View
+                  style={[
+                    styles.waveHandleCircle,
+                    {
+                      backgroundColor: themeColors.buttonPrimary,
+                    },
+                  ]}
+                >
+                  <Ionicons name="chevron-forward" size={19} color={themeColors.buttonPrimaryForeground} />
                 </View>
               </Animated.View>
             </Pressable>
@@ -537,8 +559,8 @@ export default function LiquidWelcomeScreen() {
           <Animated.View
             style={[
               styles.actionButton,
-              styles.actionButtonBlack,
               {
+                backgroundColor: themeColors.buttonPrimary,
                 transform: [
                   { scale: bottomButtonScale },
                   { translateY: bottomButtonTranslateY },
@@ -546,7 +568,9 @@ export default function LiquidWelcomeScreen() {
               },
             ]}
           >
-            <Text style={styles.actionButtonText}>Get Started →</Text>
+            <Text style={[styles.actionButtonText, { color: themeColors.buttonPrimaryForeground }]}>
+              Get Started →
+            </Text>
           </Animated.View>
         </Pressable>
       </View>
@@ -642,23 +666,12 @@ const styles = StyleSheet.create({
   waveHandleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: -3, height: 3 },
-        shadowOpacity: 0.3,
-        shadowRadius: 7,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
+    borderRadius: HOME_RADIUS.pill,
   },
   waveHandleCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
@@ -681,20 +694,9 @@ const styles = StyleSheet.create({
   actionButton: {
     width: "100%",
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
   },
   actionButtonBlack: {
     backgroundColor: "#000000",

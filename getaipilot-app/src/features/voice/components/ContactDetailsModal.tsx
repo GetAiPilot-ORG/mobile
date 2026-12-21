@@ -9,9 +9,9 @@ import {
   Alert,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { VoiceContact } from "../api/voiceApi";
 
 interface ContactDetailsModalProps {
@@ -167,7 +167,7 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
               <Pressable
                 style={[
                   styles.primaryActionBtn,
-                  { backgroundColor: "#6D3CF5" },
+                  { backgroundColor: colors.buttonPrimary },
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -175,8 +175,8 @@ export const ContactDetailsModal: React.FC<ContactDetailsModalProps> = ({
                   onCall(contact);
                 }}
               >
-                <Ionicons name="call" size={15} color="#FFFFFF" />
-                <Text style={styles.primaryActionBtnText}>Call Contact</Text>
+                <Ionicons name="call" size={15} color={colors.buttonPrimaryForeground} />
+                <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground }]}>Call Contact</Text>
               </Pressable>
 
               <Pressable
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -352,14 +352,14 @@ const styles = StyleSheet.create({
   closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
-  card: { borderRadius: 24, padding: 16, borderWidth: 0, shadowOpacity: 0 },
+  card: { borderRadius: HOME_RADIUS.large, padding: 16, borderWidth: 0},
   cardLight: { backgroundColor: "#FFFFFF", borderColor: "#E9E6F2" },
   cardDark: { backgroundColor: "#252230", borderColor: "#2E2B3F" },
   contactHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarBox: {
     width: 46,
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 6,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 12,
   },
   notesBoxLight: { backgroundColor: "#F0EEF8" },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 28, backgroundColor: '#6D3CF5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.sm, backgroundColor: '#6D3CF5' , minHeight: 44 },
   primaryActionBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   actionIconBtn: {
     flexDirection: "row",
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
   },
   btnLight: {
     backgroundColor: "#F0EEF8",
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(48, 209, 88, 0.15)",
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   textSuccess: { color: "#30D158", fontSize: 11, fontWeight: "700" },
 });

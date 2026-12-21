@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Skeleton, SkeletonCard, SkeletonCircle, SkeletonRow, SkeletonText } from "../Skeleton";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function ActivityScreenSkeleton() {
   const { isDark } = useTheme();
@@ -16,7 +16,7 @@ export function ActivityScreenSkeleton() {
       <Skeleton width="100%" height={38} borderRadius={10} style={{ marginBottom: 16 }} />
 
       {/* Telemetry Widget Card */}
-      <SkeletonCard style={{ padding: 16, marginBottom: 22, borderRadius: 18 }}>
+      <SkeletonCard style={{ padding: 16, marginBottom: 22, borderRadius: HOME_RADIUS.large }}>
         <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 16 }}>
           <SkeletonRow style={{ flex: 1, marginRight: 10 }}>
             <SkeletonCircle size={38} style={{ marginRight: 10 }} />
@@ -61,7 +61,7 @@ export function ActivityScreenSkeleton() {
       <SkeletonText width={180} height={12} style={styles.mb8} />
 
       {/* Audit List Card */}
-      <SkeletonCard style={{ borderRadius: 18 }}>
+      <SkeletonCard style={{ borderRadius: HOME_RADIUS.large }}>
         {[1, 2, 3, 4].map((i) => (
           <SkeletonRow
             key={i}
@@ -73,13 +73,13 @@ export function ActivityScreenSkeleton() {
             }}
           >
             <SkeletonRow style={{ flex: 1, marginRight: 10 }}>
-              <SkeletonCircle size={24} style={{ marginRight: 12 }} />
+              <Skeleton width={40} height={40} borderRadius={12} style={{ marginRight: 12 }} />
               <View style={{ flex: 1 }}>
-                <SkeletonText width={150} height={14} style={styles.mb4} />
-                <SkeletonText width={120} height={11} />
+                <SkeletonText width={150} height={15} style={styles.mb4} />
+                <SkeletonText width={120} height={13} />
               </View>
             </SkeletonRow>
-            <SkeletonText width={45} height={11} />
+            <SkeletonText width={45} height={12} />
           </SkeletonRow>
         ))}
       </SkeletonCard>

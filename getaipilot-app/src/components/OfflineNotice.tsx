@@ -10,9 +10,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function OfflineNotice() {
   const insets = useSafeAreaInsets();
@@ -230,25 +230,10 @@ const styles = StyleSheet.create({
   banner: {
     width: "100%",
     maxWidth: 460,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.18,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 8,
-      },
-      web: {
-        boxShadow: "0px 6px 16px rgba(0, 0, 0, 0.18)",
-      } as any,
-      default: {},
-    }),
   },
   offlineDark: {
     backgroundColor: "rgba(28, 28, 30, 0.96)",
@@ -273,7 +258,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10,
@@ -300,7 +285,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 8,

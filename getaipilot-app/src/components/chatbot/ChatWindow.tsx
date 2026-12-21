@@ -19,7 +19,7 @@ import { X, Send, Maximize2, Minimize2 } from 'lucide-react-native';
 
 import { ChatBotLogo } from './ChatBotLogo';
 import { useChatbot } from './useChatbot';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 const MOCK_ACTIONS = [
   'What is GetAIPilot?',
@@ -132,7 +132,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <Text
               style={[
                 styles.bulletDot,
-                { color: isUser ? '#E0E7FF' : isDark ? '#818CF8' : '#6366F1' },
+                { color: isUser ? '#E0E7FF' : colors.accent },
               ]}
             >
               •{' '}
@@ -141,7 +141,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           <Text
             style={[
               styles.messageText,
-              { color: isUser ? '#FFFFFF' : isDark ? '#E2E8F0' : '#1E293B' },
+              { color: isUser ? '#FFFFFF' : colors.textPrimary },
             ]}
           >
             {parts.map((part, pIdx) => {
@@ -191,8 +191,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               {
                 height: windowHeight,
                 paddingBottom: keyboardHeight > 0 ? 8 : Math.max(insets.bottom, 12),
-                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                borderColor: isDark ? '#334155' : '#E2E8F0',
+                backgroundColor: colors.card,
+                borderColor: colors.cardBorder,
               },
             ]}
           >
@@ -201,8 +201,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               style={[
                 styles.header,
                 {
-                  borderBottomColor: isDark ? '#1E293B' : '#F1F5F9',
-                  backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                  borderBottomColor: colors.divider,
+                  backgroundColor: colors.surfaceSecondary,
                 },
               ]}
             >
@@ -212,7 +212,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   <Text
                     style={[
                       styles.headerTitle,
-                      { color: isDark ? '#FFFFFF' : '#0F172A' },
+                      { color: colors.textPrimary },
                     ]}
                   >
                     GAP AI Assistant
@@ -230,14 +230,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     onPress={onToggleExpand}
                     style={[
                       styles.iconButton,
-                      { backgroundColor: isDark ? '#334155' : '#F1F5F9' },
+                      { backgroundColor: colors.buttonSecondary },
                     ]}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     {isExpanded ? (
-                      <Minimize2 size={18} color={isDark ? '#CBD5E1' : '#64748B'} />
+                      <Minimize2 size={18} color={colors.textSecondary} />
                     ) : (
-                      <Maximize2 size={18} color={isDark ? '#CBD5E1' : '#64748B'} />
+                      <Maximize2 size={18} color={colors.textSecondary} />
                     )}
                   </TouchableOpacity>
                 )}
@@ -246,11 +246,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   onPress={onClose}
                   style={[
                     styles.iconButton,
-                    { backgroundColor: isDark ? '#334155' : '#F1F5F9' },
+                    { backgroundColor: colors.buttonSecondary },
                   ]}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <X size={18} color={isDark ? '#CBD5E1' : '#64748B'} />
+                  <X size={18} color={colors.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -260,7 +260,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               ref={scrollViewRef}
               style={[
                 styles.messageList,
-                { backgroundColor: isDark ? '#0B0F19' : '#F8FAFC' },
+                { backgroundColor: colors.background },
               ]}
               contentContainerStyle={styles.messageListContent}
               keyboardShouldPersistTaps="handled"
@@ -280,15 +280,15 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 style={[
                   styles.privacyCard,
                   {
-                    backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
+                    backgroundColor: colors.surfaceSecondary,
+                    borderColor: colors.cardBorder,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.privacyTitle,
-                    { color: isDark ? '#F1F5F9' : '#0F172A' },
+                    { color: colors.textPrimary },
                   ]}
                 >
                   Privacy Notice
@@ -296,7 +296,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 <Text
                   style={[
                     styles.privacyText,
-                    { color: isDark ? '#94A3B8' : '#64748B' },
+                    { color: colors.textSecondary },
                   ]}
                 >
                   By using this automated assistant, you consent that your data may be
@@ -334,8 +334,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                       style={[
                         styles.assistantBubble,
                         {
-                          backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                          borderColor: isDark ? '#334155' : '#E2E8F0',
+                          backgroundColor: colors.surfaceSecondary,
+                          borderColor: colors.cardBorder,
                         },
                       ]}
                     >
@@ -356,8 +356,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                       style={[
                         styles.quickActionPill,
                         {
-                          backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                          borderColor: isDark ? '#334155' : '#CBD5E1',
+                          backgroundColor: colors.surfaceSecondary,
+                          borderColor: colors.border,
                         },
                       ]}
                       activeOpacity={0.7}
@@ -365,7 +365,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                       <Text
                         style={[
                           styles.quickActionText,
-                          { color: isDark ? '#E2E8F0' : '#334155' },
+                          { color: colors.textPrimary },
                         ]}
                       >
                         {action}
@@ -381,15 +381,15 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   style={[
                     styles.leadFormCard,
                     {
-                      backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                      borderColor: isDark ? '#334155' : '#CBD5E1',
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: colors.border,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.leadFormTitle,
-                      { color: isDark ? '#FFFFFF' : '#0F172A' },
+                      { color: colors.textPrimary },
                     ]}
                   >
                     Would you like our team to reach out?
@@ -397,7 +397,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   <Text
                     style={[
                       styles.leadFormSub,
-                      { color: isDark ? '#94A3B8' : '#64748B' },
+                      { color: colors.textSecondary },
                     ]}
                   >
                     Leave your details and we'll get back to you with pricing, demo
@@ -406,22 +406,22 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
                   <TextInput
                     placeholder="Your Name *"
-                    placeholderTextColor={isDark ? '#64748B' : '#94A3B8'}
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={leadName}
                     onChangeText={setLeadName}
                     style={[
                       styles.leadInput,
                       {
-                        backgroundColor: isDark ? '#0F172A' : '#F8FAFC',
-                        borderColor: isDark ? '#334155' : '#CBD5E1',
-                        color: isDark ? '#FFFFFF' : '#0F172A',
+                        backgroundColor: colors.inputBackground,
+                        borderColor: colors.inputBorder,
+                        color: colors.inputForeground,
                       },
                     ]}
                   />
 
                   <TextInput
                     placeholder="Your Email *"
-                    placeholderTextColor={isDark ? '#64748B' : '#94A3B8'}
+                    placeholderTextColor={colors.inputPlaceholder}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     value={leadEmail}
@@ -429,25 +429,25 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     style={[
                       styles.leadInput,
                       {
-                        backgroundColor: isDark ? '#0F172A' : '#F8FAFC',
-                        borderColor: isDark ? '#334155' : '#CBD5E1',
-                        color: isDark ? '#FFFFFF' : '#0F172A',
+                        backgroundColor: colors.inputBackground,
+                        borderColor: colors.inputBorder,
+                        color: colors.inputForeground,
                       },
                     ]}
                   />
 
                   <TextInput
                     placeholder="Phone Number (Optional)"
-                    placeholderTextColor={isDark ? '#64748B' : '#94A3B8'}
+                    placeholderTextColor={colors.inputPlaceholder}
                     keyboardType="phone-pad"
                     value={leadPhone}
                     onChangeText={setLeadPhone}
                     style={[
                       styles.leadInput,
                       {
-                        backgroundColor: isDark ? '#0F172A' : '#F8FAFC',
-                        borderColor: isDark ? '#334155' : '#CBD5E1',
-                        color: isDark ? '#FFFFFF' : '#0F172A',
+                        backgroundColor: colors.inputBackground,
+                        borderColor: colors.inputBorder,
+                        color: colors.inputForeground,
                       },
                     ]}
                   />
@@ -472,13 +472,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                       onPress={() => setIsCapturingLead(false)}
                       style={[
                         styles.leadCancelButton,
-                        { borderColor: isDark ? '#334155' : '#CBD5E1' },
+                        { borderColor: colors.border },
                       ]}
                     >
                       <Text
                         style={[
                           styles.leadCancelText,
-                          { color: isDark ? '#94A3B8' : '#64748B' },
+                          { color: colors.textSecondary },
                         ]}
                       >
                         Cancel
@@ -498,8 +498,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     style={[
                       styles.typingBubble,
                       {
-                        backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                        borderColor: isDark ? '#334155' : '#E2E8F0',
+                        backgroundColor: colors.surfaceSecondary,
+                        borderColor: colors.cardBorder,
                       },
                     ]}
                   >
@@ -516,8 +516,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               style={[
                 styles.inputBarContainer,
                 {
-                  backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                  borderTopColor: isDark ? '#1E293B' : '#F1F5F9',
+                  backgroundColor: colors.card,
+                  borderTopColor: colors.divider,
                 },
               ]}
             >
@@ -525,8 +525,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 style={[
                   styles.inputWrap,
                   {
-                    backgroundColor: isDark ? '#1E293B' : '#F1F5F9',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
+                    backgroundColor: colors.inputBackground,
+                    borderColor: colors.inputBorder,
                   },
                 ]}
               >
@@ -534,10 +534,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   value={input}
                   onChangeText={setInput}
                   placeholder="Ask anything about GetAiPilot..."
-                  placeholderTextColor={isDark ? '#64748B' : '#94A3B8'}
+                  placeholderTextColor={colors.inputPlaceholder}
                   style={[
                     styles.textInput,
-                    { color: isDark ? '#FFFFFF' : '#0F172A' },
+                    { color: colors.inputForeground },
                   ]}
                   multiline={false}
                   onSubmitEditing={handleSend}
@@ -551,14 +551,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                   style={[
                     styles.sendButton,
                     input.trim() && !isLoading
-                      ? styles.sendButtonActive
+                      ? [styles.sendButtonActive, { backgroundColor: colors.buttonPrimary }]
                       : styles.sendButtonDisabled,
                   ]}
                   activeOpacity={0.7}
                 >
                   <Send
                     size={18}
-                    color={input.trim() && !isLoading ? '#FFFFFF' : '#94A3B8'}
+                    color={input.trim() && !isLoading ? colors.buttonPrimaryForeground : '#94A3B8'}
                   />
                 </TouchableOpacity>
               </View>
@@ -588,16 +588,12 @@ const styles = StyleSheet.create({
   },
   windowContainer: {
     width: '100%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 18,
-    elevation: 20,
+
   },
   header: {
     flexDirection: 'row',
@@ -645,7 +641,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -665,7 +661,7 @@ const styles = StyleSheet.create({
   },
   privacyCard: {
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 16,
   },
@@ -698,26 +694,18 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderBottomRightRadius: 3,
-    shadowColor: '#4F46E5',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
+
   },
   assistantBubble: {
     maxWidth: '82%',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderTopLeftRadius: 3,
     borderWidth: 1,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+
   },
   textLineRow: {
     flexDirection: 'row',
@@ -753,14 +741,10 @@ const styles = StyleSheet.create({
   quickActionPill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignSelf: 'flex-start',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   quickActionText: {
     fontSize: 12,
@@ -769,7 +753,7 @@ const styles = StyleSheet.create({
   leadFormCard: {
     marginLeft: 36,
     padding: 14,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginBottom: 14,
   },
@@ -785,7 +769,7 @@ const styles = StyleSheet.create({
   },
   leadInput: {
     height: 40,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     fontSize: 13,
@@ -799,7 +783,7 @@ const styles = StyleSheet.create({
   leadSubmitButton: {
     flex: 1,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     overflow: 'hidden',
   },
   leadSubmitGradient: {
@@ -815,7 +799,7 @@ const styles = StyleSheet.create({
   leadCancelButton: {
     paddingHorizontal: 14,
     height: 38,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -835,7 +819,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderTopLeftRadius: 2,
     borderWidth: 1,
   },
@@ -853,7 +837,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     height: 46,
@@ -866,7 +850,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,

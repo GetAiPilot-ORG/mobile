@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Skeleton, SkeletonCard, SkeletonCircle, SkeletonRow, SkeletonText } from "../Skeleton";
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export function InboxSkeleton() {
   const { isDark } = useTheme();
@@ -245,15 +245,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   bubble: {
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 12,
     marginBottom: 0,
     borderWidth: 0,
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+
   },
   inputBar: {
     flexDirection: "row",

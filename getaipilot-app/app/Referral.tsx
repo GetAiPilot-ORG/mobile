@@ -42,10 +42,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { supabase } from "@/lib/supabase";
-import { getColors } from "@/theme/colors";
-import { useTheme } from "../src/theme";
+import { getColors, useTheme, HOME_RADIUS } from "@/theme";
 import { useThemedDialog } from "@/components";
 import {
   getOrCreateReferralCode,
@@ -143,7 +143,7 @@ export default function ReferralScreen() {
 
   const loadReferralData = async (isInitial = false) => {
     const startTime = Date.now();
-    const MINIMUM_LOADING_MS = 3200; // 3 to 5 second duration as recommended
+    const MINIMUM_LOADING_MS = 1200;
 
     if (isInitial) setLoading(true);
 
@@ -285,7 +285,7 @@ export default function ReferralScreen() {
         console.warn("[Referral] Withdrawals fetch error:", withErr);
       }
 
-      // 5. Verify plan purchase eligibility for sharing (GAP Pro plan required)
+      // 5. Verify plan purchase eligibility for sharing (active paid plan required)
       try {
         const elig = await checkUserCanRefer(user.id);
         setEligibility(elig);
@@ -329,10 +329,10 @@ export default function ReferralScreen() {
   const promptPlanRequired = () => {
     showAlert({
       type: "warning",
-      title: "GAP Pro Plan Required",
+      title: "Active Plan Required",
       message:
-        "You must have an active GAP Pro plan before you can share your referral link and earn flat ₹100 cash rewards. Upgrade to GAP Pro to activate your referral link!",
-      buttonText: "Upgrade to GAP Pro",
+        "You must have an active paid plan (GAP Core, GAP Enterprise, or an individual plan) before you can share your referral link and earn flat ₹100 cash rewards. Upgrade your plan to activate your referral link!",
+      buttonText: "View Plans",
       onConfirm: () => {
         router.push("/account/plans");
       },
@@ -581,7 +581,7 @@ export default function ReferralScreen() {
   };
 
   if (loading) {
-    return <ReferralLoadingScreen minDurationMs={3200} />;
+    return <ReferralLoadingScreen isDark={isDark} />;
   }
 
   if (error) {
@@ -632,16 +632,21 @@ export default function ReferralScreen() {
               <View style={{ flex: 1, marginLeft: 14 }}>
                 <Text style={[styles.title, { color: colors.text }]}>Refer & Earn</Text>
                 <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                  Earn flat ₹100 cash for every friend you refer
+                  Earn ₹100 cash per referral
                 </Text>
               </View>
 
-              <View style={[styles.headerIcon, { backgroundColor: colors.primaryMuted }]}>
-                <Gift size={22} color={colors.primary} />
-              </View>
+              <Pressable
+                onPress={() => setShowMilestonesModal(true)}
+                hitSlop={8}
+                accessibilityLabel="View reward tiers"
+                style={[styles.headerIcon, { backgroundColor: colors.primaryMuted }]}
+              >
+                <Award size={20} color={colors.primary} />
+              </Pressable>
             </View>
 
-            {/* Locked Notice if user has not purchased GAP Pro plan */}
+            {/* Locked Notice if user has not purchased a paid plan */}
             {eligibility && !eligibility.canRefer && (
               <View
                 style={[
@@ -665,12 +670,12 @@ export default function ReferralScreen() {
                     <Text style={[styles.lockedNoticeTitle, { color: colors.text }]}>
                       {incomingRef?.hasReferrer
                         ? "5% Referral Welcome Discount Available"
-                        : "GAP Pro Required to Refer & Earn"}
+                        : "Active Plan Required to Refer & Earn"}
                     </Text>
                     <Text style={[styles.lockedNoticeBody, { color: colors.textSecondary }]}>
                       {incomingRef?.hasReferrer
-                        ? `You were invited by ${incomingRef.referrerName || "a friend"}! You get 5% Welcome Discount on all GAP Pro plans. Upgrade now to claim your 5% OFF and start earning flat ₹100 cash per referral.`
-                        : "Upgrade to GAP Pro to unlock your personal referral link and start earning flat ₹100 cash on every friend who joins."}
+                        ? `You were invited by ${incomingRef.referrerName || "a friend"}! You get 5% Welcome Discount on GAP Core, GAP Enterprise, and all individual plans. Upgrade now to claim your 5% OFF and start earning flat ₹100 cash per referral.`
+                        : "Subscribe to GAP Core, GAP Enterprise, or any individual plan to unlock your personal referral link and start earning flat ₹100 cash on every friend who joins."}
                     </Text>
                   </View>
                 </View>
@@ -684,7 +689,7 @@ export default function ReferralScreen() {
                       backgroundColor: isDark ? "rgba(0,0,0,0.25)" : "#FFFFFF",
                       paddingVertical: 8,
                       paddingHorizontal: 12,
-                      borderRadius: 12,
+                      borderRadius: HOME_RADIUS.card,
                       marginVertical: 10,
                       borderWidth: 1,
                       borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
@@ -716,7 +721,7 @@ export default function ReferralScreen() {
                         gap: 4,
                         paddingVertical: 5,
                         paddingHorizontal: 10,
-                        borderRadius: 8,
+                        borderRadius: HOME_RADIUS.sm,
                         backgroundColor: isDark ? "rgba(217, 119, 6, 0.2)" : "#FEF3C7",
                       }}
                       activeOpacity={0.7}
@@ -735,15 +740,15 @@ export default function ReferralScreen() {
                   <Sparkles size={14} color={colors.primaryForeground} />
                   <Text style={[styles.lockedActionBtnText, { color: colors.primaryForeground }]}>
                     {incomingRef?.hasReferrer
-                      ? "Claim 5% Discount on GAP Pro"
-                      : "Upgrade to GAP Pro to Unlock"}
+                      ? "Claim 5% Discount on Plans"
+                      : "Upgrade Plan to Unlock"}
                   </Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {/* Consolidated Minimal Referral Hero Card */}
-            <View style={{ marginBottom: 16 }}>
+            <View style={{ marginBottom: 14 }}>
               <AnimatedReferralCard
                 isDark={isDark}
                 referralCode={referralCode}
@@ -752,105 +757,59 @@ export default function ReferralScreen() {
                 onShare={shareReferral}
                 headline={
                   eligibility && !eligibility.canRefer
-                    ? "GAP Pro Required to Refer & Earn"
+                    ? "Active Plan Required to Refer & Earn"
                     : "Invite Friends & Earn ₹100"
                 }
                 badgeText={
                   eligibility && !eligibility.canRefer
-                    ? "🔒 GAP Pro Plan Required to Share"
+                    ? "Active Plan Required"
                     : "Give 5% OFF • Earn ₹100 Cash"
                 }
                 subtitle={
                   eligibility && !eligibility.canRefer
-                    ? "You must have an active GAP Pro plan to activate your referral link. Friends you invite get 5% OFF GAP Pro!"
-                    : "Friends you refer get 5% Welcome Discount on all GAP Pro plans. You earn flat ₹100 cash on every subscription!"
+                    ? "Activate GAP Core, GAP Enterprise, or any individual plan to unlock your personal referral link and earn ₹100 per friend."
+                    : "Friends get 5% off GAP Core, GAP Enterprise & individual plans. You earn flat ₹100 cash on every subscription."
                 }
                 buttonText={
                   eligibility && !eligibility.canRefer
-                    ? "Get GAP Pro to Unlock"
-                    : "Share Referral Link"
+                    ? "View Plans"
+                    : "Share Link"
                 }
               />
             </View>
 
-            {/* Statistics */}
-            <View style={styles.statsRow}>
-              <StatCard
-                icon={Clock3}
-                label="Pending"
-                value={String(pendingCount)}
-                colors={colors}
-              />
-              <StatCard
-                icon={CheckCircle2}
-                label="Completed"
-                value={String(completedCount)}
-                colors={colors}
-              />
-              <StatCard
-                icon={Wallet}
-                label="Total Rewards"
-                value={`₹${totalRewards.toFixed(0)}`}
-                colors={colors}
-              />
-            </View>
-
-            {/* 5% Welcome Discount Feature Pill */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                backgroundColor: isDark ? "rgba(139, 92, 246, 0.12)" : "#F5F3FF",
-                borderWidth: 1,
-                borderColor: isDark ? "rgba(139, 92, 246, 0.3)" : "#DDD6FE",
-                borderRadius: 14,
-                paddingVertical: 10,
-                paddingHorizontal: 14,
-                marginBottom: 16,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 16,
-                    backgroundColor: "#8B5CF6",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Percent size={16} color="#FFFFFF" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 13, fontWeight: "700", color: isDark ? "#C084FC" : "#6D28D9" }}>
-                    5% Welcome Discount Active
-                  </Text>
-                  <Text style={{ fontSize: 11, color: isDark ? "#E9D5FF" : "#7C3AED" }}>
-                    Every friend you invite gets 5% OFF all GAP Pro plans
-                  </Text>
-                </View>
-              </View>
-              <View
-                style={{
-                  backgroundColor: "#8B5CF6",
-                  paddingHorizontal: 8,
-                  paddingVertical: 3,
-                  borderRadius: 8,
-                }}
-              >
-                <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>5% OFF</Text>
-              </View>
-            </View>
-
-            {/* Available Cash & Withdraw Banner */}
+            {/* Available Cash Wallet Card */}
             <View
               style={[
                 styles.balanceCard,
-                { backgroundColor: colors.surface, borderColor: colors.border },
+                {
+                  backgroundColor: colors.surface,
+                  borderColor:
+                    availableBalance >= 100
+                      ? isDark
+                        ? "rgba(16, 185, 129, 0.35)"
+                        : "rgba(16, 185, 129, 0.28)"
+                      : colors.border,
+                },
               ]}
             >
+              <LinearGradient
+                colors={
+                  availableBalance >= 100
+                    ? [
+                        isDark ? "rgba(16, 185, 129, 0.14)" : "rgba(16, 185, 129, 0.09)",
+                        "transparent",
+                      ]
+                    : [
+                        isDark ? "rgba(139, 92, 246, 0.08)" : "rgba(124, 58, 237, 0.04)",
+                        "transparent",
+                      ]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0.85, y: 0.85 }}
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              />
               <View style={styles.balanceInfo}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
                   <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>
@@ -913,12 +872,12 @@ export default function ReferralScreen() {
                   {
                     backgroundColor:
                       availableBalance >= 100
-                        ? colors.primary
+                        ? "#10B981"
                         : hasPendingWithdrawal
                           ? (isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7")
                           : (isDark ? "rgba(255,255,255,0.08)" : "#E5E7EB"),
                     borderColor: hasPendingWithdrawal && availableBalance < 100 ? "#F59E0B" : "transparent",
-                    borderWidth: hasPendingWithdrawal && availableBalance < 100 ? 1 : 0,
+                    borderWidth: hasPendingWithdrawal && availableBalance < 100 ? 0.1 : 0,
                   },
                 ]}
               >
@@ -927,7 +886,7 @@ export default function ReferralScreen() {
                 ) : (
                   <Wallet
                     size={16}
-                    color={availableBalance >= 100 ? colors.primaryForeground : colors.textSecondary}
+                    color={availableBalance >= 100 ? "#FFFFFF" : colors.textSecondary}
                   />
                 )}
                 <Text
@@ -936,7 +895,7 @@ export default function ReferralScreen() {
                     {
                       color:
                         availableBalance >= 100
-                          ? colors.primaryForeground
+                          ? "#FFFFFF"
                           : hasPendingWithdrawal
                             ? (isDark ? "#FCD34D" : "#B45309")
                             : colors.textSecondary,
@@ -946,6 +905,34 @@ export default function ReferralScreen() {
                   {hasPendingWithdrawal && availableBalance < 100 ? "In Review" : "Withdraw"}
                 </Text>
               </Pressable>
+            </View>
+
+            {/* Statistics */}
+            <View style={styles.statsRow}>
+              <StatCard
+                icon={Clock3}
+                label="Pending"
+                value={String(pendingCount)}
+                accentColor="#F59E0B"
+                accentBg={isDark ? "rgba(245, 158, 11, 0.16)" : "#FEF3C7"}
+                colors={colors}
+              />
+              <StatCard
+                icon={CheckCircle2}
+                label="Completed"
+                value={String(completedCount)}
+                accentColor="#10B981"
+                accentBg={isDark ? "rgba(16, 185, 129, 0.16)" : "#ECFDF5"}
+                colors={colors}
+              />
+              <StatCard
+                icon={Wallet}
+                label="Total Rewards"
+                value={`₹${totalRewards.toFixed(0)}`}
+                accentColor={colors.primary}
+                accentBg={colors.primaryMuted}
+                colors={colors}
+              />
             </View>
 
             {/* Pending Payout Banner if withdrawal request is in progress */}
@@ -1197,7 +1184,7 @@ export default function ReferralScreen() {
                         : (isDark ? "rgba(139, 92, 246, 0.2)" : "#F5F3FF"),
                       paddingHorizontal: 6,
                       paddingVertical: 1,
-                      borderRadius: 6,
+                      borderRadius: HOME_RADIUS.sm,
                     }}
                   >
                     <Text
@@ -1240,7 +1227,7 @@ export default function ReferralScreen() {
               <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                 {availableBalance >= 100
                   ? `You have ₹${availableBalance.toFixed(0)} available cash balance. Tap 'Withdraw' to request a payout directly to your UPI ID.`
-                  : "Once you refer friends and earn ₹100 or more, you can withdraw your cash rewards directly directly to your UPI ID."}
+                  : "Once you refer friends and earn ₹100 or more, you can withdraw your cash rewards directly to your UPI ID."}
               </Text>
               {availableBalance >= 100 && (
                 <Pressable
@@ -1570,7 +1557,7 @@ export default function ReferralScreen() {
                           gap: 4,
                           paddingVertical: 3,
                           paddingHorizontal: 8,
-                          borderRadius: 8,
+                          borderRadius: HOME_RADIUS.sm,
                           backgroundColor: colors.primaryMuted,
                         }}
                         activeOpacity={0.7}
@@ -1600,7 +1587,7 @@ export default function ReferralScreen() {
                             : (isDark ? "rgba(139, 92, 246, 0.2)" : "#F5F3FF"),
                         paddingHorizontal: 8,
                         paddingVertical: 3,
-                        borderRadius: 8,
+                        borderRadius: HOME_RADIUS.sm,
                       }}
                     >
                       <Text
@@ -1613,7 +1600,7 @@ export default function ReferralScreen() {
                               : "#8B5CF6",
                         }}
                       >
-                        5% OFF GAP Pro
+                        5% OFF All Plans
                       </Text>
                       <Text
                         style={{
@@ -1663,8 +1650,8 @@ export default function ReferralScreen() {
                     ]}
                   >
                     {selectedReferral.status === "completed" || selectedReferral.status === "rewarded"
-                      ? "✓ This friend claimed their 5% welcome discount on GAP Pro. Flat ₹100 cash reward was credited directly to your Available Cash balance."
-                      : "⏳ This friend joined with your referral link and gets 5% OFF on all GAP Pro plans. As soon as they subscribe, ₹100 cash will be credited directly to your Available Cash balance."}
+                      ? "✓ This friend claimed their 5% welcome discount on their plan. Flat ₹100 cash reward was credited directly to your Available Cash balance."
+                      : "⏳ This friend joined with your referral link and gets 5% OFF on GAP Core, GAP Enterprise, and individual plans. As soon as they subscribe, ₹100 cash will be credited directly to your Available Cash balance."}
                   </Text>
                 </View>
               </ScrollView>
@@ -2031,11 +2018,15 @@ function StatCard({
   icon: Icon,
   label,
   value,
+  accentColor,
+  accentBg,
   colors,
 }: {
   icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   label: string;
   value: string;
+  accentColor: string;
+  accentBg: string;
   colors: ReturnType<typeof getColors>;
 }) {
   return (
@@ -2045,8 +2036,8 @@ function StatCard({
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
-      <View style={[styles.statIcon, { backgroundColor: colors.primaryMuted }]}>
-        <Icon size={17} color={colors.primary} />
+      <View style={[styles.statIcon, { backgroundColor: accentBg }]}>
+        <Icon size={17} color={accentColor} />
       </View>
       <Text style={[styles.statValue, { color: colors.text }]} numberOfLines={1}>
         {value}
@@ -2096,7 +2087,7 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
   },
   retryText: {
     fontSize: 14,
@@ -2111,7 +2102,7 @@ const styles = StyleSheet.create({
   backButton: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -2128,13 +2119,13 @@ const styles = StyleSheet.create({
   headerIcon: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: "center",
     alignItems: "center",
   },
   milestoneCard: {
-    borderWidth: 0,
-    borderRadius: 24,
+    borderWidth: 1,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 14,
   },
@@ -2150,7 +2141,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#10B981",
     paddingHorizontal: 9,
     paddingVertical: 4.5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   milestoneBadgeText: {
     color: "#FFFFFF",
@@ -2202,15 +2193,15 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    minHeight: 100,
-    borderRadius: 20,
-    borderWidth: 0,
+    minHeight: 96,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1,
     padding: 12,
   },
   statIcon: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 8,
@@ -2225,13 +2216,15 @@ const styles = StyleSheet.create({
   },
   balanceCard: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     marginBottom: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
+    overflow: "hidden",
+    position: "relative",
   },
   balanceInfo: {
     flex: 1,
@@ -2258,7 +2251,7 @@ const styles = StyleSheet.create({
   withdrawBtn: {
     paddingHorizontal: 16,
     paddingVertical: 11,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2271,7 +2264,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     padding: 13,
     marginBottom: 16,
   },
@@ -2283,7 +2276,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.2)",
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
   },
   inReviewPillText: {
     fontSize: 10,
@@ -2311,7 +2304,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: "row",
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     padding: 4,
     marginBottom: 14,
     gap: 4,
@@ -2323,14 +2316,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 9,
-    borderRadius: 11,
+    borderRadius: HOME_RADIUS.card,
   },
   tabItemActive: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 2,
+
   },
   tabText: {
     fontSize: 12.5,
@@ -2338,7 +2327,7 @@ const styles = StyleSheet.create({
   referralItem: {
     minHeight: 72,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 13,
     paddingVertical: 12,
     flexDirection: "row",
@@ -2348,7 +2337,7 @@ const styles = StyleSheet.create({
   referralIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2369,7 +2358,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   statusBadge: {
-    borderRadius: 7,
+    borderRadius: HOME_RADIUS.sm,
     paddingHorizontal: 7,
     paddingVertical: 4,
   },
@@ -2389,14 +2378,14 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     padding: 24,
     alignItems: "center",
   },
   emptyIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
@@ -2416,7 +2405,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
@@ -2431,8 +2420,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 20,
     maxHeight: "85%",
@@ -2453,7 +2442,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2461,13 +2450,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   tierBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   tierBadgeText: {
     color: "#FFFFFF",
@@ -2491,7 +2480,7 @@ const styles = StyleSheet.create({
   },
   modalDoneBtn: {
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: "center",
     marginTop: 8,
   },
@@ -2503,7 +2492,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     marginTop: 14,
     marginBottom: 12,
@@ -2511,7 +2500,7 @@ const styles = StyleSheet.create({
   detailAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2524,7 +2513,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   detailSectionBox: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -2553,7 +2542,7 @@ const styles = StyleSheet.create({
   },
   detailHintBox: {
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     marginBottom: 10,
   },
@@ -2563,7 +2552,7 @@ const styles = StyleSheet.create({
   },
   cancelWithdrawalBtn: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -2588,7 +2577,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   bannerCancelBtnText: {
     color: "#EF4444",
@@ -2598,7 +2587,7 @@ const styles = StyleSheet.create({
   bannerDetailBtn: {
     paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   bannerDetailBtnText: {
@@ -2609,7 +2598,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 2,
     paddingHorizontal: 7,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 4,
     alignSelf: "flex-end",
   },
@@ -2628,7 +2617,7 @@ const styles = StyleSheet.create({
   cancelModalContent: {
     width: "100%",
     maxWidth: 380,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 22,
     alignItems: "center",
@@ -2636,7 +2625,7 @@ const styles = StyleSheet.create({
   cancelModalHeaderIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     justifyContent: "center",
     alignItems: "center",
@@ -2656,7 +2645,7 @@ const styles = StyleSheet.create({
   },
   cancelModalDetailsBox: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     padding: 12,
     marginBottom: 18,
@@ -2675,7 +2664,7 @@ const styles = StyleSheet.create({
   },
   confirmCancelBtn: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
@@ -2688,7 +2677,7 @@ const styles = StyleSheet.create({
   },
   dismissCancelBtn: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     paddingVertical: 12,
     alignItems: "center",
@@ -2699,7 +2688,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   lockedNoticeCard: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     marginBottom: 16,
@@ -2707,7 +2696,7 @@ const styles = StyleSheet.create({
   lockedIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2726,7 +2715,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginTop: 12,
   },
   lockedActionBtnText: {

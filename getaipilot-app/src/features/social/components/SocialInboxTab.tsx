@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import {
   useMemo,
   useRef,
@@ -35,7 +35,7 @@ import {
   SocialInboxMessageItem,
   SocialInboxReplyPayload,
 } from '../types';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 
 const QUICK_REPLIES = [
@@ -371,19 +371,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'all'
-                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="chatbubbles"
               size={14}
-              color={selectedPlatform === 'all' ? '#ffffff' : isDark ? '#ACA6BB' : '#696575'}
+              color={selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#ACA6BB' : '#696575'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'all' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'all' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               All Platforms
@@ -398,19 +398,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'instagram'
-                ? [styles.channelChipActive, { backgroundColor: '#6C55C5' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="logo-instagram"
               size={14}
-              color={selectedPlatform === 'instagram' ? '#ffffff' : '#e1306c'}
+              color={selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : '#e1306c'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'instagram' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'instagram' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               Instagram
@@ -425,19 +425,19 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
             style={[
               styles.channelChip,
               selectedPlatform === 'facebook'
-                ? [styles.channelChipActive, { backgroundColor: '#1877f2' }]
+                ? [styles.channelChipActive, { backgroundColor: colors.buttonPrimary }]
                 : { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
             ]}
           >
             <Ionicons
               name="logo-facebook"
               size={14}
-              color={selectedPlatform === 'facebook' ? '#ffffff' : '#1877f2'}
+              color={selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : '#1877f2'}
             />
             <Text
               style={[
                 styles.channelChipText,
-                { color: selectedPlatform === 'facebook' ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
+                { color: selectedPlatform === 'facebook' ? colors.buttonPrimaryForeground : isDark ? '#F5F3FB' : '#1C1A25' },
               ]}
             >
               Facebook
@@ -716,6 +716,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               {
                 backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                 borderBottomColor: isDark ? '#252230' : '#E9E6F2',
+                paddingTop: Platform.OS === 'android' ? Math.max(insets.top, 14) : 14,
               },
             ]}
           >
@@ -732,7 +733,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     {
                       width: 38,
                       height: 38,
-                      borderRadius: 19,
+                      borderRadius: HOME_RADIUS.pill,
                       backgroundColor:
                         (selectedConversation?.platform || '').toLowerCase() === 'instagram'
                           ? 'rgba(108, 85, 197, 0.16)'
@@ -797,6 +798,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           {/* Messages Scroll Feed */}
           <ScrollView
             ref={messagesScrollRef}
+            style={{ flex: 1 }}
             contentContainerStyle={styles.messagesContainer}
             showsVerticalScrollIndicator={false}
             keyboardDismissMode="on-drag"
@@ -831,9 +833,10 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
               </View>
             ) : messages.length === 0 ? (
               selectedConversation?.text ? (
-                <View style={styles.sampleChatBubbleWrap}>
+                <View style={[styles.bubbleWrap, styles.inboundWrap]}>
                   <View
                     style={[
+                      styles.chatBubble,
                       styles.inboundBubble,
                       {
                         backgroundColor: isDark ? '#1C1A25' : '#ffffff',
@@ -844,9 +847,11 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                     <Text style={[styles.bubbleText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
                       {selectedConversation.text}
                     </Text>
-                    <Text style={[styles.bubbleTime, { color: isDark ? '#ACA6BB' : '#ACA6BB' }]}>
-                      {formatMessageTime(selectedConversation?.createdAt)}
-                    </Text>
+                    <View style={styles.bubbleFooterRow}>
+                      <Text style={[styles.bubbleTime, { color: '#ACA6BB' }]}>
+                        {formatMessageTime(selectedConversation?.createdAt)}
+                      </Text>
+                    </View>
                   </View>
                 </View>
               ) : (
@@ -972,14 +977,14 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 styles.sendBtn,
                 {
                   opacity: !replyText.trim() || sendReplyMutation.isPending ? 0.5 : 1,
-                  backgroundColor: '#6C55C5',
+                  backgroundColor: colors.buttonPrimary,
                 },
               ]}
             >
               {sendReplyMutation.isPending ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
-                <Ionicons name="send" size={16} color="#ffffff" />
+                <Ionicons name="send" size={16} color={colors.buttonPrimaryForeground} />
               )}
             </Pressable>
           </View>
@@ -995,7 +1000,7 @@ const styles = StyleSheet.create({
   },
   headerCard: {
     padding: 16,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 14,
   },
@@ -1033,7 +1038,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1043,7 +1048,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   channelsBtnText: {
@@ -1059,7 +1064,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -1083,7 +1088,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
   },
   channelChipActive: {},
   channelChipText: {
@@ -1092,7 +1097,7 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     gap: 10,
   },
@@ -1102,7 +1107,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   searchInput: {
@@ -1117,7 +1122,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   statusChipText: {
@@ -1137,10 +1142,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 40,
     paddingHorizontal: 24,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
-    gap: 10, shadowOpacity: 0
-  },
+    gap: 10  },
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',
@@ -1154,7 +1158,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197, 0.1)',
   },
   clearSearchBtnText: {
@@ -1170,7 +1174,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     padding: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 12,
   },
@@ -1183,12 +1187,12 @@ const styles = StyleSheet.create({
   avatarImg: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
   },
   avatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1202,7 +1206,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
@@ -1259,7 +1263,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(244, 63, 94, 0.12)',
   },
   unreadDot: {
@@ -1279,7 +1283,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
   },
   repliedPillText: {
@@ -1290,7 +1294,7 @@ const styles = StyleSheet.create({
   openPill: {
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(148, 163, 184, 0.15)',
   },
   openPillText: {
@@ -1301,7 +1305,7 @@ const styles = StyleSheet.create({
   starredPill: {
     paddingHorizontal: 5,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(234, 179, 8, 0.14)',
   },
   modalContainer: {
@@ -1324,7 +1328,7 @@ const styles = StyleSheet.create({
   modalAvatarImg: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
   },
   modalTitle: {
     fontSize: 15,
@@ -1337,7 +1341,7 @@ const styles = StyleSheet.create({
   modalHeaderBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1359,8 +1363,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   messagesContainer: {
-    padding: 16,
-    gap: 12,
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 10,
   },
   threadMetaPill: {
     flexDirection: 'row',
@@ -1370,7 +1376,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: 'rgba(148, 163, 184, 0.12)',
     marginBottom: 8,
   },
@@ -1383,7 +1389,8 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   bubbleWrap: {
-    marginVertical: 4,
+    width: '100%',
+    marginVertical: 2,
   },
   inboundWrap: {
     alignItems: 'flex-start',
@@ -1394,7 +1401,7 @@ const styles = StyleSheet.create({
   chatBubble: {
     maxWidth: '82%',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
   },
   inboundBubble: {
     borderTopLeftRadius: 4,
@@ -1430,7 +1437,7 @@ const styles = StyleSheet.create({
   quickReplyChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   quickReplyText: {
@@ -1447,17 +1454,19 @@ const styles = StyleSheet.create({
   },
   replyInput: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderWidth: 1,
-    maxHeight: 90,
+    minHeight: 40,
+    maxHeight: 96,
     fontSize: 14,
+    textAlignVertical: 'center',
   },
   sendBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

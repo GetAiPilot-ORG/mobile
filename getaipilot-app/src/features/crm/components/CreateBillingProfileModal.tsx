@@ -1,7 +1,7 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import React, { useState } from 'react';
+import * as Haptics from '@/utils/haptics';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,6 +21,7 @@ interface CreateBillingProfileModalProps {
   visible: boolean;
   onClose: () => void;
   onSubmit: (profile: Partial<CRMBillingProfile>) => Promise<void>;
+  initialProfile?: CRMBillingProfile | null;
   defaultContactId?: string;
   isLoading?: boolean;
   orgId?: string;
@@ -30,6 +31,7 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
   visible,
   onClose,
   onSubmit,
+  initialProfile,
   defaultContactId,
   isLoading = false,
   orgId,
@@ -52,6 +54,29 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
   const [errorMessage, setErrorMessage] = useState('');
 
   const { data: contactsData } = useContacts({ limit: 50 });
+
+  const isEditing = Boolean(initialProfile?.id);
+
+  useEffect(() => {
+    if (!visible) return;
+    if (initialProfile) {
+      setLegalName(initialProfile.legal_name || '');
+      setContactId(initialProfile.contact_id || defaultContactId || '');
+      setGstin(initialProfile.gstin || '');
+      setPan(initialProfile.pan || '');
+      setEmail(initialProfile.email || '');
+      setPhone(initialProfile.phone || '');
+      setStreet(initialProfile.billing_address_street || '');
+      setCity(initialProfile.billing_address_city || '');
+      setState(initialProfile.billing_address_state || 'Madhya Pradesh');
+      setPincode(initialProfile.billing_address_pincode || '');
+      setStateCode(initialProfile.state_code || '23');
+      setPlaceOfSupply(initialProfile.place_of_supply || 'Madhya Pradesh');
+      setErrorMessage('');
+    } else {
+      resetForm();
+    }
+  }, [initialProfile, visible, defaultContactId]);
 
   const resetForm = () => {
     setLegalName('');
@@ -122,10 +147,10 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.headerTitle, { color: colors.text }]}>
-                Add Client Billing Profile
+                {isEditing ? 'Update Client Profile' : 'Add Client Billing Profile'}
               </Text>
               <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>
-                Tax information, legal business identity & address
+                {isEditing ? 'Edit legal business identity, GST & billing address' : 'Tax information, legal business identity & address'}
               </Text>
             </View>
             <Pressable
@@ -441,16 +466,16 @@ export const CreateBillingProfileModal: React.FC<CreateBillingProfileModalProps>
               <Text style={[styles.cancelBtnText, { color: colors.text }]}>Cancel</Text>
             </Pressable>
             <Pressable
-              style={[styles.submitBtn, { backgroundColor: '#6C55C5', opacity: isLoading ? 0.7 : 1 }]}
+              style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary, opacity: isLoading ? 0.7 : 1 }]}
               onPress={handleSubmit}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
               ) : (
                 <>
-                  <Ionicons name="card" size={16} color="#FFFFFF" />
-                  <Text style={styles.submitBtnText}>Create Profile</Text>
+                  <Ionicons name="card" size={16} color={colors.buttonPrimaryForeground} />
+                  <Text style={[styles.submitBtnText, { color: colors.buttonPrimaryForeground }]}>{isEditing ? 'Save Changes' : 'Create Profile'}</Text>
                 </>
               )}
             </Pressable>
@@ -467,8 +492,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderBottomWidth: 0,
     maxHeight: '90%',
@@ -493,7 +518,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -504,7 +529,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 12,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
   },
   errorText: {
@@ -533,7 +558,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 0,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14, minHeight: 48 },
@@ -544,7 +569,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     marginRight: 8,
   },
@@ -564,7 +589,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -579,7 +604,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
   },
   submitBtnText: {
     color: '#FFFFFF',

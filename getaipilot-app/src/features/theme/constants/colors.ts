@@ -1,279 +1,505 @@
+
+export interface DesignTokens {
+  bg: string;
+  surface: string;
+  surfaceRaised: string;
+  border: string;
+  textPrimary: string;
+  textSecondary: string;
+  textTertiary: string;
+  brand: string;
+  brandPressed: string;
+  brandSubtle: string;
+  success: string;
+  warning: string;
+  danger: string;
+  successSubtle: string;
+  warningSubtle: string;
+  dangerSubtle: string;
+  neutralSubtle: string;
+}
+
+export const getDesignTokens = (isDark: boolean = true): DesignTokens =>
+  isDark
+    ? {
+        bg: "#0B0D12",
+        surface: "#12151C",
+        surfaceRaised: "#181C25",
+        border: "rgba(255,255,255,0.08)",
+        textPrimary: "#F2F4F8",
+        textSecondary: "#9AA3B2",
+        textTertiary: "#6B7280",
+        brand: "#7C5CFF",
+        brandPressed: "#6A4AE8",
+        brandSubtle: "rgba(124,92,255,0.14)",
+        success: "#34D399",
+        warning: "#F5A524",
+        danger: "#F87171",
+        successSubtle: "rgba(52,211,153,0.10)",
+        warningSubtle: "rgba(245,165,36,0.10)",
+        dangerSubtle: "rgba(248,113,113,0.10)",
+        neutralSubtle: "rgba(255,255,255,0.08)",
+      }
+    : {
+        bg: "#F7F8FA",
+        surface: "#FFFFFF",
+        surfaceRaised: "#FFFFFF",
+        border: "rgba(15,23,42,0.08)",
+        textPrimary: "#0F172A",
+        textSecondary: "#5B6475",
+        textTertiary: "#8B93A3",
+        brand: "#6D4AFF",
+        brandPressed: "#5A38EE",
+        brandSubtle: "rgba(109,74,255,0.10)",
+        success: "#34D399",
+        warning: "#F5A524",
+        danger: "#F87171",
+        successSubtle: "rgba(52,211,153,0.10)",
+        warningSubtle: "rgba(245,165,36,0.10)",
+        dangerSubtle: "rgba(248,113,113,0.10)",
+        neutralSubtle: "rgba(15,23,42,0.06)",
+      };
+
 export const getColors = (isDark: boolean = false) => ({
-  // Soft pastel mobile palette
-  galleryWhite: "#ffffff",
-  studioMist: "#f5f5f7",
-  paperFrost: "#fafafc",
-  hairlineSilver: "#d6d6d6",
-  controlGray: "#e6e6e8",
-  ink: "#1d1d1f",
-  slate: "#696575",
-  steel: "#86868b",
-  appleBlue: "#0066cc",
-  pricingBlue: "#0071e3",
-  launchOrange: "#b64400",
+  ds: getDesignTokens(isDark),
+  // BASE COLORS (Eye-catching Deep Midnight Obsidian + Electric Violet & Cyan accents)
+  galleryWhite: "#FFFFFF",
+  studioMist: isDark ? "#12182B" : "#F1F3F8",
+  paperFrost: isDark ? "#0C101F" : "#F8F9FC",
+  hairlineSilver: isDark ? "transparent" : "#DDE2EB",
+  controlGray: isDark ? "#1E2845" : "#E9ECF3",
+  ink: isDark ? "#F8FAFC" : "#252938",
+  slate: isDark ? "#A5B4CF" : "#626B7D",
+  steel: isDark ? "#7F8FAD" : "#8790A2",
+  appleBlue: "#38BDF8",
+  pricingBlue: "#3B82F6",
+  launchOrange: "#F97316",
 
   // BRAND & ACCENT
-  primary: isDark ? "#B9A8FF" : "#17171C",
-  primaryHover: isDark ? "#CBBEFF" : "#6C55C5",
-  primaryPressed: isDark ? "#A18BEF" : "#55419F",
-  primaryForeground: isDark ? "#202027" : "#FFFFFF",
-  primaryMuted: isDark ? "rgba(185, 168, 255, 0.16)" : "#E9E3FA",
+  primary: isDark ? "#EEF2FF" : "#444B61",
+  primaryHover: isDark ? "#D8E0FF" : "#59627C",
+  primaryPressed: isDark ? "#BFCBFF" : "#343B50",
+  primaryForeground: isDark ? "#0B0F1D" : "#FFFFFF",
+  primaryMuted: isDark ? "#1A223D" : "#ECEFF6",
 
-  accent: isDark ? "#B9A8FF" : "#6C55C5",
-  accentHover: isDark ? "#CBBEFF" : "#55419F",
-  accentForeground: isDark ? "#202027" : "#FFFFFF",
-  accentSoft: isDark
-    ? "rgba(185, 168, 255, 0.16)"
-    : "#E9E3FA",
+  accent: isDark ? "#7C5CFF" : "#6D4AFF",
+  accentHover: isDark ? "#6A4AE8" : "#5A38EE",
+  accentForeground: "#FFFFFF",
+  accentSoft: isDark ? "rgba(124,92,255,0.14)" : "rgba(109,74,255,0.10)",
 
-  // BACKGROUNDS & CANVAS
-  background: isDark ? "#14131B" : "#F5F3FB",
-  canvas: isDark ? "#14131B" : "#F5F3FB",
-  backgroundSecondary: isDark ? "#1C1A25" : "#F0EEF8",
-  backgroundTertiary: isDark ? "#252230" : "#F8F7FC",
+  // BACKGROUNDS
+  background: isDark ? "#0B0D12" : "#F7F8FA",
+  canvas: isDark ? "#0B0D12" : "#F7F8FA",
+  backgroundSecondary: isDark ? "#12151C" : "#F7F8FA",
+  backgroundTertiary: isDark ? "#181C25" : "#FFFFFF",
 
-  backgroundDark: "#14131B",
-  backgroundLight: "#FFFFFF",
-  canvasDark: "#14131B",
-  canvasLight: "#FFFFFF",
+  backgroundDark: "#0B0D12",
+  backgroundLight: "#F7F8FA",
+  canvasDark: "#0B0D12",
+  canvasLight: "#F7F8FA",
 
-  // SURFACES (Gallery White on Studio Mist)
-  surface: isDark ? "#1C1A25" : "#FFFFFF",
-  surfaceSecondary: isDark ? "#252230" : "#F0EEF8",
-  surfaceTertiary: isDark ? "#2C2839" : "#F8F7FC",
-  surfaceGrouped: isDark ? "#252230" : "#F0EEF8",
-  surfaceElevated: isDark ? "#2C2839" : "#FFFFFF",
-  surfaceHover: isDark ? "#1F1F23" : "#F0EEF8",
-  surfacePressed: isDark ? "#26262B" : "#E5E0F1",
-  surfaceDark: "#1C1A25",
+  // SURFACES
+  surface: isDark ? "#12151C" : "#FFFFFF",
+  surfaceSecondary: isDark ? "#181C25" : "#F7F8FA",
+  surfaceTertiary: isDark ? "#181C25" : "#FFFFFF",
+  surfaceGrouped: isDark ? "#12151C" : "#F7F8FA",
+  surfaceElevated: isDark ? "#181C25" : "#FFFFFF",
+  surfaceHover: isDark ? "#1E2330" : "#F1F3F7",
+  surfacePressed: isDark ? "#232938" : "#E8EBF1",
+  surfaceDark: "#12151C",
   surfaceLight: "#FFFFFF",
 
-  // TYPOGRAPHY (Ink, Slate, Steel)
-  text: isDark ? "#F0EEF8" : "#202027",
-  mutedText: isDark ? "#ACA6BB" : "#696575",
-  foreground: isDark ? "#F0EEF8" : "#202027",
-  foregroundDark: "#F0EEF8",
-  foregroundLight: "#202027",
-  textPrimary: isDark ? "#F0EEF8" : "#202027",
-  textSecondary: isDark ? "#ACA6BB" : "#696575",
-  textTertiary: isDark ? "#A39CB2" : "#716B7C",
-  textMuted: isDark ? "#ACA6BB" : "#696575",
-  textDisabled: isDark ? "#555558" : "#716B7C",
-  textInverse: isDark ? "#202027" : "#FFFFFF",
+  // TYPOGRAPHY
+  text: isDark ? "#F2F4F8" : "#0F172A",
+  mutedText: isDark ? "#9AA3B2" : "#5B6475",
+  foreground: isDark ? "#F2F4F8" : "#0F172A",
+  foregroundDark: "#F2F4F8",
+  foregroundLight: "#0F172A",
+  textPrimary: isDark ? "#F2F4F8" : "#0F172A",
+  textSecondary: isDark ? "#9AA3B2" : "#5B6475",
+  textTertiary: isDark ? "#6B7280" : "#8B93A3",
+  textMuted: isDark ? "#9AA3B2" : "#5B6475",
+  textDisabled: isDark ? "#6B7280" : "#8B93A3",
+  textInverse: isDark ? "#0B0D12" : "#FFFFFF",
 
-  // CARDS (28px radius, flat & shadowless, hairline dividers)
-  card: isDark ? "#1C1A25" : "#FFFFFF",
-  cardBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  cardDark: "#1C1A25",
+  // CARDS
+  card: isDark ? "#12151C" : "#FFFFFF",
+  cardBackground: isDark ? "#12151C" : "#FFFFFF",
+  cardDark: "#12151C",
   cardLight: "#FFFFFF",
-  cardForeground: isDark ? "#F0EEF8" : "#202027",
-  cardBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  cardBorderDark: "#2C2C2E",
-  cardBorderLight: "#E9E6F2",
-  cardHover: isDark ? "#2C2839" : "#F8F7FC",
-  cardShell: isDark ? "#252230" : "#F0EEF8",
-  cardShellBorder: isDark ? "#2C2C2E" : "#E5E0F1",
+  cardForeground: isDark ? "#F2F4F8" : "#0F172A",
+  cardBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  cardBorderDark: "rgba(255,255,255,0.08)",
+  cardBorderLight: "rgba(15,23,42,0.08)",
+  cardHover: isDark ? "#181C25" : "#FFFFFF",
+  cardShell: isDark ? "#12151C" : "#F7F8FA",
+  cardShellBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
 
-  // BORDERS & HAIRLINES
-  border: isDark ? "#2C2C2E" : "#E9E6F2",
-  borderDark: "#2C2C2E",
-  borderLight: isDark ? "#1C1C1E" : "#E5E0F1",
-  borderStrong: isDark ? "#3A3A3C" : "#716B7C",
-  divider: isDark ? "#1C1C1E" : "#E9E6F2",
-  focusBorder: isDark ? "#B9A8FF" : "#6C55C5",
+  // BORDERS
+  border: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  borderDark: "rgba(255,255,255,0.08)",
+  borderLight: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  borderStrong: isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.16)",
+  divider: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  focusBorder: isDark ? "#7C5CFF" : "#6D4AFF",
 
-  // INPUTS (980px pill radius)
-  input: isDark ? "#252230" : "#F8F7FC",
-  inputBackground: isDark ? "#252230" : "#F8F7FC",
-  inputForeground: isDark ? "#F0EEF8" : "#202027",
-  inputPlaceholder: isDark ? "#ACA6BB" : "#716B7C",
-  inputBorder: isDark ? "#3A3A3C" : "#E9E6F2",
-  inputBorderFocus: isDark ? "#B9A8FF" : "#6C55C5",
-  inputDisabled: isDark ? "#1C1C1E" : "#F0EEF8",
-  inputDisabledText: isDark ? "#555558" : "#716B7C",
+  // INPUTS
+  input: isDark ? "#181C25" : "#FFFFFF",
+  inputBackground: isDark ? "#181C25" : "#FFFFFF",
+  inputForeground: isDark ? "#F2F4F8" : "#0F172A",
+  inputPlaceholder: isDark ? "#6B7280" : "#8B93A3",
+  inputBorder: isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)",
+  inputBorderFocus: isDark ? "#7C5CFF" : "#6D4AFF",
+  inputDisabled: isDark ? "#12151C" : "#F7F8FA",
+  inputDisabledText: isDark ? "#6B7280" : "#8B93A3",
 
-  // BUTTONS (9999px pills, Pricing Blue or transparent outline)
-  buttonPrimary: isDark ? "#B9A8FF" : "#17171C",
-  buttonPrimaryHover: isDark ? "#CBBEFF" : "#6C55C5",
-  buttonPrimaryPressed: isDark ? "#A18BEF" : "#55419F",
-  buttonPrimaryForeground: isDark ? "#202027" : "#FFFFFF",
+  // BUTTONS
+  buttonPrimary: isDark ? "#7C5CFF" : "#6D4AFF",
+  buttonPrimaryHover: isDark ? "#8B5CF6" : "#454E66",
+  buttonPrimaryPressed: isDark ? "#6D28D9" : "#343B50",
+  buttonPrimaryForeground: "#FFFFFF",
 
-  buttonSecondary: isDark ? "#1C1C1E" : "#F0EEF8",
-  buttonSecondaryHover: isDark ? "#2C2C2E" : "#E5E0F1",
-  buttonSecondaryPressed: isDark ? "#3A3A3C" : "#E9E6F2",
-  buttonSecondaryForeground: isDark ? "#F0EEF8" : "#202027",
+  buttonSecondary: isDark ? "#212B4A" : "#E9ECF3",
+  buttonSecondaryHover: isDark ? "#2B385E" : "#DDE2EB",
+  buttonSecondaryPressed: isDark ? "#364675" : "#D0D7E4",
+  buttonSecondaryForeground: isDark ? "#F8FAFC" : "#444B61",
 
   buttonGhost: "transparent",
   buttonGhostHover: isDark
-    ? "rgba(255, 255, 255, 0.08)"
-    : "rgba(29, 29, 31, 0.04)",
+    ? "rgba(167,139,250,0.12)"
+    : "rgba(68,75,97,0.06)",
   buttonGhostPressed: isDark
-    ? "rgba(255, 255, 255, 0.12)"
-    : "rgba(29, 29, 31, 0.08)",
-  buttonGhostForeground: isDark ? "#F0EEF8" : "#202027",
+    ? "rgba(167,139,250,0.18)"
+    : "rgba(68,75,97,0.10)",
+  buttonGhostForeground: isDark ? "#F8FAFC" : "#444B61",
 
-  buttonDisabled: isDark ? "#1C1C1E" : "#E5E0F1",
-  buttonDisabledForeground: isDark ? "#555558" : "#716B7C",
+  buttonDisabled: isDark ? "#1D2642" : "#E9ECF3",
+  buttonDisabledForeground: isDark ? "#4F5E7D" : "#A6ADBB",
 
-  // STATUS & LAUNCH TOKENS
-  launch: "#B64400",
+  // STATUS
+  launch: "#F97316",
   launchForeground: "#FFFFFF",
-  launchSoft: "rgba(182, 68, 0, 0.10)",
+  launchSoft: isDark ? "#432215" : "#FBE9DF",
 
-  success: isDark ? "#30D158" : "#16A34A",
-  successHover: isDark ? "#5AE37C" : "#15803D",
+  success: isDark ? "#34D399" : "#269B69",
+  successHover: isDark ? "#6EE7B7" : "#1C8057",
   successForeground: "#FFFFFF",
-  successSoft: isDark
-    ? "rgba(48, 209, 88, 0.16)"
-    : "rgba(22, 163, 74, 0.10)",
+  successSoft: isDark ? "#0E352B" : "#E1F7EA",
 
-  warning: isDark ? "#FF9F0A" : "#B64400",
-  warningHover: isDark ? "#FFB340" : "#943700",
-  warningForeground: isDark ? "#202027" : "#FFFFFF",
-  warningSoft: isDark
-    ? "rgba(255, 159, 10, 0.16)"
-    : "rgba(182, 68, 0, 0.10)",
+  warning: isDark ? "#FBBF24" : "#C58A32",
+  warningHover: isDark ? "#FDE68A" : "#A86D1E",
+  warningForeground: "#FFFFFF",
+  warningSoft: isDark ? "#3B2810" : "#FAEED8",
 
-  destructive: isDark ? "#FF453A" : "#D70015",
-  destructiveHover: isDark ? "#FF6961" : "#B50012",
-  destructivePressed: isDark ? "#D32F2F" : "#8E000F",
+  destructive: isDark ? "#FB7185" : "#D85C65",
+  destructiveHover: isDark ? "#FDA4AF" : "#C44550",
+  destructivePressed: isDark ? "#F43F5E" : "#A83240",
   destructiveForeground: "#FFFFFF",
-  destructiveSoft: isDark
-    ? "rgba(255, 69, 58, 0.16)"
-    : "rgba(215, 0, 21, 0.10)",
+  destructiveSoft: isDark ? "#3F1726" : "#FCE7E9",
 
-  info: isDark ? "#B9A8FF" : "#6C55C5",
-  infoHover: isDark ? "#CBBEFF" : "#55419F",
-  infoForeground: isDark ? "#202027" : "#FFFFFF",
-  infoSoft: isDark
-    ? "rgba(185, 168, 255, 0.16)"
-    : "rgba(0, 102, 204, 0.10)",
+  info: isDark ? "#38BDF8" : "#3988D8",
+  infoHover: isDark ? "#7DD3FC" : "#286FB9",
+  infoForeground: "#FFFFFF",
+  infoSoft: isDark ? "#0F2F4A" : "#E3F0FC",
 
-  muted: isDark ? "#252230" : "#F0EEF8",
-  mutedHover: isDark ? "#1C1C1E" : "#E5E0F1",
-  mutedForeground: isDark ? "#ACA6BB" : "#696575",
+  muted: isDark ? "#172038" : "#EEF0F6",
+  mutedHover: isDark ? "#253257" : "#E1E6F0",
+  mutedForeground: isDark ? "#A5B4CF" : "#697386",
 
-  secondary: isDark ? "#252230" : "#F0EEF8",
-  secondaryHover: isDark ? "#1C1C1E" : "#E5E0F1",
-  secondaryForeground: isDark ? "#F0EEF8" : "#202027",
+  secondary: isDark ? "#172038" : "#EEF0F6",
+  secondaryHover: isDark ? "#253257" : "#E1E6F0",
+  secondaryForeground: isDark ? "#F8FAFC" : "#444B61",
 
-  // LINKS & TABS (Apple Blue #6C55C5)
-  link: isDark ? "#B9A8FF" : "#6C55C5",
-  linkHover: isDark ? "#CBBEFF" : "#17171C",
-  linkVisited: isDark ? "#A370F7" : "#681DA8",
+  // LINKS & TABS
+  link: isDark ? "#A78BFA" : "#7161B8",
+  linkHover: isDark ? "#DDD6FE" : "#57499A",
+  linkVisited: isDark ? "#C084FC" : "#8065A9",
 
-  tabBackground: isDark ? "#1C1A25" : "#F8F7FC",
-  tabActive: isDark ? "#B9A8FF" : "#6C55C5",
-  tabActiveBackground: isDark
-    ? "rgba(185, 168, 255, 0.14)"
-    : "#E9E3FA",
-  tabInactive: isDark ? "#ACA6BB" : "#696575",
-  tabBorder: isDark ? "#2C2C2E" : "#E9E6F2",
+  tabBackground: isDark ? "#11172A" : "#FFFFFF",
+  tabActive: isDark ? "#F8FAFC" : "#444B61",
+  tabActiveBackground: isDark ? "#2A1F4D" : "#EEEAFB",
+  tabInactive: isDark ? "#8E9BB8" : "#7A8394",
+  tabBorder: isDark ? "transparent" : "#E5E8F0",
 
-  // NAVIGATION (20px container radius, 44px height)
-  navigationBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  navigationBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  navigationActive: isDark ? "#B9A8FF" : "#6C55C5",
-  navigationInactive: isDark ? "#ACA6BB" : "#696575",
+  // NAVIGATION
+  navigationBackground: isDark ? "#11172A" : "#FFFFFF",
+  navigationBorder: isDark ? "transparent" : "#E5E8F0",
+  navigationActive: isDark ? "#F8FAFC" : "#444B61",
+  navigationInactive: isDark ? "#8E9BB8" : "#7A8394",
 
-  badgePrimary: isDark
-    ? "rgba(185, 168, 255, 0.16)"
-    : "#E9E3FA",
-  badgePrimaryText: isDark ? "#CBBEFF" : "#17171C",
+  badgePrimary: isDark ? "#261B4A" : "#EEEAFB",
+  badgePrimaryText: isDark ? "#DDD6FE" : "#7161B8",
 
-  badgeSuccess: isDark
-    ? "rgba(48, 209, 88, 0.16)"
-    : "rgba(22, 163, 74, 0.10)",
-  badgeSuccessText: isDark ? "#5AE37C" : "#15803D",
+  badgeSuccess: isDark ? "#0E352B" : "#E1F7EA",
+  badgeSuccessText: isDark ? "#6EE7B7" : "#218357",
 
-  badgeWarning: isDark
-    ? "rgba(255, 159, 10, 0.16)"
-    : "rgba(182, 68, 0, 0.10)",
-  badgeWarningText: isDark ? "#FFB340" : "#B64400",
+  badgeWarning: isDark ? "#3B2810" : "#FAEED8",
+  badgeWarningText: isDark ? "#FDE68A" : "#9A671E",
 
-  badgeDanger: isDark
-    ? "rgba(255, 69, 58, 0.16)"
-    : "rgba(215, 0, 21, 0.10)",
-  badgeDangerText: isDark ? "#FF6961" : "#D70015",
+  badgeDanger: isDark ? "#3F1726" : "#FCE7E9",
+  badgeDangerText: isDark ? "#FDA4AF" : "#BE414D",
 
-  badgeNeutral: isDark ? "#1C1C1E" : "#F0EEF8",
-  badgeNeutralText: isDark ? "#ACA6BB" : "#696575",
+  badgeNeutral: isDark ? "#212B4A" : "#E9ECF3",
+  badgeNeutralText: isDark ? "#A5B4CF" : "#626B7D",
 
-  // OVERLAYS & MODALS
+  // MODALS & OVERLAYS
   overlay: isDark
-    ? "rgba(0, 0, 0, 0.78)"
-    : "rgba(29, 29, 31, 0.35)",
-  modalBackground: isDark ? "#1C1A25" : "#FFFFFF",
-  modalBorder: isDark ? "#2C2C2E" : "#E9E6F2",
-  modalTitle: isDark ? "#F0EEF8" : "#202027",
-  modalDescription: isDark ? "#ACA6BB" : "#696575",
+    ? "rgba(4,6,14,0.80)"
+    : "rgba(37,41,56,0.30)",
+  modalBackground: isDark ? "#131A30" : "#FFFFFF",
+  modalBorder: isDark ? "transparent" : "#E5E8F0",
+  modalTitle: isDark ? "#F8FAFC" : "#252938",
+  modalDescription: isDark ? "#A5B4CF" : "#697386",
 
-  skeleton: isDark ? "#262432" : "#E2E8F0",
-  skeletonHighlight: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.85)",
+  skeleton: isDark ? "#1E2947" : "#E9ECF3",
+  skeletonHighlight: isDark
+    ? "rgba(167,139,250,0.14)"
+    : "rgba(255,255,255,0.85)",
 
   // ICONS
-  iconPrimary: isDark ? "#F0EEF8" : "#202027",
-  iconSecondary: isDark ? "#ACA6BB" : "#696575",
-  iconMuted: isDark ? "#A39CB2" : "#716B7C",
-  iconActive: isDark ? "#B9A8FF" : "#6C55C5",
-  iconSuccess: isDark ? "#30D158" : "#16A34A",
-  iconWarning: isDark ? "#FF9F0A" : "#B64400",
-  iconDanger: isDark ? "#FF453A" : "#D70015",
-  iconInfo: isDark ? "#B9A8FF" : "#6C55C5",
+  iconPrimary: isDark ? "#F8FAFC" : "#444B61",
+  iconSecondary: isDark ? "#A5B4CF" : "#697386",
+  iconMuted: isDark ? "#7F8FAD" : "#8790A2",
+  iconActive: isDark ? "#A78BFA" : "#8070C5",
+  iconSuccess: isDark ? "#34D399" : "#269B69",
+  iconWarning: isDark ? "#FBBF24" : "#C58A32",
+  iconDanger: isDark ? "#FB7185" : "#D85C65",
+  iconInfo: isDark ? "#38BDF8" : "#3988D8",
 
-  online: isDark ? "#30D158" : "#16A34A",
-  offline: isDark ? "#A39CB2" : "#716B7C",
-  busy: isDark ? "#FF9F0A" : "#B64400",
-  error: isDark ? "#FF453A" : "#D70015",
+  online: isDark ? "#34D399" : "#269B69",
+  offline: isDark ? "#7F8FAD" : "#8790A2",
+  busy: isDark ? "#FBBF24" : "#C58A32",
+  error: isDark ? "#FB7185" : "#D85C65",
 
-  selection: isDark
-    ? "rgba(185, 168, 255, 0.25)"
-    : "#E9E3FA",
+  selection: isDark ? "#3D2B73" : "#E4DDF8",
   ripple: isDark
-    ? "rgba(255, 255, 255, 0.08)"
-    : "rgba(29, 29, 31, 0.05)",
-  shadow: isDark
-    ? "rgba(0, 0, 0, 0.40)"
-    : "rgba(0, 0, 0, 0.04)",
+    ? "rgba(167,139,250,0.14)"
+    : "rgba(68,75,97,0.06)",
+  shadow: "transparent",
   transparent: "transparent",
 
   // PRODUCT ACCENTS
   products: {
     whatsapp: "#25D366",
     whatsappDark: "#075E54",
-    whatsappSoft: isDark
-      ? "rgba(37, 211, 102, 0.16)"
-      : "rgba(37, 211, 102, 0.10)",
+    whatsappSoft: isDark ? "#0E3829" : "#E1F7EA",
 
     telegram: "#229ED9",
     telegramDark: "#0088CC",
-    telegramSoft: isDark
-      ? "rgba(34, 158, 217, 0.16)"
-      : "rgba(34, 158, 217, 0.10)",
+    telegramSoft: isDark ? "#0D2F4C" : "#DFF1FB",
 
     voice: "#A855F7",
-    voiceDark: "#7E22CE",
-    voiceHeader: isDark ? "#1C162E" : "#6D28D9",
-    voiceBanner: isDark ? "#151022" : "#3B0764",
-    voiceCard: isDark ? "#1C152C" : "#FFFFFF",
-    voiceSoft: isDark
-      ? "rgba(168, 85, 247, 0.16)"
-      : "rgba(168, 85, 247, 0.10)",
-    voiceMuted: isDark ? "#2E2248" : "#F5F3FF",
-    voiceAccent: "#9333EA",
-    voiceBorder: isDark ? "rgba(168, 85, 247, 0.20)" : "rgba(168, 85, 247, 0.12)",
+    voiceDark: "#7C3AED",
+    voiceHeader: isDark ? "#2E1C59" : "#7654B5",
+    voiceBanner: isDark ? "#1B1238" : "#594080",
+    voiceCard: isDark ? "#1A223D" : "#FFFFFF",
+    voiceSoft: isDark ? "#26184A" : "#EEE6FA",
+    voiceMuted: isDark ? "#20173B" : "#F5F0FC",
+    voiceAccent: "#A855F7",
+    voiceBorder: isDark ? "transparent" : "#E5DDF5",
 
-    social: "#E1306C",
-    socialDark: "#C13584",
-    socialSoft: isDark
-      ? "rgba(225, 48, 108, 0.16)"
-      : "rgba(225, 48, 108, 0.10)",
+    social: "#EC4899",
+    socialDark: "#BE185D",
+    socialSoft: isDark ? "#3E1930" : "#FBE5ED",
 
     crm: "#F59E0B",
     crmDark: "#B45309",
-    crmSoft: isDark
-      ? "rgba(245, 158, 11, 0.16)"
-      : "rgba(245, 158, 11, 0.10)",
+    crmSoft: isDark ? "#3B2810" : "#FAEED8",
+  },
+
+  // INBOX
+  inbox: {
+    pageBg: isDark ? "#070A14" : "#F7F8FC",
+    rowBg: isDark ? "#11172A" : "#FFFFFF",
+    rowPressedBg: isDark ? "#221942" : "#F0ECFC",
+    rowSelectedBg: isDark ? "#2A1F4D" : "#EAE5FA",
+    divider: isDark ? "#1D2642" : "#E7EAF1",
+    unreadName: isDark ? "#F8FAFC" : "#252938",
+    readName: isDark ? "#CBD5E1" : "#444B61",
+    unreadPreview: isDark ? "#CBD5E1" : "#444B61",
+    readPreview: isDark ? "#8E9BB8" : "#697386",
+    timestamp: isDark ? "#8E9BB8" : "#697386",
+
+    purplePrimary: isDark ? "#A78BFA" : "#8070C5",
+    purplePrimaryText: "#FFFFFF",
+    unreadBadgeBg: isDark ? "#7C3AED" : "#8070C5",
+    unreadBadgeText: "#FFFFFF",
+
+    chipActiveBg: isDark ? "#3D2B73" : "#E4DDF8",
+    chipActiveText: isDark ? "#EDE9FE" : "#5E4A9A",
+    chipActiveCountBg: isDark ? "#7C3AED" : "#DCD3F5",
+
+    chipInactiveBg: isDark ? "#172038" : "#F0F2F7",
+    chipInactiveText: isDark ? "#A5B4CF" : "#626B7D",
+    chipInactiveBorder: isDark ? "transparent" : "#E1E5EF",
+    chipInactiveCountBg: isDark ? "#253257" : "#E5E8F0",
+    chipInactiveCountText: isDark ? "#A5B4CF" : "#626B7D",
+
+    sectionHeaderBg: isDark ? "#11172A" : "#FFFFFF",
+    sectionHeaderText: isDark ? "#8E9BB8" : "#626B7D",
+    aiTagBg: isDark ? "#261B4A" : "#EEEAFB",
+    aiTagText: isDark ? "#DDD6FE" : "#7161B8",
+    unassignedText: isDark ? "#8E9BB8" : "#697386",
+
+    swipeAssignBg: "#7C3AED",
+    swipeArchiveBg: isDark ? "#2E3B66" : "#697386",
+    swipeActionText: "#FFFFFF",
+
+    searchBg: isDark ? "#172038" : "#FAFBFD",
+    searchBorder: isDark ? "transparent" : "#DDE2EB",
+    fadeBg: isDark ? "#070A14" : "#F7F8FC",
+  },
+
+  // CONVERSATION CHAT (Unified Inbox Thread)
+  chat: {
+    pageBg: isDark ? "#070A14" : "#F7F8FC",
+    headerBg: isDark ? "#070A14" : "#F7F8FC",
+    headerDivider: isDark ? "#1D2642" : "#E2E6F0",
+    avatarBg: isDark ? "#2A1F4D" : "#EDE9FE",
+    avatarText: isDark ? "#E9D5FF" : "#5B21B6",
+
+    outgoingBubble: isDark ? "#43327A" : "#4C3B8B",
+    outgoingText: "#FFFFFF",
+    outgoingSender: isDark ? "#D8CEFF" : "#E4DDF8",
+    outgoingTimestamp: isDark ? "#D0C6FA" : "#DDD6FE",
+
+    incomingBubble: isDark ? "#141B2E" : "#FFFFFF",
+    incomingBorder: isDark ? "#212B47" : "#E5E8F0",
+    incomingText: isDark ? "#F8FAFC" : "#181C2E",
+    incomingTimestamp: isDark ? "#94A3B8" : "#64748B",
+
+    templateCardBg: isDark ? "#161E34" : "#FFFFFF",
+    templateCardBorder: isDark ? "#26314F" : "#E2E6F0",
+    templateTagBg: isDark ? "#2A1F4D" : "#EFEAFD",
+    templateTagText: isDark ? "#DDD6FE" : "#5B21B6",
+    templateButtonBg: isDark ? "#1F2947" : "#F5F3FF",
+    templateButtonText: isDark ? "#DDD6FE" : "#5B21B6",
+
+    internalNoteBg: isDark ? "#241B0A" : "#FFFBEB",
+    internalNoteBorder: isDark ? "#78350F" : "#FDE68A",
+    internalNoteText: isDark ? "#FEF3C7" : "#78350F",
+    internalNoteAccent: isDark ? "#FBBF24" : "#B45309",
+
+    datePillBg: isDark ? "#141B2E" : "#EAECEF",
+    datePillText: isDark ? "#94A3B8" : "#525C70",
+
+    failedBannerBg: isDark ? "#2A1215" : "#FEF2F2",
+    failedBannerBorder: isDark ? "#7F1D1D" : "#FECACA",
+    failedText: isDark ? "#FCA5A5" : "#B91C1C",
+    failedLineText: isDark ? "#F87171" : "#DC2626",
+
+    tickSent: isDark ? "#CBD5E1" : "#E2E8F0",
+    tickDelivered: isDark ? "#CBD5E1" : "#E2E8F0",
+    tickRead: "#60A5FA",
+    tickFailed: "#FCA5A5",
+
+    statusWarning: isDark ? "#FBBF24" : "#D97706",
+    statusSuccess: isDark ? "#4ADE80" : "#16A34A",
+    statusDanger: isDark ? "#F87171" : "#DC2626",
+
+    accent: isDark ? "#7C3AED" : "#6D28D9",
+    accentText: "#FFFFFF",
+
+    composerBg: isDark ? "#0E1424" : "#FFFFFF",
+    composerBorder: isDark ? "#1E2943" : "#E2E6F0",
+    composerInputBg: isDark ? "#161E34" : "#F3F4F8",
+    channelChipBg: isDark ? "#1A233C" : "#F1F3F8",
+    channelChipText: isDark ? "#E2E8F0" : "#334155",
+  },
+
+  // TOOLS
+  tools: {
+    pageBg: isDark ? "#070A14" : "#F5F6FA",
+    cardBg: isDark ? "#11172A" : "#FFFFFF",
+    cardPressedBg: isDark ? "#221942" : "#F0ECFC",
+    cardBorder: isDark ? "transparent" : "#E5E8F0",
+
+    featuredBg: isDark ? "#1C1A3B" : "#F4F0FC",
+    featuredBorder: isDark ? "transparent" : "#E5DDF5",
+
+    searchBg: isDark ? "#172038" : "#FFFFFF",
+    searchBorder: isDark ? "transparent" : "#DDE2EB",
+
+    chipActiveBg: isDark ? "#7C3AED" : "#8070C5",
+    chipActiveText: "#FFFFFF",
+    chipInactiveBg: isDark ? "#172038" : "#FFFFFF",
+    chipInactiveText: isDark ? "#A5B4CF" : "#626B7D",
+    chipInactiveBorder: isDark ? "transparent" : "#E1E5EF",
+
+    sectionTitle: isDark ? "#F8FAFC" : "#252938",
+    highlightBg: isDark ? "#3D2B73" : "#E4DDF8",
+    highlightText: isDark ? "#EDE9FE" : "#5E4A9A",
+
+    badge: {
+      free: {
+        bg: isDark ? "#0E352B" : "#E1F7EA",
+        text: isDark ? "#6EE7B7" : "#218357",
+      },
+      pro: {
+        bg: isDark ? "#261B4A" : "#EEE6FA",
+        text: isDark ? "#DDD6FE" : "#7044B5",
+      },
+      new: {
+        bg: isDark ? "#0F2F4A" : "#DFF1FB",
+        text: isDark ? "#7DD3FC" : "#286FB9",
+      },
+      popular: {
+        bg: isDark ? "#3B2810" : "#FAEED8",
+        text: isDark ? "#FDE68A" : "#9A671E",
+      },
+    },
+  },
+
+  // ACTIVITY (Unified Activity Feed tokens with >= 4.5:1 text contrast)
+  activity: {
+    pageBg: isDark ? "#09090B" : "#F4F5F9",
+    cardBg: isDark ? "#121215" : "#FFFFFF",
+    rowPressedBg: isDark ? "rgba(196, 181, 253, 0.10)" : "rgba(108, 85, 197, 0.06)",
+    cardBorder: isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.08)",
+    divider: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)",
+    chipActiveBg: isDark ? "rgba(124, 92, 255, 0.22)" : "rgba(108, 85, 197, 0.12)",
+    chipActiveText: isDark ? "#D8CEFF" : "#55419F",
+    chipActiveCountBg: isDark ? "rgba(124, 92, 255, 0.34)" : "rgba(108, 85, 197, 0.18)",
+    chipInactiveBg: isDark ? "#141418" : "#FFFFFF",
+    chipInactiveText: isDark ? "#B8B4C7" : "#5B5868",
+    chipInactiveBorder: isDark ? "rgba(255, 255, 255, 0.10)" : "rgba(15, 23, 42, 0.10)",
+    sectionHeaderBg: isDark ? "#09090B" : "#F4F5F9",
+    sectionHeaderText: isDark ? "#A6A1B5" : "#5B5868",
+    liveBg: isDark ? "rgba(34, 197, 94, 0.16)" : "rgba(22, 163, 74, 0.10)",
+    liveDot: isDark ? "#4ADE80" : "#16A34A",
+    liveText: isDark ? "#6EE7B7" : "#15803D",
+    deltaPositive: isDark ? "#6EE7B7" : "#15803D",
+    deltaNegative: isDark ? "#FCA5A5" : "#B91C1C",
+    purplePrimary: isDark ? "#7C5CFF" : "#6C55C5",
+    purplePrimaryText: "#FFFFFF",
+    status: {
+      success: {
+        bg: isDark ? "rgba(34, 197, 94, 0.16)" : "rgba(22, 163, 74, 0.10)",
+        text: isDark ? "#6EE7B7" : "#15803D",
+      },
+      inProgress: {
+        bg: isDark ? "rgba(245, 158, 11, 0.18)" : "rgba(217, 119, 6, 0.12)",
+        text: isDark ? "#FCD34D" : "#B45309",
+      },
+      neutral: {
+        bg: isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(15, 23, 42, 0.07)",
+        text: isDark ? "#B8B4C7" : "#5B5868",
+      },
+      error: {
+        bg: isDark ? "rgba(239, 68, 68, 0.18)" : "rgba(220, 38, 38, 0.10)",
+        text: isDark ? "#FCA5A5" : "#B91C1C",
+      },
+    },
+    channelAccent: {
+      telegram: "#0284C7",
+      whatsapp: "#16A34A",
+      voice: "#7C3AED",
+      links: "#EA580C",
+      forms: "#D97706",
+      crm: "#D97706",
+      social: "#EA580C",
+      system: "#6C55C5",
+    },
   },
 });
 

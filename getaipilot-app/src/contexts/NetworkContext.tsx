@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { NetworkStatusScreen } from "../components/StatusScreen";
 import { LayoutSkeletonScreen } from "../components/skeletonScreen";
 import { useTheme, getColors } from '@/theme';

@@ -10,9 +10,9 @@ import {
   Alert,
   Platform,
 } from "react-native";
-import { useTheme, getColors } from "@/theme";
+import { useTheme, getColors, HOME_RADIUS } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { VoiceCampaign } from "../api/voiceApi";
 
 interface CampaignDetailsModalProps {
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   closeBtnDark: { backgroundColor: "#2E2B3F" },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 14, paddingBottom: 40 },
-  card: { borderRadius: 24, padding: 16 , borderWidth: 0 , shadowOpacity: 0 },
+  card: { borderRadius: HOME_RADIUS.large, padding: 16 , borderWidth: 0 },
   cardLight: { backgroundColor: "#FFFFFF" },
   cardDark: { backgroundColor: "#252230" },
   statusRow: {
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     alignSelf: "flex-start",
   },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   lifecycleBtnText: { fontSize: 12, fontWeight: "700" },
   iconBtnLight: {
@@ -553,8 +553,8 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     width: "48.5%",
-    borderRadius: 24,
-    padding: 12, borderWidth: 0 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.large,
+    padding: 12, borderWidth: 0 },
   metricLabel: {
     fontSize: 10.5,
     color: "#65656B",
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   configIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: "rgba(109, 60, 245, 0.12)",
     justifyContent: "center",
     alignItems: "center",

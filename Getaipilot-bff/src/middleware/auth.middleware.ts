@@ -2,6 +2,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { HubAdapter } from '../adapters/hub.adapter.js';
 import { PermissionService } from '../services/permission.service.js';
 import { SessionSecurityService } from '../services/session-security.service.js';
+import { UpstreamSessionService } from '../services/upstream-session.service.js';
 import { JWTPayload } from '../types/index.js';
 
 export async function authenticateToken(request: FastifyRequest, reply: FastifyReply) {
@@ -17,15 +18,18 @@ export async function authenticateToken(request: FastifyRequest, reply: FastifyR
       if (rawToken) {
         try {
           const verifiedUser = await HubAdapter.verifySupabaseAccessToken(rawToken);
-          if (verifiedUser?.id && verifiedUser?.email) {
-            const profile = await HubAdapter.getUserProfile(verifiedUser.id, verifiedUser.email);
+          if (verifiedUser?.id) {
+            const profile = await HubAdapter.getUserProfile(
+              verifiedUser.id,
+              verifiedUser.email || undefined
+            );
             const permissions = PermissionService.getPermissionsForRole(
               profile.role,
               profile.subscriptionTier
             );
             const userPayload: JWTPayload = {
               user_id: verifiedUser.id,
-              email: verifiedUser.email,
+              email: profile.email || verifiedUser.email || '',
               organization_id: profile.organizationId,
               role: profile.role,
               permissions,
@@ -34,6 +38,25 @@ export async function authenticateToken(request: FastifyRequest, reply: FastifyR
               token_type: 'access',
             };
             request.user = userPayload;
+            let expiresAt: number | undefined;
+            try {
+              const payloadPart = rawToken.split('.')[1];
+              if (payloadPart) {
+                const decoded = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
+                if (typeof decoded?.exp === 'number') expiresAt = decoded.exp;
+              }
+            } catch {}
+
+            UpstreamSessionService.saveSession(
+              userPayload.session_id || `sb_${verifiedUser.id}`,
+              userPayload.user_id,
+              {
+                access_token: rawToken,
+                refresh_token: '',
+                expires_at: expiresAt,
+                expires_in: expiresAt ? undefined : 3600,
+              }
+            );
             return;
           }
         } catch {

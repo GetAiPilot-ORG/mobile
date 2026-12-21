@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { CRMContact, ContactStatus } from '../types';
 import { useMembers } from '../hooks/useMembers';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface CreateLeadModalProps {
   visible: boolean;
@@ -338,18 +338,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
     maxHeight: '88%',
     borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 8,
+
   },
   header: {
     flexDirection: 'row',
@@ -367,14 +363,14 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     padding: 6,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     marginBottom: 12,
   },
   errorText: {
@@ -396,7 +392,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   input: {
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -412,7 +408,7 @@ const styles = StyleSheet.create({
   statusOption: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     borderWidth: 1,
   },
@@ -426,7 +422,7 @@ const styles = StyleSheet.create({
   memberChip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     marginRight: 8,
     borderWidth: 1,
   },
@@ -441,7 +437,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -452,7 +448,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     flex: 2,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -15,6 +15,7 @@ import {
   SectionHeading,
   getAccountPalette,
 } from './AccountUIComponents';
+import { HOME_RADIUS } from '@/theme';
 
 export interface DeviceSession {
   sessionId: string;
@@ -87,24 +88,22 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             style={[
               styles.hardwareBadge,
               {
-                backgroundColor: biometricSettings.hasHardware
-                  ? 'rgba(22, 163, 74, 0.12)'
-                  : isDark
-                    ? '#252230'
-                    : '#F0EEF8',
+                backgroundColor: palette.primaryLight,
+                borderWidth: 1,
+                borderColor: palette.border,
               },
             ]}
           >
             <Ionicons
               name={biometricSettings.hasHardware ? 'shield-checkmark' : 'lock-closed-outline'}
               size={11}
-              color={biometricSettings.hasHardware ? '#16A34A' : palette.textSecondary}
+              color={biometricSettings.hasHardware ? palette.textPrimary : palette.textSecondary}
             />
             <Text
               style={[
                 styles.hardwareBadgeText,
                 {
-                  color: biometricSettings.hasHardware ? '#16A34A' : palette.textSecondary,
+                  color: biometricSettings.hasHardware ? palette.textPrimary : palette.textSecondary,
                 },
               ]}
             >
@@ -124,12 +123,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             { borderBottomColor: palette.divider },
           ]}
         >
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(22, 163, 74, 0.15)' : '#DCFCE7' },
-            ]}
-          >
+          <View style={styles.bareIconWrap}>
             <Ionicons
               name={
                 biometricSettings.biometricType === 'FACE_ID'
@@ -139,8 +133,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                     ? 'finger-print-outline'
                     : 'lock-closed-outline'
               }
-              size={18}
-              color="#16A34A"
+              size={22}
+              color={palette.textSecondary}
             />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -156,10 +150,10 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             onValueChange={onToggleBiometric}
             disabled={isUpdatingBiometrics}
             trackColor={{
-              false: isDark ? '#3A3A3C' : '#E9E6F2',
-              true: '#16A34A',
+              false: isDark ? '#26262A' : '#E5E7EB',
+              true: palette.primary,
             }}
-            thumbColor="#FFFFFF"
+            thumbColor={isDark && biometricSettings.enabled ? '#000000' : '#FFFFFF'}
           />
         </View>
 
@@ -175,7 +169,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             <View
               style={[
                 styles.timeoutSegment,
-                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
+                { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border },
               ]}
             >
               {[
@@ -195,12 +189,9 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                       isSelected && [
                         styles.timeoutBtnActive,
                         {
-                          backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                          shadowColor: '#000',
-                          shadowOffset: { width: 0, height: 1 },
-                          shadowOpacity: 0.08,
-                          shadowRadius: 2,
-                          elevation: 1,
+                          backgroundColor: isDark ? '#000000' : '#FFFFFF',
+                          borderWidth: 1,
+                          borderColor: palette.border,
                         },
                       ],
                       { opacity: pressed ? 0.75 : 1 },
@@ -211,9 +202,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                         styles.timeoutBtnText,
                         {
                           color: isSelected
-                            ? isDark
-                              ? '#B9A8FF'
-                              : '#7055E8'
+                            ? palette.textPrimary
                             : palette.textSecondary,
                           fontWeight: isSelected ? '700' : '500',
                         },
@@ -265,13 +254,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
           ]}
         >
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: isDark ? 'rgba(112, 85, 232, 0.15)' : '#EEE8FF' },
-            ]}
-          >
-            <Ionicons name="phone-portrait-outline" size={17} color={palette.primary} />
+          <View style={styles.bareIconWrap}>
+            <Ionicons name="phone-portrait-outline" size={22} color={palette.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.rowTitle, { color: palette.textPrimary }]}>
@@ -299,24 +283,11 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                   !isLast && { borderBottomColor: palette.divider, borderBottomWidth: StyleSheet.hairlineWidth },
                 ]}
               >
-                <View
-                  style={[
-                    styles.iconBox,
-                    {
-                      backgroundColor: device.isCurrent
-                        ? isDark
-                          ? 'rgba(22, 163, 74, 0.15)'
-                          : '#DCFCE7'
-                        : isDark
-                          ? '#252230'
-                          : '#F0EEF8',
-                    },
-                  ]}
-                >
+                <View style={styles.bareIconWrap}>
                   <Ionicons
                     name={getDeviceIcon(device)}
-                    size={17}
-                    color={device.isCurrent ? '#16A34A' : palette.textSecondary}
+                    size={20}
+                    color={device.isCurrent ? palette.textPrimary : palette.textSecondary}
                   />
                 </View>
 
@@ -343,8 +314,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                 </View>
 
                 {device.isCurrent ? (
-                  <View style={styles.currentDevicePill}>
-                    <Text style={styles.currentDeviceText}>This device</Text>
+                  <View style={[styles.currentDevicePill, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+                    <Text style={[styles.currentDeviceText, { color: palette.textPrimary }]}>This device</Text>
                   </View>
                 ) : (
                   <Pressable
@@ -354,15 +325,17 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
                     style={({ pressed }) => [
                       styles.signOutDeviceBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(229, 72, 77, 0.14)' : '#FDE8E8',
+                        backgroundColor: palette.primaryLight,
+                        borderWidth: 1,
+                        borderColor: palette.border,
                         opacity: pressed ? 0.75 : 1,
                       },
                     ]}
                   >
                     {isSigningOut ? (
-                      <ActivityIndicator size="small" color="#E5484D" />
+                      <ActivityIndicator size="small" color={palette.textPrimary} />
                     ) : (
-                      <Text style={styles.signOutDeviceText}>Sign out</Text>
+                      <Text style={[styles.signOutDeviceText, { color: palette.textPrimary }]}>Sign out</Text>
                     )}
                   </Pressable>
                 )}
@@ -399,7 +372,9 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             style={({ pressed }) => [
               styles.resetBtn,
               {
-                backgroundColor: isDark ? '#252230' : '#F4F1FA',
+                backgroundColor: palette.primaryLight,
+                borderWidth: 1,
+                borderColor: palette.border,
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -417,8 +392,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
               Enforce OTP / Magic link verification on sign-in
             </Text>
           </View>
-          <View style={styles.activePill}>
-            <Text style={styles.activePillText}>Active</Text>
+          <View style={[styles.activePill, { backgroundColor: palette.primaryLight, borderWidth: 1, borderColor: palette.border }]}>
+            <Text style={[styles.activePillText, { color: palette.textPrimary }]}>Active</Text>
           </View>
         </View>
       </AccountCard>
@@ -436,7 +411,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   hardwareBadgeText: {
     fontSize: 10.5,
@@ -450,10 +425,8 @@ const styles = StyleSheet.create({
     gap: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
+  bareIconWrap: {
+    width: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -481,7 +454,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 4,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.sm,
     marginTop: 4,
     gap: 4,
   },
@@ -490,7 +463,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.button,
   },
   timeoutBtnActive: {},
   timeoutBtnText: {
@@ -532,7 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   currentDeviceText: {
     color: '#16A34A',
@@ -543,7 +516,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.button,
   },
   signOutDeviceText: {
     color: '#E5484D',
@@ -569,7 +542,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.button,
   },
   resetBtnText: {
     fontSize: 12,
@@ -579,7 +552,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 9,
     paddingVertical: 3.5,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.pill,
   },
   activePillText: {
     color: '#16A34A',

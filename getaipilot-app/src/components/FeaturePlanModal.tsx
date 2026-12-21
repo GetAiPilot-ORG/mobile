@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { PlanCategory } from '../core/pricing/pricingService';
 
 export interface FeaturePlanModalProps {
@@ -174,21 +174,10 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 22,
     position: 'relative',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 10,
-      },
-    }),
   },
   closeBtn: {
     position: 'absolute',
@@ -196,7 +185,7 @@ const styles = StyleSheet.create({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
@@ -208,7 +197,7 @@ const styles = StyleSheet.create({
   iconHalo: {
     width: 68,
     height: 68,
-    borderRadius: 34,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -216,7 +205,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 50,
     height: 50,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -226,7 +215,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 4.5,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
   },
   planBadgeText: {
@@ -248,7 +237,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   benefitsBox: {
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 14,
     gap: 10,
@@ -280,12 +269,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     height: 48,
-    borderRadius: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 3,
+    borderRadius: HOME_RADIUS.button,
+
   },
   upgradeBtnText: {
     color: '#FFFFFF',

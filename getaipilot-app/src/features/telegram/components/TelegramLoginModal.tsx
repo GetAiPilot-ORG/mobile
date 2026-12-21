@@ -10,8 +10,8 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface TelegramLoginModalProps {
   visible: boolean;
@@ -192,16 +192,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleSendOtp}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Send Verification Code</Text>
-                      <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Send Verification Code</Text>
+                      <Ionicons name="arrow-forward" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -232,16 +232,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleVerifyOtp}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Verify & Authorize</Text>
-                      <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Verify & Authorize</Text>
+                      <Ionicons name="checkmark-circle-outline" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -275,16 +275,16 @@ export const TelegramLoginModal: React.FC<TelegramLoginModalProps> = ({
                 </View>
 
                 <Pressable
-                  style={[styles.actionBtn, loading && styles.btnDisabled]}
+                  style={[styles.actionBtn, { backgroundColor: colors.buttonPrimary }, loading && styles.btnDisabled]}
                   onPress={handleSubmitPassword}
                   disabled={loading}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={colors.buttonPrimaryForeground} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.actionBtnText}>Submit Password</Text>
-                      <Ionicons name="shield-checkmark-outline" size={18} color="#FFFFFF" />
+                      <Text style={[styles.actionBtnText, { color: colors.buttonPrimaryForeground }]}>Submit Password</Text>
+                      <Ionicons name="shield-checkmark-outline" size={18} color={colors.buttonPrimaryForeground} />
                     </>
                   )}
                 </Pressable>
@@ -318,8 +318,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   container: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '85%',
     paddingTop: 20,
     paddingHorizontal: 20,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 14,
     height: 50,
     marginBottom: 20,
@@ -405,10 +405,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 15, borderRadius: 22 , borderWidth: 0 , minHeight: 48 },
+    fontSize: 15, borderRadius: HOME_RADIUS.large , borderWidth: 0 , minHeight: 48 },
   actionBtn: {
     backgroundColor: '#6C55C5',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     height: 50,
     flexDirection: 'row',
     alignItems: 'center',
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     marginBottom: 16,
   },
   errorBannerLight: {
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   successIcon: {
     width: 68,
     height: 68,
-    borderRadius: 34,
+    borderRadius: HOME_RADIUS.pill,
     backgroundColor: '#10B981',
     justifyContent: 'center',
     alignItems: 'center',

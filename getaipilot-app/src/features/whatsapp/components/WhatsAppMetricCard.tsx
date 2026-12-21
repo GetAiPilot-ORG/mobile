@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -29,20 +29,14 @@ export const WhatsAppMetricCard: React.FC<WhatsAppMetricCardProps> = ({
 
   return (
     <View
-      className={`flex-1 w-full min-w-0 rounded-[24px] p-3 sm:p-3.5 border-0 justify-between  ${
-        isDark ? 'bg-[#252230] border-[#3A3549]' : 'bg-white border-transparent'
-      }`}
+      className="flex-1 w-full min-w-0 p-3 sm:p-3.5 justify-between"
       style={{
         flexBasis: Platform.OS === 'web' ? 'auto' : 0,
         minHeight: Platform.OS === 'web' ? 96 : 88,
         backgroundColor: colors.card,
-        borderWidth: 0,
-        borderColor: 'transparent',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: isDark ? 0.25 : 0.05,
-        shadowRadius: 4,
+        borderWidth: 1,
+        borderColor: colors.cardBorder,
+        borderRadius: HOME_RADIUS.large,
       }}
     >
       {/* Top row with Label & Icon badge */}
@@ -57,8 +51,8 @@ export const WhatsAppMetricCard: React.FC<WhatsAppMetricCardProps> = ({
           {label}
         </Text>
         <View
-          className="w-7 h-7 rounded-lg items-center justify-center shrink-0"
-          style={{ backgroundColor: `${iconColor}15` }}
+          className="w-7 h-7 items-center justify-center shrink-0"
+          style={{ backgroundColor: `${iconColor}15`, borderRadius: HOME_RADIUS.sm }}
         >
           {ioniconsName ? (
             <Ionicons name={ioniconsName} size={15} color={iconColor} />

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useTheme } from '../hooks/useTheme';
 import { getColors } from '../constants/colors';
+import { HOME_RADIUS } from '@/theme/homeTokens';
 
 interface ThemeToggleProps {
   showLabel?: boolean;
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     gap: 6,
   },

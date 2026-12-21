@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 interface AccountsModalProps {
   visible: boolean;
@@ -32,6 +32,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
   onOpenConnectModal,
 }) => {
   const { isDark } = useTheme();
+  const colors = getColors(isDark);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
 
   if (!visible) return null;
@@ -145,10 +146,10 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                       onClose();
                       onOpenConnectModal();
                     }}
-                    style={styles.emptyConnectBtn}
+                    style={[styles.emptyConnectBtn, { backgroundColor: colors.buttonPrimary }]}
                   >
-                    <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
-                    <Text style={styles.emptyConnectBtnText}>Connect a Channel</Text>
+                    <Ionicons name="add-circle-outline" size={18} color={colors.buttonPrimaryForeground} />
+                    <Text style={[styles.emptyConnectBtnText, { color: colors.buttonPrimaryForeground }]}>Connect a Channel</Text>
                   </Pressable>
                 )}
               </View>
@@ -261,9 +262,9 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                 }
                 onClose();
               }}
-              style={styles.doneBtn}
+              style={[styles.doneBtn, { backgroundColor: colors.buttonPrimary }]}
             >
-              <Text style={styles.doneBtnText}>Done</Text>
+              <Text style={[styles.doneBtnText, { color: colors.buttonPrimaryForeground }]}>Done</Text>
             </Pressable>
           </View>
         </View>
@@ -279,17 +280,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     maxHeight: '85%',
     padding: 20,
     borderWidth: 0,
     borderBottomWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 20,
+
   },
   modalCardDark: {
     backgroundColor: '#1C1A25',
@@ -313,7 +310,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -325,7 +322,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -356,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.sm,
   },
   emptyConnectBtnText: {
     color: '#FFFFFF',
@@ -368,7 +365,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     marginBottom: 10,
   },
   accountCardDark: {
@@ -387,14 +384,14 @@ const styles = StyleSheet.create({
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.12)',
   },
   avatarPlaceholder: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: HOME_RADIUS.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -430,7 +427,7 @@ const styles = StyleSheet.create({
   disconnectBtn: {
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -451,7 +448,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     borderStyle: 'dashed',
     marginTop: 6,
@@ -469,7 +466,7 @@ const styles = StyleSheet.create({
   doneBtn: {
     backgroundColor: '#1C1A25',
     paddingVertical: 13,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
   },
   doneBtnText: {

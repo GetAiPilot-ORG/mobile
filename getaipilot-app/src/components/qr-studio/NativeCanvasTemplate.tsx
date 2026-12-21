@@ -58,34 +58,34 @@ const StyledQR: React.FC<{
   showCenterLogo = true,
   logoScale = 0.19,
 }) => {
-  const logoSize = Math.max(14, Math.round(size * logoScale));
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <QRCode
-        value={value || 'https://getaipilot.in'}
-        size={size}
-        color={fgColor}
-        backgroundColor={bgColor}
-        ecl="H"
-      />
-      {showCenterLogo && (
-        <View
-          style={{
-            position: 'absolute',
-            width: logoSize + 6,
-            height: logoSize + 6,
-            borderRadius: 5,
-            backgroundColor: bgColor === 'transparent' ? '#FFFFFF' : bgColor,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <GetAiPilotVectorLogo size={logoSize} color={fgColor} />
-        </View>
-      )}
-    </View>
-  );
-};
+    const logoSize = Math.max(14, Math.round(size * logoScale));
+    return (
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <QRCode
+          value={value || 'https://getaipilot.in'}
+          size={size}
+          color={fgColor}
+          backgroundColor={bgColor}
+          ecl="H"
+        />
+        {showCenterLogo && (
+          <View
+            style={{
+              position: 'absolute',
+              width: logoSize + 6,
+              height: logoSize + 6,
+              borderRadius: 5,
+              backgroundColor: bgColor === 'transparent' ? '#FFFFFF' : bgColor,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <GetAiPilotVectorLogo size={logoSize} color={fgColor} />
+          </View>
+        )}
+      </View>
+    );
+  };
 
 export const NativeCanvasTemplate: React.FC<NativeCanvasTemplateProps> = ({
   canvasId,
@@ -889,7 +889,7 @@ export const NativeCanvasTemplate: React.FC<NativeCanvasTemplateProps> = ({
         const avatarUrl = c.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
 
         const tok = (top: number | undefined, bottom: number | undefined, left: number | undefined, right: number | undefined, sz: number) => (
-          <View style={{ position: 'absolute', top, bottom, left, right, width: sz, height: sz, borderRadius: sz / 2, backgroundColor: pt.tok, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 6, elevation: 4 }}>
+          <View style={{ position: 'absolute', top, bottom, left, right, width: sz, height: sz, borderRadius: sz / 2, backgroundColor: pt.tok, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={pt.icon} size={sz * 0.52} color="#FFFFFF" />
           </View>
         );
@@ -1157,10 +1157,6 @@ const s = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 5,
+
   },
 });

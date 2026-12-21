@@ -16,10 +16,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { supabase } from '../../src/lib/supabase';
 import { useAuthStore } from '../../src/core/store/authStore';
-import { useTheme, getColors } from '@/theme';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     marginBottom: 16,
     gap: 8,
   },
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E9E6F2',
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   },
   passwordInputContainer: {
     height: 48,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E9E6F2',
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     height: 48,
     backgroundColor: '#0A84FF',
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,

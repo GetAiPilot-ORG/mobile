@@ -1,10 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { ThemeMode } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { getColors } from '../constants/colors';
+import { HOME_RADIUS } from '@/theme/homeTokens';
 
 interface ThemeModeCardProps {
   mode: ThemeMode;
@@ -51,26 +52,15 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
       ]}
     >
       <View style={styles.headerRow}>
-        <View
-          style={[
-            styles.iconContainer,
-            {
-              backgroundColor: selected
-                ? colors.primaryMuted
-                : colors.surfaceSecondary,
-            },
-          ]}
-        >
-          <Ionicons
-            name={iconName}
-            size={22}
-            color={selected ? colors.primary : colors.text}
-          />
-        </View>
+        <Ionicons
+          name={iconName}
+          size={22}
+          color={selected ? colors.accent : colors.textSecondary}
+        />
 
         {selected && (
-          <View style={[styles.checkmark, { backgroundColor: colors.primary }]}>
-            <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+          <View style={[styles.checkmark, { backgroundColor: colors.buttonPrimary }]}>
+            <Ionicons name="checkmark" size={12} color={colors.buttonPrimaryForeground} />
           </View>
         )}
       </View>
@@ -140,9 +130,9 @@ export const ThemeModeCard: React.FC<ThemeModeCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 14,
-    borderWidth: 0.5,
+    borderWidth: 1,
     minHeight: 140,
     justifyContent: 'space-between',
     position: 'relative',
@@ -157,11 +147,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderWidth: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
+
   },
   pressed: {
     opacity: 0.9,
@@ -176,14 +162,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkmark: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -199,7 +185,7 @@ const styles = StyleSheet.create({
   },
   previewCanvas: {
     height: 34,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     padding: 6,
     justifyContent: 'space-around',
     borderWidth: 1,

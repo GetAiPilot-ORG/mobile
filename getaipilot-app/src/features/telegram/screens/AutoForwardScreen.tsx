@@ -1,8 +1,8 @@
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import {
   Ionicons
 } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React, { useState } from 'react';
 import {
   FlatList,
@@ -144,23 +144,23 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                 setAfSection(cat.key);
               }}
               style={{
-                borderRadius: 24,
+                borderRadius: HOME_RADIUS.button,
                 paddingHorizontal: 16,
                 paddingVertical: 10,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 6,
-                backgroundColor: isSelected ? colors.primary : colors.card,
+                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
               }}
             >
               <Ionicons
                 name={cat.icon}
                 size={14}
-                color={isSelected ? "#FFFFFF" : colors.textSecondary}
+                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
               />
               <Text
                 style={{
-                  color: isSelected ? "#FFFFFF" : colors.textSecondary,
+                  color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
                   fontSize: 12.5,
                   fontWeight: isSelected ? "700" : "500",
                 }}
@@ -185,14 +185,14 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               <Text style={styles.sectionSub} numberOfLines={1}>{(forwardRules || []).length} channels configured</Text>
             </View>
             <Pressable
-              style={[styles.addMiniBtn, { backgroundColor: colors.primary }]}
+              style={[styles.addMiniBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
               }}
             >
-              <Ionicons name="add" size={13} color="#FFFFFF" />
-              <Text style={styles.addMiniBtnText}>Add Rule</Text>
+              <Ionicons name="add" size={13} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.addMiniBtnText, { color: colors.buttonPrimaryForeground }]}>Add Rule</Text>
             </Pressable>
           </View>
 
@@ -274,14 +274,14 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               <Text style={styles.sectionSub} numberOfLines={1}>Automatic link and username substitution</Text>
             </View>
             <Pressable
-              style={[styles.addMiniBtn, { backgroundColor: '#8B5CF6' }]}
+              style={[styles.addMiniBtn, { backgroundColor: colors.buttonPrimary }]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
               }}
             >
-              <Ionicons name="add" size={13} color="#FFFFFF" />
-              <Text style={styles.addMiniBtnText}>Add Filter</Text>
+              <Ionicons name="add" size={13} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.addMiniBtnText, { color: colors.buttonPrimaryForeground }]}>Add Filter</Text>
             </Pressable>
           </View>
 
@@ -375,8 +375,8 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                   style={[
                     styles.delayPresetBtn,
                     {
-                      backgroundColor: isActive ? '#6C55C5' : colors.backgroundSecondary,
-                      borderColor: isActive ? '#6C55C5' : colors.cardBorder,
+                      backgroundColor: isActive ? colors.buttonPrimary : colors.backgroundSecondary,
+                      borderColor: isActive ? colors.buttonPrimary : colors.cardBorder,
                     },
                   ]}
                   onPress={() => setSelectedDelay(sec)}
@@ -385,7 +385,7 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                     style={[
                       styles.delayPresetText,
                       txt,
-                      isActive && { color: '#FFFFFF' },
+                      isActive && { color: colors.buttonPrimaryForeground },
                       isSmallScreen && { fontSize: 11 },
                     ]}
                     numberOfLines={1}
@@ -429,14 +429,14 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
           </View>
 
           <Pressable
-            style={styles.primaryBtn}
+            style={[styles.primaryBtn, { backgroundColor: colors.buttonPrimary }]}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
             }}
           >
-            <Ionicons name="create-outline" size={15} color="#FFFFFF" />
-            <Text style={styles.primaryBtnText}>Customize Header & Footer</Text>
+            <Ionicons name="create-outline" size={15} color={colors.buttonPrimaryForeground} />
+            <Text style={[styles.primaryBtnText, { color: colors.buttonPrimaryForeground }]}>Customize Header & Footer</Text>
           </Pressable>
         </View>
       )}
@@ -445,9 +445,9 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
 };
 
 const styles = StyleSheet.create({
-  sectionCard: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 12 },
+  sectionCard: { padding: 16, borderRadius: HOME_RADIUS.large, borderWidth: 1, marginBottom: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  sectionIconCircle: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
+  sectionIconCircle: { width: 34, height: 34, borderRadius: HOME_RADIUS.button, backgroundColor: 'rgba(108, 85, 197,0.12)', alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { fontSize: 17, fontWeight: '700', lineHeight: 22 },
   sectionSub: { fontSize: 12, color: '#716B7C', marginTop: 1 },
   addMiniBtn: {
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 9999,
+    borderRadius: HOME_RADIUS.button,
     flexShrink: 0,
   },
   addMiniBtnText: {
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   mappingRow: {
     flexDirection: 'column',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     gap: 8,
   },
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   channelIconMini: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.sm,
     backgroundColor: 'rgba(108, 85, 197,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(108, 85, 197,0.1)',
   },
   connectorPillText: {
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(239,68,68,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(239,68,68,0.2)',
@@ -587,23 +587,23 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: HOME_RADIUS.button,
     backgroundColor: 'rgba(16,185,129,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(16,185,129,0.2)',
   },
   filterTo: { fontSize: 11, color: '#10B981', fontWeight: '600', flex: 1 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  blockedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(239,68,68,0.08)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
+  blockedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(239,68,68,0.08)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: HOME_RADIUS.large, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
   blockedChipText: { fontSize: 11, color: '#EF4444', fontWeight: '600' },
-  delayBigBox: { alignItems: 'center', padding: 20, borderRadius: 12, marginVertical: 12 },
+  delayBigBox: { alignItems: 'center', padding: 20, borderRadius: HOME_RADIUS.card, marginVertical: 12 },
   delayBigNumber: { fontSize: 48, fontWeight: '900', letterSpacing: -2 },
   delayBigLabel: { fontSize: 12, color: '#64748B', fontWeight: '600', marginTop: 4 },
   delayPresetsRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  delayPresetBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
+  delayPresetBtn: { flex: 1, paddingVertical: 10, borderRadius: HOME_RADIUS.button, borderWidth: 1, alignItems: 'center' },
   delayPresetText: { fontSize: 12, fontWeight: '700' },
-  previewBox: { backgroundColor: 'rgba(108, 85, 197,0.06)', borderRadius: 10, padding: 12, marginVertical: 12 },
+  previewBox: { backgroundColor: 'rgba(108, 85, 197,0.06)', borderRadius: HOME_RADIUS.button, padding: 12, marginVertical: 12 },
   previewText: { fontSize: 12, color: '#64748B', lineHeight: 18 },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: 28, paddingVertical: 13, marginBottom: 12 , minHeight: 44 , shadowOpacity: 0 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#6C55C5', borderRadius: HOME_RADIUS.button, paddingVertical: 13, marginBottom: 12 , minHeight: 44 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

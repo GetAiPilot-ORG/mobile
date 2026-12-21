@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Animated,
   Easing,
@@ -12,9 +12,10 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ArrowRight01Icon } from "@/constants/icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/utils/haptics";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { HOME_SPACING, HOME_RADIUS } from "@/theme/homeTokens";
+import { HOME_SPACING, HOME_RADIUS, HOME_CONTRAST_COLORS, getPlatformCardShadow } from "@/theme/homeTokens";
+import { getColors } from "@/theme";
 
 interface ModernHeroBannerProps {
   isDark: boolean;
@@ -28,8 +29,8 @@ export function ModernHeroBanner({
   const reducedMotion = useReducedMotion();
 
   // Floating levitation and gentle banking tilt for the 3D Pilot Mascot
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const tiltAnim = useRef(new Animated.Value(0)).current;
+  const [floatAnim] = useState(() => new Animated.Value(0));
+  const [tiltAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -78,15 +79,14 @@ export function ModernHeroBanner({
     onExplorePress();
   };
 
-  const cardBorder = isDark
-    ? "rgba(167, 139, 250, 0.35)"
-    : "rgba(147, 51, 234, 0.24)";
-  const titleColor = isDark ? "#FFFFFF" : "#1A1726";
-  const descColor = isDark ? "#C4BEDB" : "#4A4658";
+  const themeColors = getColors(isDark);
+  const contrast = HOME_CONTRAST_COLORS[isDark ? "dark" : "light"];
+  const titleColor = contrast.textPrimary;
+  const descColor = contrast.textSecondary;
 
   const gradientColors = isDark
-    ? (["#22163E", "#150D27", "#0C0716"] as const)
-    : (["#FAF5FF", "#F1E7FE", "#E2D0F8"] as const);
+    ? (["#141B34", "#1F1746", "#10172D"] as const)
+    : ([themeColors.card, themeColors.card, themeColors.card] as const);
 
   const rotateDeg = tiltAnim.interpolate({
     inputRange: [-1, 1],
@@ -99,10 +99,10 @@ export function ModernHeroBanner({
         style={[
           styles.card,
           {
-            borderColor: cardBorder,
-            shadowColor: isDark ? "#8B5CF6" : "#6D28D9",
-            shadowOpacity: isDark ? 0.38 : 0.12,
+            backgroundColor: themeColors.card,
+            borderWidth: 0,
           },
+          getPlatformCardShadow(isDark, "sm"),
         ]}
       >
         {/* 1. Multi-Stop 3D Gradient Surface */}
@@ -117,7 +117,7 @@ export function ModernHeroBanner({
         <LinearGradient
           colors={
             isDark
-              ? ["rgba(255, 255, 255, 0.15)", "transparent"]
+              ? ["rgba(167, 139, 250, 0.22)", "transparent"]
               : ["rgba(255, 255, 255, 0.8)", "transparent"]
           }
           start={{ x: 0, y: 0 }}
@@ -133,7 +133,7 @@ export function ModernHeroBanner({
               styles.cyanThrusterGlow,
               {
                 backgroundColor: isDark
-                  ? "rgba(56, 189, 248, 0.22)"
+                  ? "rgba(56, 189, 248, 0.28)"
                   : "rgba(56, 189, 248, 0.18)",
               },
             ]}
@@ -143,7 +143,7 @@ export function ModernHeroBanner({
               styles.violetHaloGlow,
               {
                 backgroundColor: isDark
-                  ? "rgba(168, 85, 247, 0.25)"
+                  ? "rgba(168, 85, 247, 0.32)"
                   : "rgba(192, 132, 252, 0.24)",
               },
             ]}
@@ -175,30 +175,36 @@ export function ModernHeroBanner({
               5 AI engines & 10+ free tools for marketing, leads, messaging & calls.
             </Text>
 
-            {/* CTA Button */}
+            {/* CTA Button (Gradient Pill) */}
             <Pressable
               cssInterop={false}
               onPress={handlePress}
               accessibilityRole="button"
               accessibilityLabel="Explore free tools. 10+ tools available."
               style={({ pressed }) => [
-                styles.ctaButton,
+                styles.ctaButtonWrap,
                 {
-                  backgroundColor: isDark ? "#7C3AED" : "#1A1726",
                   transform: [{ scale: pressed && !reducedMotion ? 0.97 : 1 }],
                   opacity: pressed ? 0.9 : 1,
                 },
               ]}
             >
-              <Text style={styles.ctaText}>Explore Free Tools</Text>
-              <View style={styles.ctaIconWrapper}>
-                <HugeiconsIcon
-                  icon={ArrowRight01Icon}
-                  size={15}
-                  color="#FFFFFF"
-                  strokeWidth={2.4}
-                />
-              </View>
+              <LinearGradient
+                colors={isDark ? ["#8B5CF6", "#6D28D9"] : ["#7D62E0", "#5F44C2"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.ctaButton}
+              >
+                <Text style={styles.ctaText}>Explore Free Tools</Text>
+                <View style={styles.ctaIconWrapper}>
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={13}
+                    color="#FFFFFF"
+                    strokeWidth={2.5}
+                  />
+                </View>
+              </LinearGradient>
             </Pressable>
           </View>
 
@@ -230,18 +236,15 @@ export function ModernHeroBanner({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingHorizontal: HOME_SPACING.md, // 16px normalized margin
-    marginBottom: HOME_SPACING.md,      // 16px normalized gap
+    paddingHorizontal: HOME_SPACING.md,
+    marginBottom: HOME_SPACING.lg,
   },
   card: {
-    borderRadius: HOME_RADIUS.large,     // 24px normalized radius
-    borderWidth: 0.1,
+    borderRadius: HOME_RADIUS.card,
+    borderWidth: 0,
     overflow: "hidden",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 18,
-    elevation: 4,
+    paddingVertical: HOME_SPACING.md,
+    paddingHorizontal: HOME_SPACING.md,
     position: "relative",
   },
   ambientAuraContainer: {
@@ -257,7 +260,7 @@ const styles = StyleSheet.create({
     bottom: 18,
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: HOME_RADIUS.pill,
   },
   violetHaloGlow: {
     position: "absolute",
@@ -265,7 +268,7 @@ const styles = StyleSheet.create({
     top: 18,
     width: 110,
     height: 110,
-    borderRadius: 55,
+    borderRadius: HOME_RADIUS.pill,
   },
   contentRow: {
     flexDirection: "row",
@@ -275,14 +278,15 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   textContainer: {
-    flex: 1.25,
-    paddingRight: 8,
+    flex: 1,
+    minWidth: 0,
+    paddingRight: HOME_SPACING.sm,
   },
   badge: {
     alignSelf: "flex-start",
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginBottom: 6,
   },
@@ -300,55 +304,61 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   subtext: {
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: "500",
-    marginBottom: 10,
+    marginBottom: HOME_SPACING.sm,
     includeFontPadding: false,
+  },
+  ctaButtonWrap: {
+    alignSelf: "flex-start",
+    borderRadius: HOME_RADIUS.pill,
+    shadowColor: "#5F44C2",
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   ctaButton: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 7.5,
-    borderRadius: 18,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    elevation: 3,
+    paddingLeft: 16,
+    paddingRight: 10,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.pill,
+    minHeight: 38,
+    gap: 8,
   },
   ctaText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: -0.2,
-    marginRight: 6,
   },
   ctaIconWrapper: {
+    width: 22,
+    height: 22,
+    borderRadius: HOME_RADIUS.pill,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     alignItems: "center",
     justifyContent: "center",
   },
   artworkContainer: {
-    flex: 0.85,
+    width: 96,
+    flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
   floatingMascotWrapper: {
-    width: 108,
-    height: 116,
+    width: 96,
+    height: 104,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
-    shadowColor: "#0284C7",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
   },
   mascotImage: {
-    width: 106,
-    height: 114,
+    width: 94,
+    height: 102,
   },
 });

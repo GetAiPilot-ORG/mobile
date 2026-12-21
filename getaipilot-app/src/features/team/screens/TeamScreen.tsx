@@ -7,7 +7,7 @@ import {
   useQueryClient
 } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import {
   AttendanceRecord,
   CRMMember,
@@ -189,7 +189,7 @@ export function TeamScreen() {
   const card = colors.surface;
   const text = colors.text;
   const sub = colors.textSecondary;
-  const border = isDark ? '#2E2B3F' : '#E9E6F2';
+  const border = colors.border;
   const inputBg = colors.surfaceSecondary;
 
   // ─────────────────────────────────────────────
@@ -1032,7 +1032,7 @@ export function TeamScreen() {
             style={[
               styles.createBtn,
               {
-                backgroundColor: '#6C55C5',
+                backgroundColor: colors.buttonPrimary,
               },
             ]}
             onPress={() => setShowAddMemberModal(true)}
@@ -1040,9 +1040,9 @@ export function TeamScreen() {
             <Ionicons
               name="add"
               size={17}
-              color="#FFFFFF"
+              color={colors.buttonPrimaryForeground}
             />
-            <Text style={styles.createBtnText}>
+            <Text style={[styles.createBtnText, { color: colors.buttonPrimaryForeground }]}>
               Add Member
             </Text>
           </Pressable>
@@ -1053,7 +1053,7 @@ export function TeamScreen() {
             style={[
               styles.createBtn,
               {
-                backgroundColor: '#6C55C5',
+                backgroundColor: colors.buttonPrimary,
               },
             ]}
             onPress={onRefresh}
@@ -1061,9 +1061,9 @@ export function TeamScreen() {
             <Ionicons
               name="refresh-outline"
               size={17}
-              color="#FFFFFF"
+              color={colors.buttonPrimaryForeground}
             />
-            <Text style={styles.createBtnText}>
+            <Text style={[styles.createBtnText, { color: colors.buttonPrimaryForeground }]}>
               Refresh
             </Text>
           </Pressable>
@@ -1089,10 +1089,10 @@ export function TeamScreen() {
                   styles.tab,
                   {
                     backgroundColor: isActive
-                      ? '#6C55C5'
+                      ? colors.buttonPrimary
                       : card,
                     borderColor: isActive
-                      ? '#6C55C5'
+                      ? colors.buttonPrimary
                       : border,
                   },
                 ]}
@@ -1104,7 +1104,7 @@ export function TeamScreen() {
                   name={tab.icon}
                   size={15}
                   color={
-                    isActive ? '#FFFFFF' : sub
+                    isActive ? colors.buttonPrimaryForeground : sub
                   }
                 />
 
@@ -1113,7 +1113,7 @@ export function TeamScreen() {
                     styles.tabText,
                     {
                       color: isActive
-                        ? '#FFFFFF'
+                        ? colors.buttonPrimaryForeground
                         : sub,
                     },
                   ]}
@@ -1279,7 +1279,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.sm,
   },
 
   createBtnText: {
@@ -1307,7 +1307,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
 
@@ -1340,8 +1340,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 24,
-    borderWidth: 0,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 13,
   },
@@ -1368,7 +1368,7 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
 
   deleteButton: {
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
   },
 
   magicLinkPill: {
@@ -1386,7 +1386,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
     marginTop: 8,
   },
@@ -1401,7 +1401,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     flexShrink: 0,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1439,7 +1439,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
 
   roleText: {
@@ -1474,7 +1474,7 @@ const styles = StyleSheet.create({
   emptyIcon: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -1501,8 +1501,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 24,
-    borderWidth: 0,
+    borderRadius: HOME_RADIUS.large,
+    borderWidth: 1,
     marginBottom: 12,
   },
   presenceStatItem: {

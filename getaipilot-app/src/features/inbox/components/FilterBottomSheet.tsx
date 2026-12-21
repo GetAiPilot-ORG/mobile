@@ -7,11 +7,13 @@ import {
   ScrollView,
   StyleSheet,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Cancel01Icon, CheckmarkCircle01Icon } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { FilterState } from './ActiveFilterChips';
 import { TeamMember } from '../types';
 
@@ -32,6 +34,10 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
 }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isCompact = width < 360;
+  const scrollMaxHeight = Math.max(220, Math.round(height * 0.50));
 
   const [draft, setDraft] = useState<FilterState>(currentFilters);
 
@@ -92,19 +98,20 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
             styles.sheetContainer,
             {
               backgroundColor: colors.card,
-              borderTopColor: isDark
-                ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(0, 0, 0, 0.08)',
+              paddingBottom: Math.max(insets.bottom + 14, 24),
+              paddingHorizontal: isCompact ? 14 : 18,
+              borderTopWidth: isDark ? 0 : 1,
+              borderTopColor: 'rgba(0, 0, 0, 0.08)',
             },
           ]}
         >
           {/* Header */}
           <View style={styles.header}>
-            <View>
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
+            <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
                 Filter Conversations
               </Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={2}>
                 Refine by status, timeframe, and assignee
               </Text>
             </View>
@@ -126,7 +133,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
           </View>
 
           <ScrollView
-            style={styles.scrollArea}
+            style={{ maxHeight: scrollMaxHeight }}
             showsVerticalScrollIndicator={false}
           >
             {/* Status Section */}
@@ -150,9 +157,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                             : 'rgba(0, 0, 0, 0.02)',
                         borderColor: isSelected
                           ? colors.accent
-                          : isDark
-                            ? 'rgba(255, 255, 255, 0.06)'
-                            : 'rgba(0, 0, 0, 0.05)',
+                          : colors.cardBorder,
                       },
                     ]}
                   >
@@ -217,9 +222,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                             : 'rgba(0, 0, 0, 0.04)',
                         borderColor: isSelected
                           ? colors.accent
-                          : isDark
-                            ? 'rgba(255, 255, 255, 0.08)'
-                            : 'rgba(0, 0, 0, 0.06)',
+                          : colors.cardBorder,
                       },
                     ]}
                   >
@@ -271,9 +274,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                         borderColor:
                           draft.assigneeId === 'ALL'
                             ? colors.accent
-                            : isDark
-                              ? 'rgba(255, 255, 255, 0.08)'
-                              : 'rgba(0, 0, 0, 0.06)',
+                            : colors.cardBorder,
                       },
                     ]}
                   >
@@ -315,9 +316,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                                 : 'rgba(0, 0, 0, 0.04)',
                             borderColor: isSelected
                               ? colors.accent
-                              : isDark
-                                ? 'rgba(255, 255, 255, 0.08)'
-                                : 'rgba(0, 0, 0, 0.06)',
+                              : colors.cardBorder,
                           },
                         ]}
                       >
@@ -350,9 +349,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
               style={[
                 styles.resetBtn,
                 {
-                  borderColor: isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
-                    : 'rgba(0, 0, 0, 0.1)',
+                  borderColor: colors.cardBorder,
                 },
               ]}
               accessibilityRole="button"
@@ -395,13 +392,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    borderTopLeftRadius: HOME_RADIUS.large,
+    borderTopRightRadius: HOME_RADIUS.large,
     paddingTop: 18,
-    paddingHorizontal: 18,
-    paddingBottom: 24,
-    maxHeight: '82%',
+    maxHeight: '85%',
   },
   header: {
     flexDirection: 'row',
@@ -438,7 +435,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
   },
   statusLabel: {
@@ -457,7 +454,7 @@ const styles = StyleSheet.create({
   dateChip: {
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   dateChipText: {
@@ -473,7 +470,7 @@ const styles = StyleSheet.create({
   resetBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -485,7 +482,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 2,
     height: 46,
-    borderRadius: 14,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

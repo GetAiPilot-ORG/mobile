@@ -1,4 +1,6 @@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -11,11 +13,12 @@ import {
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
-import { useTheme, getColors } from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 import { TabMotion, TabTransitionView } from './TabMotion';
 
 export { TabTransitionView };
@@ -76,15 +79,20 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
 
   const [isMoreModalVisible, setIsMoreModalVisible] = useState(false);
   const [slotsRowWidth, setSlotsRowWidth] = useState(0);
-  const pillTranslateX = useRef(new Animated.Value(0)).current;
+  const [pillTranslateX] = useState(() => new Animated.Value(0));
   const pillInitializedRef = useRef(false);
 
-  // Bottom floating offset based on safe area
-  const bottomOffset = Math.max(insets.bottom, 12);
-  const activeColor = accentColor || colors.primary;
-  const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(activeColor);
-  const activePillBg = isHex6 ? `${activeColor}${isDark ? '26' : '18'}` : colors.accentSoft;
-  const activePillBorder = isHex6 ? `${activeColor}${isDark ? '55' : '38'}` : activeColor;
+  // Bottom floating offset based on safe area + generous breathing margin
+  const bottomOffset = Math.max(insets.bottom + 24, 38);
+  const productColor = accentColor || colors.primary;
+  const activeColor = isDark ? colors.textPrimary : productColor;
+  const isHex6 = /^#[0-9A-Fa-f]{6}$/.test(productColor);
+  const activePillBg = isHex6
+    ? (isDark ? `${productColor}33` : `${productColor}1A`)
+    : colors.accentSoft;
+  const activePillBorder = isHex6
+    ? `${productColor}${isDark ? '66' : '45'}`
+    : productColor;
 
   const hasOverflow = items.length > 5;
 
@@ -134,7 +142,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
     item.key === '__more__' ? isOverflowActive : item.key === activeKey
   );
   const hasActiveMatch = activeVisibleIndex >= 0;
-  const slotGap = 4;
+  const slotGap = 6;
   const slotCount = visibleItems.length;
   const slotWidth =
     slotsRowWidth > 0 && slotCount > 0
@@ -175,29 +183,91 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
     onChangeTab(key);
   };
 
+  const tabBarBackground = colors.card;
+
+  const tabBarShadow = Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: isDark ? 0.65 : 0.20,
+      shadowRadius: 16,
+    },
+    android: {
+      elevation: isDark ? 14 : 10,
+      shadowColor: '#000000',
+    },
+    web: {
+      overflow: 'visible',
+      boxShadow: isDark
+        ? '0 0 28px rgba(0, 0, 0, 0.65)'
+        : '0 0 24px rgba(0, 0, 0, 0.20)',
+    } as ViewStyle,
+    default: {},
+  });
+
   return (
     <View style={styles.dockRoot} pointerEvents="box-none">
       {/* Floating Pill Control Bar */}
       <View style={[styles.floatingWrapper, { bottom: bottomOffset }]} pointerEvents="box-none">
         <View
           style={[
-            styles.tabBarContainer,
-            {
-              backgroundColor: isDark
-                ? 'rgba(20, 19, 28, 0.94)'
-                : 'rgba(255, 255, 255, 0.96)',
-              borderWidth: StyleSheet.hairlineWidth,
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(15, 23, 42, 0.08)',
-              shadowColor: '#000000',
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: isDark ? 0.42 : 0.12,
-              shadowRadius: 22,
-              elevation: 10,
-            },
+            styles.tabBarShadowWrapper,
+            Platform.OS === 'android'
+              ? { backgroundColor: tabBarBackground }
+              : undefined,
+            tabBarShadow,
           ]}
         >
+          <View
+            style={[
+              styles.tabBarContainer,
+              {
+                backgroundColor: Platform.OS === 'android'
+                  ? tabBarBackground
+                  : isDark
+                    ? 'rgba(17, 23, 42, 0.90)'
+                    : 'rgba(255, 255, 255, 0.88)',
+                borderWidth: isDark ? 0 : 0.5,
+                borderColor: isDark
+                  ? 'transparent'
+                  : 'rgba(0, 0, 0, 0.14)',
+                ...(Platform.OS === 'web'
+                  ? ({
+                    backdropFilter: 'blur(20px)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                  } as any)
+                  : {}),
+              },
+            ]}
+          >
+          <BlurView
+            intensity={isDark ? 45 : 65}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.02)', 'transparent']
+                : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.18)', 'transparent']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.glassTopRim,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.22)'
+                  : 'rgba(255, 255, 255, 0.85)',
+              },
+            ]}
+          />
           <View style={styles.slotsRow} onLayout={handleSlotsRowLayout}>
             {slotWidth > 0 && hasActiveMatch && (
               <Animated.View
@@ -207,8 +277,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                   {
                     width: slotWidth,
                     backgroundColor: activePillBg,
-                    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
-                    borderColor: activePillBorder,
+                    borderWidth: 0,
                     transform: [{ translateX: pillTranslateX }],
                   },
                 ]}
@@ -269,7 +338,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           <View
                             style={[
                               styles.badgeDot,
-                              { backgroundColor: activeColor },
+                              { backgroundColor: productColor },
                             ]}
                           >
                             <Text style={styles.badgeDotText}>
@@ -280,7 +349,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           <View
                             style={[
                               styles.moreActiveDot,
-                              { backgroundColor: activeColor },
+                              { backgroundColor: productColor },
                             ]}
                           />
                         ) : null}
@@ -304,6 +373,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
             })}
           </View>
         </View>
+        </View>
       </View>
 
       {/* Pop-up Menu Modal for Overflow items (> 5 items) */}
@@ -326,7 +396,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                 styles.modalContainer,
                 {
                   bottom: bottomOffset + 68,
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+                  borderColor: isDark ? colors.cardBorder : 'rgba(0, 0, 0, 0.08)',
                 },
               ]}
             >
@@ -344,7 +414,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       styles.modalHeader,
                       {
                         borderBottomColor: isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
+                          ? colors.divider
                           : 'rgba(0, 0, 0, 0.06)',
                       },
                     ]}
@@ -353,15 +423,17 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       <View
                         style={[
                           styles.modalHeaderIconBox,
-                          { backgroundColor: `${activeColor}18` },
+                          {
+                            backgroundColor: isHex6 ? `${productColor}18` : colors.accentSoft,
+                          },
                         ]}
                       >
-                        <Ionicons name="grid" size={16} color={activeColor} />
+                        <Ionicons name="grid" size={16} color={productColor} />
                       </View>
                       <Text
                         style={[
                           styles.modalHeaderTitle,
-                          { color: isDark ? '#FFFFFF' : '#0F172A' },
+                          { color: colors.textPrimary },
                         ]}
                       >
                         {moreMenuTitle}
@@ -378,7 +450,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                       <Ionicons
                         name="close"
                         size={18}
-                        color={isDark ? '#ACA6BB' : '#64748B'}
+                        color={colors.textSecondary}
                       />
                     </Pressable>
                   </View>
@@ -392,7 +464,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                           style={[
                             styles.modalItemRow,
                             isItemActive && {
-                              backgroundColor: `${activeColor}15`,
+                              backgroundColor: activePillBg,
                             },
                             idx < overflowItems.length - 1 && {
                               borderBottomWidth: StyleSheet.hairlineWidth,
@@ -408,7 +480,7 @@ export const ProductFloatingBottomBar: React.FC<ProductFloatingBottomBarProps> =
                               styles.modalItemIconBox,
                               {
                                 backgroundColor: isItemActive
-                                  ? `${activeColor}20`
+                                  ? (isDark ? 'rgba(0, 0, 0, 0.08)' : 'rgba(0, 0, 0, 0.08)')
                                   : isDark
                                     ? 'rgba(255, 255, 255, 0.06)'
                                     : 'rgba(0, 0, 0, 0.04)',
@@ -490,10 +562,16 @@ const styles = StyleSheet.create({
   },
   floatingWrapper: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 16,
+    right: 16,
     alignItems: 'center',
     zIndex: 10000,
+  },
+  tabBarShadowWrapper: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: HOME_RADIUS.pill,
+    overflow: 'visible',
   },
   tabBarContainer: {
     width: '100%',
@@ -501,27 +579,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    height: 62,
-    borderRadius: 31,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
+    height: 64,
+    borderRadius: HOME_RADIUS.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  glassTopRim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    zIndex: 2,
   },
   slotsRow: {
     flex: 1,
-    height: 50,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     position: 'relative',
-    gap: 4,
+    gap: 6,
+    zIndex: 3,
   },
   slidingPill: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
-    borderRadius: 25,
+    borderRadius: HOME_RADIUS.pill,
   },
   tabSlot: {
     flex: 1,
@@ -533,15 +621,16 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     width: '100%',
-    height: 50,
-    borderRadius: 25,
+    height: 52,
+    borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     gap: 3,
   },
   tabButtonActive: {
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
   },
   tabButtonInactive: {
     backgroundColor: 'transparent',
@@ -559,7 +648,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -9,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     minWidth: 15,
     height: 15,
     paddingHorizontal: 3,
@@ -581,7 +670,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(20, 19, 27, 0.42)',
+    backgroundColor: 'rgba(15, 23, 42, 0.22)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -590,16 +679,12 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     maxWidth: 380,
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 0,
     padding: 16,
     maxHeight: 340,
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    elevation: 12,
+
   },
   modalHeader: {
     flexDirection: 'row',
@@ -618,7 +703,7 @@ const styles = StyleSheet.create({
   modalHeaderIconBox: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -638,13 +723,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 8,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     gap: 10,
   },
   modalItemIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

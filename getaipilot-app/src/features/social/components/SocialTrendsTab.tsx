@@ -23,7 +23,7 @@ import {
   Search01Icon,
   TelescopeIcon,
 } from '@/constants/icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import { apiClient } from '../../../core/api/client';
 import { useAuthStore } from '../../../core/store/authStore';
 import { supabase } from '../../../lib/supabase';
@@ -33,7 +33,7 @@ import {
   TrendItem,
   TrendPreferences,
 } from '../types';
-import { getColors, useTheme } from '@/theme';
+import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import {
   CreatorInterestModal,
   CreatorProfileDraft,
@@ -1340,10 +1340,10 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           onPress={() => handleExecuteSearch()}
           style={({ pressed }) => [
             styles.searchGoBtn,
-            { opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <Text style={styles.searchGoText}>Search</Text>
+          <Text style={[styles.searchGoText, { color: colors.buttonPrimaryForeground }]}>Search</Text>
         </Pressable>
       </View>
 
@@ -1416,12 +1416,12 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     styles.searchedHotChip,
                     {
                       backgroundColor: isSelected
-                        ? '#6C55C5'
+                        ? colors.buttonPrimary
                         : isDark
                           ? '#252230'
                           : '#FFFFFF',
                       borderColor: isSelected
-                        ? '#6C55C5'
+                        ? colors.buttonPrimary
                         : isDark
                           ? 'rgba(112,85,232,0.4)'
                           : '#E9E3FA',
@@ -1439,12 +1439,12 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Search01Icon}
                       size={10}
-                      color={isSelected ? '#FFFFFF' : '#6C55C5'}
+                      color={isSelected ? colors.buttonPrimaryForeground : '#6C55C5'}
                     />
                     <Text
                       style={[
                         styles.hotTopicChipText,
-                        { color: isSelected ? '#FFFFFF' : colors.text },
+                        { color: isSelected ? colors.buttonPrimaryForeground : colors.text },
                       ]}
                       numberOfLines={1}
                     >
@@ -1462,7 +1462,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                     <HugeiconsIcon
                       icon={Cancel01Icon}
                       size={11}
-                      color={isSelected ? '#F0EEF8' : colors.textMuted}
+                      color={isSelected ? colors.buttonPrimaryForeground : colors.textMuted}
                     />
                   </Pressable>
                 </View>
@@ -1538,10 +1538,10 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             onPress={handleResetAllFilters}
             style={({ pressed }) => [
               styles.resetBtn,
-              { opacity: pressed ? 0.85 : 1 },
+              { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.resetBtnText}>Reset All Filters</Text>
+            <Text style={[styles.resetBtnText, { color: colors.buttonPrimaryForeground }]}>Reset All Filters</Text>
           </Pressable>
         </View>
       ) : (
@@ -1758,13 +1758,13 @@ const styles = StyleSheet.create({
     gap: 3.5,
     height: 29,
     paddingHorizontal: 7,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   refreshIconBtn: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1784,7 +1784,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 38,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
     borderWidth: 1,
     paddingLeft: 11,
     paddingRight: 5,
@@ -1807,7 +1807,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 10,
     height: 28,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1829,7 +1829,7 @@ const styles = StyleSheet.create({
     gap: 5,
     height: 30,
     paddingHorizontal: 11,
-    borderRadius: 10,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   formatPillText: {
@@ -1850,7 +1850,7 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 7,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
   },
   hotRadarLabelText: {
     fontSize: 9.5,
@@ -1864,7 +1864,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   searchedHotChip: {
@@ -1874,7 +1874,7 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: 7,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: HOME_RADIUS.sm,
     borderWidth: 1,
   },
   searchedHotChipTap: {
@@ -1906,7 +1906,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 9,
     paddingVertical: 4.5,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   railDismissablePill: {
@@ -1916,7 +1916,7 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
     paddingRight: 7,
     paddingVertical: 4.5,
-    borderRadius: 9,
+    borderRadius: HOME_RADIUS.button,
     borderWidth: 1,
   },
   railSearchInner: {
@@ -1959,7 +1959,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   emptyBox: {
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 28,
     alignItems: 'center',
@@ -1980,7 +1980,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C55C5',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.button,
   },
   resetBtnText: {
     fontSize: 13,
@@ -1997,7 +1997,7 @@ const styles = StyleSheet.create({
   regionModalBox: {
     width: '100%',
     maxWidth: 340,
-    borderRadius: 20,
+    borderRadius: HOME_RADIUS.large,
     borderWidth: 1,
     padding: 16,
     gap: 6,
@@ -2013,7 +2013,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: HOME_RADIUS.card,
   },
   regionOptionFlag: {
     fontSize: 18,

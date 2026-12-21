@@ -1,6 +1,6 @@
 import {
   Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/utils/haptics';
 import React from 'react';
 import {
   Image,
@@ -13,7 +13,8 @@ import {
   View,
 } from 'react-native';
 import { AutoDMInstagramMediaItem } from '../../../types';
-import { useTheme, getColors } from '@/theme';
+import { openUrlInAppBrowser } from '../../../utils/socialHandoff';
+import { useTheme, getColors, HOME_RADIUS } from '@/theme';
 
 export interface AutoDMMediaPreviewModalProps {
   visible: boolean;
@@ -62,7 +63,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
           {(media.thumbnail_url || media.media_url) && (
             <View
               style={{
-                borderRadius: 16,
+                borderRadius: HOME_RADIUS.large,
                 overflow: 'hidden',
                 height: 280,
                 backgroundColor: isDark ? '#252230' : '#F0EEF8',
@@ -145,11 +146,11 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
               onPress={() => onTriggerAutoDM(media)}
               style={[
                 styles.primaryActionBtn,
-                { backgroundColor: '#6C55C5', justifyContent: 'center', paddingVertical: 14 },
+                { backgroundColor: colors.buttonPrimary, justifyContent: 'center', paddingVertical: 14 },
               ]}
             >
-              <Ionicons name="flash" size={16} color="#ffffff" />
-              <Text style={[styles.primaryActionBtnText, { fontSize: 14 }]}>
+              <Ionicons name="flash" size={16} color={colors.buttonPrimaryForeground} />
+              <Text style={[styles.primaryActionBtnText, { color: colors.buttonPrimaryForeground, fontSize: 14 }]}>
                 Create AutoDM Trigger For This Post
               </Text>
             </Pressable>
@@ -159,7 +160,7 @@ export const AutoDMMediaPreviewModal: React.FC<AutoDMMediaPreviewModalProps> = (
                 onPress={() => {
                   Haptics.selectionAsync();
                   if (media.permalink) {
-                    Linking.openURL(media.permalink);
+                    openUrlInAppBrowser(media.permalink);
                   }
                 }}
                 style={[
@@ -206,25 +207,21 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   card: {
-    borderRadius: 24,
+    borderRadius: HOME_RADIUS.large,
     padding: 16,
     borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0,
-    shadowRadius: 2,
-    elevation: 1,
+
   },
   cardSectionTitle: {
     fontSize: 14,
-    fontWeight: '700', borderRadius: 24 , borderWidth: 0 , shadowOpacity: 0 },
+    fontWeight: '700', borderRadius: HOME_RADIUS.large , borderWidth: 0 },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 28, backgroundColor: '#6C55C5' , minHeight: 44 , shadowOpacity: 0 },
+    borderRadius: HOME_RADIUS.button, backgroundColor: '#6C55C5' , minHeight: 44 },
   primaryActionBtnText: {
     color: '#ffffff',
     fontSize: 12,
