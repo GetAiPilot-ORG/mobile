@@ -454,7 +454,7 @@ export const TelegramScreen: React.FC = () => {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const tgColors = getTelegramColors(isDark);
-  const pageBg = tgColors.background;
+  const pageBg = activeTab === "hub" ? color.background : tgColors.background;
 
   return (
     <AppScreen safeArea={false} backgroundColor={pageBg}>
@@ -508,7 +508,10 @@ export const TelegramScreen: React.FC = () => {
       <ScrollView
         ref={mainScrollRef}
         style={[styles.container, { backgroundColor: pageBg }]}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          activeTab === "hub" && styles.hubContent,
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -540,6 +543,11 @@ export const TelegramScreen: React.FC = () => {
                 onRefresh={handleRefreshAll}
                 onNavigate={handleTabChange}
                 onOpenModal={openModal}
+                isConnected={isActuallyConnected}
+                connectedLabel={displayTelegramUsername}
+                activeSubscribersCount={activeSubscribersCount}
+                totalJoinsCount={trackerDash?.kpis?.totalJoins ?? 0}
+                onOpenConnectModal={() => setIsLoginModalOpen(true)}
               />
             )}
 
@@ -760,5 +768,9 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     alignItems: "stretch",
     gap: 0,
+  },
+  hubContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
 });

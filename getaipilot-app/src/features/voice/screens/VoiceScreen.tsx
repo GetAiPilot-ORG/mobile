@@ -18,7 +18,7 @@ import {
   ProductTabItem,
   TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
-import { useTheme, getColors, HOME_RADIUS } from "../../../theme";
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from "../../../theme";
 import { voiceApi } from "../api/voiceApi";
 import {
   CreateAgentModal,
@@ -199,9 +199,10 @@ export const VoiceScreen: React.FC = () => {
               className="w-9 h-9 justify-center items-center mr-3 active:opacity-70 active:scale-95"
               style={{
                 backgroundColor: colors.card,
-                borderWidth: 1,
-                borderColor: colors.border,
+                borderWidth: isDark ? 0 : 1,
+                borderColor: colors.cardBorder,
                 borderRadius: HOME_RADIUS.button,
+                ...getPlatformCardShadow(isDark, 'sm'),
               }}
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -243,9 +244,10 @@ export const VoiceScreen: React.FC = () => {
             className="flex-row items-center gap-1.5 px-2.5 py-1 shrink-0"
             style={{
               backgroundColor: colors.card,
-              borderWidth: 1,
-              borderColor: colors.border,
+              borderWidth: isDark ? 0 : 1,
+              borderColor: colors.cardBorder,
               borderRadius: HOME_RADIUS.pill,
+              ...getPlatformCardShadow(isDark, 'sm'),
             }}
           >
             <View className="w-1.5 h-1.5 bg-emerald-500" style={{ borderRadius: HOME_RADIUS.pill }} />
