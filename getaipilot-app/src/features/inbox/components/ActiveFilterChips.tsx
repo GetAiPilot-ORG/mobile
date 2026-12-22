@@ -90,8 +90,7 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
               styles.pill,
               {
                 backgroundColor: colors.accentSoft,
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.accent,
+                borderWidth: 0,
               },
             ]}
           >

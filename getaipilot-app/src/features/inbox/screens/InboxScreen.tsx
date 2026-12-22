@@ -25,7 +25,7 @@ import {
 } from 'lucide-react-native';
 
 import { AppScreen } from '@/components/AppScreen';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from '@/theme';
 import { useAuthStore } from '@/core/store/authStore';
 import { useNetwork } from '@/contexts/NetworkContext';
 import { useChatbotScroll } from '@/components/chatbot';
@@ -313,7 +313,7 @@ export const InboxScreen: React.FC = () => {
         );
       }
     );
-    inboxApi.archiveConversation(item.id).catch(() => {});
+    inboxApi.archiveConversation(item.id).catch(() => { });
   }, [queryClient]);
 
   const handleOpenConversation = useCallback((item: NormalizedConversation) => {
@@ -464,7 +464,7 @@ export const InboxScreen: React.FC = () => {
           animated: true,
         });
       }
-    } catch {}
+    } catch { }
     setShowScrollTopPill(false);
   };
 
@@ -588,61 +588,77 @@ export const InboxScreen: React.FC = () => {
           />
         </View>
 
-      {/* Move to Top Button on Scroll */}
-      {showScrollTopPill && (
-        <Pressable
-          cssInterop={false}
-          onPress={handleScrollToTop}
-          accessibilityRole="button"
-          accessibilityLabel="Move to top"
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.scrollTopCircleBtn,
-            {
-              top: controlsHeight + 10,
-              backgroundColor: colors.buttonPrimary,
-              borderWidth: isDark ? 0 : 1,
-              borderColor: colors.cardBorder,
-              opacity: pressed ? 0.8 : 1,
-              transform: [{ scale: pressed ? 0.94 : 1 }],
-            },
-          ]}
-        >
-          <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
-        </Pressable>
-      )}
-
-      {/* Conversation List with Sticky Timeline Headers */}
-      {isLoading && !conversations ? (
-        <InboxSkeleton />
-      ) : isError && !conversations ? (
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconWrap}>
-            <RefreshCw size={28} color={colors.inbox.purplePrimary} strokeWidth={1.8} />
-          </View>
-          <Text
-            style={[styles.emptySubtitle, { color: colors.textPrimary }]}
-            maxFontSizeMultiplier={1.3}
-          >
-            Unable to load conversations. Please try again.
-          </Text>
+        {/* Move to Top Button on Scroll */}
+        {showScrollTopPill && (
           <Pressable
-            onPress={() => refetch()}
+            cssInterop={false}
+            onPress={handleScrollToTop}
+            accessibilityRole="button"
+            accessibilityLabel="Move to top"
+            hitSlop={8}
             style={({ pressed }) => [
-              styles.emptyCtaBtn,
-              { backgroundColor: colors.inbox.purplePrimary, opacity: pressed ? 0.8 : 1 },
+              styles.scrollTopCircleBtn,
+              {
+                top: controlsHeight + 10,
+                backgroundColor: colors.buttonPrimary,
+                borderWidth: 0,
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              },
+              getPlatformCardShadow(isDark, 'sm'),
             ]}
           >
-            <Text
-              style={[styles.emptyCtaText, { color: colors.inbox.purplePrimaryText }]}
-              maxFontSizeMultiplier={1.3}
-            >
-              Retry
-            </Text>
+            <ArrowUp size={18} color={colors.buttonPrimaryForeground} strokeWidth={2.5} />
           </Pressable>
-        </View>
-      ) : (
-        <SectionList
+        )}
+
+        {/* Conversation List with Sticky Timeline Headers */}
+        {isLoading && !conversations ? (
+          <InboxSkeleton />
+        ) : isError && !conversations ? (
+          <View style={styles.emptyOuterWrap}>
+            <View
+              style={[
+                styles.emptyCard,
+                {
+                  backgroundColor: colors.card,
+                  borderWidth: 0,
+                },
+                getPlatformCardShadow(isDark, 'sm'),
+              ]}
+            >
+              <View
+                style={[
+                  styles.emptyIconCircle,
+                  { backgroundColor: colors.inbox.chipActiveBg },
+                ]}
+              >
+                <RefreshCw size={24} color={colors.inbox.chipActiveText} strokeWidth={1.9} />
+              </View>
+              <Text
+                style={[styles.emptySubtitle, { color: colors.textPrimary }]}
+                maxFontSizeMultiplier={1.3}
+              >
+                Unable to load conversations. Please try again.
+              </Text>
+              <Pressable
+                onPress={() => refetch()}
+                style={({ pressed }) => [
+                  styles.emptyCtaBtn,
+                  { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <Text
+                  style={[styles.emptyCtaText, { color: colors.buttonPrimaryForeground }]}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Retry
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <SectionList
             ref={sectionListRef}
             style={{ flex: 1, backgroundColor: colors.inbox.pageBg }}
             showsVerticalScrollIndicator={false}
@@ -698,52 +714,66 @@ export const InboxScreen: React.FC = () => {
               />
             }
             ListEmptyComponent={
-              <View style={[styles.emptyContainer, isCompactPhone && { paddingHorizontal: 20 }]}>
+              <View style={[styles.emptyOuterWrap, isCompactPhone && { paddingHorizontal: 12 }]}>
                 <View
                   style={[
-                    styles.emptyIconCircle,
-                    { backgroundColor: colors.inbox.chipActiveBg },
+                    styles.emptyCard,
+                    {
+                      backgroundColor: colors.card,
+                      borderWidth: 0,
+                    },
+                    getPlatformCardShadow(isDark, 'sm'),
                   ]}
                 >
-                  <EmptyStateIcon
-                    size={26}
-                    color={colors.inbox.chipActiveText}
-                    strokeWidth={1.9}
-                  />
-                </View>
-                <Text
-                  style={[styles.emptySubtitle, { color: colors.textSecondary }]}
-                  maxFontSizeMultiplier={1.3}
-                >
-                  {emptyConfig.message}
-                </Text>
-
-                <Pressable
-                  style={[
-                    styles.emptyCtaBtn,
-                    { backgroundColor: colors.inbox.purplePrimary },
-                  ]}
-                  onPress={emptyConfig.onCta}
-                  accessibilityRole="button"
-                  accessibilityLabel={emptyConfig.ctaLabel}
-                >
-                  <HugeiconsIcon
-                    icon={Add01Icon}
-                    size={16}
-                    color={colors.inbox.purplePrimaryText}
-                    strokeWidth={2.2}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text
+                  <View
                     style={[
-                      styles.emptyCtaText,
-                      { color: colors.inbox.purplePrimaryText },
+                      styles.emptyIconCircle,
+                      { backgroundColor: colors.inbox.chipActiveBg },
                     ]}
+                  >
+                    <EmptyStateIcon
+                      size={24}
+                      color={colors.inbox.chipActiveText}
+                      strokeWidth={1.9}
+                    />
+                  </View>
+                  <Text
+                    style={[styles.emptySubtitle, { color: colors.textSecondary }]}
                     maxFontSizeMultiplier={1.3}
                   >
-                    {emptyConfig.ctaLabel}
+                    {emptyConfig.message}
                   </Text>
-                </Pressable>
+
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.emptyCtaBtn,
+                      {
+                        backgroundColor: colors.buttonPrimary,
+                        opacity: pressed ? 0.85 : 1,
+                      },
+                    ]}
+                    onPress={emptyConfig.onCta}
+                    accessibilityRole="button"
+                    accessibilityLabel={emptyConfig.ctaLabel}
+                  >
+                    <HugeiconsIcon
+                      icon={Add01Icon}
+                      size={16}
+                      color={colors.buttonPrimaryForeground}
+                      strokeWidth={2.2}
+                      style={{ marginRight: 6 }}
+                    />
+                    <Text
+                      style={[
+                        styles.emptyCtaText,
+                        { color: colors.buttonPrimaryForeground },
+                      ]}
+                      maxFontSizeMultiplier={1.3}
+                    >
+                      {emptyConfig.ctaLabel}
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
             }
           />
@@ -776,8 +806,6 @@ const styles = StyleSheet.create({
   responsiveShell: {
     flex: 1,
     width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
   },
   offlineBanner: {
     backgroundColor: '#EF4444',
@@ -801,11 +829,16 @@ const styles = StyleSheet.create({
     borderRadius: HOME_RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.22,
-    shadowRadius: 6,
-    elevation: 4,
+  },
+  emptyOuterWrap: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+  },
+  emptyCard: {
+    borderRadius: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 32,
+    alignItems: 'center',
   },
   emptyContainer: {
     paddingHorizontal: 32,

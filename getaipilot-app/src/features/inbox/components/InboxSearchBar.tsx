@@ -4,7 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Search01Icon, Cancel01Icon } from '@/constants/icons';
 import { SlidersHorizontal } from 'lucide-react-native';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from '@/theme';
 
 interface InboxSearchBarProps {
   value: string;
@@ -33,10 +33,10 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
         style={[
           styles.inputContainer,
           {
-            backgroundColor: colors.inbox.searchBg,
-            borderWidth: isDark ? 0 : 1,
-            borderColor: colors.inbox.searchBorder,
+            backgroundColor: colors.card,
+            borderWidth: 0,
           },
+          getPlatformCardShadow(isDark, 'sm'),
         ]}
       >
         <HugeiconsIcon
@@ -94,10 +94,10 @@ export const InboxSearchBar: React.FC<InboxSearchBarProps> = ({
               ? colors.inbox.rowPressedBg
               : activeFilterCount > 0
                 ? colors.inbox.chipActiveBg
-                : colors.inbox.searchBg,
-            borderWidth: isDark ? 0 : 1,
-            borderColor: colors.inbox.searchBorder,
+                : colors.card,
+            borderWidth: 0,
           },
+          getPlatformCardShadow(isDark, 'sm'),
         ]}
       >
         <SlidersHorizontal
@@ -125,9 +125,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
-    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 8,
+    paddingHorizontal: 12,
   },
   inputContainer: {
     flex: 1,
