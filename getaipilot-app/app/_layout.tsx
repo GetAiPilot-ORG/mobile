@@ -39,6 +39,19 @@ import { Chatbot } from "../src/components/chatbot";
 // Suppress all warning popups and known deprecation noise
 LogBox.ignoreAllLogs(true);
 
+if (__DEV__) {
+  const originalConsoleError = console.error;
+  console.error = (...args: any[]) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes("ScrollView doesn't take rejection well")
+    ) {
+      return;
+    }
+    originalConsoleError(...args);
+  };
+}
+
 // CRITICAL FIX: React Native Android crashes with NullPointerException in setColorScheme
 // when NativeAppearance.setColorScheme is invoked asynchronously.
 // Stub it on Android so that NativeWind/react-native-css-interop or any subcomponent never crashes.

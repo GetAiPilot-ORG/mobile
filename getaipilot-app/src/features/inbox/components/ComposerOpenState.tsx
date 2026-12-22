@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -66,23 +67,24 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
           { height: Math.max(safeBottomInset, 14) + 48 },
         ]}
       >
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: Math.max(safeBottomInset, 14) + 16,
-            overflow: 'hidden',
-          }}
-        >
-          <BlurView
-            intensity={theme.mode === 'dark' ? 28 : 35}
-            tint={theme.mode === 'dark' ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView"
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
+        {Platform.OS !== 'android' ? (
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: Math.max(safeBottomInset, 14) + 16,
+              overflow: 'hidden',
+            }}
+          >
+            <BlurView
+              intensity={theme.mode === 'dark' ? 28 : 35}
+              tint={theme.mode === 'dark' ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
+        ) : null}
         <LinearGradient
           colors={
             theme.mode === 'dark'
