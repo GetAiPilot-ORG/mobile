@@ -25,7 +25,6 @@ import { AppScreen } from "../../../components/AppScreen";
 import { AppTopBar } from "../../../components/AppTopBar";
 import {
   ProductFloatingBottomBar,
-  ProductTabItem,
   TabTransitionView,
 } from "../../../components/ProductFloatingBottomBar";
 import { supabase } from "../../../lib/supabase";
@@ -38,12 +37,21 @@ import {
   TelegramConnectModal,
   TrackerModal,
 } from "../components";
+import {
+  TELEGRAM_BOTTOM_TABS,
+  TelegramBottomTabKey,
+  TelegramScreenKey,
+  getCategoryTabForRoute,
+  getTitleForScreen,
+} from "../config/telegramFeatures";
+import { getTelegramColors } from "../theme/telegramTokens";
 import { TelegramToolKey } from "../types";
 
 // ── Individual service screens ───────────────────────────────────────────────
 import { AutoApproveScreen } from "./AutoApproveScreen";
 import { AutoForwardScreen } from "./AutoForwardScreen";
 import { BroadcastScreen } from "./BroadcastScreen";
+import { CategoryHubScreen } from "./CategoryHubScreen";
 import { ChatBotScreen } from "./ChatBotScreen";
 import { OverviewScreen } from "./OverviewScreen";
 import { ReactionsScreen } from "./ReactionsScreen";
@@ -53,82 +61,7 @@ import { TrackerScreen } from "./TrackerScreen";
 import { HOME_RADIUS } from '@/theme';
 
 // ── Tab definitions ───────────────────────────────────────────────────────────
-type TelegramTab =
-  | "hub"
-  | "automations"
-  | "bots"
-  | "sub_manager"
-  | "report_bot"
-  | "broadcast"
-  | "auto_approve"
-  | "chatbot"
-  | "reactions";
-
-const TELEGRAM_TABS: ProductTabItem[] = [
-  {
-    key: "hub",
-    label: "Overview",
-    activeIcon: "grid",
-    inactiveIcon: "grid-outline",
-    description: "Master KPI command center & all 8 tools",
-  },
-  {
-    key: "automations",
-    label: "Forward",
-    activeIcon: "git-compare",
-    inactiveIcon: "git-compare-outline",
-    description: "Channel-to-channel message routing",
-  },
-  {
-    key: "bots",
-    label: "Tracker",
-    activeIcon: "logo-android",
-    inactiveIcon: "logo-android",
-    description: "Channel join tracking & analytics",
-  },
-  {
-    key: "sub_manager",
-    label: "SubMgr",
-    activeIcon: "card",
-    inactiveIcon: "card-outline",
-    description: "VIP subscription monetization",
-  },
-  {
-    key: "report_bot",
-    label: "Report",
-    activeIcon: "document-text",
-    inactiveIcon: "document-text-outline",
-    description: "SEBI research PDF generator",
-  },
-  {
-    key: "broadcast",
-    label: "Broadcast",
-    activeIcon: "megaphone",
-    inactiveIcon: "megaphone-outline",
-    description: "Mass message delivery",
-  },
-  {
-    key: "auto_approve",
-    label: "Approve",
-    activeIcon: "checkmark-done-circle",
-    inactiveIcon: "checkmark-done-circle-outline",
-    description: "Auto-approval of join requests",
-  },
-  {
-    key: "chatbot",
-    label: "ChatBot",
-    activeIcon: "chatbubbles",
-    inactiveIcon: "chatbubbles-outline",
-    description: "AI auto-replies & flows",
-  },
-  {
-    key: "reactions",
-    label: "Reactions",
-    activeIcon: "sparkles",
-    inactiveIcon: "sparkles-outline",
-    description: "Automated emoji reactions",
-  },
-];
+type TelegramTab = TelegramScreenKey;
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export const TelegramScreen: React.FC = () => {
@@ -144,6 +77,8 @@ export const TelegramScreen: React.FC = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
+  const bottomBarActiveKey: TelegramBottomTabKey = getCategoryTabForRoute(activeTab);
+
   // Safe navigation back handler
   const handleBack = () => {
     if (activeModal) {
@@ -152,6 +87,16 @@ export const TelegramScreen: React.FC = () => {
     }
     if (isLoginModalOpen) {
       setIsLoginModalOpen(false);
+      return true;
+    }
+    if (
+      activeTab !== "hub" &&
+      activeTab !== "cat_automation" &&
+      activeTab !== "cat_monetization" &&
+      activeTab !== "cat_growth"
+    ) {
+      setActiveTab(getCategoryTabForRoute(activeTab));
+      mainScrollRef.current?.scrollTo({ y: 0, animated: true });
       return true;
     }
     if (activeTab !== "hub") {
@@ -414,6 +359,8 @@ export const TelegramScreen: React.FC = () => {
 
   // ── Computed data ───────────────────────────────────────────────────────────
   const botsList = trackerBots;
+  const loadedChatbots = summary.loadedChatbots || [];
+  const unifiedBotsList = loadedChatbots.length > 0 ? loadedChatbots : botsList;
 
   const subManagerPages = rawSubPages.map((p: any) => ({
     id: p.id || p.slug || String(Math.random()),
@@ -506,11 +453,13 @@ export const TelegramScreen: React.FC = () => {
   };
 
   // ── Render ──────────────────────────────────────────────────────────────────
+  const tgColors = getTelegramColors(isDark);
+  const pageBg = activeTab === "hub" ? color.background : tgColors.background;
+
   return (
-    <AppScreen safeArea={false} backgroundColor={color.background}>
+    <AppScreen safeArea={false} backgroundColor={pageBg}>
       <AppTopBar
-        title="Telegram"
-        // subtitle="Bots, routing, monetization & automations"
+        title={getTitleForScreen(activeTab)}
         onBackPress={handleBack}
         rightElement={
           <Pressable
@@ -528,24 +477,28 @@ export const TelegramScreen: React.FC = () => {
               paddingHorizontal: 12,
               borderRadius: HOME_RADIUS.sm,
               backgroundColor: isActuallyConnected
-                ? (isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)")
-                : (isDark ? "rgba(108, 85, 197,0.15)" : "rgba(108, 85, 197,0.1)"),
+                ? (isDark ? "rgba(47,203,138,0.14)" : "rgba(15,122,82,0.10)")
+                : (isDark ? "rgba(124,92,255,0.14)" : "rgba(106,69,245,0.10)"),
             }}
           >
             <Ionicons
               name={isActuallyConnected ? "checkmark-circle" : "paper-plane-outline"}
               size={14}
-              color={isActuallyConnected ? "#10B981" : "#6C55C5"}
+              color={isActuallyConnected ? tgColors.success : tgColors.accent}
             />
             <Text
               style={{
                 fontSize: 12,
                 fontWeight: "600",
-                color: isActuallyConnected ? "#10B981" : "#6C55C5",
+                color: isActuallyConnected ? tgColors.success : tgColors.accent,
               }}
             >
               {isActuallyConnected
-                ? (displayTelegramUsername ? `@${String(displayTelegramUsername).replace(/^@/, '')}` : "Connected")
+                ? (displayTelegramUsername
+                    ? (String(displayTelegramUsername).trim().startsWith('+') || /^\d+$/.test(String(displayTelegramUsername).trim())
+                        ? String(displayTelegramUsername).trim()
+                        : `@${String(displayTelegramUsername).trim().replace(/^@/, '')}`)
+                    : "Connected")
                 : "Connect"}
             </Text>
           </Pressable>
@@ -554,8 +507,11 @@ export const TelegramScreen: React.FC = () => {
 
       <ScrollView
         ref={mainScrollRef}
-        style={[styles.container, { backgroundColor: color.background }]}
-        contentContainerStyle={styles.content}
+        style={[styles.container, { backgroundColor: pageBg }]}
+        contentContainerStyle={[
+          styles.content,
+          activeTab === "hub" && styles.hubContent,
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -571,13 +527,14 @@ export const TelegramScreen: React.FC = () => {
             style={{ marginTop: 40 }}
           />
         ) : (
-          <TabTransitionView activeKey={activeTab} items={TELEGRAM_TABS}>
+          <TabTransitionView activeKey={activeTab} items={TELEGRAM_BOTTOM_TABS}>
             {activeTab === "hub" && (
               <OverviewScreen
                 summary={summary}
                 realRevenue={realRevenue}
                 deepLinksCount={trackerLinks.length}
-                botsList={botsList}
+                botsList={unifiedBotsList}
+                botsTargetTab={loadedChatbots.length > 0 ? "chatbot" : "bots"}
                 chats={chats || []}
                 forwardRules={forwardRules || []}
                 subManagerPages={subManagerPages}
@@ -586,6 +543,32 @@ export const TelegramScreen: React.FC = () => {
                 onRefresh={handleRefreshAll}
                 onNavigate={handleTabChange}
                 onOpenModal={openModal}
+                isConnected={isActuallyConnected}
+                connectedLabel={displayTelegramUsername}
+                activeSubscribersCount={activeSubscribersCount}
+                totalJoinsCount={trackerDash?.kpis?.totalJoins ?? 0}
+                onOpenConnectModal={() => setIsLoginModalOpen(true)}
+              />
+            )}
+
+            {activeTab === "cat_automation" && (
+              <CategoryHubScreen
+                category="automation"
+                onSelectFeature={handleTabChange}
+              />
+            )}
+
+            {activeTab === "cat_monetization" && (
+              <CategoryHubScreen
+                category="monetization"
+                onSelectFeature={handleTabChange}
+              />
+            )}
+
+            {activeTab === "cat_growth" && (
+              <CategoryHubScreen
+                category="growth"
+                onSelectFeature={handleTabChange}
               />
             )}
 
@@ -679,10 +662,10 @@ export const TelegramScreen: React.FC = () => {
 
       {/* Floating Bottom Navigation */}
       <ProductFloatingBottomBar
-        items={TELEGRAM_TABS}
-        activeKey={activeTab}
+        items={TELEGRAM_BOTTOM_TABS}
+        activeKey={bottomBarActiveKey}
         onChangeTab={handleTabChange}
-        accentColor="#6C55C5"
+        accentColor={tgColors.accent}
       />
 
       {/* Modals */}
@@ -777,7 +760,7 @@ export const TelegramScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, width: '100%' },
   content: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 156,
     width: "100%",
@@ -785,5 +768,9 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     alignItems: "stretch",
     gap: 0,
+  },
+  hubContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
 });

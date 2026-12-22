@@ -16,6 +16,7 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Image,
   Keyboard,
   KeyboardAvoidingView,
@@ -30,6 +31,15 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiClient } from '../../../core/api/client';
+import {
+  ChatHeader,
+  ComposerOpenState,
+  DateSeparator,
+  MessageBubble,
+} from '../../inbox/components';
+import { ChatPlatform } from '../../inbox/theme/chatThemes';
+import { ChatThemeProvider, ChatWallpaper } from '../../inbox/theme/ChatThemeContext';
+import { NormalizedMessage } from '../../inbox/types';
 import {
   SocialInboxConversationItem,
   SocialInboxMessageItem,
@@ -710,25 +720,45 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
           })}
         </View>
       )}
-      {/* Conversation Thread / Direct Chat Modal */}
+      {/* Conversation Thread / Direct Chat Modal (matches Unified Inbox Instagram/Messenger UI) */}
       <Modal
         visible={Boolean(selectedConversation)}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle="fullScreen"
         onRequestClose={() => setSelectedConversation(null)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={[styles.modalContainer, { backgroundColor: isDark ? '#14131B' : '#F5F3FB' }]}
-        >
-          {/* Modal Header */}
-          <View
-            style={[
-              styles.modalHeader,
-              {
-                backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                borderBottomColor: isDark ? '#252230' : '#E9E6F2',
-                paddingTop: Platform.OS === 'android' ? Math.max(insets.top, 14) : 14,
+        {(() => {
+          const isFb = (selectedConversation?.platform || '').toLowerCase() === 'facebook';
+          const chatPlatform: ChatPlatform = isFb ? 'facebook' : 'instagram';
+          const channelKey = isFb ? 'facebook' : 'instagram';
+
+          const rawThread: SocialInboxMessageItem[] =
+            messages.length > 0
+              ? messages
+              : selectedConversation?.text
+              ? [
+                  {
+                    id: `initial_${selectedConversation.databaseId}`,
+                    text: selectedConversation.text,
+                    createdAt: selectedConversation.createdAt || new Date().toISOString(),
+                    isSelf: false,
+                    status: 'delivered',
+                  },
+                ]
+              : [];
+
+          const normalizedMsgs: NormalizedMessage[] = rawThread.map((msg, idx) => {
+            const isOutbound = Boolean(msg.isSelf || msg.status === 'sent');
+            return {
+              id: msg.id || `social_msg_${idx}`,
+              conversation_id: selectedConversation?.databaseId || '',
+              channel: channelKey,
+              direction: isOutbound ? 'outbound' : 'inbound',
+              content: msg.text || (isOutbound ? 'Outbound reply' : 'Inbound message'),
+              media: [],
+              sender: {
+                name: isOutbound ? 'You' : selectedConversation?.authorName || 'Contact',
+                type: isOutbound ? 'agent' : 'contact',
               },
             ]}
           >
@@ -770,237 +800,206 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 </View>
               )}
 
+          type ThreadRow =
+            | { type: 'date'; id: string; dateStr: string }
+            | {
+                type: 'message';
+                id: string;
+                message: NormalizedMessage;
+                isFirstInGroup: boolean;
+                isLastInGroup: boolean;
+              };
+
+          const threadRows: ThreadRow[] = [];
+          let lastDayKey = '';
+          normalizedMsgs.forEach((msg, idx) => {
+            const d = new Date(msg.created_at);
+            const dayKey = !isNaN(d.getTime())
+              ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+              : 'unknown';
+            if (dayKey !== lastDayKey) {
+              threadRows.push({
+                type: 'date',
+                id: `date_${dayKey}_${idx}`,
+                dateStr: msg.created_at,
+              });
+              lastDayKey = dayKey;
+            }
+            const prev = idx > 0 ? normalizedMsgs[idx - 1] : null;
+            const next = idx < normalizedMsgs.length - 1 ? normalizedMsgs[idx + 1] : null;
+            const sameDayPrev =
+              prev && new Date(prev.created_at).toDateString() === d.toDateString();
+            const sameDayNext =
+              next && new Date(next.created_at).toDateString() === d.toDateString();
+            const isFirstInGroup =
+              !prev || !sameDayPrev || prev.direction !== msg.direction;
+            const isLastInGroup =
+              !next || !sameDayNext || next.direction !== msg.direction;
+
+            threadRows.push({
+              type: 'message',
+              id: msg.id,
+              message: msg,
+              isFirstInGroup,
+              isLastInGroup,
+            });
+          });
+
+          return (
+            <ChatThemeProvider platform={chatPlatform}>
               <View style={{ flex: 1 }}>
-                <Text
-                  style={[styles.modalTitle, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}
-                  numberOfLines={1}
+                <ChatWallpaper />
+                <KeyboardAvoidingView
+                  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                  style={{ flex: 1 }}
                 >
-                  {selectedConversation?.authorName || 'Social Contact'}
-                </Text>
-                <Text
-                  style={[styles.modalSub, { color: isDark ? '#ACA6BB' : '#696575' }]}
-                  numberOfLines={1}
-                >
-                  {selectedConversation?.authorHandle ||
-                    (selectedConversation?.platform === 'instagram' ? '@instagram' : '@facebook')}
-                  {selectedConversation?.accountName ? ` · via ${selectedConversation.accountName}` : ''}
-                </Text>
-              </View>
-            </View>
+                  <ChatHeader
+                    name={selectedConversation?.authorName || 'Social Contact'}
+                    phoneOrHandle={
+                      selectedConversation?.authorHandle ||
+                      (isFb ? '@facebook' : '@instagram')
+                    }
+                    safeTopInset={insets.top}
+                    onBack={() => setSelectedConversation(null)}
+                    onOpenOverflow={() => {}}
+                  />
 
-            <Pressable
-              onPress={() => setSelectedConversation(null)}
-              style={[
-                styles.modalHeaderBtn,
-                { backgroundColor: isDark ? '#252230' : '#F0EEF8' },
-              ]}
-            >
-              <Ionicons name="close" size={18} color={isDark ? '#F5F3FB' : '#1C1A25'} />
-            </Pressable>
-          </View>
-
-          {/* Delivery Error Notice if any */}
-          {Boolean(sendErrorBanner) && (
-            <View style={styles.errorBannerBox}>
-              <Ionicons name="alert-circle" size={16} color="#f43f5e" />
-              <Text style={styles.errorBannerText}>{sendErrorBanner}</Text>
-            </View>
-          )}
-
-          {/* Messages Scroll Feed */}
-          <ScrollView
-            ref={messagesScrollRef}
-            style={{ flex: 1 }}
-            contentContainerStyle={styles.messagesContainer}
-            showsVerticalScrollIndicator={false}
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.threadMetaPill}>
-              <Ionicons
-                name={
-                  (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                    ? 'logo-instagram'
-                    : 'logo-facebook'
-                }
-                size={13}
-                color={
-                  (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                    ? '#6C55C5'
-                    : '#1877f2'
-                }
-              />
-              <Text style={styles.threadMetaText}>
-                Encrypted social thread ·{' '}
-                {selectedConversation?.platform === 'instagram' ? 'Instagram Direct' : 'Facebook Messenger'}
-              </Text>
-            </View>
-
-            {messagesLoading && messages.length === 0 ? (
-              <View style={{ paddingVertical: 40, alignItems: 'center', gap: 10 }}>
-                <ActivityIndicator size="small" color="#6C55C5" />
-                <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
-                  Loading message history...
-                </Text>
-              </View>
-            ) : messages.length === 0 ? (
-              selectedConversation?.text ? (
-                <View style={[styles.bubbleWrap, styles.inboundWrap]}>
-                  <View
-                    style={[
-                      styles.chatBubble,
-                      styles.inboundBubble,
-                      {
-                        backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                        borderColor: isDark ? '#252230' : '#E9E6F2',
-                      },
-                    ]}
-                  >
-                    <Text style={[styles.bubbleText, { color: isDark ? '#F5F3FB' : '#1C1A25' }]}>
-                      {selectedConversation.text}
-                    </Text>
-                    <View style={styles.bubbleFooterRow}>
-                      <Text style={[styles.bubbleTime, { color: '#ACA6BB' }]}>
-                        {formatMessageTime(selectedConversation?.createdAt)}
-                      </Text>
+                  {Boolean(sendErrorBanner) && (
+                    <View style={styles.errorBannerBox}>
+                      <Ionicons name="alert-circle" size={16} color="#f43f5e" />
+                      <Text style={styles.errorBannerText}>{sendErrorBanner}</Text>
                     </View>
-                  </View>
-                </View>
-              ) : (
-                <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
-                    No messages in this conversation yet
-                  </Text>
-                </View>
-              )
-            ) : (
-              messages.map((msg, index) => {
-                const isOutbound = msg.isSelf || msg.status === 'sent';
-                return (
-                  <View
-                    key={msg.id || `msg_${index}`}
-                    style={[
-                      styles.bubbleWrap,
-                      isOutbound ? styles.outboundWrap : styles.inboundWrap,
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.chatBubble,
-                        isOutbound
-                          ? styles.outboundBubble
-                          : [
-                            styles.inboundBubble,
+                  )}
+
+                  <FlatList
+                    ref={messagesScrollRef}
+                    data={threadRows}
+                    keyExtractor={(item) => item.id}
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{
+                      paddingHorizontal: 14,
+                      paddingTop: 12,
+                      paddingBottom: Math.max(insets.bottom, 14) + 90,
+                    }}
+                    showsVerticalScrollIndicator={false}
+                    keyboardDismissMode="on-drag"
+                    keyboardShouldPersistTaps="handled"
+                    onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
+                    onScroll={(e) => {
+                      if (!isFb) setScrollY(e.nativeEvent.contentOffset.y);
+                    }}
+                    scrollEventThrottle={32}
+                    onContentSizeChange={() => {
+                      try {
+                        messagesScrollRef.current?.scrollToEnd({ animated: false });
+                      } catch {}
+                    }}
+                    ListHeaderComponent={
+                      !isFb ? (
+                        <View style={{ alignItems: 'center', marginBottom: 12 }}>
+                          <View
+                            style={[
+                              styles.threadMetaPill,
+                              {
+                                backgroundColor: isDark
+                                  ? 'rgba(255,255,255,0.06)'
+                                  : 'rgba(0,0,0,0.04)',
+                              },
+                            ]}
+                          >
+                            <Ionicons name="logo-instagram" size={13} color="#E1306C" />
+                            <Text style={styles.threadMetaText}>
+                              Instagram Direct · {selectedConversation?.accountName || 'InstaPilot'}
+                            </Text>
+                          </View>
+                        </View>
+                      ) : undefined
+                    }
+                    ListEmptyComponent={
+                      messagesLoading ? (
+                        <View style={{ paddingVertical: 40, alignItems: 'center', gap: 10 }}>
+                          <ActivityIndicator size="small" color="#7C5CFF" />
+                          <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
+                            Loading message history...
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+                          <Text style={{ fontSize: 13, color: isDark ? '#ACA6BB' : '#696575' }}>
+                            No messages in this conversation yet
+                          </Text>
+                        </View>
+                      )
+                    }
+                    renderItem={({ item }) => {
+                      if (item.type === 'date') {
+                        return <DateSeparator dateInput={item.dateStr} />;
+                      }
+                      return (
+                        <MessageBubble
+                          message={item.message}
+                          channel={channelKey}
+                          isFirstInGroup={item.isFirstInGroup}
+                          isLastInGroup={item.isLastInGroup}
+                          scrollY={scrollY}
+                          viewportHeight={viewportHeight}
+                        />
+                      );
+                    }}
+                  />
+
+                  {/* Quick Suggestions Chips */}
+                  <View style={styles.quickRepliesWrap}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.quickRepliesScroll}
+                    >
+                      {QUICK_REPLIES.map((reply, i) => (
+                        <Pressable
+                          key={i}
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setReplyText(reply);
+                          }}
+                          style={[
+                            styles.quickReplyChip,
                             {
                               backgroundColor: isDark ? '#1C1A25' : '#ffffff',
                               borderColor: isDark ? '#252230' : '#E9E6F2',
                             },
-                          ],
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.bubbleText,
-                          { color: isOutbound ? '#ffffff' : isDark ? '#F5F3FB' : '#1C1A25' },
-                        ]}
-                      >
-                        {msg.text || (isOutbound ? 'Outbound reply' : 'Inbound message')}
-                      </Text>
-                      <View style={styles.bubbleFooterRow}>
-                        <Text
-                          style={[
-                            styles.bubbleTime,
-                            { color: isOutbound ? 'rgba(255, 255, 255, 0.75)' : isDark ? '#ACA6BB' : '#ACA6BB' },
                           ]}
                         >
-                          {formatMessageTime(msg.createdAt)}
-                        </Text>
-                        {isOutbound && (
-                          <Ionicons name="checkmark-done" size={12} color="rgba(255, 255, 255, 0.85)" />
-                        )}
-                      </View>
-                    </View>
+                          <Text
+                            style={[
+                              styles.quickReplyText,
+                              { color: isDark ? '#F5F3FB' : '#696575' },
+                            ]}
+                          >
+                            {reply}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
                   </View>
-                );
-              })
-            )}
-          </ScrollView>
 
-          {/* Quick Suggestions Chips */}
-          <View style={styles.quickRepliesWrap}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRepliesScroll}>
-              {QUICK_REPLIES.map((reply, i) => (
-                <Pressable
-                  key={i}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setReplyText(reply);
-                  }}
-                  style={[
-                    styles.quickReplyChip,
-                    {
-                      backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                      borderColor: isDark ? '#252230' : '#E9E6F2',
-                    },
-                  ]}
-                >
-                  <Text style={[styles.quickReplyText, { color: isDark ? '#F5F3FB' : '#696575' }]}>
-                    {reply}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-
-          {/* Reply Bar */}
-          <View
-            style={[
-              styles.replyBar,
-              {
-                backgroundColor: isDark ? '#1C1A25' : '#ffffff',
-                borderTopColor: isDark ? '#252230' : '#E9E6F2',
-                paddingBottom: isKeyboardVisible ? 10 : Math.max(insets.bottom, 12),
-              },
-            ]}
-          >
-            <TextInput
-              style={[
-                styles.replyInput,
-                {
-                  backgroundColor: isDark ? '#252230' : '#F5F3FB',
-                  color: isDark ? '#F5F3FB' : '#1C1A25',
-                  borderColor: isDark ? '#2E2B3F' : '#E9E6F2',
-                },
-              ]}
-              placeholder={`Reply to ${selectedConversation?.authorHandle || 'contact'}...`}
-              placeholderTextColor={isDark ? '#696575' : '#ACA6BB'}
-              value={replyText}
-              onChangeText={setReplyText}
-              multiline
-              blurOnSubmit={false}
-              textAlignVertical="center"
-              maxLength={1000}
-            />
-
-            <Pressable
-              onPress={handleSendReply}
-              disabled={sendReplyMutation.isPending || !replyText.trim()}
-              style={[
-                styles.sendBtn,
-                {
-                  opacity: !replyText.trim() || sendReplyMutation.isPending ? 0.5 : 1,
-                  backgroundColor: colors.buttonPrimary,
-                },
-              ]}
-            >
-              {sendReplyMutation.isPending ? (
-                <ActivityIndicator size="small" color={colors.buttonPrimaryForeground} />
-              ) : (
-                <Ionicons name="send" size={16} color={colors.buttonPrimaryForeground} />
-              )}
-            </Pressable>
-          </View>
-        </KeyboardAvoidingView>
+                  <ComposerOpenState
+                    channelLabel={isFb ? 'Messenger' : 'Instagram'}
+                    value={replyText}
+                    isInternalNote={false}
+                    isSending={sendReplyMutation.isPending}
+                    showTemplateAction={false}
+                    safeBottomInset={isKeyboardVisible ? 0 : insets.bottom}
+                    onChangeText={setReplyText}
+                    onSend={handleSendReply}
+                    onPressChannel={() => {}}
+                    onToggleInternalNote={() => {}}
+                  />
+                </KeyboardAvoidingView>
+              </View>
+            </ChatThemeProvider>
+          );
+        })()}
       </Modal>
     </View>
   );

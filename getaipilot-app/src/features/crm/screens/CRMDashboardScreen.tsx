@@ -1,99 +1,125 @@
-import { FeaturePlanModal } from '../../../components/FeaturePlanModal';
 import { AppTopBar } from '@/components/AppTopBar';
+import { FeaturePlanModal } from '@/components/FeaturePlanModal';
+import { usePlatformSubscription } from '@/hooks/usePlatformSubscription';
 import {
-  ProductHeading,
-  ProductMetrics,
-  ProductRow,
-  ProductSection,
-} from '@/components/ProductUI';
-import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
-import { getColors, useTheme } from '../../../theme';
-import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "@/utils/haptics";
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+  getColors,
+  getPlatformCardShadow,
+  HOME_RADIUS,
+  HOME_SPACING,
+  useTheme,
+} from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
+  Image,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { teamApi } from "../../team/api/team.api";
-import { crmApi } from "../api/crm.api";
-import { HOME_RADIUS } from '@/theme';
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { teamApi } from '../../team/api/team.api';
+import { crmApi } from '../api/crm.api';
+
+const CRM_ICON = require('../../../../assets/images/products/crm.png');
 
 const isUuid = (val?: string | null) =>
-  Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim()));
+  Boolean(
+    val &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        val.trim()
+      )
+  );
 
-const ENTITY_TILES = [
+type CrmCategory = 'all' | 'sales' | 'operations' | 'billing';
+
+const CATEGORIES: { key: CrmCategory; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'sales', label: 'Sales' },
+  { key: 'operations', label: 'Operations' },
+  { key: 'billing', label: 'Billing' },
+];
+
+interface CrmEntityTile {
+  key: string;
+  label: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  category: Exclude<CrmCategory, 'all'>;
+  route: string;
+}
+
+const ENTITY_TILES: CrmEntityTile[] = [
   {
-    key: "contacts",
-    label: "Contacts",
-    subtitle: "Directory & profiles",
-    icon: "people",
-    color: "#6C55C5",
-    route: "/crm/contacts",
+    key: 'contacts',
+    label: 'Contacts',
+    subtitle: 'Directory & customer profiles',
+    icon: 'people-outline',
+    category: 'sales',
+    route: '/crm/contacts',
   },
   {
-    key: "deals",
-    label: "Deals",
-    subtitle: "Active opportunities",
-    icon: "briefcase",
-    color: "#8B5CF6",
-    route: "/crm/deals",
+    key: 'deals',
+    label: 'Deals',
+    subtitle: 'Active opportunities & stages',
+    icon: 'briefcase-outline',
+    category: 'sales',
+    route: '/crm/deals',
   },
   {
-    key: "tasks",
-    label: "Tasks",
-    subtitle: "Follow-ups & reminders",
-    icon: "checkmark-circle",
-    color: "#10B981",
-    route: "/crm/tasks",
+    key: 'tasks',
+    label: 'Tasks',
+    subtitle: 'Follow-ups & daily reminders',
+    icon: 'checkmark-circle-outline',
+    category: 'operations',
+    route: '/crm/tasks',
   },
   {
-    key: "billing-profiles",
-    label: "Client Profiles",
-    subtitle: "Tax & billing details",
-    icon: "card",
-    color: "#EC4899",
-    route: "/crm/billing-profiles",
+    key: 'billing-profiles',
+    label: 'Client Profiles',
+    subtitle: 'Tax & company billing details',
+    icon: 'card-outline',
+    category: 'billing',
+    route: '/crm/billing-profiles',
   },
   {
-    key: "payments",
-    label: "Payments",
-    subtitle: "Transactions & receipts",
-    icon: "cash",
-    color: "#F59E0B",
-    route: "/crm/payments",
+    key: 'payments',
+    label: 'Payments',
+    subtitle: 'Transactions & receipts',
+    icon: 'cash-outline',
+    category: 'billing',
+    route: '/crm/payments',
   },
   {
-    key: "invoices",
-    label: "Invoices",
-    subtitle: "Automated billing",
-    icon: "receipt",
-    color: "#06B6D4",
-    route: "/crm/invoices",
+    key: 'invoices',
+    label: 'Invoices',
+    subtitle: 'Automated client billing',
+    icon: 'receipt-outline',
+    category: 'billing',
+    route: '/crm/invoices',
   },
   {
-    key: "quotations",
-    label: "Quotations",
-    subtitle: "Proposals & estimates",
-    icon: "document-text",
-    color: "#8B5CF6",
-    route: "/crm/quotations",
+    key: 'quotations',
+    label: 'Quotations',
+    subtitle: 'Proposals & price estimates',
+    icon: 'document-text-outline',
+    category: 'billing',
+    route: '/crm/quotations',
   },
   {
-    key: "billing-settings",
-    label: "Billing Settings",
-    subtitle: "Tax, bank & prefixes",
-    icon: "settings",
-    color: "#6C55C5",
-    route: "/crm/billing-settings",
+    key: 'billing-settings',
+    label: 'Billing Settings',
+    subtitle: 'Tax rates, bank & prefixes',
+    icon: 'settings-outline',
+    category: 'billing',
+    route: '/crm/billing-settings',
   },
 ];
 
@@ -101,18 +127,15 @@ interface CRMDashboardScreenProps {
   onNavigateSection?: (section: string) => void;
 }
 
-export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProps = {}) {
+export function CRMDashboardScreen({
+  onNavigateSection,
+}: CRMDashboardScreenProps = {}) {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const router = useRouter();
-  const { width: windowWidth } = useWindowDimensions();
-  const bentoCardWidth = Math.floor((windowWidth - 32 - 12) / 2);
 
-  const {
-    data: org,
-    refetch: refetchOrg,
-  } = useQuery({
-    queryKey: ["crm-organization"],
+  const { data: org, refetch: refetchOrg } = useQuery({
+    queryKey: ['crm-organization'],
     queryFn: () => crmApi.getOrganization(),
     retry: 1,
   });
@@ -122,13 +145,13 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
     refetch: refetchDash,
     isRefetching,
   } = useQuery({
-    queryKey: ["crm-dashboard"],
+    queryKey: ['crm-dashboard'],
     queryFn: () => crmApi.getDashboard(),
     retry: 1,
   });
 
   const { data: teamActivity, refetch: refetchTeam } = useQuery({
-    queryKey: ["team-activity"],
+    queryKey: ['team-activity'],
     queryFn: () => teamApi.getActivity(),
     retry: 1,
   });
@@ -137,28 +160,29 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
     await Promise.all([refetchOrg(), refetchDash(), refetchTeam()]);
   }, [refetchOrg, refetchDash, refetchTeam]);
 
-  const bg = colors.background;
-  const card = colors.surface;
-  const text = colors.text;
-  const sub = colors.textMuted || colors.textSecondary || colors.text;
-  const border = isDark ? "#2E2B3F" : "#E9E6F2";
-
-  const { hasCRM } = usePlatformSubscription();
+  const { hasCRM, planLabel } = usePlatformSubscription();
+  const [selectedCategory, setSelectedCategory] = useState<CrmCategory>('all');
   const [planModalVisible, setPlanModalVisible] = useState(false);
-  const [lockedFeatureName, setLockedFeatureName] = useState("Smart CRM");
+  const [lockedFeatureName, setLockedFeatureName] = useState('Smart CRM');
+
+  const triggerHaptic = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+  };
 
   const openLockModal = (name: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    triggerHaptic();
     setLockedFeatureName(name);
     setPlanModalVisible(true);
   };
 
-  const planTier = org?.subscription_tier || "free";
-  const isPro = planTier !== "free" || hasCRM;
+  const planTier = org?.subscription_tier || 'free';
+  const isPro = planTier !== 'free' || hasCRM;
   const stats = dashboard?.stats;
 
   const navigateTo = (route: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+    triggerHaptic();
     if (route.startsWith('section:') && onNavigateSection) {
       onNavigateSection(route.replace('section:', ''));
     } else {
@@ -167,91 +191,99 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
   };
 
   const openBilling = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+    triggerHaptic();
     router.push('/account/plans?category=crm' as any);
   };
 
-  const overviewMetrics = [
-    {
-      label: "Contacts",
-      value: stats?.totalContacts ?? 0,
-      icon: "people-outline" as const,
-      color: "#6C55C5",
-      route: "/crm/contacts",
-    },
-    {
-      label: "Leads",
-      value: stats?.totalLeads ?? 0,
-      icon: "funnel-outline" as const,
-      color: "#8B5CF6",
-      route: "/products/crm/leads",
-    },
-    {
-      label: "Open Deals",
-      value: stats?.openDeals ?? 0,
-      icon: "briefcase-outline" as const,
-      color: "#F59E0B",
-      route: "/crm/deals",
-      locked: !isPro,
-    },
-    {
-      label: "Due Today",
-      value: stats?.tasksDueToday ?? 0,
-      icon: "alarm-outline" as const,
-      color: "#EF4444",
-      route: "/crm/tasks",
-    },
-  ];
+  const crmAccent = isDark ? '#2DD4BF' : '#036A5A';
+  const crmSoft = isDark ? 'rgba(20, 184, 166, 0.16)' : '#F0FDFA';
+  const cardBorderStyle = isDark
+    ? { borderWidth: 0 }
+    : { borderWidth: 1, borderColor: colors.cardBorder };
 
-  const tones = ["lavender", "mint", "peach", "pink"] as const;
+  const heroGradient = isDark
+    ? (['#06211E', '#0B1D24', '#11172A'] as const)
+    : (['#F0FDFA', '#F4FFFC', '#FFFFFF'] as const);
+
+  const orgDisplayName =
+    org?.name && !isUuid(org.name) ? org.name : 'Sales & Operations';
+
+  const resolvedPlan =
+    (planLabel && planLabel.trim()) || (isPro ? 'Pro' : 'Free');
+
+  const filteredModules = useMemo(
+    () =>
+      ENTITY_TILES.filter((tile) =>
+        selectedCategory === 'all' ? true : tile.category === selectedCategory
+      ),
+    [selectedCategory]
+  );
+
+  const getModuleTint = (category: Exclude<CrmCategory, 'all'>) => {
+    if (category === 'sales') {
+      return {
+        color: isDark ? '#A78BFA' : '#7C3AED',
+        bg: isDark ? 'rgba(139, 92, 246, 0.18)' : '#F5F3FF',
+      };
+    }
+    if (category === 'operations') {
+      return {
+        color: isDark ? '#34D399' : '#059669',
+        bg: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
+      };
+    }
+    return {
+      color: crmAccent,
+      bg: crmSoft,
+    };
+  };
 
   return (
-    <SafeAreaView style={[s.safe, { backgroundColor: bg }]} edges={["bottom"]}>
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: colors.background }]}
+      edges={['bottom']}
+    >
       <AppTopBar
         title="Smart CRM"
         onBackPress={() => {
           if (router.canGoBack()) {
             router.back();
           } else {
-            router.replace("/(tabs)/products");
+            router.replace('/(tabs)/products');
           }
         }}
         rightElement={
           <Pressable
             cssInterop={false}
             onPress={openBilling}
-            style={[
-              s.planPill,
+            accessibilityRole="button"
+            accessibilityLabel={isPro ? 'Pro CRM plan active' : 'Upgrade CRM plan'}
+            style={({ pressed }) => [
+              styles.planPill,
               {
                 backgroundColor: isPro
                   ? isDark
-                    ? "rgba(16, 185, 129, 0.16)"
-                    : "#ECFDF5"
-                  : isDark
-                    ? "rgba(245, 158, 11, 0.16)"
-                    : "#FEF3C7",
-                borderColor: isPro
-                  ? isDark
-                    ? "rgba(16, 185, 129, 0.35)"
-                    : "#A7F3D0"
-                  : isDark
-                    ? "rgba(245, 158, 11, 0.35)"
-                    : "#FDE68A",
+                    ? 'rgba(16, 185, 129, 0.16)'
+                    : '#ECFDF5'
+                  : crmSoft,
+                borderWidth: isDark ? 0 : 1,
+                borderColor: isPro ? '#A7F3D0' : '#CCFBF1',
+                opacity: pressed ? 0.8 : 1,
               },
             ]}
           >
             <Ionicons
-              name={isPro ? "sparkles" : "lock-closed"}
+              name={isPro ? 'sparkles' : 'lock-closed'}
               size={12}
-              color={isPro ? "#10B981" : "#D97706"}
+              color={isPro ? '#10B981' : crmAccent}
             />
             <Text
               style={[
-                s.planPillText,
-                { color: isPro ? "#10B981" : "#D97706" },
+                styles.planPillText,
+                { color: isPro ? (isDark ? '#4ADE80' : '#15803D') : crmAccent },
               ]}
             >
-              {isPro ? "PRO" : "UPGRADE"}
+              {isPro ? 'PRO' : 'UPGRADE'}
             </Text>
           </Pressable>
         }
@@ -259,161 +291,702 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 120 }}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => {
               void onRefresh();
             }}
-            tintColor={colors.primary}
+            tintColor={crmAccent}
           />
         }
       >
-        <ProductHeading
-          title={"Your pipeline,\nunder control."}
-          action="Activity log"
-          onAction={() => navigateTo("/(tabs)/activity")}
-        />
-
-        <ProductMetrics
-          items={[
-            {
-              label: "Contacts",
-              value: stats?.totalContacts ?? 0,
-              onPress: () => navigateTo("/crm/contacts"),
-            },
-            {
-              label: "Leads",
-              value: stats?.totalLeads ?? 0,
-              onPress: () => navigateTo("/products/crm/leads"),
-            },
-            {
-              label: "Open deals",
-              value: stats?.openDeals ?? 0,
-              onPress: () =>
-                isPro ? navigateTo("/crm/deals") : openLockModal("Open Deals"),
-            },
-          ]}
-        />
-
-        {/* Soft Pastel Pulse Card matching Telegram / Voice / Social Overview */}
+        {/* 1. Hero Banner (themed cleanly with Home, Social, WhatsApp, Telegram & Voice) */}
         <View
-          style={{
-            backgroundColor: colors.accentSoft,
-            borderRadius: HOME_RADIUS.large,
-            padding: 22,
-            marginBottom: 26,
-            gap: 18,
-          }}
+          style={[
+            styles.heroCard,
+            cardBorderStyle,
+            !isDark && { borderColor: '#CCFBF1' },
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
         >
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 11, fontWeight: "700", color: colors.accent, letterSpacing: 0.6, textTransform: "uppercase" }}>
-                Revenue & Team Pulse
-              </Text>
-              <Text style={{ fontSize: 20, fontWeight: "600", color: text, marginTop: 2 }} numberOfLines={1}>
-                {org?.name && !isUuid(org.name) ? org.name : "Sales & Operations"}
+          <LinearGradient
+            colors={heroGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Ambient Glow Orbs */}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.heroGlowPrimary,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(45, 212, 191, 0.18)'
+                  : 'rgba(3, 106, 90, 0.10)',
+              },
+            ]}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.heroGlowSecondary,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(139, 92, 246, 0.14)'
+                  : 'rgba(124, 58, 237, 0.06)',
+              },
+            ]}
+          />
+
+          {/* Subtle Watermarks */}
+          <View pointerEvents="none" style={styles.watermarkTopRight}>
+            <Ionicons name="briefcase-outline" size={34} color={crmAccent} />
+          </View>
+          <View pointerEvents="none" style={styles.watermarkBottomRight}>
+            <Ionicons name="trending-up-outline" size={28} color={crmAccent} />
+          </View>
+          <View pointerEvents="none" style={styles.watermarkMidRight}>
+            <Ionicons name="people-outline" size={24} color={crmAccent} />
+          </View>
+
+          {/* Top Eyebrow: Product Icon + Status Pill */}
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroBrandRow}>
+              <View style={[styles.heroIconWrap, { backgroundColor: crmSoft }]}>
+                <Image
+                  source={CRM_ICON}
+                  style={[
+                    styles.heroProductImage,
+                    isDark && { tintColor: '#2DD4BF' },
+                  ]}
+                  resizeMode="contain"
+                />
+              </View>
+              <Text style={[styles.heroEyebrow, { color: crmAccent }]}>
+                SMART CRM
               </Text>
             </View>
+
             <Pressable
               cssInterop={false}
-              onPress={() =>
-                isPro ? navigateTo("/products/crm/pipeline") : openLockModal("Sales Pipeline")
-              }
-              style={{
-                backgroundColor: colors.buttonPrimary,
-                borderRadius: HOME_RADIUS.button,
-                paddingVertical: 10,
-                paddingHorizontal: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-              }}
+              onPress={openBilling}
+              accessibilityRole="button"
+              accessibilityLabel="CRM workspace status"
+              style={({ pressed }) => [
+                styles.statusPill,
+                {
+                  backgroundColor: isPro
+                    ? isDark
+                      ? 'rgba(34, 197, 94, 0.16)'
+                      : '#ECFDF5'
+                    : crmSoft,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
             >
-              <Text style={{ color: colors.buttonPrimaryForeground, fontSize: 13, fontWeight: "600" }}>
-                Pipeline
+              <View
+                style={[
+                  styles.statusDot,
+                  { backgroundColor: isPro ? '#22C55E' : '#F59E0B' },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.statusPillText,
+                  {
+                    color: isPro
+                      ? isDark
+                        ? '#4ADE80'
+                        : '#15803D'
+                      : crmAccent,
+                  },
+                ]}
+              >
+                {isPro ? 'Pro Active' : 'Starter'}
               </Text>
-              <Ionicons name="arrow-forward" size={13} color={colors.buttonPrimaryForeground} />
             </Pressable>
           </View>
 
-          <View style={{ flexDirection: "row", gap: 16 }}>
+          {/* Headline & Subtitle */}
+          <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
+            Your pipeline,{'\n'}under control.
+          </Text>
+          <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
+            Capture leads, move deals, coordinate your team & automate client billing.
+          </Text>
+
+          {/* Hero CTA Buttons */}
+          <View style={styles.heroActionsRow}>
             <Pressable
               cssInterop={false}
-              style={{ flex: 1, gap: 4 }}
               onPress={() =>
-                isPro ? navigateTo("/crm/invoices") : openLockModal("Automated Invoices")
+                isPro
+                  ? navigateTo('/products/crm/pipeline')
+                  : openLockModal('Sales Pipeline')
               }
+              accessibilityRole="button"
+              accessibilityLabel="Open sales pipeline"
+              style={({ pressed }) => [
+                styles.primaryCtaBtn,
+                {
+                  backgroundColor: colors.buttonPrimary,
+                  opacity: pressed ? 0.85 : 1,
+                  transform: [{ scale: pressed ? 0.98 : 1 }],
+                },
+              ]}
             >
-              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
-                {isPro ? (stats?.wonDealsThisMonth ?? 0) : "—"}
-              </Text>
-              <Text style={{ fontSize: 12, color: sub }}>
-                {isPro ? "Won / Invoices" : "Invoices (Pro)"}
+              <Ionicons
+                name={!isPro ? 'lock-closed' : 'git-network-outline'}
+                size={15}
+                color={colors.buttonPrimaryForeground}
+              />
+              <Text
+                style={[
+                  styles.primaryCtaText,
+                  { color: colors.buttonPrimaryForeground },
+                ]}
+                numberOfLines={1}
+              >
+                Open pipeline
               </Text>
             </Pressable>
 
             <Pressable
               cssInterop={false}
-              style={{ flex: 1, gap: 4 }}
-              onPress={() => navigateTo("section:team")}
+              onPress={() => navigateTo('/(tabs)/activity')}
+              accessibilityRole="button"
+              accessibilityLabel="Open Activity log"
+              style={({ pressed }) => [
+                styles.secondaryCtaBtn,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(255, 255, 255, 0.08)'
+                    : 'rgba(255, 255, 255, 0.92)',
+                  borderWidth: isDark ? 0 : 1,
+                  borderColor: colors.cardBorder,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
             >
-              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
-                {teamActivity?.presentToday ?? stats?.teamCount ?? 0}
+              <Ionicons
+                name="pulse-outline"
+                size={15}
+                color={colors.textPrimary}
+              />
+              <Text
+                style={[styles.secondaryCtaText, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
+                Activity log
               </Text>
-              <Text style={{ fontSize: 12, color: sub }}>
-                {teamActivity
-                  ? `Active (${(teamActivity as any)?.wfhToday ?? 0} WFH)`
-                  : `Team of ${stats?.teamCount ?? 0}`}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              cssInterop={false}
-              style={{ flex: 1, gap: 4 }}
-              onPress={() => navigateTo("/crm/tasks")}
-            >
-              <Text style={{ fontSize: 22, fontWeight: "600", color: text }}>
-                {stats?.tasksDueToday ?? 0}
-              </Text>
-              <Text style={{ fontSize: 12, color: sub }}>Due Today</Text>
             </Pressable>
           </View>
         </View>
 
-        <ProductSection
-          title="CRM modules"
-          action="Planner"
-          onAction={() => navigateTo("section:planner")}
-        >
-          {ENTITY_TILES.map((tile, index) => {
-            const isFeatureLocked =
-              !isPro &&
-              (tile.key === "deals" ||
-                tile.key === "payments" ||
-                tile.key === "billing-profiles" ||
-                tile.key === "invoices");
-            return (
-              <ProductRow
-                key={tile.key}
-                title={tile.label}
-                detail={tile.subtitle}
-                icon={tile.icon as any}
-                tone={tones[index % 4]}
-                isLocked={isFeatureLocked}
-                onPress={() => {
-                  if (isFeatureLocked) {
-                    openLockModal(tile.label);
-                    return;
-                  }
-                  navigateTo(tile.route);
-                }}
-              />
-            );
-          })}
+        {/* 2. At a glance (3-column stat tiles) */}
+        <View style={styles.sectionBlock}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              At a glance
+            </Text>
+            <View
+              style={[
+                styles.metaBadgePill,
+                { backgroundColor: colors.card },
+                cardBorderStyle,
+              ]}
+            >
+              <Text style={[styles.metaBadgeText, { color: colors.textSecondary }]}>
+                Live CRM
+              </Text>
+            </View>
+          </View>
 
-        </ProductSection>
+          <View style={styles.statsRow}>
+            {[
+              {
+                label: 'Contacts',
+                value: stats?.totalContacts ?? 0,
+                icon: 'people-outline' as const,
+                color: isDark ? '#A78BFA' : '#7C3AED',
+                bgLight: '#F5F3FF',
+                bgDark: 'rgba(139, 92, 246, 0.18)',
+                onPress: () => navigateTo('/crm/contacts'),
+              },
+              {
+                label: 'Leads',
+                value: stats?.totalLeads ?? 0,
+                icon: 'funnel-outline' as const,
+                color: crmAccent,
+                bgLight: '#F0FDFA',
+                bgDark: 'rgba(20, 184, 166, 0.16)',
+                onPress: () => navigateTo('/products/crm/leads'),
+              },
+              {
+                label: 'Open deals',
+                value: stats?.openDeals ?? 0,
+                icon: 'briefcase-outline' as const,
+                color: isDark ? '#34D399' : '#059669',
+                bgLight: '#ECFDF5',
+                bgDark: 'rgba(16, 185, 129, 0.16)',
+                onPress: () =>
+                  isPro ? navigateTo('/crm/deals') : openLockModal('Open Deals'),
+              },
+            ].map((item) => (
+              <Pressable
+                key={item.label}
+                cssInterop={false}
+                onPress={item.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.label}: ${item.value}`}
+                style={({ pressed }) => [
+                  styles.statTile,
+                  { backgroundColor: colors.card },
+                  cardBorderStyle,
+                  getPlatformCardShadow(isDark, 'sm'),
+                  pressed && { opacity: 0.84, transform: [{ scale: 0.98 }] },
+                ]}
+              >
+                <View style={styles.statTopRow}>
+                  <Text
+                    style={[styles.statLabel, { color: colors.textSecondary }]}
+                    numberOfLines={1}
+                  >
+                    {item.label}
+                  </Text>
+                  <View
+                    style={[
+                      styles.statIconBox,
+                      { backgroundColor: isDark ? item.bgDark : item.bgLight },
+                    ]}
+                  >
+                    <Ionicons name={item.icon} size={13} color={item.color} />
+                  </View>
+                </View>
+                <Text
+                  style={[
+                    styles.statValue,
+                    {
+                      color: colors.textPrimary,
+                      fontSize: String(item.value).length > 6 ? 17 : 21,
+                    },
+                  ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {item.value}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* 3. Team & Sales Pulse Card (matching WhatsApp/Telegram/Voice highlight cards) */}
+        <View style={styles.sectionBlock}>
+          <View
+            style={[
+              styles.usageCard,
+              { backgroundColor: colors.card },
+              cardBorderStyle,
+              getPlatformCardShadow(isDark, 'sm'),
+            ]}
+          >
+            <View style={styles.usageTopRow}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={[styles.usageLabel, { color: colors.textSecondary }]}>
+                  Revenue & team pulse
+                </Text>
+                <Text
+                  style={[styles.usageOrgTitle, { color: colors.textPrimary }]}
+                  numberOfLines={1}
+                >
+                  {orgDisplayName}
+                </Text>
+              </View>
+              <Pressable
+                cssInterop={false}
+                onPress={() => navigateTo('section:planner')}
+                accessibilityRole="button"
+                accessibilityLabel="Open Team Planner"
+                style={({ pressed }) => [
+                  styles.usageTag,
+                  { backgroundColor: crmSoft, opacity: pressed ? 0.8 : 1 },
+                ]}
+              >
+                <Ionicons name="calendar-outline" size={13} color={crmAccent} />
+                <Text style={[styles.usageTagText, { color: crmAccent }]}>
+                  Planner
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.usageMetricsRow}>
+              {[
+                {
+                  label: isPro ? 'Won / Invoices' : 'Invoices (Pro)',
+                  value: isPro ? (stats?.wonDealsThisMonth ?? 0) : '—',
+                  color: isDark ? '#34D399' : '#059669',
+                  onPress: () =>
+                    isPro
+                      ? navigateTo('/crm/invoices')
+                      : openLockModal('Automated Invoices'),
+                },
+                {
+                  label: teamActivity
+                    ? `Active (${(teamActivity as any)?.wfhToday ?? 0} WFH)`
+                    : `Team of ${stats?.teamCount ?? 0}`,
+                  value: teamActivity?.presentToday ?? stats?.teamCount ?? 0,
+                  color: isDark ? '#38BDF8' : '#0284C7',
+                  onPress: () => navigateTo('section:team'),
+                },
+                {
+                  label: 'Due today',
+                  value: stats?.tasksDueToday ?? 0,
+                  color:
+                    (stats?.tasksDueToday ?? 0) > 0
+                      ? crmAccent
+                      : colors.textPrimary,
+                  onPress: () => navigateTo('/crm/tasks'),
+                },
+              ].map((m) => (
+                <Pressable
+                  key={m.label}
+                  cssInterop={false}
+                  onPress={m.onPress}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${m.label}: ${m.value}`}
+                  style={({ pressed }) => [
+                    styles.usageMetricPill,
+                    {
+                      backgroundColor: colors.surfaceSecondary,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[styles.usageMetricVal, { color: m.color }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {typeof m.value === 'number'
+                      ? m.value.toLocaleString()
+                      : m.value}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.usageMetricLabel,
+                      { color: colors.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {m.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </View>
+
+        {/* 4. Quick Actions ("Make your next move") */}
+        <View style={styles.sectionBlock}>
+          <Text
+            style={[
+              styles.sectionTitle,
+              { color: colors.textPrimary, marginBottom: 8 },
+            ]}
+          >
+            Make your next move
+          </Text>
+          <View style={styles.quickRow}>
+            {[
+              {
+                title: 'Leads',
+                subtitle: 'Prospects',
+                icon: 'funnel-outline' as const,
+                color: crmAccent,
+                bgLight: '#F0FDFA',
+                bgDark: 'rgba(20, 184, 166, 0.16)',
+                locked: false,
+                onPress: () => navigateTo('/products/crm/leads'),
+              },
+              {
+                title: 'Pipeline',
+                subtitle: 'Deal stages',
+                icon: 'git-network-outline' as const,
+                color: isDark ? '#A78BFA' : '#7C3AED',
+                bgLight: '#F5F3FF',
+                bgDark: 'rgba(139, 92, 246, 0.18)',
+                locked: !isPro,
+                onPress: () =>
+                  isPro
+                    ? navigateTo('/products/crm/pipeline')
+                    : openLockModal('Sales Pipeline'),
+              },
+              {
+                title: 'Team',
+                subtitle: 'Attendance',
+                icon: 'people-outline' as const,
+                color: isDark ? '#34D399' : '#059669',
+                bgLight: '#ECFDF5',
+                bgDark: 'rgba(16, 185, 129, 0.16)',
+                locked: false,
+                onPress: () => navigateTo('section:team'),
+              },
+            ].map((item) => (
+              <Pressable
+                key={item.title}
+                cssInterop={false}
+                onPress={item.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title}: ${item.subtitle}`}
+                style={({ pressed }) => [
+                  styles.quickTile,
+                  { backgroundColor: colors.card },
+                  cardBorderStyle,
+                  getPlatformCardShadow(isDark, 'sm'),
+                  pressed && { opacity: 0.84, transform: [{ scale: 0.98 }] },
+                ]}
+              >
+                <View style={styles.quickTopRow}>
+                  <View
+                    style={[
+                      styles.quickIconBox,
+                      { backgroundColor: isDark ? item.bgDark : item.bgLight },
+                    ]}
+                  >
+                    <Ionicons name={item.icon} size={15} color={item.color} />
+                  </View>
+                  {item.locked && (
+                    <Ionicons
+                      name="lock-closed-outline"
+                      size={12}
+                      color={colors.textTertiary}
+                    />
+                  )}
+                </View>
+                <View style={{ gap: 1 }}>
+                  <Text
+                    style={[styles.quickTitle, { color: colors.textPrimary }]}
+                    numberOfLines={1}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text
+                    style={[styles.quickSubtitle, { color: colors.textSecondary }]}
+                    numberOfLines={1}
+                  >
+                    {item.subtitle}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* 5. CRM Modules (Grouped Card List with Filter Pills) */}
+        <View style={styles.sectionBlock}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              CRM modules
+            </Text>
+            <Pressable
+              cssInterop={false}
+              onPress={() => navigateTo('section:planner')}
+              hitSlop={8}
+              style={styles.headerLinkBtn}
+            >
+              <Text style={[styles.headerLinkText, { color: colors.link }]}>
+                Planner
+              </Text>
+              <Ionicons name="chevron-forward" size={13} color={colors.link} />
+            </Pressable>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterPillsRow}
+          >
+            {CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.key;
+              return (
+                <Pressable
+                  key={cat.key}
+                  cssInterop={false}
+                  onPress={() => {
+                    triggerHaptic();
+                    setSelectedCategory(cat.key);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  style={({ pressed }) => [
+                    styles.filterPill,
+                    {
+                      backgroundColor: isSelected
+                        ? colors.buttonPrimary
+                        : colors.card,
+                      borderWidth: isDark ? 0 : 1,
+                      borderColor: isSelected
+                        ? colors.buttonPrimary
+                        : colors.cardBorder,
+                      opacity: pressed ? 0.85 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      {
+                        color: isSelected
+                          ? colors.buttonPrimaryForeground
+                          : colors.textSecondary,
+                      },
+                    ]}
+                  >
+                    {cat.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <View
+            style={[
+              styles.groupedListCard,
+              { backgroundColor: colors.card },
+              cardBorderStyle,
+              getPlatformCardShadow(isDark, 'sm'),
+            ]}
+          >
+            {filteredModules.map((tile, idx) => {
+              const isFeatureLocked =
+                !isPro &&
+                (tile.key === 'deals' ||
+                  tile.key === 'payments' ||
+                  tile.key === 'billing-profiles' ||
+                  tile.key === 'invoices');
+              const tint = getModuleTint(tile.category);
+
+              return (
+                <Pressable
+                  key={tile.key}
+                  cssInterop={false}
+                  onPress={() => {
+                    if (isFeatureLocked) {
+                      openLockModal(tile.label);
+                      return;
+                    }
+                    navigateTo(tile.route);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={tile.label}
+                  style={({ pressed }) => [
+                    styles.listRow,
+                    idx < filteredModules.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: colors.divider,
+                    },
+                    pressed && { backgroundColor: colors.surfaceSecondary },
+                  ]}
+                >
+                  <View style={[styles.listIconBox, { backgroundColor: tint.bg }]}>
+                    <Ionicons name={tile.icon} size={18} color={tint.color} />
+                  </View>
+
+                  <View style={styles.listRowBody}>
+                    <View style={styles.listTitleRow}>
+                      <Text
+                        style={[styles.listTitle, { color: colors.textPrimary }]}
+                        numberOfLines={1}
+                      >
+                        {tile.label}
+                      </Text>
+                      {isFeatureLocked && (
+                        <Ionicons
+                          name="lock-closed-outline"
+                          size={12}
+                          color={colors.textTertiary}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      style={[
+                        styles.listSubtitle,
+                        { color: colors.textSecondary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {tile.subtitle}
+                    </Text>
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={15}
+                    color={colors.textTertiary}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* 6. Compact Workspace / Plan Card (matching Social/WhatsApp/Telegram/Voice) */}
+        <View
+          style={[
+            styles.planCard,
+            {
+              backgroundColor: isDark ? colors.card : '#F0FDFA',
+              borderWidth: isDark ? 0 : 1,
+              borderColor: '#CCFBF1',
+            },
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
+        >
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text
+              numberOfLines={1}
+              style={[styles.planCardTitle, { color: colors.textPrimary }]}
+            >
+              {resolvedPlan} workspace
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[styles.planCardSub, { color: colors.textSecondary }]}
+            >
+              {stats?.totalLeads ?? 0} lead
+              {(stats?.totalLeads ?? 0) === 1 ? '' : 's'} · Team of{' '}
+              {stats?.teamCount ?? 0}
+            </Text>
+          </View>
+
+          <Pressable
+            cssInterop={false}
+            onPress={openBilling}
+            accessibilityRole="button"
+            accessibilityLabel="View CRM plans"
+            style={({ pressed }) => [
+              styles.planCtaBtn,
+              {
+                backgroundColor: colors.buttonPrimary,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.planCtaText,
+                { color: colors.buttonPrimaryForeground },
+              ]}
+            >
+              View plans
+            </Text>
+          </Pressable>
+        </View>
       </ScrollView>
 
       <FeaturePlanModal
@@ -426,260 +999,394 @@ export function CRMDashboardScreen({ onNavigateSection }: CRMDashboardScreenProp
   );
 }
 
-const s = StyleSheet.create({
-  safe: { flex: 1 },
-  scroll: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    width: "100%",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    marginBottom: 8,
-  },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+const styles = StyleSheet.create({
+  safe: {
     flex: 1,
   },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerEyebrow: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1.1,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "800",
-    letterSpacing: -0.4,
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
   planPill: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
+    borderRadius: HOME_RADIUS.pill,
   },
   planPillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: '800',
     letterSpacing: 0.4,
   },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 140,
+    width: '100%',
+    maxWidth: 1100,
+    alignSelf: 'center',
   },
   heroCard: {
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
+    position: 'relative',
+    overflow: 'hidden',
     padding: 18,
-    marginBottom: 18,
+    marginBottom: HOME_SPACING.md,
+    borderRadius: HOME_RADIUS.card + 4,
+  },
+  heroGlowPrimary: {
+    position: 'absolute',
+    top: -46,
+    right: -34,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+  },
+  heroGlowSecondary: {
+    position: 'absolute',
+    bottom: -54,
+    right: 30,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+  },
+  watermarkTopRight: {
+    position: 'absolute',
+    top: 14,
+    right: 22,
+    opacity: 0.08,
+    transform: [{ rotate: '-12deg' }],
+  },
+  watermarkBottomRight: {
+    position: 'absolute',
+    bottom: 12,
+    right: 18,
+    opacity: 0.07,
+    transform: [{ rotate: '10deg' }],
+  },
+  watermarkMidRight: {
+    position: 'absolute',
+    bottom: 20,
+    right: 76,
+    opacity: 0.06,
+    transform: [{ rotate: '-14deg' }],
   },
   heroTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    gap: 8,
   },
-  heroLabel: {
-    color: "rgba(255,255,255,0.65)",
-    fontSize: 11.5,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
+  heroBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 19,
-    fontWeight: "800",
-    marginTop: 2,
-    letterSpacing: -0.3,
-  },
-  heroCtaBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "#6C55C5",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  heroIconWrap: {
+    width: 30,
+    height: 30,
     borderRadius: HOME_RADIUS.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  heroCtaText: {
-    color: "#FFFFFF",
-    fontSize: 12.5,
-    fontWeight: "700",
-  },
-  heroMetricsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
-    borderRadius: HOME_RADIUS.large,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-  },
-  heroMetricBox: {
-    flex: 1,
-    alignItems: "center",
-  },
-  heroMetricVal: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "800",
-    letterSpacing: -0.3,
-  },
-  heroMetricLabel: {
-    color: "rgba(255,255,255,0.68)",
-    fontSize: 11,
-    fontWeight: "500",
-    marginTop: 2,
-    textAlign: "center",
-  },
-  heroDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-    marginTop: 4,
-  },
-  sectionTitle: {
-    fontSize: 16.5,
-    fontWeight: "800",
-    letterSpacing: -0.2,
-  },
-  sectionAction: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  bentoGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    marginBottom: 20,
-  },
-  bentoCard: {
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    padding: 14,
-  },
-  bentoTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  bentoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: HOME_RADIUS.card,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  lockChip: {
+  heroProductImage: {
     width: 22,
     height: 22,
-    borderRadius: HOME_RADIUS.card,
-    backgroundColor: "rgba(245, 158, 11, 0.16)",
-    alignItems: "center",
-    justifyContent: "center",
   },
-  bentoValue: {
-    fontSize: 26,
-    fontWeight: "800",
+  heroEyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  statusPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  heroTitle: {
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.5,
+    fontWeight: '800',
   },
-  bentoLabel: {
-    fontSize: 12.5,
-    fontWeight: "600",
-    marginTop: 2,
+  heroSubtitle: {
+    fontSize: 13,
+    lineHeight: 18.5,
+    marginTop: 5,
   },
-  modulesGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  heroActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 14,
+  },
+  primaryCtaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 42,
+    borderRadius: HOME_RADIUS.button,
+  },
+  primaryCtaText: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: -0.15,
+  },
+  secondaryCtaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 42,
+    borderRadius: HOME_RADIUS.button,
+  },
+  secondaryCtaText: {
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: -0.15,
+  },
+  sectionBlock: {
+    marginBottom: HOME_SPACING.md,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 12,
-    marginBottom: 16,
+    marginBottom: 8,
   },
-  moduleCard: {
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    padding: 14,
+  sectionTitle: {
+    flex: 1,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: -0.25,
   },
-  moduleTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  moduleIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: HOME_RADIUS.card,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  proTag: {
-    flexDirection: "row",
-    alignItems: "center",
+  headerLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 3,
-    backgroundColor: "rgba(245, 158, 11, 0.16)",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: HOME_RADIUS.sm,
+    paddingVertical: 4,
   },
-  proTagText: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: "#D97706",
+  headerLinkText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
-  moduleTitle: {
-    fontSize: 14.5,
-    fontWeight: "700",
+  metaBadgePill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  metaBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  statTile: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+    gap: 7,
+  },
+  statTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+  },
+  statLabel: {
+    flex: 1,
+    fontSize: 11.5,
+    fontWeight: '500',
+  },
+  statIconBox: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statValue: {
+    fontWeight: '700',
+    letterSpacing: -0.4,
+  },
+  usageCard: {
+    borderRadius: 14,
+    padding: 16,
+    gap: 14,
+  },
+  usageTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  usageLabel: {
+    fontSize: 12.5,
+    fontWeight: '500',
+  },
+  usageOrgTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+  },
+  usageTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  usageTagText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  usageMetricsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  usageMetricPill: {
+    flex: 1,
+    borderRadius: HOME_RADIUS.button,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    gap: 2,
+  },
+  usageMetricVal: {
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  usageMetricLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  quickRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  quickTile: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+    gap: 8,
+  },
+  quickTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  quickIconBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickTitle: {
+    fontSize: 12.5,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
-  moduleSub: {
-    fontSize: 11.5,
-    marginTop: 2,
+  quickSubtitle: {
+    fontSize: 11,
   },
-  billingStrip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderRadius: HOME_RADIUS.large,
-    borderWidth: 1,
-    padding: 14,
+  filterPillsRow: {
+    gap: 8,
+    paddingBottom: 10,
   },
-  billingTitle: {
-    fontSize: 14.5,
-    fontWeight: "700",
+  filterPill: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: HOME_RADIUS.pill,
   },
-  billingSub: {
+  filterPillText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  groupedListCard: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  listIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listRowBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  listTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  listTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: -0.15,
+  },
+  listSubtitle: {
     fontSize: 12,
-    marginTop: 2,
+  },
+  planCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  planCardTitle: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  planCardSub: {
+    fontSize: 12,
+  },
+  planCtaBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: HOME_RADIUS.button,
+  },
+  planCtaText: {
+    fontSize: 12.5,
+    fontWeight: '700',
   },
 });

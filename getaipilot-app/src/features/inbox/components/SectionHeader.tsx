@@ -13,7 +13,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title }) => {
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const { width } = useWindowDimensions();
-  const horizontalPad = width < 360 ? 12 : 16;
+  const horizontalPad = 12;
 
   return (
     <View
@@ -38,9 +38,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 12,
-    paddingBottom: 6,
-    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 4,
+    paddingHorizontal: 12,
   },
   title: {
     fontSize: 12,
