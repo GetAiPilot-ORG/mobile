@@ -94,7 +94,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
             ? Haptics.ImpactFeedbackStyle.Medium
             : Haptics.ImpactFeedbackStyle.Light
         );
-      } catch {}
+      } catch { }
     }
   };
 
@@ -199,25 +199,23 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
   };
 
   const rowContent = (
-    <View style={{ backgroundColor: colors.inbox.rowBg }}>
-      <Pressable
-        cssInterop={false}
-        onPress={handlePress}
-        onLongPress={handleLongPress}
-        accessibilityRole="button"
-        accessibilityLabel={`${contactName}, ${channelLabel}, ${unreadCount} unread, ${lastMessageText}, ${timeFormatted}`}
-        style={({ pressed }) => [
-          styles.row,
-          isCompact && { paddingHorizontal: 12, paddingVertical: 10 },
-          {
-            backgroundColor: isSelected
-              ? colors.inbox.rowSelectedBg
-              : pressed
-                ? colors.inbox.rowPressedBg
-                : colors.inbox.rowBg,
-          },
-        ]}
-      >
+    <Pressable
+      cssInterop={false}
+      onPress={handlePress}
+      onLongPress={handleLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${contactName}, ${channelLabel}, ${unreadCount} unread, ${lastMessageText}, ${timeFormatted}`}
+      style={({ pressed }) => [
+        styles.row,
+        isCompact && styles.rowCompact,
+        { backgroundColor: colors.inbox.pageBg },
+        showDivider && {
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: colors.inbox.divider,
+        },
+        pressed && { opacity: 0.72 },
+      ]}
+    >
         {isSelectionMode && (
           <View style={styles.selectionColumn}>
             <View
@@ -243,7 +241,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
             channel={conversation.channel}
             isDefaultProfile={isDefaultProfile}
             size={44}
-            ringColor={isSelected ? colors.inbox.rowSelectedBg : colors.inbox.rowBg}
+            ringColor={colors.inbox.pageBg}
           />
         </View>
 
@@ -358,34 +356,16 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
           </View>
         </View>
       </Pressable>
-
-      {showDivider && (
-        <View
-          style={[
-            styles.insetDivider,
-            {
-              marginLeft: isSelectionMode
-                ? isCompact
-                  ? 98
-                  : 106
-                : isCompact
-                  ? 64
-                  : 72,
-              backgroundColor: colors.inbox.divider,
-            },
-          ]}
-        />
-      )}
-    </View>
   );
 
   if (isSelectionMode || Platform.OS === 'web') {
-    return rowContent;
+    return <View style={styles.rowSpacing}>{rowContent}</View>;
   }
 
   return (
     <ReanimatedSwipeable
       ref={swipeableRef}
+      containerStyle={styles.rowSpacing}
       friction={2}
       leftThreshold={56}
       rightThreshold={56}
@@ -403,15 +383,22 @@ export const ConversationRow: React.FC<ConversationRowProps> = memo(({
 });
 
 const styles = StyleSheet.create({
+  rowSpacing: {
+    marginBottom: 6,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    minHeight: 68,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    minHeight: 64,
+  },
+  rowCompact: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   selectionColumn: {
-    marginRight: 12,
+    marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
@@ -420,12 +407,12 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: HOME_RADIUS.pill,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarColumn: {
-    marginRight: 12,
+    marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
@@ -434,7 +421,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 8,
     gap: 3,
   },
   nameRow: {
@@ -508,10 +495,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     lineHeight: 14,
-  },
-  insetDivider: {
-    height: 1,
-    marginLeft: 72,
   },
   swipeActionLeft: {
     flex: 1,

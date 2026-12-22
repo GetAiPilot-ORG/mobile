@@ -9,7 +9,7 @@ import {
   UserAdd01Icon,
 } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from '@/theme';
 
 interface InboxHeaderProps {
   unreadTotal: number;
@@ -38,7 +38,7 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
   const colors = getColors(isDark);
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
-  const horizontalPad = isCompact ? 12 : 16;
+  const horizontalPad = 12;
 
   if (isSelectionMode) {
     return (
@@ -47,9 +47,11 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
             styles.selectionBar,
             {
               paddingHorizontal: horizontalPad,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.card,
+              borderBottomWidth: isDark ? 0 : StyleSheet.hairlineWidth,
               borderBottomColor: colors.divider,
             },
+            getPlatformCardShadow(isDark, 'sm'),
           ]}
       >
         <View style={styles.selectionLeft}>
@@ -157,8 +159,9 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
             styles.newChatBtn,
             isCompact && { minHeight: 40, paddingHorizontal: 12 },
             {
-              backgroundColor: colors.inbox.purplePrimary,
+              backgroundColor: colors.buttonPrimary,
             },
+            getPlatformCardShadow(isDark, 'sm'),
           ]}
           onPress={() => {
             if (Platform.OS !== 'web') {
@@ -174,13 +177,13 @@ export const InboxHeader: React.FC<InboxHeaderProps> = ({
           <HugeiconsIcon
             icon={BubbleChatAddIcon}
             size={16}
-            color={colors.inbox.purplePrimaryText}
+            color={colors.buttonPrimaryForeground}
             strokeWidth={2.2}
           />
           <Text
             style={[
               styles.newChatText,
-              { color: colors.inbox.purplePrimaryText },
+              { color: colors.buttonPrimaryForeground },
             ]}
             maxFontSizeMultiplier={1.3}
           >
@@ -197,9 +200,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   titleRow: {
     flex: 1,
