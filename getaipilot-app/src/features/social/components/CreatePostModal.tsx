@@ -835,20 +835,24 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             {/* Header: Title + Platform Count + Segmented View Switcher + Close */}
             <View style={styles.headerRow}>
               <View style={styles.headerLeft}>
-                <Text style={[styles.sheetTitle, { color: palette.text }]}>Create Post</Text>
-                <View
-                  style={[
-                    styles.platformBadge,
-                    {
-                      backgroundColor: isDark ? palette.lavender : '#F0EEF8',
-                    },
-                  ]}
-                >
-                  <Ionicons name="flash" size={11} color={isDark ? palette.primary : '#6C55C5'} />
-                  <Text style={[styles.platformBadgeText, { color: isDark ? palette.primary : '#55419F' }]}>
-                    {activeChannelCount} channel{activeChannelCount !== 1 ? 's' : ''}
-                  </Text>
-                </View>
+                <Text style={[styles.sheetTitle, { color: palette.text }]} numberOfLines={1}>
+                  Create Post
+                </Text>
+                {activeChannelCount > 0 && (
+                  <View
+                    style={[
+                      styles.platformBadge,
+                      {
+                        backgroundColor: isDark ? palette.lavender : '#F0EEF8',
+                      },
+                    ]}
+                  >
+                    <Ionicons name="flash" size={10} color={isDark ? palette.primary : '#6C55C5'} />
+                    <Text style={[styles.platformBadgeText, { color: isDark ? palette.primary : '#55419F' }]}>
+                      {activeChannelCount}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               <View style={styles.headerRight}>
@@ -991,8 +995,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     </Text>
                   </View>
                 ) : (
-                  <View style={styles.channelsGrid}>
-                    {resolvedAccounts.map((account) => {
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.channelsStrip}
+                  >
+                    {resolvedAccounts
+                      .filter((account) => !account.comingSoon)
+                      .map((account) => {
                       const isSelected = selectedChannels.includes(account.targetKey) && account.isConnected;
                       return (
                         <Pressable
@@ -1130,7 +1140,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         </Pressable>
                       );
                     })}
-                  </View>
+                  </ScrollView>
                 )}
               </View>
 
@@ -2270,25 +2280,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingBottom: 10,
     gap: 8,
   },
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   sheetTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    letterSpacing: -0.4,
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: -0.35,
   },
   platformBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
     borderRadius: HOME_RADIUS.large,
   },
   platformBadgeText: {
@@ -2296,21 +2309,22 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   headerRight: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   viewSwitcher: {
     flexDirection: 'row',
     borderRadius: HOME_RADIUS.large,
-    padding: 3,
+    padding: 2.5,
   },
   viewSwitchBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: HOME_RADIUS.button,
   },
   viewSwitchBtnActive: {},
@@ -2328,17 +2342,17 @@ const styles = StyleSheet.create({
     maxHeight: 520,
   },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
   },
   sectionContainer: {
-    marginTop: 14,
+    marginTop: 8,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   sectionHeaderLeft: {
     flexDirection: 'row',
@@ -2363,22 +2377,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  channelsGrid: {
+  channelsStrip: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 4,
-    marginBottom: 4,
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 4,
   },
   channelItem: {
-    width: '22%',
-    minWidth: 64,
+    width: 60,
     alignItems: 'center',
-    marginBottom: 8,
   },
   channelCircle: {
-    width: 48,
-    height: 48,
+    width: 46,
+    height: 46,
     borderRadius: HOME_RADIUS.pill,
     borderWidth: 2,
     alignItems: 'center',
