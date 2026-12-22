@@ -22,6 +22,7 @@ import {
   HOME_SPACING,
   useTheme,
 } from '@/theme';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import {
   TELEGRAM_FEATURES,
   TelegramCategory as FeatureCategory,
@@ -117,9 +118,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
   const telegramAccent = isDark ? '#38BDF8' : '#0284C7';
   const telegramSoft = isDark ? 'rgba(56, 189, 248, 0.16)' : '#EFF6FF';
-  const cardBorderStyle = isDark
-    ? { borderWidth: 0 }
-    : { borderWidth: 1, borderColor: colors.cardBorder };
+  const cardBorderStyle = { borderWidth: 0 };
 
   const heroGradient = isDark
     ? (['#091B2E', '#0F1A33', '#11172A'] as const)
@@ -229,7 +228,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         style={[
           styles.heroCard,
           cardBorderStyle,
-          !isDark && { borderColor: '#DBEAFE' },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
       >
@@ -345,8 +343,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 backgroundColor: isDark
                   ? 'rgba(255, 255, 255, 0.08)'
                   : 'rgba(255, 255, 255, 0.92)',
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
+                borderWidth: 0,
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -781,12 +778,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     backgroundColor: isSelected
                       ? colors.buttonPrimary
                       : colors.card,
-                    borderWidth: isDark ? 0 : 1,
-                    borderColor: isSelected
-                      ? colors.buttonPrimary
-                      : colors.cardBorder,
+                    borderWidth: 0,
                     opacity: pressed ? 0.85 : 1,
                   },
+                  !isSelected && getPlatformCardShadow(isDark, 'sm'),
                 ]}
               >
                 <Text
@@ -806,75 +801,28 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           })}
         </ScrollView>
 
-        <View
-          style={[
-            styles.groupedListCard,
-            { backgroundColor: colors.card },
-            cardBorderStyle,
-            getPlatformCardShadow(isDark, 'sm'),
-          ]}
-        >
-          {filteredTools.map((feature, idx) => {
-            const tint = getCategoryTint(feature.category);
-            return (
-              <Pressable
-                key={feature.id}
-                cssInterop={false}
-                onPress={() =>
-                  gateAction(feature.title, () => onNavigate(feature.route))
-                }
-                accessibilityRole="button"
-                accessibilityLabel={feature.title}
-                style={({ pressed }) => [
-                  styles.listRow,
-                  idx < filteredTools.length - 1 && {
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: colors.divider,
-                  },
-                  pressed && { backgroundColor: colors.surfaceSecondary },
-                ]}
-              >
-                <View style={[styles.listIconBox, { backgroundColor: tint.bg }]}>
-                  <HugeiconsIcon
-                    icon={feature.icon}
-                    size={19}
-                    color={tint.color}
-                    strokeWidth={1.8}
-                  />
-                </View>
-
-                <View style={styles.listRowBody}>
-                  <View style={styles.listTitleRow}>
-                    <Text
-                      style={[styles.listTitle, { color: colors.textPrimary }]}
-                      numberOfLines={1}
-                    >
-                      {feature.title}
-                    </Text>
-                    {!hasTelegram && (
-                      <Ionicons
-                        name="lock-closed-outline"
-                        size={12}
-                        color={colors.textTertiary}
-                      />
-                    )}
-                  </View>
-                  <Text
-                    style={[styles.listSubtitle, { color: colors.textSecondary }]}
-                    numberOfLines={1}
-                  >
-                    {feature.description}
-                  </Text>
-                </View>
-
-                <Ionicons
-                  name="chevron-forward"
-                  size={15}
-                  color={colors.textTertiary}
+        <View style={styles.rowStack}>
+          {filteredTools.map((feature) => (
+            <HomeRowCard
+              key={feature.id}
+              title={feature.title}
+              subtitle={feature.description}
+              rightPrimary={hasTelegram ? 'Open' : 'Upgrade'}
+              rightSecondary={feature.category}
+              customIcon={
+                <HugeiconsIcon
+                  icon={feature.icon}
+                  size={18}
+                  color={colors.textPrimary}
+                  strokeWidth={1.8}
                 />
-              </Pressable>
-            );
-          })}
+              }
+              isLocked={!hasTelegram}
+              onPress={() =>
+                gateAction(feature.title, () => onNavigate(feature.route))
+              }
+            />
+          ))}
         </View>
       </View>
 
@@ -883,9 +831,8 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         style={[
           styles.planCard,
           {
-            backgroundColor: isDark ? colors.card : '#EFF6FF',
-            borderWidth: isDark ? 0 : 1,
-            borderColor: '#DBEAFE',
+            backgroundColor: colors.card,
+            borderWidth: 0,
           },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
@@ -1467,6 +1414,9 @@ const styles = StyleSheet.create({
   filterPillText: {
     fontSize: 12.5,
     fontWeight: '600',
+  },
+  rowStack: {
+    gap: HOME_SPACING.sm,
   },
   groupedListCard: {
     borderRadius: 14,

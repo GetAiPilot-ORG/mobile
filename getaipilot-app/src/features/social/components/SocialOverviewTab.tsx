@@ -4,8 +4,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ProductSection, ProductRow, ProductButton, ProductEmpty, useProductPalette } from '@/components/ProductUI';
-import { useTheme, HOME_RADIUS } from '@/theme';
+import { useTheme, HOME_RADIUS, HOME_SPACING } from '@/theme';
 import { getPlatformCardShadow } from '@/theme/homeTokens';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { SocialScreenSkeleton } from '@/components/skeletonScreen';
 import { openSocialHandoff, openUrlInAppBrowser } from '../utils/socialHandoff';
@@ -126,11 +127,11 @@ const ChannelCard: React.FC<{
           alignItems: 'center',
           backgroundColor: toneBg,
           borderRadius: 14,
-          borderWidth: 1,
-          borderColor,
+          borderWidth: 0,
           paddingHorizontal: 12,
           paddingVertical: 11,
           gap: 10,
+          ...getPlatformCardShadow(isDark, 'sm'),
         }}
       >
         {/* Subtle platform watermark & tint blended into card background */}
@@ -222,8 +223,7 @@ const ConnectCard: React.FC<{
           flexDirection: 'row',
           backgroundColor: cardBg,
           borderRadius: 14,
-          borderWidth: 1,
-          borderColor: borderSubtle,
+          borderWidth: 0,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
@@ -357,9 +357,9 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         padding: 18,
         marginBottom: 16,
         borderRadius: 16,
-        backgroundColor: isDark ? 'rgba(108, 85, 197, 0.12)' : '#F5F3FB',
-        borderWidth: 1,
-        borderColor: isDark ? 'rgba(108, 85, 197, 0.25)' : '#E9E3FA',
+        backgroundColor: isDark ? colors.card : '#FFFFFF',
+        borderWidth: 0,
+        ...getPlatformCardShadow(isDark, 'sm'),
       }}
     >
       {/* Minimalist subtle ambient glow */}
@@ -569,10 +569,10 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
             alignItems: 'center',
             backgroundColor: colors.card,
             borderRadius: HOME_RADIUS.pill,
-            borderWidth: 1,
-            borderColor: colors.cardBorder,
+            borderWidth: 0,
             padding: 2,
             gap: 2,
+            ...getPlatformCardShadow(isDark, 'sm'),
           }}
         >
           {[7, 30, 90].map((days) => {
@@ -663,11 +663,11 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
               flex: 1,
               backgroundColor: colors.card,
               borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.cardBorder,
+              borderWidth: 0,
               paddingVertical: 11,
               paddingHorizontal: 10,
               gap: 6,
+              ...getPlatformCardShadow(isDark, 'sm'),
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -745,15 +745,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
       </View>
 
       {queueList.length ? (
-        <View
-          style={{
-            backgroundColor: colors.card,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.cardBorder,
-            overflow: 'hidden',
-          }}
-        >
+        <View style={{ gap: HOME_SPACING.sm }}>
           {queueList.slice(0, 3).map((post: any, idx: number) => {
             const postTitle = post.title || post.caption || post.content || 'Scheduled post';
             const scheduledRaw = post.scheduled_at || post.scheduledAt;
@@ -767,81 +759,37 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
               : 'In your publishing queue';
             const platformName = post.platform || (Array.isArray(post.platforms) ? post.platforms[0] : '');
             const pMeta = platformName ? getProviderMeta(platformName) : null;
+            const rowTint = pMeta ? pMeta.color : '#F59E0B';
+            const rowSoft = isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB';
 
             return (
-              <Pressable
+              <HomeRowCard
                 key={post.id || idx}
-                cssInterop={false}
+                title={postTitle}
+                subtitle={detailText}
+                icon={pMeta ? pMeta.icon : 'calendar-outline'}
+                trailing={
+                  <View
+                    style={{
+                      backgroundColor: isDark ? 'rgba(108, 85, 197, 0.2)' : '#F0EEF8',
+                      paddingHorizontal: 9,
+                      paddingVertical: 4,
+                      borderRadius: HOME_RADIUS.pill,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color: colors.accent,
+                      }}
+                    >
+                      Queued
+                    </Text>
+                  </View>
+                }
                 onPress={() => onNavigateToTab('activity')}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                  paddingHorizontal: 12,
-                  paddingVertical: 11,
-                  borderTopWidth: idx > 0 ? 1 : 0,
-                  borderTopColor: colors.cardBorder,
-                  opacity: pressed ? 0.78 : 1,
-                })}
-              >
-                <View
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 10,
-                    backgroundColor: isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Ionicons
-                    name={pMeta ? pMeta.icon : 'calendar-outline'}
-                    size={16}
-                    color={pMeta ? pMeta.color : '#F59E0B'}
-                  />
-                </View>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontSize: 13.5,
-                      fontWeight: '600',
-                      color: colors.text,
-                      letterSpacing: -0.2,
-                    }}
-                  >
-                    {postTitle}
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontSize: 11.5,
-                      color: colors.textSecondary,
-                    }}
-                  >
-                    {detailText}
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                    borderRadius: 8,
-                    backgroundColor: isDark ? 'rgba(108, 85, 197, 0.2)' : '#F0EEF8',
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 10.5,
-                      fontWeight: '600',
-                      color: '#6C55C5',
-                    }}
-                  >
-                    Queued
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -907,13 +855,13 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
               minWidth: 0,
               backgroundColor: colors.card,
               borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.cardBorder,
+              borderWidth: 0,
               paddingVertical: 11,
               paddingHorizontal: 10,
               gap: 8,
               opacity: pressed ? 0.8 : 1,
               transform: [{ scale: pressed ? 0.98 : 1 }],
+              ...getPlatformCardShadow(isDark, 'sm'),
             })}
           >
             <View
@@ -968,76 +916,24 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
         >
           Instagram growth
         </Text>
-        <View
-          style={{
-            backgroundColor: colors.card,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.cardBorder,
-            overflow: 'hidden',
-          }}
-        >
+        <View style={{ gap: HOME_SPACING.sm }}>
           {instagram.map((account, idx) => {
             const followerCount = (
               account.followers ??
               growth?.summary?.totalFollowers ??
               0
             ).toLocaleString();
+            const igSoft = isDark ? 'rgba(236, 72, 153, 0.16)' : '#FDF2F8';
             return (
-              <Pressable
+              <HomeRowCard
                 key={account.id || idx}
-                cssInterop={false}
+                title={account.username || account.name || 'Instagram'}
+                subtitle="Connected Instagram profile"
+                rightPrimary={followerCount}
+                rightSecondary="Followers"
+                icon="logo-instagram"
                 onPress={onOpenAccountsModal}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                  paddingHorizontal: 12,
-                  paddingVertical: 11,
-                  borderTopWidth: idx > 0 ? 1 : 0,
-                  borderTopColor: colors.cardBorder,
-                  opacity: pressed ? 0.78 : 1,
-                })}
-              >
-                <View
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 10,
-                    backgroundColor: isDark ? 'rgba(236, 72, 153, 0.16)' : '#FDF2F8',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Ionicons name="logo-instagram" size={17} color="#EC4899" />
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontSize: 13.5,
-                      fontWeight: '600',
-                      color: colors.text,
-                      letterSpacing: -0.2,
-                    }}
-                  >
-                    {account.username || account.name || 'Instagram'}
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                    borderRadius: 8,
-                    backgroundColor: isDark ? 'rgba(236, 72, 153, 0.16)' : '#FDF2F8',
-                  }}
-                >
-                  <Text style={{ fontSize: 11, fontWeight: '600', color: '#EC4899' }}>
-                    {followerCount} followers
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
-              </Pressable>
+              />
             );
           })}
 
@@ -1046,74 +942,19 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
             .slice(0, 3)
             .map((media: any, index: number) => {
               const thumbUri = media.thumbnail_url || media.media_url;
+              const igSoft = isDark ? 'rgba(236, 72, 153, 0.16)' : '#FDF2F8';
               return (
-                <Pressable
+                <HomeRowCard
                   key={media.id || index}
-                  cssInterop={false}
+                  title={media.caption || 'Instagram post'}
+                  subtitle="Top performing media"
+                  rightPrimary={`${media.likes ?? 0} likes`}
+                  rightSecondary={`${media.comments ?? 0} comments`}
+                  thumbnailUri={thumbUri}
+                  icon="image-outline"
                   disabled={!media.permalink}
                   onPress={media.permalink ? () => openUrlInAppBrowser(media.permalink) : undefined}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 10,
-                    paddingHorizontal: 12,
-                    paddingVertical: 10,
-                    borderTopWidth: 1,
-                    borderTopColor: colors.cardBorder,
-                    opacity: pressed && media.permalink ? 0.78 : 1,
-                  })}
-                >
-                  {thumbUri ? (
-                    <Image
-                      source={{ uri: thumbUri }}
-                      style={{ width: 34, height: 34, borderRadius: 9 }}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <View
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 9,
-                        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F3FB',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Ionicons name="image-outline" size={16} color={colors.textSecondary} />
-                    </View>
-                  )}
-                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontSize: 13,
-                        fontWeight: '500',
-                        color: colors.text,
-                        letterSpacing: -0.15,
-                      }}
-                    >
-                      {media.caption || 'Instagram post'}
-                    </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                        <Ionicons name="heart-outline" size={12} color={colors.textSecondary} />
-                        <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>
-                          {media.likes ?? 0}
-                        </Text>
-                      </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                        <Ionicons name="chatbubble-outline" size={11} color={colors.textSecondary} />
-                        <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>
-                          {media.comments ?? 0}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                  {Boolean(media.permalink) && (
-                    <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
-                  )}
-                </Pressable>
+                />
               );
             })}
         </View>
@@ -1162,15 +1003,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
           onAction={onOpenCreateModal}
         />
       ) : (
-        <View
-          style={{
-            backgroundColor: colors.card,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.cardBorder,
-            overflow: 'hidden',
-          }}
-        >
+        <View style={{ gap: HOME_SPACING.sm }}>
           {activity.map((post: any, index: number) => {
             const rawStatus = (post.status || 'published').toLowerCase();
             const isFailed = rawStatus === 'failed';
@@ -1222,10 +1055,38 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
               })
               : null;
 
+            const primaryChannel = channels[0]?.toLowerCase() || '';
+            const chMeta = primaryChannel ? getProviderMeta(primaryChannel) : null;
+            const rowTint = chMeta ? chMeta.color : colors.accent;
+            const rowSoft = isDark ? 'rgba(108, 85, 197, 0.16)' : '#F0EEF8';
+
             return (
-              <Pressable
-                cssInterop={false}
+              <HomeRowCard
                 key={post.id || index}
+                title={post.caption || post.title || post.content || 'Untitled broadcast'}
+                subtitle={formattedTime || (chMeta ? chMeta.label : 'Social post')}
+                thumbnailUri={mediaThumb}
+                icon={chMeta ? chMeta.icon : 'share-social-outline'}
+                trailing={
+                  <View
+                    style={{
+                      backgroundColor: statusBg,
+                      paddingHorizontal: 9,
+                      paddingVertical: 4,
+                      borderRadius: HOME_RADIUS.pill,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color: statusTextColor,
+                      }}
+                    >
+                      {statusLabel}
+                    </Text>
+                  </View>
+                }
                 onPress={() => {
                   if (onSelectPost) {
                     onSelectPost(post);
@@ -1233,99 +1094,7 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
                     onNavigateToTab('activity');
                   }
                 }}
-                accessibilityRole="button"
-                accessibilityLabel={post.caption || post.title || 'Social post'}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                  paddingHorizontal: 12,
-                  paddingVertical: 11,
-                  borderTopWidth: index > 0 ? 1 : 0,
-                  borderTopColor: colors.cardBorder,
-                  opacity: pressed ? 0.78 : 1,
-                })}
-              >
-                {mediaThumb ? (
-                  <Image
-                    source={{ uri: mediaThumb }}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? '#1C1A25' : '#F0EEF8',
-                    }}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <View
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 10,
-                      backgroundColor: isDark ? 'rgba(108, 85, 197, 0.16)' : '#F0EEF8',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Ionicons
-                      name={channels.length > 0 ? iconFor((channels[0] || '').toLowerCase()) : 'share-social-outline'}
-                      size={18}
-                      color={colors.accent}
-                    />
-                  </View>
-                )}
-
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontSize: 13.5,
-                      fontWeight: '600',
-                      color: colors.text,
-                      letterSpacing: -0.2,
-                    }}
-                  >
-                    {post.caption || post.title || post.content || 'Untitled broadcast'}
-                  </Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    {channels.slice(0, 2).map((ch, chIdx) => (
-                      <Ionicons
-                        key={chIdx}
-                        name={iconFor((ch || '').toLowerCase())}
-                        size={11}
-                        color={colors.textSecondary}
-                      />
-                    ))}
-                    {formattedTime && (
-                      <Text style={{ fontSize: 11.5, color: colors.textSecondary }} numberOfLines={1}>
-                        {formattedTime}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-
-                <View
-                  style={{
-                    backgroundColor: statusBg,
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                    borderRadius: 8,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 10.5,
-                      fontWeight: '600',
-                      color: statusTextColor,
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {statusLabel}
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -1335,16 +1104,16 @@ export const SocialOverviewTab: React.FC<SocialOverviewTabProps> = ({
     {/* Compact Workspace / Plan Card */}
     <View
       style={{
-        backgroundColor: isDark ? 'rgba(108, 85, 197, 0.1)' : '#F5F3FB',
+        backgroundColor: colors.card,
         borderRadius: 14,
-        borderWidth: 1,
-        borderColor: isDark ? 'rgba(108, 85, 197, 0.22)' : '#E9E3FA',
+        borderWidth: 0,
         padding: 14,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 12,
         marginBottom: 12,
+        ...getPlatformCardShadow(isDark, 'sm'),
       }}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

@@ -199,8 +199,7 @@ export const VoiceScreen: React.FC = () => {
               className="w-9 h-9 justify-center items-center mr-3 active:opacity-70 active:scale-95"
               style={{
                 backgroundColor: colors.card,
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
+                borderWidth: 0,
                 borderRadius: HOME_RADIUS.button,
                 ...getPlatformCardShadow(isDark, 'sm'),
               }}
@@ -244,8 +243,7 @@ export const VoiceScreen: React.FC = () => {
             className="flex-row items-center gap-1.5 px-2.5 py-1 shrink-0"
             style={{
               backgroundColor: colors.card,
-              borderWidth: isDark ? 0 : 1,
-              borderColor: colors.cardBorder,
+              borderWidth: 0,
               borderRadius: HOME_RADIUS.pill,
               ...getPlatformCardShadow(isDark, 'sm'),
             }}
