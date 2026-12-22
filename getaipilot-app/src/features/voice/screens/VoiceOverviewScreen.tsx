@@ -64,7 +64,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -200,75 +200,42 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
           <View pointerEvents="none" style={styles.watermarkMidRight}>
             <Ionicons name="radio-outline" size={24} color={voiceAccent} />
           </View>
-
-          {/* Top Eyebrow: Product Icon + Status Pill */}
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroBrandRow}>
-              <View style={[styles.heroIconWrap, { backgroundColor: voiceSoft }]}>
-                <Image
-                  source={VOICE_ICON}
-                  style={styles.heroProductImage}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={[styles.heroEyebrow, { color: voiceAccent }]}>
-                VOICE PILOT
+          {/* Headline & Subtitle + Optional AI Minutes Pill */}
+          <View style={styles.heroBodyRow}>
+            <View style={styles.heroTextCol}>
+              <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
+                A better way{'\n'}to call.
+              </Text>
+              <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
+                Deploy 24/7 AI voice agents for inbound support, campaigns & call tracking.
               </Text>
             </View>
 
-            <Pressable
-              cssInterop={false}
-              onPress={() => navigate('contacts')}
-              accessibilityRole="button"
-              accessibilityLabel={
-                hasActiveSetup ? 'Voice gateway ready' : 'Setup voice lines'
-              }
-              style={({ pressed }) => [
-                styles.statusPill,
-                {
-                  backgroundColor: hasActiveSetup
-                    ? isDark
-                      ? 'rgba(34, 197, 94, 0.16)'
-                      : '#ECFDF5'
-                    : isDark
-                      ? 'rgba(245, 158, 11, 0.16)'
-                      : '#FEF3C7',
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
+            {rawMinutes > 0 ? (
               <View
                 style={[
-                  styles.statusDot,
-                  { backgroundColor: hasActiveSetup ? '#22C55E' : '#F59E0B' },
+                  styles.heroMinutesPill,
                 ]}
-              />
-              <Text
-                style={[
-                  styles.statusPillText,
-                  {
-                    color: hasActiveSetup
-                      ? isDark
-                        ? '#4ADE80'
-                        : '#15803D'
-                      : isDark
-                        ? '#FDE68A'
-                        : '#B45309',
-                  },
-                ]}
+                accessibilityLabel={`${rawMinutes.toLocaleString()} AI minutes available`}
               >
-                {hasActiveSetup ? 'Ready' : 'Setup'}
-              </Text>
-            </Pressable>
+                <Text
+                  style={[styles.heroMinutesValue, { color: voiceAccent }]}
+                  numberOfLines={1}
+                >
+                  {rawMinutes.toLocaleString()}
+                </Text>
+                <Text
+                  style={[
+                    styles.heroMinutesLabel,
+                    { color: colors.textSecondary },
+                  ]}
+                  numberOfLines={1}
+                >
+                  AI mins
+                </Text>
+              </View>
+            ) : null}
           </View>
-
-          {/* Headline & Subtitle */}
-          <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
-            A better way{'\n'}to call.
-          </Text>
-          <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-            Deploy 24/7 AI voice agents for inbound support, campaigns & call tracking.
-          </Text>
 
           {/* Hero CTA Buttons */}
           <View style={styles.heroActionsRow}>
@@ -311,16 +278,9 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
 
             <Pressable
               cssInterop={false}
-              onPress={() => {
-                triggerHaptic();
-                if (!hasVoice) {
-                  openLockModal('AI Calling Minutes');
-                  return;
-                }
-                openVoiceWebBilling(queryClient, isDark);
-              }}
+              onPress={() => navigate('campaigns')}
               accessibilityRole="button"
-              accessibilityLabel="Add minutes"
+              accessibilityLabel="View voice campaigns"
               style={({ pressed }) => [
                 styles.secondaryCtaBtn,
                 {
@@ -334,7 +294,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
               ]}
             >
               <Ionicons
-                name={!hasVoice ? 'lock-closed-outline' : 'flash-outline'}
+                name="megaphone-outline"
                 size={15}
                 color={colors.textPrimary}
               />
@@ -342,7 +302,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                 style={[styles.secondaryCtaText, { color: colors.textPrimary }]}
                 numberOfLines={1}
               >
-                Add minutes
+                Campaigns
               </Text>
             </Pressable>
           </View>
@@ -531,106 +491,6 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
               </Pressable>
             ))}
           </View>
-        </View>
-
-        {/* 4. Calling Balance Card (matching WhatsApp Balance & Telegram Revenue cards) */}
-        <View style={styles.sectionBlock}>
-          <Pressable
-            cssInterop={false}
-            onPress={() => {
-              triggerHaptic();
-              if (!hasVoice) {
-                openLockModal('AI Calling Minutes');
-                return;
-              }
-              openVoiceWebBilling(queryClient, isDark);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Add AI calling minutes"
-            style={({ pressed }) => [
-              styles.usageCard,
-              { backgroundColor: colors.card },
-              cardBorderStyle,
-              getPlatformCardShadow(isDark, 'sm'),
-              pressed && { opacity: 0.9 },
-            ]}
-          >
-            <View style={styles.usageTopRow}>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={[styles.usageLabel, { color: colors.textSecondary }]}>
-                  Your calling balance
-                </Text>
-                <Text
-                  style={[styles.usageBalance, { color: colors.textPrimary }]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {rawMinutes.toLocaleString()}{' '}
-                  <Text
-                    style={{
-                      fontSize: 15,
-                      fontWeight: '600',
-                      color: colors.textSecondary,
-                    }}
-                  >
-                    AI mins
-                  </Text>
-                </Text>
-              </View>
-              <View style={[styles.usageTag, { backgroundColor: voiceSoft }]}>
-                <Ionicons
-                  name={!hasVoice ? 'lock-closed-outline' : 'flash-outline'}
-                  size={13}
-                  color={voiceAccent}
-                />
-                <Text style={[styles.usageTagText, { color: voiceAccent }]}>
-                  Top up
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.usageMetricsRow}>
-              {[
-                {
-                  label: 'Phone lines',
-                  value: numbers.length,
-                  color: voiceAccent,
-                },
-                {
-                  label: 'Assistants',
-                  value: totalAssistantsCount,
-                  color: colors.textPrimary,
-                },
-                {
-                  label: 'Campaigns',
-                  value: activeCampaignsCount,
-                  color: isDark ? '#34D399' : '#059669',
-                },
-              ].map((m) => (
-                <View
-                  key={m.label}
-                  style={[
-                    styles.usageMetricPill,
-                    { backgroundColor: colors.surfaceSecondary },
-                  ]}
-                >
-                  <Text
-                    style={[styles.usageMetricVal, { color: m.color }]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                  >
-                    {m.value.toLocaleString()}
-                  </Text>
-                  <Text
-                    style={[styles.usageMetricLabel, { color: colors.textSecondary }]}
-                    numberOfLines={1}
-                  >
-                    {m.label}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </Pressable>
         </View>
 
         {/* 5. Quick Actions ("Get started", matching Social/WhatsApp/Telegram quick row) */}
@@ -1022,75 +882,75 @@ const PhoneLineCard: React.FC<{
   flex,
   onPress,
 }) => {
-  const isActive = status.toLowerCase().includes('active');
-  return (
-    <Pressable
-      cssInterop={false}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Phone line ${phoneNumber}`}
-      style={({ pressed }) => [
-        width ? { width } : { flex: flex ?? 1 },
-        { minWidth: 0 },
-        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-      ]}
-    >
-      <View
-        style={[
-          styles.lineCard,
-          { backgroundColor: colors.card },
-          cardBorderStyle,
-          getPlatformCardShadow(isDark, 'sm'),
+    const isActive = status.toLowerCase().includes('active');
+    return (
+      <Pressable
+        cssInterop={false}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Phone line ${phoneNumber}`}
+        style={({ pressed }) => [
+          width ? { width } : { flex: flex ?? 1 },
+          { minWidth: 0 },
+          pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         ]}
       >
-        <View style={styles.lineCardTop}>
-          <View style={[styles.lineAvatar, { backgroundColor: voiceSoft }]}>
-            <Ionicons
-              name="phone-portrait-outline"
-              size={15}
-              color={voiceAccent}
-            />
-          </View>
-          <View
-            style={[
-              styles.lineStatusPill,
-              {
-                backgroundColor: isActive
-                  ? isDark
-                    ? 'rgba(34, 197, 94, 0.16)'
-                    : '#ECFDF5'
-                  : voiceSoft,
-              },
-            ]}
-          >
-            <Text
+        <View
+          style={[
+            styles.lineCard,
+            { backgroundColor: colors.card },
+            cardBorderStyle,
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
+        >
+          <View style={styles.lineCardTop}>
+            <View style={[styles.lineAvatar, { backgroundColor: voiceSoft }]}>
+              <Ionicons
+                name="phone-portrait-outline"
+                size={15}
+                color={voiceAccent}
+              />
+            </View>
+            <View
               style={[
-                styles.lineStatusText,
+                styles.lineStatusPill,
                 {
-                  color: isActive
+                  backgroundColor: isActive
                     ? isDark
-                      ? '#4ADE80'
-                      : '#15803D'
-                    : voiceAccent,
+                      ? 'rgba(34, 197, 94, 0.16)'
+                      : '#ECFDF5'
+                    : voiceSoft,
                 },
               ]}
-              numberOfLines={1}
             >
-              {status}
-            </Text>
+              <Text
+                style={[
+                  styles.lineStatusText,
+                  {
+                    color: isActive
+                      ? isDark
+                        ? '#4ADE80'
+                        : '#15803D'
+                      : voiceAccent,
+                  },
+                ]}
+                numberOfLines={1}
+              >
+                {status}
+              </Text>
+            </View>
           </View>
-        </View>
 
-        <Text
-          style={[styles.lineNumber, { color: colors.textPrimary }]}
-          numberOfLines={1}
-        >
-          {phoneNumber}
-        </Text>
-      </View>
-    </Pressable>
-  );
-};
+          <Text
+            style={[styles.lineNumber, { color: colors.textPrimary }]}
+            numberOfLines={1}
+          >
+            {phoneNumber}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  };
 
 const AddLineCard: React.FC<{
   colors: ReturnType<typeof getColors>;
@@ -1226,6 +1086,35 @@ const styles = StyleSheet.create({
   statusPillText: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  heroBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  heroTextCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  heroMinutesPill: {
+    flexShrink: 0,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: HOME_RADIUS.card,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  heroMinutesValue: {
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+    lineHeight: 22,
+  },
+  heroMinutesLabel: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    marginTop: 1,
   },
   heroTitle: {
     fontSize: 22,
@@ -1438,57 +1327,35 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.4,
   },
-  usageCard: {
-    borderRadius: 14,
-    padding: 16,
-    gap: 14,
-  },
-  usageTopRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 10,
+  balanceCard: {
+    borderRadius: HOME_RADIUS.large,
+    padding: 18,
+    gap: 16,
   },
   usageLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '500',
   },
   usageBalance: {
     fontSize: 28,
-    fontWeight: '800',
-    letterSpacing: -0.6,
+    fontWeight: '600',
+    letterSpacing: -0.5,
   },
-  usageTag: {
+  addMinutesBtn: {
+    width: '100%',
+    minHeight: 44,
+    borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: HOME_RADIUS.pill,
+    justifyContent: 'center',
+    gap: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
   },
-  usageTagText: {
-    fontSize: 11.5,
+  addMinutesBtnText: {
+    fontSize: 14,
     fontWeight: '700',
-  },
-  usageMetricsRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  usageMetricPill: {
-    flex: 1,
-    borderRadius: HOME_RADIUS.button,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    gap: 2,
-  },
-  usageMetricVal: {
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
-  usageMetricLabel: {
-    fontSize: 11,
-    fontWeight: '500',
+    letterSpacing: -0.15,
   },
   quickRow: {
     flexDirection: 'row',

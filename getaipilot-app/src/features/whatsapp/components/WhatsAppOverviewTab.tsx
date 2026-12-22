@@ -197,49 +197,6 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
           <Ionicons name="chatbubbles-outline" size={24} color={emeraldAccent} />
         </View>
 
-        {/* Top Eyebrow: Product Icon + Status Pill */}
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroBrandRow}>
-            <View style={[styles.heroIconWrap, { backgroundColor: emeraldSoft }]}>
-              <Image
-                source={WHATSAPP_ICON}
-                style={styles.heroProductImage}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={[styles.heroEyebrow, { color: emeraldAccent }]}>
-              WHATSAPP HUB
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.statusPill,
-              {
-                backgroundColor: isConnected
-                  ? emeraldSoft
-                  : isDark
-                    ? 'rgba(245, 158, 11, 0.16)'
-                    : '#FEF3C7',
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: isConnected ? '#22C55E' : '#F59E0B' },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusPillText,
-                { color: isConnected ? emeraldAccent : isDark ? '#FDE68A' : '#B45309' },
-              ]}
-            >
-              {isLoading ? 'Checking' : isConnected ? 'Connected' : 'Setup'}
-            </Text>
-          </View>
-        </View>
 
         {/* Headline & Subtitle */}
         <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
