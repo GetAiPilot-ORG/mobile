@@ -33,9 +33,9 @@ const CRM_ICON = require('../../../../assets/images/products/crm.png');
 const isUuid = (val?: string | null) =>
   Boolean(
     val &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        val.trim()
-      )
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      val.trim()
+    )
   );
 
 type CrmCategory = 'all' | 'sales' | 'operations' | 'billing';
@@ -167,7 +167,7 @@ export function CRMDashboardScreen({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -351,64 +351,6 @@ export function CRMDashboardScreen({
           </View>
           <View pointerEvents="none" style={styles.watermarkMidRight}>
             <Ionicons name="people-outline" size={24} color={crmAccent} />
-          </View>
-
-          {/* Top Eyebrow: Product Icon + Status Pill */}
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroBrandRow}>
-              <View style={[styles.heroIconWrap, { backgroundColor: crmSoft }]}>
-                <Image
-                  source={CRM_ICON}
-                  style={[
-                    styles.heroProductImage,
-                    isDark && { tintColor: '#2DD4BF' },
-                  ]}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={[styles.heroEyebrow, { color: crmAccent }]}>
-                SMART CRM
-              </Text>
-            </View>
-
-            <Pressable
-              cssInterop={false}
-              onPress={openBilling}
-              accessibilityRole="button"
-              accessibilityLabel="CRM workspace status"
-              style={({ pressed }) => [
-                styles.statusPill,
-                {
-                  backgroundColor: isPro
-                    ? isDark
-                      ? 'rgba(34, 197, 94, 0.16)'
-                      : '#ECFDF5'
-                    : crmSoft,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.statusDot,
-                  { backgroundColor: isPro ? '#22C55E' : '#F59E0B' },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.statusPillText,
-                  {
-                    color: isPro
-                      ? isDark
-                        ? '#4ADE80'
-                        : '#15803D'
-                      : crmAccent,
-                  },
-                ]}
-              >
-                {isPro ? 'Pro Active' : 'Starter'}
-              </Text>
-            </Pressable>
           </View>
 
           {/* Headline & Subtitle */}

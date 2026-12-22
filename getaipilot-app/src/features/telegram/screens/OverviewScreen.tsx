@@ -102,7 +102,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -275,71 +275,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           <Ionicons name="people-outline" size={24} color={telegramAccent} />
         </View>
 
-        {/* Top Eyebrow: Product Icon + Status Pill */}
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroBrandRow}>
-            <View style={[styles.heroIconWrap, { backgroundColor: telegramSoft }]}>
-              <Image
-                source={TELEGRAM_ICON}
-                style={styles.heroProductImage}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={[styles.heroEyebrow, { color: telegramAccent }]}>
-              TELEGRAM PILOT
-            </Text>
-          </View>
-
-          <Pressable
-            cssInterop={false}
-            onPress={handleConnectAction}
-            accessibilityRole="button"
-            accessibilityLabel={
-              resolvedConnected ? 'Telegram connected' : 'Setup Telegram connection'
-            }
-            style={({ pressed }) => [
-              styles.statusPill,
-              {
-                backgroundColor: resolvedConnected
-                  ? isDark
-                    ? 'rgba(34, 197, 94, 0.16)'
-                    : '#ECFDF5'
-                  : isDark
-                    ? 'rgba(245, 158, 11, 0.16)'
-                    : '#FEF3C7',
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: resolvedConnected ? '#22C55E' : '#F59E0B' },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusPillText,
-                {
-                  color: resolvedConnected
-                    ? isDark
-                      ? '#4ADE80'
-                      : '#15803D'
-                    : isDark
-                      ? '#FDE68A'
-                      : '#B45309',
-                },
-              ]}
-              numberOfLines={1}
-            >
-              {resolvedConnected
-                ? connectedLabel
-                  ? `@${String(connectedLabel).replace(/^@/, '')}`
-                  : 'Connected'
-                : 'Setup'}
-            </Text>
-          </Pressable>
-        </View>
 
         {/* Headline & Subtitle */}
         <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
@@ -1034,67 +969,67 @@ const ChannelCard: React.FC<{
   flex,
   onPress,
 }) => {
-  const isBot = kind === 'Bot';
-  const badgeColor = isBot ? (isDark ? '#A78BFA' : '#7C3AED') : telegramAccent;
-  const badgeBg = isBot
-    ? isDark
-      ? 'rgba(139, 92, 246, 0.18)'
-      : '#F5F3FF'
-    : telegramSoft;
+    const isBot = kind === 'Bot';
+    const badgeColor = isBot ? (isDark ? '#A78BFA' : '#7C3AED') : telegramAccent;
+    const badgeBg = isBot
+      ? isDark
+        ? 'rgba(139, 92, 246, 0.18)'
+        : '#F5F3FF'
+      : telegramSoft;
 
-  return (
-    <Pressable
-      cssInterop={false}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${kind} ${title}`}
-      style={({ pressed }) => [
-        width ? { width } : { flex: flex ?? 1 },
-        { minWidth: 0 },
-        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-      ]}
-    >
-      <View
-        style={[
-          styles.channelCard,
-          { backgroundColor: colors.card },
-          cardBorderStyle,
-          getPlatformCardShadow(isDark, 'sm'),
+    return (
+      <Pressable
+        cssInterop={false}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${kind} ${title}`}
+        style={({ pressed }) => [
+          width ? { width } : { flex: flex ?? 1 },
+          { minWidth: 0 },
+          pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         ]}
       >
-        <View style={styles.channelCardTop}>
-          <View style={[styles.channelAvatar, { backgroundColor: badgeBg }]}>
-            <Ionicons
-              name={isBot ? 'hardware-chip-outline' : 'paper-plane-outline'}
-              size={15}
-              color={badgeColor}
-            />
+        <View
+          style={[
+            styles.channelCard,
+            { backgroundColor: colors.card },
+            cardBorderStyle,
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
+        >
+          <View style={styles.channelCardTop}>
+            <View style={[styles.channelAvatar, { backgroundColor: badgeBg }]}>
+              <Ionicons
+                name={isBot ? 'hardware-chip-outline' : 'paper-plane-outline'}
+                size={15}
+                color={badgeColor}
+              />
+            </View>
+            <View style={[styles.kindPill, { backgroundColor: badgeBg }]}>
+              <Text style={[styles.kindPillText, { color: badgeColor }]}>
+                {kind}
+              </Text>
+            </View>
           </View>
-          <View style={[styles.kindPill, { backgroundColor: badgeBg }]}>
-            <Text style={[styles.kindPillText, { color: badgeColor }]}>
-              {kind}
+
+          <View style={{ marginTop: 10 }}>
+            <Text
+              style={[styles.channelTitle, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+            <Text
+              style={[styles.channelSub, { color: colors.textSecondary }]}
+              numberOfLines={1}
+            >
+              {subtitle}
             </Text>
           </View>
         </View>
-
-        <View style={{ marginTop: 10 }}>
-          <Text
-            style={[styles.channelTitle, { color: colors.textPrimary }]}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          <Text
-            style={[styles.channelSub, { color: colors.textSecondary }]}
-            numberOfLines={1}
-          >
-            {subtitle}
-          </Text>
-        </View>
-      </View>
-    </Pressable>
-  );
-};
+      </Pressable>
+    );
+  };
 
 const AddChannelCard: React.FC<{
   colors: ReturnType<typeof getColors>;
