@@ -126,6 +126,8 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const queryClient = useQueryClient();
   const messagesScrollRef = useRef<any>(null);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [scrollY, setScrollY] = useState<number>(0);
+  const [viewportHeight, setViewportHeight] = useState<number>(700);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -760,45 +762,17 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
                 name: isOutbound ? 'You' : selectedConversation?.authorName || 'Contact',
                 type: isOutbound ? 'agent' : 'contact',
               },
-            ]}
-          >
-            <View style={styles.modalHeaderInfo}>
-              {resolveInboxAvatarUri(selectedConversation) ? (
-                <Image
-                  source={{ uri: resolveInboxAvatarUri(selectedConversation)! }}
-                  style={styles.modalAvatarImg}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.avatarFallback,
-                    {
-                      width: 38,
-                      height: 38,
-                      borderRadius: HOME_RADIUS.pill,
-                      backgroundColor:
-                        (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                          ? 'rgba(108, 85, 197, 0.16)'
-                          : 'rgba(24, 119, 242, 0.16)',
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.avatarInitial,
-                      {
-                        fontSize: 14,
-                        color:
-                          (selectedConversation?.platform || '').toLowerCase() === 'instagram'
-                            ? '#6C55C5'
-                            : '#1877f2',
-                      },
-                    ]}
-                  >
-                    {(selectedConversation?.authorName || 'U').charAt(0).toUpperCase()}
-                  </Text>
-                </View>
-              )}
+              status:
+                msg.status === 'failed'
+                  ? 'failed'
+                  : msg.status === 'sending'
+                    ? 'pending'
+                    : isOutbound
+                      ? 'sent'
+                      : 'delivered',
+              created_at: msg.createdAt || new Date().toISOString(),
+            };
+          });
 
           type ThreadRow =
             | { type: 'date'; id: string; dateStr: string }
