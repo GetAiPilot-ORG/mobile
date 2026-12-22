@@ -18,6 +18,7 @@ interface ComposerOpenStateProps {
   isInternalNote: boolean;
   isSending?: boolean;
   showTemplateAction?: boolean;
+  showInternalNoteAction?: boolean;
   safeBottomInset?: number;
   onChangeText: (text: string) => void;
   onSend: () => void;
@@ -36,6 +37,7 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
   isInternalNote,
   isSending = false,
   showTemplateAction = false,
+  showInternalNoteAction = true,
   safeBottomInset = 0,
   onChangeText,
   onSend,
@@ -190,26 +192,28 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
             </Pressable>
           ) : null}
 
-          <Pressable
-            cssInterop={false}
-            onPress={onToggleInternalNote}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isInternalNote
-                ? 'Switch to customer reply'
-                : 'Switch to internal note'
-            }
-            style={({ pressed }) => [
-              styles.iconBtn,
-              { opacity: pressed ? 0.65 : 1 },
-            ]}
-          >
-            <Ionicons
-              name={isInternalNote ? 'lock-closed' : 'lock-closed-outline'}
-              size={18}
-              color={isInternalNote ? note.accentColor : c.iconColor}
-            />
-          </Pressable>
+          {showInternalNoteAction ? (
+            <Pressable
+              cssInterop={false}
+              onPress={onToggleInternalNote}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isInternalNote
+                  ? 'Switch to customer reply'
+                  : 'Switch to internal note'
+              }
+              style={({ pressed }) => [
+                styles.iconBtn,
+                { opacity: pressed ? 0.65 : 1 },
+              ]}
+            >
+              <Ionicons
+                name={isInternalNote ? 'lock-closed' : 'lock-closed-outline'}
+                size={18}
+                color={isInternalNote ? note.accentColor : c.iconColor}
+              />
+            </Pressable>
+          ) : null}
 
           {c.sendButtonStyle === 'text' ? (
             <Pressable
