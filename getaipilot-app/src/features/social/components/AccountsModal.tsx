@@ -112,6 +112,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
+        onPanResponderTerminationRequest: () => true,
         onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 6,
         onPanResponderGrant: () => {
           isDraggingRef.current = true;

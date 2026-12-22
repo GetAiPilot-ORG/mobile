@@ -88,6 +88,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
+        onPanResponderTerminationRequest: () => true,
         onMoveShouldSetPanResponder: (_, gestureState) => {
           // Trigger when gesture starts from left edge (x < 45) and moves right
           return gestureState.x0 < 45 && gestureState.dx > 15 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.5;

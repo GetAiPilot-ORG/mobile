@@ -69,6 +69,7 @@ interface ChannelDisplayItem {
   title: string;
   subtitle: string;
   kind: 'Bot' | 'Channel';
+  connectedTo: string;
 }
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
@@ -143,6 +144,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     const items: ChannelDisplayItem[] = [];
     const seen = new Set<string>();
 
+    const botNameById = new Map<string, string>();
     (botsList || []).forEach((bot: any, idx: number) => {
       const id = String(bot?.id ?? bot?.bot_id ?? `bot-${idx}`);
       if (seen.has(`bot:${id}`)) return;
@@ -152,10 +154,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         bot?.support_name ||
         bot?.name ||
         (bot?.bot_username ? `@${bot.bot_username}` : 'Telegram Bot');
+      botNameById.set(id, name);
       const handle = bot?.bot_username
         ? `@${String(bot.bot_username).replace(/^@/, '')}`
         : 'Connected bot';
-      items.push({ id: `bot-${id}`, title: name, subtitle: handle, kind: 'Bot' });
+      const isAiChatBot = Boolean(
+        bot?.business_info || bot?.support_name || bot?.api_key || botsTargetTab === 'chatbot'
+      );
+      items.push({
+        id: `bot-${id}`,
+        title: name,
+        subtitle: handle,
+        kind: 'Bot',
+        connectedTo: isAiChatBot ? 'AI ChatBot' : 'Join Tracking',
+      });
     });
 
     (chats || []).forEach((chat: any, idx: number) => {
@@ -172,16 +184,44 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         : chat?.channel_id
           ? `ID ${String(chat.channel_id).slice(-8)}`
           : 'Synced channel';
+
+      const linkedBotUsername = chat?.bot?.bot_username || chat?.bot_username;
+      const linkedBotId = chat?.bot_id ? String(chat.bot_id) : null;
+      const inForward = (forwardRules || []).some(
+        (r: any) =>
+          String(r?.sender_id) === String(chat?.channel_id) ||
+          String(r?.source_chat_title || '').toLowerCase() === String(title).toLowerCase()
+      );
+      const inSub = (subManagerPages || []).some(
+        (p: any) =>
+          String(p?.channel_id || '') === String(chat?.channel_id || '') &&
+          Boolean(chat?.channel_id)
+      );
+
+      let connectedTo = 'Telegram Hub';
+      if (linkedBotUsername) {
+        connectedTo = `@${String(linkedBotUsername).replace(/^@/, '')} · Join Tracking`;
+      } else if (linkedBotId && botNameById.has(linkedBotId)) {
+        connectedTo = `${botNameById.get(linkedBotId)} · Join Tracking`;
+      } else if (inForward) {
+        connectedTo = 'Auto Forward';
+      } else if (inSub) {
+        connectedTo = 'Subscriptions';
+      } else if (chat?.bot_id || chat?.channel_id) {
+        connectedTo = 'Join Tracking';
+      }
+
       items.push({
         id: `chat-${id}`,
         title,
         subtitle,
         kind: 'Channel',
+        connectedTo,
       });
     });
 
     return items;
-  }, [botsList, chats]);
+  }, [botsList, botsTargetTab, chats, forwardRules, subManagerPages]);
 
   const filteredTools = useMemo(
     () =>
@@ -396,6 +436,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                   title={item.title}
                   subtitle={item.subtitle}
                   kind={item.kind}
+                  connectedTo={item.connectedTo}
                   isDark={isDark}
                   colors={colors}
                   telegramAccent={telegramAccent}
@@ -429,6 +470,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                   title={item.title}
                   subtitle={item.subtitle}
                   kind={item.kind}
+                  connectedTo={item.connectedTo}
                   isDark={isDark}
                   colors={colors}
                   telegramAccent={telegramAccent}
@@ -895,6 +937,7 @@ const ChannelCard: React.FC<{
   title: string;
   subtitle: string;
   kind: 'Bot' | 'Channel';
+  connectedTo?: string;
   isDark: boolean;
   colors: ReturnType<typeof getColors>;
   telegramAccent: string;
@@ -907,6 +950,7 @@ const ChannelCard: React.FC<{
   title,
   subtitle,
   kind,
+  connectedTo,
   isDark,
   colors,
   telegramAccent,
@@ -972,6 +1016,17 @@ const ChannelCard: React.FC<{
             >
               {subtitle}
             </Text>
+            {connectedTo ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}>
+                <Ionicons name="link-outline" size={11} color={badgeColor} />
+                <Text
+                  style={{ fontSize: 11, fontWeight: '600', color: badgeColor, flex: 1 }}
+                  numberOfLines={1}
+                >
+                  {connectedTo}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
       </Pressable>
