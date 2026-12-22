@@ -8,6 +8,7 @@ import {
   HOME_SPACING,
   useTheme,
 } from '@/theme';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -115,9 +116,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
 
   const voiceAccent = isDark ? '#A78BFA' : '#7C3AED';
   const voiceSoft = isDark ? 'rgba(167, 139, 250, 0.16)' : '#F5F3FF';
-  const cardBorderStyle = isDark
-    ? { borderWidth: 0 }
-    : { borderWidth: 1, borderColor: colors.cardBorder };
+  const cardBorderStyle = { borderWidth: 0 };
 
   const heroGradient = isDark
     ? (['#1A1134', '#14162F', '#11172A'] as const)
@@ -155,7 +154,6 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
           style={[
             styles.heroCard,
             cardBorderStyle,
-            !isDark && { borderColor: '#EDE9FE' },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
         >
@@ -287,8 +285,7 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
                   backgroundColor: isDark
                     ? 'rgba(255, 255, 255, 0.08)'
                     : 'rgba(255, 255, 255, 0.92)',
-                  borderWidth: isDark ? 0 : 1,
-                  borderColor: colors.cardBorder,
+                  borderWidth: 0,
                   opacity: pressed ? 0.8 : 1,
                 },
               ]}
@@ -680,114 +677,60 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
               </Pressable>
             </View>
           ) : (
-            <View
-              style={[
-                styles.groupedListCard,
-                { backgroundColor: colors.card },
-                cardBorderStyle,
-                getPlatformCardShadow(isDark, 'sm'),
-              ]}
-            >
-              {assistants.map((assistant: any, idx: number) => (
-                <Pressable
+            <View style={styles.rowStack}>
+              {assistants.map((assistant: any) => (
+                <HomeRowCard
                   key={assistant.id}
-                  cssInterop={false}
+                  title={assistant.name}
+                  subtitle="Tap to start a call"
+                  rightPrimary={hasVoice ? 'Call' : 'Upgrade'}
+                  rightSecondary="Assistant"
+                  icon="sparkles-outline"
+                  isLocked={!hasVoice}
                   onPress={() => {
                     if (!hasVoice) {
                       openLockModal('AI Voice Calls');
                       return;
                     }
-                    triggerHaptic();
                     onOpenTriggerCall?.(assistant.id);
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={assistant.name}
-                  style={({ pressed }) => [
-                    styles.listRow,
-                    idx < assistants.length - 1 && {
-                      borderBottomWidth: StyleSheet.hairlineWidth,
-                      borderBottomColor: colors.divider,
-                    },
-                    pressed && { backgroundColor: colors.surfaceSecondary },
-                  ]}
-                >
-                  <View style={[styles.listIconBox, { backgroundColor: voiceSoft }]}>
-                    <Ionicons
-                      name="sparkles-outline"
-                      size={18}
-                      color={voiceAccent}
-                    />
-                  </View>
-
-                  <View style={styles.listRowBody}>
-                    <View style={styles.listTitleRow}>
-                      <Text
-                        style={[styles.listTitle, { color: colors.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {assistant.name}
-                      </Text>
-                      {!hasVoice && (
-                        <Ionicons
-                          name="lock-closed-outline"
-                          size={12}
-                          color={colors.textTertiary}
-                        />
-                      )}
-                    </View>
-                    <Text
-                      style={[
-                        styles.listSubtitle,
-                        { color: colors.textSecondary },
+                  trailing={
+                    <Pressable
+                      cssInterop={false}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${assistant.name}`}
+                      style={({ pressed }) => [
+                        styles.editPill,
+                        {
+                          backgroundColor: colors.surfaceSecondary,
+                          borderWidth: 0,
+                          opacity: pressed ? 0.75 : 1,
+                        },
                       ]}
-                      numberOfLines={1}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        if (!hasVoice) {
+                          openLockModal('Custom AI Voice Assistants');
+                          return;
+                        }
+                        triggerHaptic();
+                        onEditAssistant?.(assistant);
+                      }}
                     >
-                      Tap to start a call
-                    </Text>
-                  </View>
-
-                  <Pressable
-                    cssInterop={false}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${assistant.name}`}
-                    style={({ pressed }) => [
-                      styles.editPill,
-                      {
-                        backgroundColor: colors.surfaceSecondary,
-                        borderWidth: isDark ? 0 : 1,
-                        borderColor: colors.cardBorder,
-                        opacity: pressed ? 0.75 : 1,
-                      },
-                    ]}
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      if (!hasVoice) {
-                        openLockModal('Custom AI Voice Assistants');
-                        return;
-                      }
-                      triggerHaptic();
-                      onEditAssistant?.(assistant);
-                    }}
-                  >
-                    <Ionicons
-                      name="create-outline"
-                      size={13}
-                      color={colors.textPrimary}
-                    />
-                    <Text
-                      style={[styles.editPillText, { color: colors.textPrimary }]}
-                    >
-                      Edit
-                    </Text>
-                  </Pressable>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={15}
-                    color={colors.textTertiary}
-                  />
-                </Pressable>
+                      <Ionicons
+                        name="create-outline"
+                        size={13}
+                        color={colors.textPrimary}
+                      />
+                      <Text
+                        style={[styles.editPillText, { color: colors.textPrimary }]}
+                      >
+                        Edit
+                      </Text>
+                    </Pressable>
+                  }
+                />
               ))}
             </View>
           )}
@@ -798,9 +741,8 @@ export const VoiceOverviewScreen: React.FC<Props> = ({
           style={[
             styles.planCard,
             {
-              backgroundColor: isDark ? colors.card : '#F5F3FF',
-              borderWidth: isDark ? 0 : 1,
-              borderColor: '#EDE9FE',
+              backgroundColor: colors.card,
+              borderWidth: 0,
             },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
@@ -1388,6 +1330,9 @@ const styles = StyleSheet.create({
   },
   quickSubtitle: {
     fontSize: 11,
+  },
+  rowStack: {
+    gap: HOME_SPACING.sm,
   },
   groupedListCard: {
     borderRadius: 14,
