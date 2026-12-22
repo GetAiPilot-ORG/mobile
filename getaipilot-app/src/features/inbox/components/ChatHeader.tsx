@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import { useChatTheme } from '../theme/ChatThemeContext';
@@ -7,6 +7,7 @@ import { useChatTheme } from '../theme/ChatThemeContext';
 interface ChatHeaderProps {
   name: string;
   phoneOrHandle?: string;
+  avatarUrl?: string | null;
   isVerified?: boolean;
   safeTopInset?: number;
   onBack: () => void;
@@ -21,6 +22,7 @@ interface ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   name,
   phoneOrHandle,
+  avatarUrl,
   isVerified = false,
   safeTopInset = 0,
   onBack,
@@ -29,6 +31,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 }) => {
   const theme = useChatTheme();
   const h = theme.header;
+  const [avatarError, setAvatarError] = React.useState(false);
+
+  React.useEffect(() => {
+    setAvatarError(false);
+  }, [avatarUrl]);
+
+  const showAvatarImage =
+    typeof avatarUrl === 'string' && avatarUrl.trim().length > 0 && !avatarError;
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
@@ -84,15 +94,25 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 height: h.avatarSize,
                 borderRadius: h.avatarSize / 2,
                 backgroundColor: h.avatarBg,
+                overflow: 'hidden',
               },
             ]}
           >
-            <Text
-              style={[styles.avatarText, { color: h.avatarTextColor }]}
-              maxFontSizeMultiplier={1.2}
-            >
-              {initial}
-            </Text>
+            {showAvatarImage ? (
+              <Image
+                source={{ uri: avatarUrl! }}
+                style={{ width: '100%', height: '100%' }}
+                resizeMode="cover"
+                onError={() => setAvatarError(true)}
+              />
+            ) : (
+              <Text
+                style={[styles.avatarText, { color: h.avatarTextColor }]}
+                maxFontSizeMultiplier={1.2}
+              >
+                {initial}
+              </Text>
+            )}
           </View>
 
           <View style={styles.centerCol}>

@@ -1000,6 +1000,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
                     ? `+${conversation.contact.handle_or_phone}`
                     : undefined
           }
+          avatarUrl={conversation?.contact?.avatar_url}
           isVerified={isWhatsApp}
           safeTopInset={insets.top}
           onBack={handleBack}

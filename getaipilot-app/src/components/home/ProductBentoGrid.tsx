@@ -61,12 +61,12 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     ],
     image: require('../../../assets/images/products/social.png'),
     route: '/products/social',
-    tintLight: '#fa4e01',
-    tintDark: '#fa4e01',
+    tintLight: '#C2410C',
+    tintDark: '#D97742',
     softLight: '#FFF7ED',
-    softDark: 'rgba(249, 115, 22, 0.14)',
+    softDark: 'rgba(217, 119, 66, 0.10)',
     borderLight: 'rgba(249, 115, 22, 0.22)',
-    borderDark: 'rgba(251, 146, 60, 0.28)',
+    borderDark: 'rgba(217, 119, 66, 0.20)',
   },
   {
     key: 'whatsapp',
@@ -85,11 +85,11 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     image: require('../../../assets/images/products/whatsapp.png'),
     route: '/products/whatsapp',
     tintLight: '#047857',
-    tintDark: '#34D399',
+    tintDark: '#28A878',
     softLight: '#ECFDF5',
-    softDark: 'rgba(16, 185, 129, 0.14)',
+    softDark: 'rgba(40, 168, 120, 0.10)',
     borderLight: 'rgba(16, 185, 129, 0.22)',
-    borderDark: 'rgba(52, 211, 153, 0.28)',
+    borderDark: 'rgba(40, 168, 120, 0.20)',
   },
   {
     key: 'telegram',
@@ -108,11 +108,11 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     image: require('../../../assets/images/products/telegram.png'),
     route: '/products/telegram',
     tintLight: '#0369A1',
-    tintDark: '#38BDF8',
+    tintDark: '#3094C9',
     softLight: '#EFF6FF',
-    softDark: 'rgba(2, 132, 199, 0.14)',
+    softDark: 'rgba(48, 148, 201, 0.10)',
     borderLight: 'rgba(2, 132, 199, 0.22)',
-    borderDark: 'rgba(56, 189, 248, 0.28)',
+    borderDark: 'rgba(48, 148, 201, 0.20)',
   },
   {
     key: 'voice',
@@ -131,11 +131,11 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     image: require('../../../assets/images/products/voice.png'),
     route: '/products/voice',
     tintLight: '#6D28D9',
-    tintDark: '#C084FC',
+    tintDark: '#9B6EE0',
     softLight: '#F5F3FF',
-    softDark: 'rgba(124, 58, 237, 0.14)',
+    softDark: 'rgba(155, 110, 224, 0.10)',
     borderLight: 'rgba(124, 58, 237, 0.22)',
-    borderDark: 'rgba(192, 132, 252, 0.28)',
+    borderDark: 'rgba(155, 110, 224, 0.20)',
   },
   {
     key: 'crm',
@@ -155,11 +155,11 @@ const GOAL_ORDERED_PRODUCTS: BentoProductItem[] = [
     route: '/products/crm',
 
     tintLight: '#0F766E',
-    tintDark: '#2DD4BF',
+    tintDark: '#26A191',
     softLight: '#F0FDFA',
-    softDark: 'rgba(20, 184, 166, 0.14)',
+    softDark: 'rgba(38, 161, 145, 0.10)',
     borderLight: 'rgba(20, 184, 166, 0.22)',
-    borderDark: 'rgba(45, 212, 191, 0.28)',
+    borderDark: 'rgba(38, 161, 145, 0.20)',
   },
 ];
 
@@ -273,7 +273,10 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
               {/* Subtle top-right pastel wash */}
               <View
                 pointerEvents="none"
-                style={[styles.pastelWash, { backgroundColor: softBg }]}
+                style={[
+                  styles.pastelWash,
+                  { backgroundColor: softBg, opacity: isDark ? 0.35 : 0.65 },
+                ]}
               />
 
               {/* Top Row: Goal Tag + Product Name */}
@@ -296,7 +299,7 @@ export const ProductBentoGrid: React.FC<ProductBentoGridProps> = ({
                 <View style={[styles.iconBox, { backgroundColor: softBg }]}>
                   <Image
                     source={item.image}
-                    style={styles.iconImage}
+                    style={[styles.iconImage, { opacity: isDark ? 0.78 : 0.9 }]}
                     resizeMode="contain"
                   />
                 </View>
