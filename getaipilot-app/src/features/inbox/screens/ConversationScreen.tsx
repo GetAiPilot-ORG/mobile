@@ -16,6 +16,10 @@ import {
   PanResponder,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+  useAnimatedKeyboard,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '@/utils/haptics';
 import * as Clipboard from 'expo-clipboard';
@@ -126,6 +130,15 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   const prevMessageCountRef = useRef<number>(0);
   const lastAutoScrolledCountRef = useRef<number>(0);
   const user = useAuthStore((s) => s.user);
+  const keyboard = useAnimatedKeyboard();
+  const composerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: Platform.OS === 'android' ? -keyboard.height.value : 0 },
+    ],
+  }));
+  const listKeyboardStyle = useAnimatedStyle(() => ({
+    paddingBottom: Platform.OS === 'android' ? keyboard.height.value : 0,
+  }));
 
   const handleScrollToBottom = (animated: boolean = true) => {
     isNearBottomRef.current = true;
@@ -973,12 +986,12 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       ]}
       {...panResponder.panHandlers}
     >
+      <ChatWallpaper />
       <KeyboardAvoidingView
         style={[styles.container, { position: 'relative' }]}
         enabled={Platform.OS === 'ios'}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ChatWallpaper />
         <ChatHeader
           name={
             conversation?.contact?.name ||
@@ -1030,8 +1043,8 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
         />
 
         {/* Chat Message List */}
-        <View
-          style={{ flex: 1, position: 'relative' }}
+        <Animated.View
+          style={[{ flex: 1, position: 'relative' }, listKeyboardStyle]}
           onLayout={(e) => {
             const h = e.nativeEvent.layout.height;
             if (h > 0) setViewportHeight(h);
@@ -1104,6 +1117,10 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
             },
           ]}
           keyboardShouldPersistTaps="handled"
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={16}
+          maxToRenderPerBatch={10}
+          windowSize={7}
           scrollEventThrottle={32}
           onScroll={(e) => {
             const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
@@ -1229,10 +1246,13 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
             ) : null}
           </Pressable>
         )}
-        </View>
+        </Animated.View>
 
         {/* Floating Transparent-Backed Composer Overlay */}
-        <View pointerEvents="box-none" style={styles.floatingComposerOverlay}>
+        <Animated.View
+          pointerEvents="box-none"
+          style={[styles.floatingComposerOverlay, composerAnimatedStyle]}
+        >
           {isWindowExpired && !isInternalNote ? (
             <ComposerClosedState
               channelLabel={channelDisplayLabel}
@@ -1260,7 +1280,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
               onOpenTemplates={() => handleOpenReplyNoteModal('reply')}
             />
           )}
-        </View>
+        </Animated.View>
 
         {/* ------------------------------------------------------------- */}
         {/* Reply & Internal Note Selection & Composer Modal */}

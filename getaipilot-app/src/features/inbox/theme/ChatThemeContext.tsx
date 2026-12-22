@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme';
 import { ChatPlatform, ChatTheme, getChatTheme } from './chatThemes';
@@ -50,17 +50,25 @@ export function useChatTheme(): ChatTheme {
 /**
  * Code-drawn SVG wallpaper pattern (doodle / softPattern / solid) scoped to the chat thread.
  */
-export const ChatWallpaper: React.FC = () => {
+export const ChatWallpaper: React.FC = React.memo(() => {
   const theme = useChatTheme();
   const { bg, pattern, patternColor, patternOpacity } = theme.wallpaper;
+  const { width: screenW, height: screenH } = Dimensions.get('screen');
 
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: bg, overflow: 'hidden' },
+      ]}
     >
       {pattern !== 'none' && patternOpacity > 0 ? (
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+        <Svg
+          width={screenW}
+          height={screenH}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+        >
           <Defs>
             {pattern === 'doodle' ? (
               <Pattern
@@ -142,4 +150,4 @@ export const ChatWallpaper: React.FC = () => {
       ) : null}
     </View>
   );
-};
+});
