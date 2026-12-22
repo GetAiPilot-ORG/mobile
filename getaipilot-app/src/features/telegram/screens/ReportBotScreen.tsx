@@ -23,7 +23,8 @@ import {
 import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { supabase } from '../../../lib/supabase';
 import { telegramSupabase } from '../api/telegramSupabase';
-import { ProductHeading, ProductMetrics } from "@/components/ProductUI";
+import { ProductMetrics } from "@/components/ProductUI";
+import { PrimaryButton, ScreenHeader, SegmentedTabs } from '../components/ui';
 import { ReportBotBrandProfile, TelegramToolKey } from '../types';
 
 interface Props { summary?: any; onOpenModal: (key: TelegramToolKey) => void; }
@@ -94,7 +95,10 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
   const dashboard = {
     brandProfile: activeData?.loadedBrand ? {
-      advisoryFirm: activeData.loadedBrand.brand_name,
+      advisoryFirm:
+        activeData.loadedBrand.brand_name?.trim().toLowerCase() === 'no brand'
+          ? ''
+          : activeData.loadedBrand.brand_name,
       researchAnalyst: activeData.loadedBrand.analyst_name,
       sebiRegistration: activeData.loadedBrand.sebi_registration,
       website: activeData.loadedBrand.website_url,
@@ -124,7 +128,9 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
   useEffect(() => {
     if (activeData?.loadedBrand) {
       const b = activeData.loadedBrand;
-      setAdvisoryFirm(b.brand_name || '');
+      const cleanBrand =
+        b.brand_name?.trim().toLowerCase() === 'no brand' ? '' : (b.brand_name || '');
+      setAdvisoryFirm(cleanBrand);
       setResearchAnalyst(b.analyst_name || '');
       setSebiRegistration(b.sebi_registration || '');
       setWebsite(b.website_url || '');
@@ -176,11 +182,21 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
   });
 
   const handleSave = async () => {
+    const trimmedSebi = sebiRegistration.trim().toUpperCase();
+    if (!/^INH\d{9}$/.test(trimmedSebi)) {
+      Alert.alert(
+        'Invalid SEBI Registration',
+        'SEBI Research Analyst registration must be "INH" followed by 9 digits (e.g. INH000012345).'
+      );
+      return;
+    }
+    const cleanFirm =
+      advisoryFirm.trim().toLowerCase() === 'no brand' ? '' : advisoryFirm.trim();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await saveSettings({
-      advisoryFirm,
+      advisoryFirm: cleanFirm,
       researchAnalyst,
-      sebiRegistration,
+      sebiRegistration: trimmedSebi,
       website,
       email,
       officeAddress,
@@ -335,8 +351,20 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
 
   return (
     <View style={styles.container} className="gap-3.5">
-      {/* 1. Cyber Animated Hero Banner */}
-      <ProductHeading title="Research reports" />
+      {/* 1. Header */}
+      <ScreenHeader
+        title="Report Bot"
+        subtitle="SEBI-compliant trading call PDFs."
+        rightAction={
+          <PrimaryButton
+            label="Save"
+            icon="save-outline"
+            compact
+            loading={isSaving}
+            onPress={handleSave}
+          />
+        }
+      />
 
       {/* 2. KPI Metrics */}
       <ProductMetrics
@@ -394,74 +422,15 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
       </View>
 
       {/* 4. Category Filter Tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingBottom: 16 }}
-      >
-        {[
+      <SegmentedTabs
+        items={[
           { key: 'profile' as const, label: 'Brand Profile', icon: 'shield-checkmark-outline' as const },
           { key: 'channels' as const, label: 'Channels', icon: 'paper-plane-outline' as const, count: dashboard?.channelsCount ?? 0 },
           { key: 'archive' as const, label: 'Archive', icon: 'archive-outline' as const, count: dashboard?.reportsCount ?? 0 },
-        ].map((tab) => {
-          const isSelected = activeTab === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setActiveTab(tab.key);
-              }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                borderRadius: HOME_RADIUS.sm,
-                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
-                borderWidth: 1,
-                borderColor: isSelected ? colors.buttonPrimary : colors.cardBorder,
-              }}
-            >
-              <Ionicons
-                name={tab.icon}
-                size={14}
-                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
-              />
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontWeight: '600',
-                  color: isSelected ? colors.buttonPrimaryForeground : colors.text,
-                }}
-              >
-                {tab.label}
-              </Text>
-              {tab.count !== undefined && tab.count !== null && (
-                <View
-                  style={{
-                    paddingHorizontal: 6,
-                    paddingVertical: 1,
-                    borderRadius: HOME_RADIUS.pill,
-                    backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : colors.backgroundSecondary,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: '700',
-                      color: isSelected ? '#FFFFFF' : colors.textSecondary,
-                    }}
-                  >
-                    {tab.count}
-                  </Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        ]}
+        activeKey={activeTab}
+        onChange={setActiveTab}
+      />
 
       <View style={styles.bodyContent}>
         {isLoading && !activeData ? (
@@ -503,50 +472,48 @@ export const ReportBotScreen: React.FC<Props> = ({ summary, onOpenModal }) => {
                     Required information for the report header and Hub completion
                   </Text>
 
-                  <View style={styles.row}>
-                    <View style={[styles.field, { flex: 1, marginRight: 6 }]}>
-                      <Text style={[styles.label, { color: colors.textSecondary }]}>ADVISORY FIRM *</Text>
-                      <TextInput
-                        style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
-                        value={advisoryFirm}
-                        onChangeText={setAdvisoryFirm}
-                        placeholder="No Brand"
-                        placeholderTextColor={colors.textSecondary}
-                      />
-                    </View>
-                    <View style={[styles.field, { flex: 1, marginLeft: 6 }]}>
-                      <Text style={[styles.label, { color: colors.textSecondary }]}>RESEARCH ANALYST *</Text>
-                      <TextInput
-                        style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
-                        value={researchAnalyst}
-                        onChangeText={setResearchAnalyst}
-                        placeholder="SEBI"
-                        placeholderTextColor={colors.textSecondary}
-                      />
-                    </View>
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: colors.textSecondary }]}>ADVISORY FIRM *</Text>
+                    <TextInput
+                      style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
+                      value={advisoryFirm}
+                      onChangeText={setAdvisoryFirm}
+                      placeholder="e.g. Alpha Research"
+                      placeholderTextColor={colors.textSecondary}
+                    />
                   </View>
 
-                  <View style={styles.row}>
-                    <View style={[styles.field, { flex: 1, marginRight: 6 }]}>
-                      <Text style={[styles.label, { color: colors.textSecondary }]}>SEBI REGISTRATION *</Text>
-                      <TextInput
-                        style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
-                        value={sebiRegistration}
-                        onChangeText={setSebiRegistration}
-                        placeholder="e.g. INH000000000"
-                        placeholderTextColor={colors.textSecondary}
-                      />
-                    </View>
-                    <View style={[styles.field, { flex: 1, marginLeft: 6 }]}>
-                      <Text style={[styles.label, { color: colors.textSecondary }]}>WEBSITE</Text>
-                      <TextInput
-                        style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
-                        value={website}
-                        onChangeText={setWebsite}
-                        placeholder="e.g. firm.com"
-                        placeholderTextColor={colors.textSecondary}
-                      />
-                    </View>
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: colors.textSecondary }]}>RESEARCH ANALYST *</Text>
+                    <TextInput
+                      style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
+                      value={researchAnalyst}
+                      onChangeText={setResearchAnalyst}
+                      placeholder="SEBI"
+                      placeholderTextColor={colors.textSecondary}
+                    />
+                  </View>
+
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: colors.textSecondary }]}>SEBI REGISTRATION *</Text>
+                    <TextInput
+                      style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
+                      value={sebiRegistration}
+                      onChangeText={setSebiRegistration}
+                      placeholder="e.g. INH000012345"
+                      placeholderTextColor={colors.textSecondary}
+                    />
+                  </View>
+
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: colors.textSecondary }]}>WEBSITE</Text>
+                    <TextInput
+                      style={[styles.input, { backgroundColor: colors.backgroundSecondary, borderColor: colors.cardBorder, color: colors.text }]}
+                      value={website}
+                      onChangeText={setWebsite}
+                      placeholder="e.g. firm.com"
+                      placeholderTextColor={colors.textSecondary}
+                    />
                   </View>
 
                   {/* SECTION 2: CONTACT (OPTIONAL) */}

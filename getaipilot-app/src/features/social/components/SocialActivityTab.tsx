@@ -1,4 +1,5 @@
-import { ProductHeading,useProductPalette } from "@/components/ProductUI";
+import { useProductPalette } from "@/components/ProductUI";
+import { Ionicons } from '@expo/vector-icons';
 import React,{ useState } from 'react';
 import { Pressable,ScrollView,Text,View } from 'react-native';
 import {
@@ -59,10 +60,109 @@ export const SocialActivityTab: React.FC<SocialActivityTabProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<ActivitySubTab>('queue');
 
   return (
-    <View className="gap-4">
-      <ProductHeading title="Your publishing" action="Create a post" onAction={onOpenCreateModal} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
-        {([{ key: 'queue', title: 'Queue' }, { key: 'instapilot', title: 'Instagram' }, { key: 'youtube', title: 'YouTube' }, { key: 'autodm', title: 'Auto replies' }] as const).map((tab) => <Pressable key={tab.key} onPress={() => setActiveSubTab(tab.key)} accessibilityRole="button" accessibilityState={{ selected: activeSubTab === tab.key }} style={{ borderRadius: HOME_RADIUS.button, borderWidth: 1, borderColor: activeSubTab === tab.key ? colors.accent : colors.cardBorder, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', backgroundColor: activeSubTab === tab.key ? colors.lavender : colors.card }}><Text style={{ color: activeSubTab === tab.key ? colors.accent : colors.textSecondary, fontSize: 13 }}>{tab.title}</Text></Pressable>)}
+    <View style={{ gap: 10 }}>
+      {/* Compact Header Row */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+        }}
+      >
+        <Text
+          style={{
+            color: colors.text,
+            fontSize: 20,
+            fontWeight: '800',
+            letterSpacing: -0.4,
+          }}
+        >
+          Your publishing
+        </Text>
+        <Pressable
+          cssInterop={false}
+          onPress={onOpenCreateModal}
+          accessibilityRole="button"
+          accessibilityLabel="Create a post"
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            backgroundColor: colors.buttonPrimary,
+            paddingHorizontal: 12,
+            height: 32,
+            borderRadius: 999,
+            opacity: pressed ? 0.82 : 1,
+          })}
+        >
+          <Ionicons name="add" size={16} color={colors.buttonPrimaryForeground} />
+          <Text
+            style={{
+              color: colors.buttonPrimaryForeground,
+              fontSize: 12.5,
+              fontWeight: '600',
+            }}
+          >
+            Create post
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Segmented Sub-Tabs */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          padding: 3,
+          borderRadius: 12,
+          backgroundColor: colors.isDark ? '#1C1A25' : '#F3F1FA',
+        }}
+      >
+        {(
+          [
+            { key: 'queue', title: 'Queue' },
+            { key: 'instapilot', title: 'Instagram' },
+            { key: 'youtube', title: 'YouTube' },
+            { key: 'autodm', title: 'Auto replies' },
+          ] as const
+        ).map((tab) => {
+          const active = activeSubTab === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              cssInterop={false}
+              onPress={() => setActiveSubTab(tab.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => ({
+                height: 29,
+                paddingHorizontal: 13,
+                borderRadius: 9,
+                justifyContent: 'center',
+                backgroundColor: active
+                  ? colors.isDark
+                    ? '#2C283A'
+                    : '#FFFFFF'
+                  : 'transparent',
+                opacity: pressed ? 0.78 : 1,
+              })}
+            >
+              <Text
+                style={{
+                  color: active ? colors.text : colors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: active ? '700' : '500',
+                }}
+              >
+                {tab.title}
+              </Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
 
       {activeSubTab === 'queue' && (

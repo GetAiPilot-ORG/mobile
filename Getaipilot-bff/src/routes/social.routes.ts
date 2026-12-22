@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { SocialAdapter } from '../adapters/social.adapter.js';
+import { SocialAdapter, fetchInstagramAvatarByHandle } from '../adapters/social.adapter.js';
 import { authenticateToken, requirePermission } from '../middleware/auth.middleware.js';
 import { JWTPayload } from '../types/index.js';
 
@@ -132,6 +132,9 @@ export async function socialRoutes(fastify: FastifyInstance) {
       conversationDatabaseId?: string;
     };
     const result = await SocialAdapter.sendSocialInboxReply(user, body);
+    if (result?.success === false) {
+      return reply.status(502).send(result);
+    }
     return reply.send(result);
   });
 
@@ -204,6 +207,71 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const body = uploadMediaSchema.parse(request.body);
     const result = await SocialAdapter.uploadMedia(user, body);
     return reply.status(201).send(result);
+  });
+
+  // 4.5 Public Avatar Proxy (bypasses browser CORP/Referer blocks on Meta/IG CDN avatars)
+  const ALLOWED_AVATAR_HOSTS = [
+    'cdninstagram.com',
+    'fbcdn.net',
+    'fbsbx.com',
+    'instagram.com',
+    'googleusercontent.com',
+    'ggpht.com',
+    'ytimg.com',
+    'pinimg.com',
+    'twimg.com',
+    'licdn.com',
+  ];
+
+  fastify.get('/social/avatar-proxy', async (request, reply) => {
+    const rawUrl = String((request.query as any)?.url || '').trim();
+    const handle = String((request.query as any)?.handle || '').trim();
+    if (!rawUrl && !handle) {
+      return reply.status(400).send({ error: 'Missing url or handle parameter' });
+    }
+
+    const fetchAllowedImage = async (targetUrl: string) => {
+      const parsed = new URL(targetUrl);
+      if (parsed.protocol !== 'https:') return null;
+      const host = parsed.hostname.toLowerCase();
+      const isAllowed = ALLOWED_AVATAR_HOSTS.some(
+        (allowed) => host === allowed || host.endsWith(`.${allowed}`)
+      );
+      if (!isAllowed) return null;
+      return fetch(targetUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          Accept: 'image/*,*/*;q=0.8',
+        },
+        signal: AbortSignal.timeout(5000),
+      });
+    };
+
+    try {
+      let upstream: Response | null = rawUrl ? await fetchAllowedImage(rawUrl) : null;
+
+      // If CDN URL expired (403/404/410) or missing, refresh from Instagram handle
+      if ((!upstream || !upstream.ok) && handle) {
+        const freshUrl = await fetchInstagramAvatarByHandle(handle);
+        if (freshUrl && freshUrl !== rawUrl) {
+          upstream = await fetchAllowedImage(freshUrl);
+        }
+      }
+
+      if (!upstream || !upstream.ok) {
+        return reply.status(upstream?.status || 404).send({ error: 'Upstream image fetch failed' });
+      }
+
+      const contentType = upstream.headers.get('content-type') || 'image/jpeg';
+      const arrayBuf = await upstream.arrayBuffer();
+      return reply
+        .header('Content-Type', contentType)
+        .header('Cache-Control', 'public, max-age=3600')
+        .header('Cross-Origin-Resource-Policy', 'cross-origin')
+        .send(Buffer.from(arrayBuf));
+    } catch {
+      return reply.status(502).send({ error: 'Failed to proxy avatar' });
+    }
   });
 
   // 5. Trend Feed

@@ -149,9 +149,11 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                 return (
                   <Pressable
                     key={ch.id}
+                    cssInterop={false}
                     onPress={() => setSelectedChannel(ch.id)}
                     style={[
                       styles.channelChip,
+                      isCompact && { gap: 6 },
                       {
                         backgroundColor: isSelected ? ch.bg : isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
                         borderWidth: isDark ? 0 : 1,
@@ -161,10 +163,9 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                   >
                     <HugeiconsIcon
                       icon={ch.icon}
-                      size={isCompact ? 13 : 15}
+                      size={isCompact ? 14 : 15}
                       color={isSelected ? ch.color : colors.textSecondary}
                       strokeWidth={2}
-                      style={{ marginRight: isCompact ? 4 : 6 }}
                     />
                     <Text
                       numberOfLines={1}
@@ -234,7 +235,6 @@ export const NewChatBottomSheet: React.FC<NewChatBottomSheetProps> = ({
                 size={16}
                 color={colors.textSecondary}
                 strokeWidth={2}
-                style={{ marginRight: 8 }}
               />
               <TextInput
                 style={[styles.searchInput, { color: colors.textPrimary }]}
@@ -366,11 +366,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     height: 38,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     borderRadius: HOME_RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
   channelChipText: {
     fontSize: 12,
@@ -405,6 +406,7 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
     borderRadius: HOME_RADIUS.card,
     paddingHorizontal: 12,
     height: 42,

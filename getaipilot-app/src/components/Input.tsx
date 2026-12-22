@@ -1,6 +1,18 @@
-import React from 'react';
-import { TextInput, TextInputProps, View, Text } from 'react-native';
-import { useTheme, HOME_RADIUS } from '@/theme';
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from 'react-native';
+import {
+  useTheme,
+  getDesignTokens,
+  dsRadius,
+  dsSpacing,
+  getTypeStyle,
+} from '@/theme';
 
 export type InputVariant = 'default' | 'filled';
 
@@ -11,45 +23,109 @@ export interface InputProps extends TextInputProps {
   helperText?: string;
   className?: string;
   containerClassName?: string;
+  modeOverride?: 'dark' | 'light';
 }
 
 export const Input: React.FC<InputProps> = ({
-  variant = 'default',
   label,
   error,
   helperText,
   placeholderTextColor,
-  className = '',
-  containerClassName = '',
   style,
+  modeOverride,
+  onFocus,
+  onBlur,
   ...props
 }) => {
-  const { colors } = useTheme();
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
+  const [focused, setFocused] = useState(false);
 
+  const borderColor = error
+    ? tokens.danger
+    : focused
+      ? tokens.brand
+      : tokens.border;
 
   return (
-    <View className={`w-full ${containerClassName}`}>
-      {label && (
-        <Text className="text-sm mb-2 font-medium" style={{ color: colors.text }}>
+    <View style={styles.wrapper}>
+      {label ? (
+        <Text
+          style={[
+            getTypeStyle('label', { color: tokens.textSecondary }),
+            styles.label,
+          ]}
+          maxFontSizeMultiplier={1.3}
+        >
           {label}
         </Text>
-      )}
+      ) : null}
+
       <TextInput
-        className={`px-4 py-3 text-base ${className}`}
-        placeholderTextColor={placeholderTextColor || colors.inputPlaceholder}
+        placeholderTextColor={placeholderTextColor || tokens.textTertiary}
         accessibilityLabel={props.accessibilityLabel || label || props.placeholder}
-        style={[{ backgroundColor: colors.inputBackground, color: colors.text, borderRadius: HOME_RADIUS.sm, minHeight: 50, borderWidth: error ? 0.1 : 0, borderColor: colors.destructive }, style]}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        maxFontSizeMultiplier={1.3}
+        style={[
+          styles.input,
+          getTypeStyle('body', { color: tokens.textPrimary }),
+          {
+            backgroundColor: tokens.surfaceRaised,
+            borderColor,
+            borderRadius: dsRadius.input,
+          },
+          style,
+        ]}
         {...props}
       />
+
       {error ? (
-        <Text className="text-xs mt-1 font-medium text-red-500">
+        <Text
+          style={[
+            getTypeStyle('caption', { color: tokens.danger }),
+            styles.helper,
+          ]}
+          maxFontSizeMultiplier={1.3}
+        >
           {error}
         </Text>
       ) : helperText ? (
-        <Text className="text-xs mt-2" style={{ color: colors.textSecondary }}>
+        <Text
+          style={[
+            getTypeStyle('caption', { color: tokens.textSecondary }),
+            styles.helper,
+          ]}
+          maxFontSizeMultiplier={1.3}
+        >
           {helperText}
         </Text>
       ) : null}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  wrapper: {
+    width: '100%',
+  },
+  label: {
+    marginBottom: dsSpacing.s8,
+  },
+  input: {
+    minHeight: 48,
+    paddingHorizontal: dsSpacing.s12,
+    paddingVertical: dsSpacing.s12,
+    borderWidth: 1,
+  },
+  helper: {
+    marginTop: dsSpacing.s4,
+  },
+});

@@ -248,38 +248,7 @@ export const inboxApi = {
 
       const seenHandles = new Set<string>();
 
-      // 1. Map Instapilot automated lead/DM conversations
-      if (instapilotRes.status === 'fulfilled') {
-        const raw = instapilotRes.value;
-        const list = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
-        list.forEach((c: any) => {
-          const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
-            ? c.instagram_messages[c.instagram_messages.length - 1]
-            : null;
-          const uname = c.instagram_username || 'instagram_user';
-          seenHandles.add(uname.toLowerCase());
-          igList.push({
-            id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
-            organization_id: orgId || '',
-            contact: {
-              name: c.instagram_name || uname,
-              handle_or_phone: `@${uname}`,
-              avatar_url: c.profile_pic_url,
-            },
-            channel: 'instagram' as const,
-            last_message: {
-              content: lastMsg?.message_text || c.notes || 'Instagram DM active',
-              created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
-              direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
-            },
-            unread_count: c.unread_count || 0,
-            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
-            status: 'active' as const,
-          });
-        });
-      }
-
-      // 2. Map Social Inbox Instagram & Multi-platform conversations
+      // 1. Map Social Inbox Instagram & Multi-platform conversations FIRST (carries full reply metadata: accountId, replyRecipientId, databaseId)
       if (socialInboxRes.status === 'fulfilled') {
         const raw = socialInboxRes.value;
         const items = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw) ? raw : (raw?.conversations || []));
@@ -319,6 +288,46 @@ export const inboxApi = {
               postId: c.postId,
               platform: c.platform || 'instagram',
               databaseId: dbId,
+            },
+          });
+        });
+      }
+
+      // 2. Map Instapilot automated lead/DM conversations (fallback for any not already in Social Inbox)
+      if (instapilotRes.status === 'fulfilled') {
+        const raw = instapilotRes.value;
+        const list = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
+        list.forEach((c: any) => {
+          const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
+            ? c.instagram_messages[c.instagram_messages.length - 1]
+            : null;
+          const uname = c.instagram_username || 'instagram_user';
+          const handleKey = uname.toLowerCase();
+          if (seenHandles.has(handleKey)) return;
+          seenHandles.add(handleKey);
+          igList.push({
+            id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
+            database_id: c.id,
+            organization_id: orgId || '',
+            contact: {
+              name: c.instagram_name || uname,
+              handle_or_phone: `@${uname}`,
+              avatar_url: c.profile_pic_url,
+            },
+            channel: 'instagram' as const,
+            last_message: {
+              content: lastMsg?.message_text || c.notes || 'Instagram DM active',
+              created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
+              direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
+            },
+            unread_count: c.unread_count || 0,
+            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
+            status: 'active' as const,
+            metadata: {
+              accountId: c.instagram_account_id,
+              recipientId: c.instagram_user_id,
+              platform: 'instagram',
+              databaseId: c.id,
             },
           });
         });
@@ -527,6 +536,12 @@ export const inboxApi = {
             unread_count: found.unread_count || 0,
             status: 'active' as const,
             bot_enabled: found.status === 'bot_active' && !found.bot_paused,
+            metadata: {
+              accountId: found.instagram_account_id,
+              recipientId: found.instagram_user_id,
+              platform: 'instagram',
+              databaseId: found.id,
+            },
           };
 
           return { conversation: conv, messages: msgs };
@@ -763,12 +778,14 @@ export const inboxApi = {
         };
       }
 
-      const { data: msgs } = await supabase
+      const { data: rawMsgs } = await supabase
         .from('w_messages')
         .select('*')
         .eq('conversation_id', realConvId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
         .limit(100);
+
+      const msgs = [...(rawMsgs || [])].reverse();
 
       const currentUserId = (await import('../../../core/store/authStore')).useAuthStore.getState().user?.id;
 
@@ -836,7 +853,13 @@ export const inboxApi = {
       }
       const nowIso = new Date().toISOString();
       const newMsgId = `tg_out_${Date.now()}`;
+
       try {
+        return await apiClient.post<NormalizedMessage>('/mobile/v1/messages', payload);
+      } catch (apiErr: any) {
+        if (apiErr?.status && apiErr.status >= 400 && apiErr.status < 500) {
+          throw apiErr;
+        }
         const insertPayload: any = {
           telegram_user_id: Number(tgUid) || tgUid,
           role: 'assistant',
@@ -847,10 +870,14 @@ export const inboxApi = {
         if (botId) {
           insertPayload.bot_id = botId;
         }
-        await supabase.from('tg_chat_messages').insert(insertPayload);
-      } catch (err) {
-        console.warn('[inboxApi] tg_chat_messages insert notice:', err);
+        const { error: insertErr } = await supabase
+          .from('tg_chat_messages')
+          .insert(insertPayload);
+        if (insertErr) {
+          throw insertErr;
+        }
       }
+
       return {
         id: newMsgId,
         conversation_id: payload.conversation_id,
@@ -877,15 +904,16 @@ export const inboxApi = {
         .replace('ig_inbox_', '')
         .replace('social_conv_', '');
       const nowIso = new Date().toISOString();
-      try {
-        await apiClient.post('/mobile/v1/social/inbox/reply', {
-          platform: payload.channel || 'instagram',
-          conversationDatabaseId: realConvId,
-          text: payload.message,
-        });
-      } catch (err) {
-        console.warn('[inboxApi] Social inbox reply notice:', err);
-      }
+      const meta = payload.metadata || {};
+      await apiClient.post('/mobile/v1/social/inbox/reply', {
+        platform: meta.platform || payload.channel || 'instagram',
+        accountId: meta.accountId,
+        commentId: meta.commentId || undefined,
+        recipientId: meta.replyRecipientId || meta.recipientId || undefined,
+        postId: meta.postId || null,
+        conversationDatabaseId: meta.databaseId || realConvId,
+        text: payload.message,
+      });
       return {
         id: `ig_out_${Date.now()}`,
         conversation_id: payload.conversation_id,
@@ -902,8 +930,12 @@ export const inboxApi = {
     // ── 3. WhatsApp Outbound Reply ──────────────────────────────────────────
     try {
       return await apiClient.post<NormalizedMessage>('/mobile/v1/messages', payload);
-    } catch (apiErr) {
-      console.warn('[inboxApi] apiClient.post failed, falling back to direct Supabase persistence:', apiErr);
+    } catch (apiErr: any) {
+      // Do not silently fake success when the server explicitly rejected the send
+      if (apiErr?.status && apiErr.status >= 400) {
+        throw apiErr;
+      }
+      console.warn('[inboxApi] apiClient.post network error, falling back to direct Supabase persistence:', apiErr);
 
       const authUser = (await import('../../../core/store/authStore')).useAuthStore.getState().user;
       let orgId = authUser?.organizationId;
@@ -1025,6 +1057,23 @@ export const inboxApi = {
           assigned_agent_name: agentName || null,
         })
         .eq('id', conversationId);
+    }
+  },
+
+  archiveConversation: async (conversationId: string): Promise<void> => {
+    if (
+      !conversationId.startsWith('tg_') &&
+      !conversationId.startsWith('ig_') &&
+      !conversationId.startsWith('fb_') &&
+      !conversationId.startsWith('social_')
+    ) {
+      const { error } = await supabase
+        .from('w_conversations')
+        .update({ status: 'resolved' })
+        .eq('id', conversationId);
+      if (error) {
+        console.warn('[inboxApi] archiveConversation supabase notice:', error.message);
+      }
     }
   },
 

@@ -5,6 +5,58 @@ import { HubAdapter } from './hub.adapter.js';
 import { UpstreamSessionService } from '../services/upstream-session.service.js';
 import { JWTPayload } from '../types/index.js';
 
+const IG_AVATAR_CACHE_TTL_MS = 30 * 60 * 1000;
+const igAvatarCache = new Map<string, { url: string | null; fetchedAt: number }>();
+
+export async function fetchInstagramAvatarByHandle(handle?: string | null): Promise<string | null> {
+  if (!handle || typeof handle !== 'string') return null;
+  const clean = handle.trim().replace(/^@/, '');
+  if (
+    !clean ||
+    clean.length < 2 ||
+    clean.length > 40 ||
+    /\s/.test(clean) ||
+    clean.toLowerCase().startsWith('instagram_user') ||
+    clean.toLowerCase().startsWith('facebook_user')
+  ) {
+    return null;
+  }
+
+  const cacheKey = clean.toLowerCase();
+  const cached = igAvatarCache.get(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < IG_AVATAR_CACHE_TTL_MS) {
+    return cached.url;
+  }
+
+  try {
+    const res = await fetch(`https://www.instagram.com/${encodeURIComponent(clean)}/`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) {
+      igAvatarCache.set(cacheKey, { url: null, fetchedAt: Date.now() });
+      return null;
+    }
+    const html = await res.text();
+    const match =
+      html.match(/property="og:image"\s+content="([^"]+)"/i) ||
+      html.match(/content="([^"]+)"\s+property="og:image"/i);
+    const rawUrl = match?.[1] ? match[1].replace(/&amp;/g, '&') : null;
+
+    if (igAvatarCache.size > 500) {
+      const firstKey = igAvatarCache.keys().next().value;
+      if (firstKey) igAvatarCache.delete(firstKey);
+    }
+    igAvatarCache.set(cacheKey, { url: rawUrl, fetchedAt: Date.now() });
+    return rawUrl;
+  } catch {
+    return null;
+  }
+}
+
 export interface SocialBroadcastFilter {
   status?: string;
   limit?: number;
@@ -907,7 +959,40 @@ export class SocialAdapter {
         user,
         params: { limit },
       });
-      return Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+      const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+      const enriched = await Promise.all(
+        list.map(async (c: any) => {
+          if (!c || typeof c !== 'object') return c;
+          let resolvedAvatar =
+            c.authorAvatar ||
+            c.author_avatar ||
+            c.profile_pic ||
+            c.profilePic ||
+            c.profilePicture ||
+            c.profile_picture_url ||
+            c.avatar ||
+            c.avatar_url ||
+            c.sender_avatar ||
+            c.senderAvatar ||
+            c.participant?.profile_pic ||
+            c.participant?.profilePicture ||
+            c.participant?.avatar ||
+            c.sender?.profile_pic ||
+            c.sender?.avatar ||
+            c.from?.profile_pic ||
+            c.contact?.avatar ||
+            null;
+
+          if (!resolvedAvatar && String(c.platform || '').toLowerCase().includes('instagram')) {
+            resolvedAvatar = await fetchInstagramAvatarByHandle(c.authorHandle || c.authorName);
+          }
+
+          return resolvedAvatar && !c.authorAvatar
+            ? { ...c, authorAvatar: resolvedAvatar }
+            : c;
+        })
+      );
+      return enriched;
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
       return [];
@@ -954,14 +1039,116 @@ export class SocialAdapter {
     }
   ): Promise<any> {
     try {
-      const replyBody = {
-        platform: payload.platform || 'instagram',
-        accountId: payload.accountId,
-        commentId: payload.commentId,
-        recipientId: payload.recipientId,
-        postId: payload.postId || null,
+      let platform = payload.platform || 'instagram';
+      let accountId = payload.accountId;
+      let commentId = payload.commentId;
+      let recipientId = payload.recipientId;
+      let postId = payload.postId || null;
+      let convDbId = payload.conversationDatabaseId;
+
+      if (
+        convDbId &&
+        this.socialSupabase &&
+        (!accountId || (!recipientId && !commentId))
+      ) {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(convDbId);
+
+        const { data: inboxConv } = isUuid
+          ? await this.socialSupabase
+              .from('inbox_conversations')
+              .select('id, platform, account_id, contact_external_id, external_conversation_id, external_post_id, thread_type')
+              .eq('id', convDbId)
+              .maybeSingle()
+          : { data: null };
+
+        if (inboxConv) {
+          platform = inboxConv.platform || platform;
+          accountId = accountId || inboxConv.account_id || undefined;
+          postId = postId || inboxConv.external_post_id || null;
+          if (inboxConv.thread_type === 'comment') {
+            commentId = commentId || inboxConv.external_conversation_id || undefined;
+          } else {
+            recipientId =
+              recipientId ||
+              inboxConv.contact_external_id ||
+              inboxConv.external_conversation_id ||
+              undefined;
+          }
+        } else {
+          const igQuery = this.socialSupabase
+            .from('instagram_conversations')
+            .select('id, instagram_account_id, instagram_user_id');
+          const { data: igConv } = await (isUuid
+            ? igQuery.eq('id', convDbId)
+            : igQuery.eq('instagram_username', convDbId).limit(1)
+          ).maybeSingle();
+
+          if (igConv) {
+            platform = 'instagram';
+            recipientId = recipientId || igConv.instagram_user_id || undefined;
+
+            if (!accountId && igConv.instagram_account_id) {
+              const { data: igAcc } = await this.socialSupabase
+                .from('instagram_accounts')
+                .select('instagram_business_account_id, instagram_user_id, page_id')
+                .eq('id', igConv.instagram_account_id)
+                .maybeSingle();
+
+              accountId =
+                igAcc?.instagram_business_account_id ||
+                igAcc?.instagram_user_id ||
+                igAcc?.page_id ||
+                igConv.instagram_account_id;
+            }
+
+            if (accountId && recipientId) {
+              const { data: linkedInbox } = await this.socialSupabase
+                .from('inbox_conversations')
+                .select('id')
+                .eq('account_id', accountId)
+                .eq('external_conversation_id', recipientId)
+                .limit(1)
+                .maybeSingle();
+              if (linkedInbox?.id) {
+                convDbId = linkedInbox.id;
+              }
+            }
+          }
+        }
+      }
+
+      // If accountId is still an internal instagram_accounts UUID, resolve to external IG account ID
+      if (
+        accountId &&
+        this.socialSupabase &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(accountId)
+      ) {
+        const { data: igAcc } = await this.socialSupabase
+          .from('instagram_accounts')
+          .select('instagram_business_account_id, instagram_user_id, page_id')
+          .eq('id', accountId)
+          .maybeSingle();
+        if (igAcc) {
+          accountId =
+            igAcc.instagram_business_account_id ||
+            igAcc.instagram_user_id ||
+            igAcc.page_id ||
+            accountId;
+        }
+      }
+
+      const replyBody: Record<string, any> = {
+        platform,
         text: payload.text,
       };
+      if (accountId) replyBody.accountId = accountId;
+      if (commentId) replyBody.commentId = commentId;
+      if (recipientId) replyBody.recipientId = recipientId;
+      if (postId) replyBody.postId = postId;
+      if (convDbId) {
+        replyBody.conversationDatabaseId = convDbId;
+      }
+
       const res: any = await this.requestUpstream('/api/inbox/reply', {
         method: 'POST',
         user,

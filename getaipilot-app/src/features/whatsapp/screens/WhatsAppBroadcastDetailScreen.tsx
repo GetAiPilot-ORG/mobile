@@ -1,19 +1,27 @@
-import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "@/utils/haptics";
-import { useRouter } from "expo-router";
-import React from "react";
+import { AppTopBar } from '@/components/AppTopBar';
+import {
+  getColors,
+  getPlatformCardShadow,
+  HOME_RADIUS,
+  HOME_SPACING,
+  useTheme,
+} from '@/theme';
+import * as Haptics from '@/utils/haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import React from 'react';
 import {
   ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { getColors, useTheme, HOME_RADIUS } from "../../../theme";
-import { useWhatsAppBroadcasts } from "../hooks/useWhatsAppBroadcasts";
-import { WhatsAppBroadcast } from "../types";
+} from 'react-native';
+import { useWhatsAppBroadcasts } from '../hooks/useWhatsAppBroadcasts';
+import { WhatsAppBroadcast } from '../types';
 
 interface WhatsAppBroadcastDetailScreenProps {
   broadcast?: WhatsAppBroadcast;
@@ -26,18 +34,18 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
 > = ({ broadcast: initialBroadcast, broadcastId, onBack }) => {
   const router = useRouter();
   const { isDark } = useTheme();
-  const color = getColors(isDark);
+  const colors = getColors(isDark);
 
   const handleBack = () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
     if (onBack) {
       onBack();
     } else if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace("/products/whatsapp");
+      router.replace('/products/whatsapp');
     }
   };
 
@@ -46,381 +54,568 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
     initialBroadcast ||
     broadcastsData?.broadcasts.find((b) => b.id === broadcastId);
 
+  const emeraldAccent = isDark ? '#25D366' : '#059669';
+  const cardBorderStyle = isDark
+    ? { borderWidth: 0 }
+    : { borderWidth: 1, borderColor: colors.cardBorder };
+
   if (isLoading && !broadcast) {
     return (
-      <SafeAreaView
-        edges={["top", "left", "right"]}
-        className="flex-1"
-        style={{ backgroundColor: color.background }}
-      >
-        <View className="flex-1 justify-center items-center p-6">
-          <ActivityIndicator
-            size="large"
-            color={isDark ? "#34D399" : "#10B981"}
-          />
-          <Text
-            className={`text-sm mt-3 ${
-              isDark ? "text-[#777383]" : "text-[#64748B]"
-            }`}
-          >
+      <View style={[styles.root, { backgroundColor: colors.background }]}>
+        <AppTopBar title="Broadcast details" onBackPress={handleBack} />
+        <View style={styles.centerBox}>
+          <ActivityIndicator size="large" color={emeraldAccent} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
             Loading broadcast analytics...
           </Text>
-          <Pressable
-            onPress={handleBack}
-            className="mt-4 px-4 py-2 bg-[#1C1A25] border border-white/10"
-            style={{ borderRadius: HOME_RADIUS.button }}
-          >
-            <Text className="text-xs font-semibold text-[#F5F3FB]">Go back</Text>
-          </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (!broadcast) {
     return (
-      <SafeAreaView
-        edges={["top", "left", "right"]}
-        className="flex-1"
-        style={{ backgroundColor: color.background }}
-      >
-        <View className="flex-1 justify-center items-center p-6">
-          <Text
-            className={`text-base font-semibold ${
-              isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
-            }`}
+      <View style={[styles.root, { backgroundColor: colors.background }]}>
+        <AppTopBar title="Broadcast details" onBackPress={handleBack} />
+        <View style={styles.centerBox}>
+          <View
+            style={[
+              styles.emptyIconCircle,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(37, 211, 102, 0.16)'
+                  : '#ECFDF5',
+              },
+            ]}
           >
+            <Ionicons
+              name="megaphone-outline"
+              size={24}
+              color={emeraldAccent}
+            />
+          </View>
+          <Text style={[styles.notFoundTitle, { color: colors.textPrimary }]}>
             Broadcast campaign not found
           </Text>
           <Pressable
-            className={`flex-row items-center px-4 py-2.5 mt-3.5 active:opacity-75 ${
-              isDark
-                ? "bg-[#252230] border-[#3A3549]"
-                : "bg-white border-transparent"
-            }`}
-            style={{ borderWidth: 0, borderRadius: HOME_RADIUS.pill }}
+            cssInterop={false}
             onPress={handleBack}
+            style={({ pressed }) => [
+              styles.returnBtn,
+              {
+                backgroundColor: colors.buttonPrimary,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
           >
             <Ionicons
               name="chevron-back"
-              size={16}
-              color={isDark ? "#F5F3FB" : "#1C1A25"}
-              style={{ marginRight: 4 }}
+              size={15}
+              color={colors.buttonPrimaryForeground}
             />
             <Text
-              className={`text-sm font-semibold ${
-                isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
-              }`}
+              style={[
+                styles.returnBtnText,
+                { color: colors.buttonPrimaryForeground },
+              ]}
             >
               Return to Broadcasts
             </Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
-  const isCompleted = broadcast.status === "completed";
+  const rawStatus = (broadcast.status || 'queued').toLowerCase();
+  const isCompleted = rawStatus === 'completed';
   const isQueued =
-    broadcast.status === "queued" || broadcast.status === "preparing";
-  const isScheduled = broadcast.status === "scheduled";
+    rawStatus === 'queued' ||
+    rawStatus === 'preparing' ||
+    rawStatus === 'processing';
+  const isScheduled = rawStatus === 'scheduled';
 
   const statusBg = isCompleted
     ? isDark
-      ? "rgba(37, 211, 102, 0.16)"
-      : "rgba(37, 211, 102, 0.10)"
+      ? 'rgba(16, 185, 129, 0.16)'
+      : '#ECFDF5'
     : isQueued
       ? isDark
-        ? "rgba(10, 132, 255, 0.16)"
-        : "rgba(0, 122, 255, 0.10)"
+        ? 'rgba(56, 189, 248, 0.16)'
+        : '#EFF6FF'
       : isScheduled
         ? isDark
-          ? "rgba(251, 191, 36, 0.16)"
-          : "rgba(217, 119, 6, 0.10)"
+          ? 'rgba(245, 158, 11, 0.16)'
+          : '#FFFBEB'
         : isDark
-          ? "rgba(255, 69, 58, 0.16)"
-          : "rgba(220, 38, 38, 0.10)";
+          ? 'rgba(244, 63, 94, 0.16)'
+          : '#FFF1F2';
 
   const statusText = isCompleted
     ? isDark
-      ? "#25D366"
-      : "#075E54"
+      ? '#34D399'
+      : '#059669'
     : isQueued
       ? isDark
-        ? "#10B981"
-        : "#007AFF"
+        ? '#38BDF8'
+        : '#0284C7'
       : isScheduled
         ? isDark
-          ? "#FBBF24"
-          : "#B45309"
+          ? '#FBBF24'
+          : '#D97706'
         : isDark
-          ? "#FF453A"
-          : "#DC2626";
+          ? '#FB7185'
+          : '#DC2626';
 
   const deliveryRate =
     broadcast.sent_count > 0
-      ? Math.round((broadcast.delivered_count / broadcast.sent_count) * 100)
+      ? Math.min(
+          100,
+          Math.round((broadcast.delivered_count / broadcast.sent_count) * 100)
+        )
       : 0;
   const readRate =
     broadcast.sent_count > 0
-      ? Math.round((broadcast.read_count / broadcast.sent_count) * 100)
+      ? Math.min(
+          100,
+          Math.round((broadcast.read_count / broadcast.sent_count) * 100)
+        )
       : 0;
+
+  const costInr = (
+    (broadcast.actual_cost_paise || broadcast.estimated_cost_paise || 0) / 100
+  ).toFixed(2);
 
   const funnelSteps = [
     {
-      label: "Total Audience",
+      label: 'Total Audience',
       value: broadcast.recipients_count.toLocaleString(),
-      icon: "people-outline" as const,
-      iconColor: isDark ? "#777383" : "#64748B",
-      bgColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#F0EEF8",
+      icon: 'people-outline' as const,
+      iconColor: isDark ? '#A78BFA' : '#7C3AED',
+      bgColor: isDark ? 'rgba(139, 92, 246, 0.18)' : '#F5F3FF',
     },
     {
-      label: "Dispatched / Sent",
+      label: 'Dispatched / Sent',
       value: broadcast.sent_count.toLocaleString(),
-      icon: "paper-plane-outline" as const,
-      iconColor: "#10B981",
-      bgColor: isDark ? "rgba(10, 132, 255, 0.12)" : "rgba(0, 122, 255, 0.08)",
+      icon: 'paper-plane-outline' as const,
+      iconColor: isDark ? '#38BDF8' : '#0284C7',
+      bgColor: isDark ? 'rgba(56, 189, 248, 0.16)' : '#EFF6FF',
     },
     {
       label: `Delivered (${deliveryRate}%)`,
       value: broadcast.delivered_count.toLocaleString(),
-      icon: "checkmark-done-outline" as const,
-      iconColor: isDark ? "#25D366" : "#075E54",
-      bgColor: isDark ? "rgba(37, 211, 102, 0.16)" : "rgba(37, 211, 102, 0.10)",
+      icon: 'checkmark-done-outline' as const,
+      iconColor: emeraldAccent,
+      bgColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
     },
     {
       label: `Read / Opened (${readRate}%)`,
       value: broadcast.read_count.toLocaleString(),
-      icon: "mail-open-outline" as const,
-      iconColor: isDark ? "#34D399" : "#059669",
-      bgColor: isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(2, 132, 199, 0.08)",
+      icon: 'mail-open-outline' as const,
+      iconColor: isDark ? '#38BDF8' : '#0EA5E9',
+      bgColor: isDark ? 'rgba(14, 165, 233, 0.16)' : '#F0F9FF',
     },
     ...(broadcast.failed_count > 0
       ? [
-        {
-          label: "Failed / Undelivered",
-          value: broadcast.failed_count.toLocaleString(),
-          icon: "alert-circle-outline" as const,
-          iconColor: isDark ? "#FF453A" : "#DC2626",
-          bgColor: isDark
-            ? "rgba(255, 69, 58, 0.12)"
-            : "rgba(220, 38, 38, 0.08)",
-        },
-      ]
+          {
+            label: 'Failed / Undelivered',
+            value: broadcast.failed_count.toLocaleString(),
+            icon: 'alert-circle-outline' as const,
+            iconColor: isDark ? '#FB7185' : '#DC2626',
+            bgColor: isDark ? 'rgba(244, 63, 94, 0.16)' : '#FFF1F2',
+          },
+        ]
+      : []),
+  ];
+
+  const heroGradient = isDark
+    ? (['#0B2320', '#111A2F', '#11172A'] as const)
+    : (['#ECFDF5', '#F3FBF8', '#FFFFFF'] as const);
+
+  const detailRows = [
+    {
+      label: 'Audience Segment',
+      value: broadcast.audience_tag || 'All Contacts',
+    },
+    {
+      label: 'Audience Type',
+      value: broadcast.audience_type
+        ? broadcast.audience_type.charAt(0).toUpperCase() +
+          broadcast.audience_type.slice(1).toLowerCase()
+        : 'Custom',
+    },
+    {
+      label: 'Cost Incurred',
+      value: `₹${costInr}`,
+    },
+    {
+      label: 'Created At',
+      value: new Date(broadcast.created_at).toLocaleString(),
+    },
+    ...(broadcast.scheduled_at
+      ? [
+          {
+            label: 'Scheduled For',
+            value: new Date(broadcast.scheduled_at).toLocaleString(),
+          },
+        ]
       : []),
   ];
 
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      className="flex-1"
-      style={{ backgroundColor: color.background }}
-    >
-      {/* Header */}
-      <View
-        className="flex-row items-center px-4 py-3"
-        style={{
-          backgroundColor: color.surface,
-          borderBottomWidth: 1,
-          borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
-        }}
-      >
-        <View className="flex-row items-center flex-1">
-          <Pressable
-            className="w-10 h-10 justify-center items-center mr-3 active:opacity-70"
-            style={{
-              backgroundColor: isDark ? "#252230" : "#F0EEF8",
-              borderRadius: HOME_RADIUS.button,
-            }}
-            onPress={handleBack}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Ionicons
-              name="chevron-back"
-              size={20}
-              color={isDark ? "#F5F3FB" : "#1C1A25"}
-            />
-          </Pressable>
-          <Text
-            className={`text-xl font-bold tracking-tight flex-1 ${
-              isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
-            }`}
-            numberOfLines={1}
-          >
-            {broadcast.name}
-          </Text>
-        </View>
-      </View>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AppTopBar title={broadcast.name} onBackPress={handleBack} />
 
       <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ padding: 16, paddingBottom: 130 }}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Campaign Summary Card (Borderless) */}
+        {/* 1. Hero Campaign Summary Card */}
         <View
-          className={`p-4 border-0 mb-4  ${
-            isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
-          }`}
-          style={{
-            borderWidth: 0,
-            borderRadius: HOME_RADIUS.large,
-          }}
+          style={[
+            styles.heroCard,
+            cardBorderStyle,
+            !isDark && { borderColor: '#D1FAE5' },
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
         >
-          <View className="flex-row justify-between items-center mb-2">
-            <Text
-              className={`text-xs font-semibold ${
-                isDark ? "text-[#8E8E93]" : "text-[#64748B]"
-              }`}
-            >
-              Execution Status
+          <LinearGradient
+            colors={heroGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          <View style={styles.heroTopRow}>
+            <Text style={[styles.heroEyebrow, { color: emeraldAccent }]}>
+              EXECUTION SUMMARY
             </Text>
-            <View
-              className="px-2.5 py-1"
-              style={{ backgroundColor: statusBg, borderRadius: HOME_RADIUS.pill }}
-            >
-              <Text className="text-xs font-semibold" style={{ color: statusText }}>
-                {broadcast.status.charAt(0).toUpperCase() +
-                  broadcast.status.slice(1).toLowerCase()}
+            <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
+              <Text style={[styles.statusText, { color: statusText }]}>
+                {rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1)}
               </Text>
             </View>
           </View>
-          <Text
-            className={`text-xl font-bold tracking-tight mb-1 ${
-              isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
-            }`}
-          >
+
+          <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
             {broadcast.name}
           </Text>
           <Text
-            className={`text-xs font-medium ${
-              isDark ? "text-[#777383]" : "text-[#64748B]"
-            }`}
+            style={[styles.heroSubtitle, { color: colors.textSecondary }]}
             numberOfLines={1}
-            ellipsizeMode="tail"
           >
             Template: {broadcast.template_name} ({broadcast.template_language})
           </Text>
-        </View>
 
-        {/* Funnel Telemetry Breakdown */}
-        <Text
-          className={`text-xs font-semibold  uppercase mb-2 ml-1 ${
-            isDark ? "text-[#8E8E93]" : "text-[#64748B]"
-          }`}
-        >
-          Delivery Funnel
-        </Text>
-        <View
-          className={`border mb-5 overflow-hidden ${
-            isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
-          }`}
-          style={{
-            borderWidth: 0,
-            borderRadius: HOME_RADIUS.large,
-          }}
-        >
-          {funnelSteps.map((step, index) => (
-            <React.Fragment key={step.label}>
-              <View className="flex-row items-center p-3.5">
-                <View
-                  className="w-9 h-9 items-center justify-center mr-3"
-                  style={{ backgroundColor: step.bgColor, borderRadius: HOME_RADIUS.card }}
+          {/* Delivery progress bar */}
+          <View
+            style={[
+              styles.progressTrack,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255,255,255,0.08)'
+                  : 'rgba(15,23,42,0.07)',
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${deliveryRate}%`, backgroundColor: emeraldAccent },
+              ]}
+            />
+          </View>
+
+          <View style={styles.heroKpiRow}>
+            {[
+              {
+                label: 'Audience',
+                value: broadcast.recipients_count.toLocaleString(),
+              },
+              { label: 'Delivery', value: `${deliveryRate}%` },
+              { label: 'Read', value: `${readRate}%` },
+            ].map((kpi) => (
+              <View
+                key={kpi.label}
+                style={[
+                  styles.heroKpiPill,
+                  { backgroundColor: colors.surfaceSecondary },
+                ]}
+              >
+                <Text
+                  style={[styles.heroKpiValue, { color: colors.textPrimary }]}
+                  numberOfLines={1}
                 >
-                  <Ionicons name={step.icon} size={18} color={step.iconColor} />
-                </View>
-                <View className="flex-1 flex-row items-center justify-between gap-3">
-                  <Text
-                    className={`text-xs font-medium flex-1 ${
-                      isDark ? "text-[#ACA6BB]" : "text-[#64748B]"
-                    }`}
-                  >
-                    {step.label}
-                  </Text>
-                  <Text
-                    className={`text-base font-bold ${
-                      isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"
-                    }`}
-                  >
-                    {step.value}
-                  </Text>
-                </View>
+                  {kpi.value}
+                </Text>
+                <Text
+                  style={[styles.heroKpiLabel, { color: colors.textSecondary }]}
+                  numberOfLines={1}
+                >
+                  {kpi.label}
+                </Text>
               </View>
-              {index < funnelSteps.length - 1 && (
-                <View
-                  className={`h-[1px] ${
-                    isDark ? "bg-white/[0.08]" : "bg-black/[0.06]"
-                  }`}
-                />
-              )}
-            </React.Fragment>
-          ))}
+            ))}
+          </View>
         </View>
 
-        {/* Campaign Metadata Details */}
-        <Text
-          className={`text-xs font-semibold  uppercase mb-2 ml-1 ${
-            isDark ? "text-[#8E8E93]" : "text-[#64748B]"
-          }`}
-        >
-          Campaign Details
-        </Text>
-        <View
-          className={`border mb-8 overflow-hidden ${
-            isDark ? "bg-[#252230] border-[#3A3549]" : "bg-white border-transparent"
-          }`}
-          style={{
-            borderWidth: 0,
-            borderRadius: HOME_RADIUS.large,
-          }}
-        >
-          <View className="flex-row justify-between items-center p-3.5">
-            <Text className={`text-xs font-medium ${isDark ? "text-[#777383]" : "text-[#64748B]"}`}>
-              Audience Segment
-            </Text>
-            <Text className={`text-sm font-semibold ${isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"}`}>
-              {broadcast.audience_tag || "All Contacts"}
-            </Text>
+        {/* 2. Delivery Funnel */}
+        <View style={styles.sectionBlock}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            Delivery funnel
+          </Text>
+          <View
+            style={[
+              styles.groupedCard,
+              { backgroundColor: colors.card },
+              cardBorderStyle,
+              getPlatformCardShadow(isDark, 'sm'),
+            ]}
+          >
+            {funnelSteps.map((step, index) => (
+              <View
+                key={step.label}
+                style={[
+                  styles.funnelRow,
+                  index < funnelSteps.length - 1 && {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: colors.divider,
+                  },
+                ]}
+              >
+                <View
+                  style={[styles.funnelIconBox, { backgroundColor: step.bgColor }]}
+                >
+                  <Ionicons name={step.icon} size={17} color={step.iconColor} />
+                </View>
+                <Text
+                  style={[styles.funnelLabel, { color: colors.textSecondary }]}
+                  numberOfLines={1}
+                >
+                  {step.label}
+                </Text>
+                <Text style={[styles.funnelVal, { color: colors.textPrimary }]}>
+                  {step.value}
+                </Text>
+              </View>
+            ))}
           </View>
+        </View>
 
-          <View className="flex-row justify-between items-center p-3.5">
-            <Text className={`text-xs font-medium ${isDark ? "text-[#777383]" : "text-[#64748B]"}`}>
-              Audience Type
-            </Text>
-            <Text className={`text-sm font-semibold ${isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"}`}>
-              {broadcast.audience_type
-                ? broadcast.audience_type.charAt(0).toUpperCase() +
-                  broadcast.audience_type.slice(1).toLowerCase()
-                : "Custom"}
-            </Text>
-          </View>
-
-          <View className="flex-row justify-between items-center p-3.5">
-            <Text className={`text-xs font-medium ${isDark ? "text-[#777383]" : "text-[#64748B]"}`}>
-              Cost Incurred
-            </Text>
-            <Text className={`text-sm font-semibold ${isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"}`}>
-              ₹
-              {(
-                (broadcast.actual_cost_paise ||
-                  broadcast.estimated_cost_paise ||
-                  0) / 100
-              ).toFixed(2)}
-            </Text>
-          </View>
-
-          <View className="flex-row justify-between items-center p-3.5">
-            <Text className={`text-xs font-medium ${isDark ? "text-[#777383]" : "text-[#64748B]"}`}>
-              Created At
-            </Text>
-            <Text className={`text-sm font-semibold ${isDark ? "text-[#F5F3FB]" : "text-[#1C1A25]"}`}>
-              {new Date(broadcast.created_at).toLocaleString()}
-            </Text>
+        {/* 3. Campaign Details */}
+        <View style={styles.sectionBlock}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            Campaign details
+          </Text>
+          <View
+            style={[
+              styles.groupedCard,
+              { backgroundColor: colors.card },
+              cardBorderStyle,
+              getPlatformCardShadow(isDark, 'sm'),
+            ]}
+          >
+            {detailRows.map((row, idx) => (
+              <View
+                key={row.label}
+                style={[
+                  styles.detailRow,
+                  idx < detailRows.length - 1 && {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderBottomColor: colors.divider,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.detailLabel, { color: colors.textSecondary }]}
+                >
+                  {row.label}
+                </Text>
+                <Text
+                  style={[styles.detailValue, { color: colors.textPrimary }]}
+                  numberOfLines={1}
+                >
+                  {row.value}
+                </Text>
+              </View>
+            ))}
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  centerBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 10,
+  },
+  loadingText: {
+    fontSize: 13.5,
+  },
+  emptyIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notFoundTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  returnBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: HOME_RADIUS.button,
+    marginTop: 4,
+  },
+  returnBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 140,
+    width: '100%',
+    maxWidth: 1100,
+    alignSelf: 'center',
+    gap: HOME_SPACING.md,
+  },
+  heroCard: {
+    position: 'relative',
+    overflow: 'hidden',
+    padding: 18,
+    borderRadius: HOME_RADIUS.card + 4,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+    gap: 8,
+  },
+  heroEyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  statusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: HOME_RADIUS.pill,
+  },
+  statusText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  heroTitle: {
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  heroSubtitle: {
+    fontSize: 12.5,
+    marginTop: 4,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: HOME_RADIUS.pill,
+    overflow: 'hidden',
+    marginTop: 14,
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: HOME_RADIUS.pill,
+  },
+  heroKpiRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  heroKpiPill: {
+    flex: 1,
+    borderRadius: HOME_RADIUS.button,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    gap: 2,
+  },
+  heroKpiValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  heroKpiLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  sectionBlock: {
+    gap: 8,
+  },
+  sectionTitle: {
+    fontSize: 16.5,
+    fontWeight: '700',
+    letterSpacing: -0.25,
+  },
+  groupedCard: {
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  funnelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  funnelIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  funnelLabel: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  funnelVal: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  detailLabel: {
+    fontSize: 12.5,
+    fontWeight: '500',
+  },
+  detailValue: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+});

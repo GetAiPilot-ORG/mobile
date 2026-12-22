@@ -17,7 +17,7 @@ import {
 } from '@/constants/icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from '@/utils/haptics';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from '@/theme';
 
 export type ChannelFilterId = 'all' | 'whatsapp' | 'telegram' | 'instagram' | 'facebook';
 
@@ -48,41 +48,41 @@ const CHANNELS: Array<{
       id: 'all',
       label: 'All',
       icon: null,
-      activeColor: '#7055E8',
-      activeBgLight: 'rgba(112, 85, 232, 0.12)',
-      activeBgDark: 'rgba(112, 85, 232, 0.22)',
+      activeColor: '#7C5CFF',
+      activeBgLight: 'rgba(109, 74, 255, 0.12)',
+      activeBgDark: 'rgba(124, 92, 255, 0.22)',
     },
     {
       id: 'whatsapp',
       label: 'WhatsApp',
       icon: WhatsappIcon,
-      activeColor: '#16A34A',
-      activeBgLight: 'rgba(34, 197, 94, 0.12)',
-      activeBgDark: 'rgba(34, 197, 94, 0.22)',
+      activeColor: '#059669',
+      activeBgLight: 'rgba(16, 185, 129, 0.12)',
+      activeBgDark: 'rgba(52, 211, 153, 0.20)',
     },
     {
       id: 'telegram',
       label: 'Telegram',
       icon: TelegramIcon,
       activeColor: '#0284C7',
-      activeBgLight: 'rgba(14, 165, 233, 0.12)',
-      activeBgDark: 'rgba(14, 165, 233, 0.22)',
+      activeBgLight: 'rgba(2, 132, 199, 0.12)',
+      activeBgDark: 'rgba(56, 189, 248, 0.20)',
     },
     {
       id: 'instagram',
       label: 'InstaPilot',
       icon: InstagramIcon,
       activeColor: '#DB2777',
-      activeBgLight: 'rgba(236, 72, 153, 0.12)',
-      activeBgDark: 'rgba(236, 72, 153, 0.22)',
+      activeBgLight: 'rgba(219, 39, 119, 0.12)',
+      activeBgDark: 'rgba(244, 114, 182, 0.20)',
     },
     {
       id: 'facebook',
       label: 'Facebook',
       icon: Facebook01Icon,
       activeColor: '#2563EB',
-      activeBgLight: 'rgba(59, 130, 246, 0.12)',
-      activeBgDark: 'rgba(59, 130, 246, 0.22)',
+      activeBgLight: 'rgba(37, 99, 235, 0.12)',
+      activeBgDark: 'rgba(96, 165, 250, 0.20)',
     },
   ];
 
@@ -98,7 +98,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
   const colors = getColors(isDark);
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
-  const horizontalPad = isCompact ? 12 : 16;
+  const horizontalPad = 12;
   const flatListRef = useRef<FlatList>(null);
 
   // Auto-scroll selected channel chip into view
@@ -134,6 +134,19 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
             const isSelected = selectedChannel === ch.id;
             const count = channelCounts[ch.id] || 0;
 
+            const chipActiveBg = isDark ? ch.activeBgDark : ch.activeBgLight;
+            const chipActiveColor = isDark
+              ? ch.id === 'all'
+                ? '#C4B5FD'
+                : ch.id === 'whatsapp'
+                  ? '#34D399'
+                  : ch.id === 'telegram'
+                    ? '#38BDF8'
+                    : ch.id === 'instagram'
+                      ? '#F472B6'
+                      : '#60A5FA'
+              : ch.activeColor;
+
             return (
               <Pressable
                 cssInterop={false}
@@ -152,22 +165,20 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                   styles.chip,
                   {
                     backgroundColor: isSelected
-                      ? colors.inbox.chipActiveBg
+                      ? chipActiveBg
                       : pressed
                         ? colors.inbox.rowPressedBg
-                        : colors.inbox.chipInactiveBg,
-                    borderWidth: isDark ? 0 : 1,
-                    borderColor: isSelected
-                      ? colors.inbox.chipActiveBg
-                      : colors.inbox.chipInactiveBorder,
+                        : colors.card,
+                    borderWidth: 0,
                   },
+                  !isSelected && getPlatformCardShadow(isDark, 'sm'),
                 ]}
               >
                 {ch.icon ? (
                   <HugeiconsIcon
                     icon={ch.icon}
                     size={15}
-                    color={isSelected ? colors.inbox.chipActiveText : colors.inbox.chipInactiveText}
+                    color={isSelected ? chipActiveColor : colors.inbox.chipInactiveText}
                     strokeWidth={2}
                   />
                 ) : null}
@@ -177,7 +188,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     styles.chipLabel,
                     {
                       color: isSelected
-                        ? colors.inbox.chipActiveText
+                        ? chipActiveColor
                         : colors.inbox.chipInactiveText,
                       fontWeight: isSelected ? '700' : '600',
                     },
@@ -192,7 +203,9 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                     styles.countBadge,
                     {
                       backgroundColor: isSelected
-                        ? colors.inbox.chipActiveCountBg
+                        ? isDark
+                          ? 'rgba(255,255,255,0.12)'
+                          : 'rgba(255,255,255,0.75)'
                         : colors.inbox.chipInactiveCountBg,
                     },
                   ]}
@@ -202,7 +215,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                       styles.countText,
                       {
                         color: isSelected
-                          ? colors.inbox.chipActiveText
+                          ? chipActiveColor
                           : colors.inbox.chipInactiveCountText,
                       },
                     ]}
@@ -256,10 +269,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
                           ? 'rgba(2, 132, 199, 0.25)'
                           : '#E0F2FE'
                         : colors.card,
-                      borderWidth: isDark ? 0 : 1,
-                      borderColor: isSelected
-                        ? '#0284C7'
-                        : colors.cardBorder,
+                      borderWidth: 0,
                     },
                   ]}
                 >
@@ -305,7 +315,7 @@ export const ChannelChips: React.FC<ChannelChipsProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 8,
+    marginBottom: 4,
   },
   scrollWrapper: {
     position: 'relative',
@@ -319,7 +329,7 @@ const styles = StyleSheet.create({
   chip: {
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: HOME_RADIUS.large,
+    borderRadius: HOME_RADIUS.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

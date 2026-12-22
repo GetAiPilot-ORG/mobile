@@ -118,6 +118,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
   const [activeTopicFilter, setActiveTopicFilter] = useState<string | null>(null);
   const [interestModalOpen, setInterestModalOpen] = useState(false);
   const [interestModalMode, setInterestModalMode] = useState<'onboarding' | 'tune'>('onboarding');
+  const [isResettingFeed, setIsResettingFeed] = useState(false);
   const autoPromptedOnboardingRef = useRef<string | null>(null);
 
   // Hot Topics Radar
@@ -479,6 +480,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
         topicsOverride?: string[];
         searchesOverride?: string[];
         interestsOverride?: string;
+        skipTopicSync?: boolean;
       } = {}
     ) => {
       const requestId = ++fetchRequestIdRef.current;
@@ -665,30 +667,32 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
         setTotalCandidateCount(res?.totalCandidateCount ?? incoming.length);
 
         // If backend reports personalized topics or recent searches, ensure onboarding stays dismissed and rail stays synced
-        const feedTopicIds = Array.isArray(res?.topics)
-          ? res.topics.map((t) => t?.id).filter((id): id is string => Boolean(id))
-          : [];
-        const feedSearches = Array.isArray(res?.recentSearches)
-          ? res.recentSearches.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
-          : [];
+        if (!opts.skipTopicSync) {
+          const feedTopicIds = Array.isArray(res?.topics)
+            ? res.topics.map((t) => t?.id).filter((id): id is string => Boolean(id))
+            : [];
+          const feedSearches = Array.isArray(res?.recentSearches)
+            ? res.recentSearches.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+            : [];
 
-        if (feedTopicIds.length > 0) {
-          setSelectedTopicIds((prev) => {
-            const merged = Array.from(new Set([...prev, ...feedTopicIds]));
-            return merged.length === prev.length ? prev : merged;
-          });
-        }
-        if (feedSearches.length > 0) {
-          setRecentSearches((prev) => {
-            const merged = sanitizeRecentSearches([...prev, ...feedSearches]);
-            return merged.length === prev.length ? prev : merged;
-          });
-        }
-        if (res?.isPersonalized || feedTopicIds.length > 0 || feedSearches.length > 0) {
-          autoPromptedOnboardingRef.current = userKey;
-          setInterestModalOpen((prevOpen) =>
-            prevOpen && interestModalMode === 'onboarding' ? false : prevOpen
-          );
+          if (feedTopicIds.length > 0) {
+            setSelectedTopicIds((prev) => {
+              const merged = Array.from(new Set([...prev, ...feedTopicIds]));
+              return merged.length === prev.length ? prev : merged;
+            });
+          }
+          if (feedSearches.length > 0) {
+            setRecentSearches((prev) => {
+              const merged = sanitizeRecentSearches([...prev, ...feedSearches]);
+              return merged.length === prev.length ? prev : merged;
+            });
+          }
+          if (res?.isPersonalized || feedTopicIds.length > 0 || feedSearches.length > 0) {
+            autoPromptedOnboardingRef.current = userKey;
+            setInterestModalOpen((prevOpen) =>
+              prevOpen && interestModalMode === 'onboarding' ? false : prevOpen
+            );
+          }
         }
       } catch {
         // Keep existing feed on transient error
@@ -1136,32 +1140,198 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
     setSelectedFormat('all');
   };
 
+  const handleResetFeed = async () => {
+    if (isResettingFeed || isFetchingFeed) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setIsResettingFeed(true);
+
+    try {
+      const willStateTriggerEffect =
+        selectedFormat !== 'all' ||
+        Boolean(activeSearch) ||
+        activeTunedTerms.length > 0 ||
+        Boolean(activeTopicFilter) ||
+        selectedTopicIds.length > 0;
+
+      if (willStateTriggerEffect) {
+        skipNextEffectRef.current = true;
+      }
+
+      const searchesToDelete = Array.from(
+        new Set([...recentSearches, ...visibleSearchedTopics])
+      );
+
+      setSelectedTopicIds([]);
+      setProfile(DEFAULT_PROFILE);
+      setRecentSearches([]);
+      setDismissedSearches([]);
+      setIsTunedDismissed(false);
+      setActiveTopicFilter(null);
+      setActiveSearch('');
+      setActiveTunedTerms([]);
+      setSearchInput('');
+      setSelectedFormat('all');
+      setFeedItems([]);
+      seenKeysRef.current.clear();
+      seenIdsRef.current.clear();
+      refreshCycleRef.current = 0;
+
+      autoPromptedOnboardingRef.current = userKey;
+      setInterestModalMode('onboarding');
+      setInterestModalOpen(true);
+
+      const emptyPrefsPayload: TrendPreferences = {
+        selectedTopicIds: [],
+        work: '',
+        interests: '',
+        goal: '',
+        recentSearches: [],
+        onboarded: false,
+      };
+
+      const resetDbPrefs = async () => {
+        await apiClient
+          .post('/mobile/v1/social/trends/preferences', emptyPrefsPayload)
+          .catch(() => {});
+        await apiClient
+          .delete('/mobile/v1/social/trends/preferences')
+          .catch(() => {});
+      };
+
+      await Promise.allSettled([
+        AsyncStorage.multiRemove([
+          prefsStorageKey,
+          '@qp_trend_prefs_v1_anon',
+          dismissedSearchesKey,
+          tunedDismissedKey,
+        ]),
+        ...searchesToDelete.map((term) =>
+          apiClient.delete(
+            `/mobile/v1/social/trends/search-history?query=${encodeURIComponent(term)}`
+          )
+        ),
+        resetDbPrefs(),
+        supabase.auth.updateUser({
+          data: {
+            trend_preferences: null,
+          },
+        }),
+      ]);
+
+      onRefreshTrends?.();
+
+      await fetchFeed({
+        page: 1,
+        append: false,
+        bustCache: true,
+        format: 'all',
+        topicsOverride: [],
+        searchesOverride: [],
+        interestsOverride: '',
+        searchOverride: '',
+        tunedTermsOverride: [],
+        topicOverride: null,
+        skipTopicSync: true,
+      });
+    } finally {
+      setIsResettingFeed(false);
+    }
+  };
+
   // Multi-column masonry layout
   const isTablet = width >= 768;
   const numCols = isTablet ? 3 : 2;
   const columns = useMemo(() => {
     const cols: TrendItem[][] = Array.from({ length: numCols }, () => []);
-    feedItems.forEach((item, idx) => {
+    const visibleItems =
+      selectedFormat === 'searches'
+        ? feedItems
+        : feedItems.filter((item) => (item.source_platform || '').toLowerCase() !== 'google_trends');
+    visibleItems.forEach((item, idx) => {
       cols[idx % numCols].push(item);
     });
     return cols;
-  }, [feedItems, numCols]);
+  }, [feedItems, numCols, selectedFormat]);
 
   const showInitialSkeleton =
     (trendsLoading || isFetchingFeed) && feedItems.length === 0;
 
   return (
     <View style={styles.container}>
-      {/* 1. Single-Row Compact Header & Utility Controls */}
+      {/* 1. Editorial Header + Grouped Action Bar */}
       <View style={styles.titleRow}>
         <Text style={[styles.mainTitle, { color: colors.text }]}>
           Trends
         </Text>
 
+        {isTablet && (
+          <View
+            style={[
+              styles.searchBarContainer,
+              styles.searchBarInline,
+              {
+                backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+                borderColor: activeSearch
+                  ? '#6C55C5'
+                  : isDark
+                    ? 'rgba(255,255,255,0.08)'
+                    : '#EAE8F2',
+              },
+            ]}
+          >
+            <HugeiconsIcon
+              icon={Search01Icon}
+              size={14}
+              color={activeSearch || activeTunedTerms.length > 0 ? '#6C55C5' : colors.textMuted}
+            />
+            <TextInput
+              style={[styles.searchInput, { color: colors.text }]}
+              placeholder="Search niche, topic, or #tag..."
+              placeholderTextColor={colors.textMuted}
+              value={searchInput}
+              onChangeText={(txt) => {
+                setSearchInput(txt);
+                if (!txt.trim() && (activeSearch || activeTunedTerms.length > 0)) {
+                  setActiveSearch('');
+                  setActiveTunedTerms([]);
+                }
+              }}
+              returnKeyType="search"
+              onSubmitEditing={() => handleExecuteSearch()}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {(searchInput.length > 0 || Boolean(activeSearch) || activeTunedTerms.length > 0) && (
+              <Pressable cssInterop={false} hitSlop={8} onPress={handleClearSearch}>
+                <HugeiconsIcon icon={Cancel01Icon} size={14} color={colors.textMuted} />
+              </Pressable>
+            )}
+            {searchInput.trim().length > 0 && (
+              <Pressable
+                cssInterop={false}
+                onPress={() => handleExecuteSearch()}
+                style={({ pressed }) => [
+                  styles.searchGoBtn,
+                  { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.8 : 1 },
+                ]}
+              >
+                <Text style={[styles.searchGoText, { color: colors.buttonPrimaryForeground }]}>Go</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.headerActionStrip}
+          contentContainerStyle={[
+            styles.headerActionStrip,
+            {
+              backgroundColor: isDark ? '#1C1A25' : '#F3F1FA',
+              borderRadius: 999,
+              padding: 3,
+            },
+          ]}
           style={styles.headerActionScroll}
         >
           <Pressable
@@ -1174,12 +1344,13 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
               styles.actionChip,
               {
                 backgroundColor: isDark ? '#252230' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E9E6F2',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
           >
-            <Text style={styles.regionFlag}>{selectedRegion.flag}</Text>
+            {Platform.OS !== 'web' && (
+              <Text style={styles.regionFlag}>{selectedRegion.flag}</Text>
+            )}
             <Text style={[styles.regionCode, { color: colors.text }]}>
               {selectedRegion.code}
             </Text>
@@ -1194,13 +1365,12 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             style={({ pressed }) => [
               styles.actionChip,
               {
-                backgroundColor: isDark ? '#252230' : '#FFFFFF',
-                borderColor:
+                backgroundColor:
                   savedTrends.length > 0
-                    ? '#6C55C5'
-                    : isDark
-                      ? 'rgba(255,255,255,0.1)'
-                      : '#E9E6F2',
+                    ? isDark
+                      ? 'rgba(108,85,197,0.22)'
+                      : '#EDE9FE'
+                    : 'transparent',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -1211,7 +1381,7 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
               color={savedTrends.length > 0 ? '#6C55C5' : colors.textMuted}
             />
             <Text style={[styles.actionChipText, { color: colors.text }]}>
-              Saved ({savedTrends.length})
+              {savedTrends.length}
             </Text>
           </Pressable>
 
@@ -1229,21 +1399,14 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                   ? isDark
                     ? 'rgba(16,185,129,0.16)'
                     : '#ECFDF5'
-                  : isDark
-                    ? '#252230'
-                    : '#FFFFFF',
-                borderColor: isTuned
-                  ? '#10B981'
-                  : isDark
-                    ? 'rgba(255,255,255,0.1)'
-                    : '#E9E6F2',
+                  : 'transparent',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
           >
             <HugeiconsIcon
               icon={Edit02Icon}
-              size={13}
+              size={12}
               color={isTuned ? '#10B981' : colors.textMuted}
             />
             <Text
@@ -1256,6 +1419,29 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             </Text>
             {isTuned && <View style={styles.activeDot} />}
           </Pressable>
+
+          <Pressable
+            cssInterop={false}
+            onPress={handleResetFeed}
+            disabled={isResettingFeed || isFetchingFeed}
+            accessibilityRole="button"
+            accessibilityLabel="Reset feed and interest topics"
+            style={({ pressed }) => [
+              styles.actionChip,
+              {
+                backgroundColor: 'transparent',
+                opacity: isResettingFeed || isFetchingFeed ? 0.55 : pressed ? 0.75 : 1,
+              },
+            ]}
+          >
+            {isResettingFeed ? (
+              <ActivityIndicator size={11} color="#6C55C5" />
+            ) : (
+              <Text style={[styles.actionChipText, { color: colors.textMuted }]}>
+                Reset Feed
+              </Text>
+            )}
+          </Pressable>
         </ScrollView>
 
         <Pressable
@@ -1267,8 +1453,8 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           style={({ pressed }) => [
             styles.refreshIconBtn,
             {
-              backgroundColor: isDark ? '#252230' : '#F0EEF8',
-              borderColor: isDark ? 'rgba(112,85,232,0.35)' : '#E9E3FA',
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#EAE8F2',
               opacity: pressed ? 0.75 : 1,
               transform: [{ scale: pressed ? 0.94 : 1 }],
             },
@@ -1279,79 +1465,86 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
           ) : (
             <HugeiconsIcon
               icon={RefreshCwIcon}
-              size={15}
+              size={14}
               color="#6C55C5"
             />
           )}
         </Pressable>
       </View>
 
-      {/* 2. Compact Live Search Bar */}
-      <View
-        style={[
-          styles.searchBarContainer,
-          {
-            backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-            borderColor: activeSearch
-              ? '#6C55C5'
-              : isDark
-                ? 'rgba(255,255,255,0.1)'
-                : '#E9E6F2',
-          },
-        ]}
-      >
-        <HugeiconsIcon
-          icon={Search01Icon}
-          size={15}
-          color={activeSearch || activeTunedTerms.length > 0 ? '#6C55C5' : colors.textMuted}
-        />
-        <TextInput
-          style={[styles.searchInput, { color: colors.text }]}
-          placeholder="Search any niche, topic, or #tag..."
-          placeholderTextColor={colors.textMuted}
-          value={searchInput}
-          onChangeText={(txt) => {
-            setSearchInput(txt);
-            if (!txt.trim() && (activeSearch || activeTunedTerms.length > 0)) {
-              setActiveSearch('');
-              setActiveTunedTerms([]);
-            }
-          }}
-          returnKeyType="search"
-          onSubmitEditing={() => handleExecuteSearch()}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        {(searchInput.length > 0 || Boolean(activeSearch) || activeTunedTerms.length > 0) && (
-          <Pressable
-            cssInterop={false}
-            hitSlop={8}
-            onPress={handleClearSearch}
-          >
-            <HugeiconsIcon
-              icon={Cancel01Icon}
-              size={15}
-              color={colors.textMuted}
-            />
-          </Pressable>
-        )}
-        <Pressable
-          cssInterop={false}
-          onPress={() => handleExecuteSearch()}
-          style={({ pressed }) => [
-            styles.searchGoBtn,
-            { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.8 : 1 },
+      {/* 2. Crisp Search Input (Mobile only; inline in header on tablet/desktop) */}
+      {!isTablet && (
+        <View
+          style={[
+            styles.searchBarContainer,
+            {
+              backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
+              borderColor: activeSearch
+                ? '#6C55C5'
+                : isDark
+                  ? 'rgba(255,255,255,0.08)'
+                  : '#EAE8F2',
+            },
           ]}
         >
-          <Text style={[styles.searchGoText, { color: colors.buttonPrimaryForeground }]}>Search</Text>
-        </Pressable>
-      </View>
+          <HugeiconsIcon
+            icon={Search01Icon}
+            size={15}
+            color={activeSearch || activeTunedTerms.length > 0 ? '#6C55C5' : colors.textMuted}
+          />
+          <TextInput
+            style={[styles.searchInput, { color: colors.text }]}
+            placeholder="Search any niche, topic, or #tag..."
+            placeholderTextColor={colors.textMuted}
+            value={searchInput}
+            onChangeText={(txt) => {
+              setSearchInput(txt);
+              if (!txt.trim() && (activeSearch || activeTunedTerms.length > 0)) {
+                setActiveSearch('');
+                setActiveTunedTerms([]);
+              }
+            }}
+            returnKeyType="search"
+            onSubmitEditing={() => handleExecuteSearch()}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {(searchInput.length > 0 || Boolean(activeSearch) || activeTunedTerms.length > 0) && (
+            <Pressable
+              cssInterop={false}
+              hitSlop={8}
+              onPress={handleClearSearch}
+            >
+              <HugeiconsIcon
+                icon={Cancel01Icon}
+                size={15}
+                color={colors.textMuted}
+              />
+            </Pressable>
+          )}
+          {searchInput.trim().length > 0 && (
+            <Pressable
+              cssInterop={false}
+              onPress={() => handleExecuteSearch()}
+              style={({ pressed }) => [
+                styles.searchGoBtn,
+                { backgroundColor: colors.buttonPrimary, opacity: pressed ? 0.8 : 1 },
+              ]}
+            >
+              <Text style={[styles.searchGoText, { color: colors.buttonPrimaryForeground }]}>Go</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
-      {/* 3. Format Filter Tabs (7 Web Tabs) */}
+      {/* 3. Segmented Format Filter Strip */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.formatBarContent}
+        contentContainerStyle={[
+          styles.formatSegmentedTrack,
+          { backgroundColor: isDark ? '#1C1A25' : '#F3F1FA' },
+        ]}
         style={styles.formatBar}
       >
         {FORMAT_TABS.map((tab) => {
@@ -1362,31 +1555,29 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
               cssInterop={false}
               onPress={() => handleSelectFormat(tab.id)}
               style={({ pressed }) => [
-                styles.formatPill,
-                {
-                  backgroundColor: isActive
-                    ? '#6C55C5'
-                    : isDark
-                      ? '#252230'
-                      : '#FFFFFF',
-                  borderColor: isActive
-                    ? '#6C55C5'
-                    : isDark
-                      ? 'rgba(255,255,255,0.09)'
-                      : '#E9E6F2',
-                  opacity: pressed ? 0.8 : 1,
+                styles.formatSegmentPill,
+                isActive && {
+                  backgroundColor: isDark ? '#2C283A' : '#FFFFFF',
                 },
+                { opacity: pressed ? 0.75 : 1 },
               ]}
             >
               {tab.id === 'shorts' ? (
-                <YouTubeShortsBrandIcon size={14} withLightHalo={isActive} />
+                <YouTubeShortsBrandIcon size={12} withLightHalo={false} />
               ) : tab.id === 'pinterest' ? (
-                <PinterestBrandIcon size={14} withLightHalo={isActive} />
+                <PinterestBrandIcon size={12} withLightHalo={false} />
               ) : null}
               <Text
                 style={[
                   styles.formatPillText,
-                  { color: isActive ? '#FFFFFF' : colors.text },
+                  {
+                    color: isActive
+                      ? isDark
+                        ? '#FFFFFF'
+                        : '#1C1A25'
+                      : colors.textMuted,
+                    fontWeight: isActive ? '700' : '500',
+                  },
                 ]}
               >
                 {tab.label}
@@ -1470,14 +1661,9 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
             })}
 
             {hotTopics.length > 0 && (
-              <View
-                style={[
-                  styles.hotRadarLabel,
-                  { backgroundColor: isDark ? '#252230' : '#FEF2F2' },
-                ]}
-              >
-                <HugeiconsIcon icon={Activity01Icon} size={12} color="#EF4444" />
-                <Text style={styles.hotRadarLabelText}>TRENDING</Text>
+              <View style={styles.hotRadarLabel}>
+                <View style={styles.hotLiveDot} />
+                <Text style={styles.hotRadarLabelText}>Trending</Text>
               </View>
             )}
             {hotTopics.map((topic, idx) => (
@@ -1488,8 +1674,8 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                 style={({ pressed }) => [
                   styles.hotTopicChip,
                   {
-                    backgroundColor: isDark ? '#1C1A25' : '#FFFFFF',
-                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E9E6F2',
+                    backgroundColor: isDark ? '#252230' : '#F5F3FB',
+                    borderColor: 'transparent',
                     opacity: pressed ? 0.75 : 1,
                   },
                 ]}
@@ -1501,7 +1687,13 @@ export const SocialTrendsTab: React.FC<SocialTrendsTabProps> = ({
                   #{topic.query.replace(/^#/, '')}
                 </Text>
                 {Boolean(topic.volume) && (
-                  <Text style={styles.hotTopicVol}>{String(topic.volume)}</Text>
+                  <Text style={styles.hotTopicVol}>
+                    {Number.isFinite(Number(topic.volume))
+                      ? Number(topic.volume) >= 1000
+                        ? `${Math.round(Number(topic.volume) / 1000)}K`
+                        : String(topic.volume)
+                      : String(topic.volume)}
+                  </Text>
                 )}
               </Pressable>
             ))}
@@ -1730,9 +1922,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   mainTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4,
   },
   regionFlag: {
     fontSize: 12,
@@ -1748,23 +1940,21 @@ const styles = StyleSheet.create({
   headerActionStrip: {
     flexGrow: 1,
     justifyContent: 'flex-end',
-    gap: 5,
+    gap: 3,
     alignItems: 'center',
-    paddingRight: 2,
   },
   actionChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3.5,
-    height: 29,
-    paddingHorizontal: 7,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
+    gap: 4,
+    height: 26,
+    paddingHorizontal: 9,
+    borderRadius: 999,
   },
   refreshIconBtn: {
     width: 30,
     height: 30,
-    borderRadius: HOME_RADIUS.button,
+    borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1784,11 +1974,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 38,
-    borderRadius: HOME_RADIUS.card,
+    borderRadius: 12,
     borderWidth: 1,
-    paddingLeft: 11,
+    paddingLeft: 12,
     paddingRight: 5,
     gap: 7,
+  },
+  searchBarInline: {
+    flex: 1,
+    maxWidth: 360,
+    minWidth: 180,
+    height: 32,
   },
   searchInput: {
     flex: 1,
@@ -1817,24 +2013,25 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   formatBar: {
-    maxHeight: 32,
+    maxHeight: 36,
   },
-  formatBarContent: {
-    gap: 6,
-    paddingRight: 8,
+  formatSegmentedTrack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    padding: 3,
+    borderRadius: 12,
   },
-  formatPill: {
+  formatSegmentPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: 30,
-    paddingHorizontal: 11,
-    borderRadius: HOME_RADIUS.button,
-    borderWidth: 1,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: 9,
   },
   formatPillText: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 12,
   },
   hotRadarContainer: {
     marginTop: 0,
@@ -1847,34 +2044,37 @@ const styles = StyleSheet.create({
   hotRadarLabel: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: HOME_RADIUS.sm,
+    gap: 5,
+    paddingRight: 2,
+  },
+  hotLiveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#EF4444',
   },
   hotRadarLabelText: {
-    fontSize: 9.5,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
     color: '#EF4444',
-    letterSpacing: 0.4,
   },
   hotTopicChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: HOME_RADIUS.sm,
+    borderRadius: 999,
     borderWidth: 1,
   },
   searchedHotChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingLeft: 8,
+    paddingLeft: 9,
     paddingRight: 7,
     paddingVertical: 4,
-    borderRadius: HOME_RADIUS.sm,
+    borderRadius: 999,
     borderWidth: 1,
   },
   searchedHotChipTap: {

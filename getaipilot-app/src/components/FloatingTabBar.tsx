@@ -28,7 +28,8 @@ import {
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
-import { useTheme, getColors, HOME_RADIUS } from '@/theme';
+import type { LucideIcon } from 'lucide-react-native';
+import { useTheme, getColors, getDesignTokens, HOME_RADIUS } from '@/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { TabMotion } from './TabMotion';
 
@@ -485,5 +486,106 @@ const styles = StyleSheet.create({
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+});
+
+export interface BottomTabItem {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+export interface BottomTabBarProps {
+  items: BottomTabItem[];
+  activeKey: string;
+  onSelect: (key: string) => void;
+  safeBottomInset?: number;
+  modeOverride?: 'dark' | 'light';
+}
+
+/**
+ * Opaque bottom tab bar: surface fill, 1px top border, 4 items,
+ * active = brand icon + label, inactive = textTertiary, safe-area inset.
+ */
+export const BottomTabBar: React.FC<BottomTabBarProps> = ({
+  items,
+  activeKey,
+  onSelect,
+  safeBottomInset,
+  modeOverride,
+}) => {
+  const { isDark: themeIsDark } = useTheme();
+  const isDark = modeOverride ? modeOverride === 'dark' : themeIsDark;
+  const tokens = getDesignTokens(isDark);
+  const insets = useSafeAreaInsets();
+  const bottomInset = safeBottomInset !== undefined ? safeBottomInset : insets.bottom;
+
+  return (
+    <View
+      style={[
+        bottomTabStyles.bar,
+        {
+          backgroundColor: tokens.surface,
+          borderTopColor: tokens.border,
+          paddingBottom: Math.max(bottomInset, 8),
+        },
+      ]}
+    >
+      {items.slice(0, 4).map((item) => {
+        const isActive = item.key === activeKey;
+        const color = isActive ? tokens.brand : tokens.textTertiary;
+        const IconComp = item.icon;
+        return (
+          <Pressable
+            key={item.key}
+            cssInterop={false}
+            onPress={() => onSelect(item.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected: isActive }}
+            style={({ pressed }) => [
+              bottomTabStyles.item,
+              { opacity: pressed ? 0.75 : 1 },
+            ]}
+          >
+            <IconComp size={20} strokeWidth={1.5} color={color} />
+            <Text
+              style={[
+                bottomTabStyles.label,
+                {
+                  color,
+                  fontWeight: isActive ? '600' : '500',
+                },
+              ]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
+
+const bottomTabStyles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingHorizontal: 8,
+  },
+  item: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

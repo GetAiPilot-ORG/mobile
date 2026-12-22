@@ -9,33 +9,34 @@ export function SocialScreenSkeleton() {
 
   return (
     <View style={{ paddingBottom: 100, backgroundColor: colors.background }}>
-      {/* Hero Heading + CTA Pill (matches ProductHeading) */}
-      <View style={{ marginBottom: 24, gap: 12 }}>
-        <SkeletonText width={190} height={28} />
-        <SkeletonText width={220} height={28} />
-        <Skeleton width={132} height={42} borderRadius={21} style={{ marginTop: 4 }} />
-      </View>
+      {/* Hero Banner Skeleton */}
+      <SkeletonCard style={{ borderRadius: 16, padding: 18, marginBottom: 16, gap: 10 }}>
+        <SkeletonText width={220} height={24} />
+        <Skeleton width={136} height={40} borderRadius={10} style={{ marginTop: 4 }} />
+      </SkeletonCard>
 
-      {/* Section 1: Your channels (matches 3-card row + Manage link) */}
-      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 12 }}>
-        <SkeletonText width={115} height={16} />
-        <SkeletonText width={52} height={13} />
+      {/* Section 1: Your channels (compact horizontal cards) */}
+      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 8 }}>
+        <SkeletonText width={110} height={16} />
+        <SkeletonText width={50} height={13} />
       </SkeletonRow>
-      <View style={{ flexDirection: "row", gap: 10, marginBottom: 24 }}>
-        {[1, 2, 3].map((i) => (
+      <View style={{ flexDirection: "row", gap: 10, marginBottom: 16 }}>
+        {[1, 2].map((i) => (
           <SkeletonCard
             key={i}
             style={{
               flex: 1,
-              minHeight: 128,
-              borderRadius: HOME_RADIUS.large,
-              padding: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              borderRadius: 14,
+              paddingHorizontal: 12,
+              paddingVertical: 11,
               marginBottom: 0,
-              justifyContent: "space-between",
+              gap: 10,
             }}
           >
-            <SkeletonCircle size={38} />
-            <View style={{ gap: 6 }}>
+            <SkeletonCircle size={36} />
+            <View style={{ flex: 1, gap: 5 }}>
               <SkeletonText width="80%" height={13} />
               <SkeletonText width="55%" height={10} />
             </View>
@@ -43,75 +44,132 @@ export function SocialScreenSkeleton() {
         ))}
       </View>
 
-      {/* Section 2: At a glance (range pills + 3-col ProductMetrics) */}
-      <SkeletonText width={95} height={16} style={styles.mb12} />
-      <SkeletonRow style={{ gap: 8, marginBottom: 16 }}>
-        <Skeleton width={76} height={42} borderRadius={21} />
-        <Skeleton width={82} height={42} borderRadius={21} />
-        <Skeleton width={82} height={42} borderRadius={21} />
+      {/* Section 2: At a glance (inline pill + 3 compact stat tiles) */}
+      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 8 }}>
+        <SkeletonText width={95} height={16} />
+        <Skeleton width={112} height={28} borderRadius={999} />
       </SkeletonRow>
-      <SkeletonCard style={{ borderRadius: HOME_RADIUS.large, padding: 16, marginBottom: 24 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          {[1, 2, 3].map((i) => (
-            <View key={i} style={{ flex: 1, alignItems: "center", gap: 6 }}>
-              <SkeletonText width={44} height={22} />
-              <SkeletonText width={58} height={11} />
-            </View>
-          ))}
-        </View>
-      </SkeletonCard>
-
-      {/* Section 3: Your next post (ProductRow) */}
-      <SkeletonText width={115} height={16} style={styles.mb12} />
-      <SkeletonCard style={{ borderRadius: HOME_RADIUS.large, padding: 14, marginBottom: 24 }}>
-        <SkeletonRow>
-          <Skeleton width={40} height={40} borderRadius={12} style={{ marginRight: 12 }} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <SkeletonText width="75%" height={14} />
-            <SkeletonText width="50%" height={11} />
-          </View>
-        </SkeletonRow>
-      </SkeletonCard>
-
-      {/* Section 4: Keep creating (3-col ProductActions) */}
-      <SkeletonText width={110} height={16} style={styles.mb12} />
-      <View style={{ flexDirection: "row", gap: 10, marginBottom: 24 }}>
+      <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
         {[1, 2, 3].map((i) => (
           <SkeletonCard
             key={i}
             style={{
               flex: 1,
-              height: 92,
-              borderRadius: HOME_RADIUS.large,
-              padding: 12,
+              borderRadius: 14,
+              paddingVertical: 11,
+              paddingHorizontal: 10,
               marginBottom: 0,
-              justifyContent: "space-between",
+              gap: 8,
             }}
           >
-            <SkeletonCircle size={28} />
-            <SkeletonText width="85%" height={12} />
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <SkeletonText width={46} height={11} />
+              <Skeleton width={22} height={22} borderRadius={7} />
+            </View>
+            <SkeletonText width={36} height={20} />
           </SkeletonCard>
         ))}
       </View>
 
-      {/* Section 5: Recent activity */}
-      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 12 }}>
-        <SkeletonText width={120} height={16} />
-        <SkeletonText width={46} height={13} />
+      {/* Section 3: Your next post (unified card) */}
+      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 8 }}>
+        <SkeletonText width={115} height={16} />
+        <SkeletonText width={48} height={13} />
       </SkeletonRow>
-      {[1, 2].map((i) => (
-        <SkeletonCard key={i} style={{ borderRadius: HOME_RADIUS.large, padding: 16, marginBottom: 10, gap: 12 }}>
-          <SkeletonRow style={{ justifyContent: "space-between" }}>
-            <SkeletonRow style={{ gap: 6 }}>
-              <SkeletonCircle size={26} />
-              <SkeletonCircle size={26} />
-            </SkeletonRow>
-            <Skeleton width={74} height={22} borderRadius={11} />
-          </SkeletonRow>
-          <SkeletonText width="92%" height={13} />
-          <SkeletonText width="65%" height={13} />
-        </SkeletonCard>
-      ))}
+      <SkeletonCard style={{ borderRadius: 14, padding: 0, marginBottom: 16, overflow: "hidden" }}>
+        {[1, 2].map((i) => (
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 11,
+              borderTopWidth: i > 1 ? 1 : 0,
+              borderTopColor: colors.cardBorder,
+            }}
+          >
+            <Skeleton width={34} height={34} borderRadius={10} />
+            <View style={{ flex: 1, gap: 5 }}>
+              <SkeletonText width="72%" height={13} />
+              <SkeletonText width="48%" height={10} />
+            </View>
+            <Skeleton width={48} height={20} borderRadius={8} />
+          </View>
+        ))}
+      </SkeletonCard>
+
+      {/* Section 4: Keep creating (3 uniform compact tiles) */}
+      <SkeletonText width={105} height={16} style={{ marginBottom: 8 }} />
+      <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+        {[1, 2, 3].map((i) => (
+          <SkeletonCard
+            key={i}
+            style={{
+              flex: 1,
+              borderRadius: 14,
+              paddingVertical: 11,
+              paddingHorizontal: 10,
+              marginBottom: 0,
+              gap: 8,
+            }}
+          >
+            <Skeleton width={28} height={28} borderRadius={8} />
+            <View style={{ gap: 4 }}>
+              <SkeletonText width="82%" height={12} />
+              <SkeletonText width="55%" height={10} />
+            </View>
+          </SkeletonCard>
+        ))}
+      </View>
+
+      {/* Section 5: Recent activity (unified card) */}
+      <SkeletonRow style={{ justifyContent: "space-between", marginBottom: 8 }}>
+        <SkeletonText width={115} height={16} />
+        <SkeletonText width={44} height={13} />
+      </SkeletonRow>
+      <SkeletonCard style={{ borderRadius: 14, padding: 0, marginBottom: 16, overflow: "hidden" }}>
+        {[1, 2].map((i) => (
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 11,
+              borderTopWidth: i > 1 ? 1 : 0,
+              borderTopColor: colors.cardBorder,
+            }}
+          >
+            <Skeleton width={40} height={40} borderRadius={10} />
+            <View style={{ flex: 1, gap: 5 }}>
+              <SkeletonText width="74%" height={13} />
+              <SkeletonText width="44%" height={10} />
+            </View>
+            <Skeleton width={56} height={20} borderRadius={8} />
+          </View>
+        ))}
+      </SkeletonCard>
+
+      {/* Section 6: Compact Workspace / Plan Card */}
+      <SkeletonCard
+        style={{
+          borderRadius: 14,
+          padding: 14,
+          marginBottom: 12,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <View style={{ gap: 5 }}>
+          <SkeletonText width={130} height={15} />
+          <SkeletonText width={160} height={11} />
+        </View>
+        <Skeleton width={82} height={34} borderRadius={10} />
+      </SkeletonCard>
     </View>
   );
 }

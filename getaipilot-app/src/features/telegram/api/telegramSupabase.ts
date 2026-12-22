@@ -198,7 +198,30 @@ export const telegramSupabase = {
     const loadedLinks = linksData.data || [];
     const rawPages = pagesData.data || [];
 
-    const loadedChatbots = chatbotsData.data || [];
+    const rawChatbots = chatbotsData.data || [];
+    const loadedChatbots = await Promise.all(
+      rawChatbots.map(async (b: any) => {
+        const existingUsername = b.bot_username || b.username || b.telegram_username;
+        if (existingUsername) {
+          return { ...b, bot_username: String(existingUsername).replace(/^@/, '') };
+        }
+        if (b.bot_token) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 2000);
+            const res = await fetch(`https://api.telegram.org/bot${b.bot_token}/getMe`, {
+              signal: ctrl.signal,
+            });
+            clearTimeout(timer);
+            const json: any = await res.json().catch(() => null);
+            if (json?.ok && json?.result?.username) {
+              return { ...b, bot_username: json.result.username };
+            }
+          } catch {}
+        }
+        return b;
+      })
+    );
     const loadedForwards = forwardsData.data || [];
     const loadedBrand = brandData.data || null;
     const loadedReports = reportsData.data || [];

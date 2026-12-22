@@ -1,4 +1,5 @@
-import { ProductButton, ProductMetrics } from "@/components/ProductUI";
+import { ProductMetrics } from "@/components/ProductUI";
+import { PrimaryButton, ScreenHeader, SegmentedTabs } from '../components/ui';
 import { getColors, useTheme, HOME_RADIUS } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
@@ -244,21 +245,18 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
   return (
     <>
       {/* HERO HEADER ROW */}
-      <View style={styles.heroRow}>
-        <Text
-          style={[styles.heroTitle, txtStyle]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.85}
-        >
-          Join tracker
-        </Text>
-        <ProductButton
-          label="Create link"
-          icon="add"
-          onPress={() => onOpenModal('tracker_links')}
-        />
-      </View>
+      <ScreenHeader
+        title="Join Tracking"
+        subtitle="Track channel joins and invite links."
+        rightAction={
+          <PrimaryButton
+            label="Create Link"
+            icon="add"
+            compact
+            onPress={() => onOpenModal('tracker_links')}
+          />
+        }
+      />
 
       {/* KPI SUMMARY STRIP */}
       <ProductMetrics
@@ -282,51 +280,11 @@ export const TrackerScreen: React.FC<TrackerScreenProps> = ({
       />
 
       {/* TOP SECTION SWITCHER */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingBottom: 14 }}
-      >
-        {TRACKER_TABS.map((cat) => {
-          const isSelected = trackerSection === cat.key;
-          return (
-            <Pressable
-              key={cat.key}
-              onPress={() => {
-                triggerLightHaptic();
-                setTrackerSection(cat.key);
-              }}
-              style={{
-                borderRadius: HOME_RADIUS.sm,
-                paddingHorizontal: 14,
-                paddingVertical: 9,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                borderWidth: 1,
-                borderColor: isSelected ? colors.primary : colors.cardBorder,
-                backgroundColor: isSelected ? colors.primary : colors.card,
-              }}
-            >
-              <Ionicons
-                name={cat.icon}
-                size={14}
-                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
-              />
-              <Text
-                style={{
-                  color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
-                  fontSize: 12.5,
-                  fontWeight: isSelected ? '700' : '500',
-                }}
-              >
-                {cat.label}
-                {cat.count !== undefined && cat.count !== null ? ` (${cat.count})` : ''}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <SegmentedTabs
+        items={TRACKER_TABS}
+        activeKey={trackerSection}
+        onChange={setTrackerSection}
+      />
 
       {/* SECTION 1: CHANNEL JOIN */}
       {trackerSection === 'joins' && (

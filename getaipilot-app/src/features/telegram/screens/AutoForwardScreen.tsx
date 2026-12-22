@@ -15,7 +15,13 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { ProductHeading, ProductMetrics } from "@/components/ProductUI";
+import { ProductMetrics } from "@/components/ProductUI";
+import {
+  EmptyState,
+  PrimaryButton,
+  ScreenHeader,
+  SegmentedTabs,
+} from '../components/ui';
 import { TelegramToolKey } from '../types';
 
 type AfSection = 'mappings' | 'filters' | 'blocked' | 'delays' | 'headers';
@@ -97,11 +103,18 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
 
   return (
     <>
-      {/* HERO: Command Center (Responsive Header with Telegram Graphic) */}
-      <ProductHeading
-        title="Forward messages"
-        action="Open bot"
-        onAction={() => Linking.openURL('https://t.me/Gapautoforwardingbot')}
+      {/* Header */}
+      <ScreenHeader
+        title="Auto Forward"
+        subtitle="Mirror messages across Telegram channels."
+        rightAction={
+          <PrimaryButton
+            label="Add Rule"
+            icon="add"
+            compact
+            onPress={() => Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {})}
+          />
+        }
       />
 
       {/* Metrics */}
@@ -128,50 +141,11 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
       />
 
       {/* Category Filter Pill Bar */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingBottom: 16 }}
-      >
-        {AF_CATEGORIES.map((cat) => {
-          const isSelected = afSection === cat.key;
-          return (
-            <Pressable
-              key={cat.key}
-              onPress={() => {
-                if (Platform.OS !== "web")
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setAfSection(cat.key);
-              }}
-              style={{
-                borderRadius: HOME_RADIUS.button,
-                paddingHorizontal: 16,
-                paddingVertical: 10,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                backgroundColor: isSelected ? colors.buttonPrimary : colors.card,
-              }}
-            >
-              <Ionicons
-                name={cat.icon}
-                size={14}
-                color={isSelected ? colors.buttonPrimaryForeground : colors.textSecondary}
-              />
-              <Text
-                style={{
-                  color: isSelected ? colors.buttonPrimaryForeground : colors.textSecondary,
-                  fontSize: 12.5,
-                  fontWeight: isSelected ? "700" : "500",
-                }}
-              >
-                {cat.label}
-                {cat.count !== undefined ? ` (${cat.count})` : ""}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <SegmentedTabs
+        items={AF_CATEGORIES}
+        activeKey={afSection}
+        onChange={setAfSection}
+      />
 
       {/* SECTION 1: ROUTING RULES (MAPPINGS) */}
       {afSection === 'mappings' && (
@@ -184,16 +158,6 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
               <Text style={[styles.sectionTitle, txt]} numberOfLines={1}>Active Routing Rules</Text>
               <Text style={styles.sectionSub} numberOfLines={1}>{(forwardRules || []).length} channels configured</Text>
             </View>
-            <Pressable
-              style={[styles.addMiniBtn, { backgroundColor: colors.buttonPrimary }]}
-              onPress={() => {
-                if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {});
-              }}
-            >
-              <Ionicons name="add" size={13} color={colors.buttonPrimaryForeground} />
-              <Text style={[styles.addMiniBtnText, { color: colors.buttonPrimaryForeground }]}>Add Rule</Text>
-            </Pressable>
           </View>
 
           <View style={{ marginTop: 8 }}>
@@ -252,10 +216,13 @@ export const AutoForwardScreen: React.FC<AutoForwardScreenProps> = ({ forwardRul
                 );
               }}
               ListEmptyComponent={
-                <View style={{ padding: 20, alignItems: 'center' }}>
-                  <Ionicons name="git-compare-outline" size={28} color="#64748B" style={{ marginBottom: 6 }} />
-                  <Text style={{ fontSize: 13, color: '#64748B', fontWeight: '600' }}>No active forwarding rules configured.</Text>
-                </View>
+                <EmptyState
+                  icon="git-compare-outline"
+                  title="No Forwarding Rules"
+                  description="Add a rule in @Gapautoforwardingbot to mirror messages between channels."
+                  actionLabel="Add Rule"
+                  onAction={() => Linking.openURL('https://t.me/Gapautoforwardingbot').catch(() => {})}
+                />
               }
             />
           </View>

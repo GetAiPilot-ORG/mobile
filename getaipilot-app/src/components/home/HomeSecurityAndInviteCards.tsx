@@ -1,6 +1,9 @@
 import { HOME_RADIUS, HOME_SPACING, getHomeCardStyle } from '@/theme/homeTokens';
 import { getColors } from '@/theme';
+import { ShieldCheckIcon } from '@/constants/icons';
 import * as Haptics from '@/utils/haptics';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,
   Pressable,
@@ -8,6 +11,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { soundService } from '../../services/soundFeedbackService';
 import { AppIcon } from '../AppIcon';
 import { FeatureIcon } from '../FeatureIcon';
@@ -302,6 +306,17 @@ const styles = StyleSheet.create({
   cardFooterRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+  },
+  securityWatermark: {
+    position: 'absolute',
+    right: -12,
+    bottom: -12,
+    opacity: 0.14,
+  },
+  referralWatermark: {
+    position: 'absolute',
+    right: -8,
+    bottom: -8,
   },
   actionCircleBtn: {
     width: 28,
