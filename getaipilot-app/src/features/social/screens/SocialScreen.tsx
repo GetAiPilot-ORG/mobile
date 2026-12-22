@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
+import { useIsFetching, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from '@/utils/haptics';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,9 +7,11 @@ import {
   BackHandler,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Text,
 } from 'react-native';
 
 import { FeaturePlanModal } from '../../../components/FeaturePlanModal';
@@ -20,7 +23,7 @@ import {
   TabTransitionView,
 } from '../../../components/ProductFloatingBottomBar';
 import { usePlatformSubscription } from '../../../hooks/usePlatformSubscription';
-import { useTheme, getColors } from '../../../theme';
+import { useTheme, getColors, getPlatformCardShadow, HOME_RADIUS } from '../../../theme';
 import { apiClient } from '../../../core/api/client';
 import {
   AccountsModal,
@@ -81,6 +84,10 @@ export const SocialScreen: React.FC = () => {
   const { hasSocial, planLabel } = usePlatformSubscription();
 
   const [activeTab, setActiveTab] = useState<SocialTabType>('overview');
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [inboxUnreadCount, setInboxUnreadCount] = useState(0);
+  const isSyncingInbox =
+    useIsFetching({ queryKey: ['social', 'inbox', 'conversations'] }) > 0;
   const [selectedPost, setSelectedPost] = useState<any | null>(null);
   const [selectedInstapilotConv, setSelectedInstapilotConv] = useState<InstapilotConversation | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -100,6 +107,8 @@ export const SocialScreen: React.FC = () => {
 
   const handleMainScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offsetY = event.nativeEvent.contentOffset.y;
+      setIsScrolled(offsetY > 6);
       if (activeTab !== 'trends') return;
       const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
       if (!contentSize?.height || !layoutMeasurement?.height) return;
@@ -111,6 +120,10 @@ export const SocialScreen: React.FC = () => {
     },
     [activeTab]
   );
+
+  useEffect(() => {
+    setIsScrolled(false);
+  }, [activeTab]);
 
   const openLockModal = (name: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -520,19 +533,70 @@ export const SocialScreen: React.FC = () => {
         : '0%';
 
   return (
-    <AppScreen backgroundColor={colors.background}>
+    <AppScreen
+      backgroundColor={activeTab === 'inbox' ? colors.inbox.pageBg : colors.background}
+    >
       <AppTopBar
-        title="SocialPilot"
-        // subtitle="Cross-Platform Social Publishing"
+        title={activeTab === 'inbox' ? 'Social Inbox' : 'SocialPilot'}
+        subtitle={
+          activeTab === 'inbox'
+            ? inboxUnreadCount > 0
+              ? `${inboxUnreadCount} unread · Instagram & Facebook`
+              : 'Instagram & Facebook'
+            : undefined
+        }
+        isScrolled={isScrolled}
         onBackPress={handleBack}
+        rightElement={
+          activeTab === 'inbox' ? (
+            <Pressable
+              cssInterop={false}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                queryClient.invalidateQueries({
+                  queryKey: ['social', 'inbox', 'conversations'],
+                });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Sync social inbox"
+              style={({ pressed }) => [
+                styles.inboxSyncBtn,
+                {
+                  backgroundColor: colors.card,
+                  opacity: pressed ? 0.75 : 1,
+                },
+                getPlatformCardShadow(isDark, 'sm'),
+              ]}
+            >
+              <Ionicons
+                name={isSyncingInbox ? 'sync' : 'refresh'}
+                size={14}
+                color={colors.textPrimary}
+              />
+              <Text style={[styles.inboxSyncText, { color: colors.textPrimary }]}>
+                Sync
+              </Text>
+            </Pressable>
+          ) : undefined
+        }
       />
 
       {/* Main Content Area */}
       <ScrollView
-        style={[styles.container, { backgroundColor: colors.background }]}
-        contentContainerStyle={styles.scrollContent}
+        style={[
+          styles.container,
+          {
+            backgroundColor:
+              activeTab === 'inbox' ? colors.inbox.pageBg : colors.background,
+          },
+        ]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          activeTab === 'inbox' && styles.inboxScrollContent,
+        ]}
         onScroll={handleMainScroll}
         scrollEventThrottle={150}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={isOverviewRefetching || isPostsRefetching}
@@ -626,7 +690,10 @@ export const SocialScreen: React.FC = () => {
 
         {/* TAB 3: SOCIAL INBOX */}
         {activeTab === 'inbox' && (
-          <SocialInboxTab />
+          <SocialInboxTab
+            hideHeader
+            onUnreadCountChange={setInboxUnreadCount}
+          />
         )}
 
         {/* TAB 4: ACTIVITY (Scheduled Queue, Instapilot, YouTube Studio, AutoDM) */}
@@ -767,5 +834,23 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 1100,
     alignSelf: 'center',
+  },
+  inboxScrollContent: {
+    paddingHorizontal: 0,
+    paddingTop: 4,
+    maxWidth: '100%',
+  },
+  inboxSyncBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: HOME_RADIUS.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  inboxSyncText: {
+    fontSize: 12.5,
+    fontWeight: '600',
   },
 });

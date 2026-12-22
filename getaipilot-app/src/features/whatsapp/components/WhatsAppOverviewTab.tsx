@@ -21,6 +21,7 @@ import {
   HOME_SPACING,
   useTheme,
 } from '@/theme';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import {
   WhatsAppAccount,
   WhatsAppBroadcast,
@@ -82,9 +83,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
 
   const emeraldAccent = isDark ? '#34D399' : '#059669';
   const emeraldSoft = isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5';
-  const cardBorderStyle = isDark
-    ? { borderWidth: 0 }
-    : { borderWidth: 1, borderColor: colors.cardBorder };
+  const cardBorderStyle = { borderWidth: 0 };
 
   const displayedNumbers: Array<{
     id: string;
@@ -151,7 +150,6 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
         style={[
           styles.heroCard,
           cardBorderStyle,
-          !isDark && { borderColor: '#D1FAE5' },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
       >
@@ -197,49 +195,6 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
           <Ionicons name="chatbubbles-outline" size={24} color={emeraldAccent} />
         </View>
 
-        {/* Top Eyebrow: Product Icon + Status Pill */}
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroBrandRow}>
-            <View style={[styles.heroIconWrap, { backgroundColor: emeraldSoft }]}>
-              <Image
-                source={WHATSAPP_ICON}
-                style={styles.heroProductImage}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={[styles.heroEyebrow, { color: emeraldAccent }]}>
-              WHATSAPP HUB
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.statusPill,
-              {
-                backgroundColor: isConnected
-                  ? emeraldSoft
-                  : isDark
-                    ? 'rgba(245, 158, 11, 0.16)'
-                    : '#FEF3C7',
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: isConnected ? '#22C55E' : '#F59E0B' },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusPillText,
-                { color: isConnected ? emeraldAccent : isDark ? '#FDE68A' : '#B45309' },
-              ]}
-            >
-              {isLoading ? 'Checking' : isConnected ? 'Connected' : 'Setup'}
-            </Text>
-          </View>
-        </View>
 
         {/* Headline & Subtitle */}
         <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
@@ -310,8 +265,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
                 backgroundColor: isDark
                   ? 'rgba(255, 255, 255, 0.08)'
                   : 'rgba(255, 255, 255, 0.92)',
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
+                borderWidth: 0,
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -750,14 +704,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
             </Pressable>
           </View>
         ) : (
-          <View
-            style={[
-              styles.groupedListCard,
-              { backgroundColor: colors.card },
-              cardBorderStyle,
-              getPlatformCardShadow(isDark, 'sm'),
-            ]}
-          >
+          <View style={styles.rowStack}>
             {broadcasts.slice(0, 4).map((broadcast, index) => {
               const rawStatus = (broadcast.status || 'completed').toLowerCase();
               const isCompleted = rawStatus === 'completed' || rawStatus === 'sent';
@@ -789,12 +736,21 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
                 })
                 : null;
 
+              const rowTint = isDark ? '#FBBF24' : '#D97706';
+              const rowSoft = isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB';
+
               return (
-                <Pressable
+                <HomeRowCard
                   key={broadcast.id || index}
-                  cssInterop={false}
+                  title={broadcast.name}
+                  subtitle={`${broadcast.template_name}${formattedDate ? ` · ${formattedDate}` : ''}`}
+                  rightPrimary={rawStatus}
+                  rightSecondary={`${broadcast.recipients_count} sent`}
+                  rightColor={statusColor}
+                  icon="megaphone-outline"
+                  isLocked={!hasWhatsApp}
+                  accessibilityLabel={`${broadcast.name}, ${broadcast.recipients_count} recipients`}
                   onPress={() => {
-                    triggerHaptic();
                     if (!hasWhatsApp) {
                       onOpenLockModal('WhatsApp Broadcast Campaigns');
                       return;
@@ -803,75 +759,7 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
                       (`/products/whatsapp/broadcasts/${broadcast.id}`) as any
                     );
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${broadcast.name}, ${broadcast.recipients_count} recipients`}
-                  style={({ pressed }) => [
-                    styles.listRow,
-                    index > 0 && {
-                      borderTopWidth: StyleSheet.hairlineWidth,
-                      borderTopColor: colors.divider,
-                    },
-                    pressed && { opacity: 0.78 },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.listIconBox,
-                      {
-                        backgroundColor: isDark
-                          ? 'rgba(245, 158, 11, 0.16)'
-                          : '#FFFBEB',
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="megaphone-outline"
-                      size={17}
-                      color="#F59E0B"
-                    />
-                  </View>
-
-                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.listRowTitle, { color: colors.textPrimary }]}
-                    >
-                      {broadcast.name}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.listRowMeta,
-                        { color: colors.textSecondary },
-                      ]}
-                    >
-                      {broadcast.recipients_count} recipients
-                      {formattedDate ? ` · ${formattedDate}` : ''}
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.listStatusPill,
-                      { backgroundColor: statusBg },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.listStatusText,
-                        { color: statusColor },
-                      ]}
-                    >
-                      {rawStatus}
-                    </Text>
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={14}
-                    color={colors.textSecondary}
-                  />
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -883,9 +771,8 @@ export const WhatsAppOverviewTab: React.FC<WhatsAppOverviewTabProps> = ({
         style={[
           styles.planCard,
           {
-            backgroundColor: isDark ? colors.card : '#ECFDF5',
-            borderWidth: isDark ? 0 : 1,
-            borderColor: '#D1FAE5',
+            backgroundColor: colors.card,
+            borderWidth: 0,
           },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
@@ -1383,6 +1270,9 @@ const styles = StyleSheet.create({
   },
   quickSubtitle: {
     fontSize: 11,
+  },
+  rowStack: {
+    gap: HOME_SPACING.sm,
   },
   groupedListCard: {
     borderRadius: 14,

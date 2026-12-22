@@ -8,6 +8,7 @@ import {
   HOME_SPACING,
   useTheme,
 } from '@/theme';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import * as Haptics from '@/utils/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
@@ -33,9 +34,9 @@ const CRM_ICON = require('../../../../assets/images/products/crm.png');
 const isUuid = (val?: string | null) =>
   Boolean(
     val &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        val.trim()
-      )
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      val.trim()
+    )
   );
 
 type CrmCategory = 'all' | 'sales' | 'operations' | 'billing';
@@ -167,7 +168,7 @@ export function CRMDashboardScreen({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -197,9 +198,7 @@ export function CRMDashboardScreen({
 
   const crmAccent = isDark ? '#2DD4BF' : '#036A5A';
   const crmSoft = isDark ? 'rgba(20, 184, 166, 0.16)' : '#F0FDFA';
-  const cardBorderStyle = isDark
-    ? { borderWidth: 0 }
-    : { borderWidth: 1, borderColor: colors.cardBorder };
+  const cardBorderStyle = { borderWidth: 0 };
 
   const heroGradient = isDark
     ? (['#06211E', '#0B1D24', '#11172A'] as const)
@@ -266,8 +265,7 @@ export function CRMDashboardScreen({
                     ? 'rgba(16, 185, 129, 0.16)'
                     : '#ECFDF5'
                   : crmSoft,
-                borderWidth: isDark ? 0 : 1,
-                borderColor: isPro ? '#A7F3D0' : '#CCFBF1',
+                borderWidth: 0,
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -307,7 +305,6 @@ export function CRMDashboardScreen({
           style={[
             styles.heroCard,
             cardBorderStyle,
-            !isDark && { borderColor: '#CCFBF1' },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
         >
@@ -351,64 +348,6 @@ export function CRMDashboardScreen({
           </View>
           <View pointerEvents="none" style={styles.watermarkMidRight}>
             <Ionicons name="people-outline" size={24} color={crmAccent} />
-          </View>
-
-          {/* Top Eyebrow: Product Icon + Status Pill */}
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroBrandRow}>
-              <View style={[styles.heroIconWrap, { backgroundColor: crmSoft }]}>
-                <Image
-                  source={CRM_ICON}
-                  style={[
-                    styles.heroProductImage,
-                    isDark && { tintColor: '#2DD4BF' },
-                  ]}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={[styles.heroEyebrow, { color: crmAccent }]}>
-                SMART CRM
-              </Text>
-            </View>
-
-            <Pressable
-              cssInterop={false}
-              onPress={openBilling}
-              accessibilityRole="button"
-              accessibilityLabel="CRM workspace status"
-              style={({ pressed }) => [
-                styles.statusPill,
-                {
-                  backgroundColor: isPro
-                    ? isDark
-                      ? 'rgba(34, 197, 94, 0.16)'
-                      : '#ECFDF5'
-                    : crmSoft,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.statusDot,
-                  { backgroundColor: isPro ? '#22C55E' : '#F59E0B' },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.statusPillText,
-                  {
-                    color: isPro
-                      ? isDark
-                        ? '#4ADE80'
-                        : '#15803D'
-                      : crmAccent,
-                  },
-                ]}
-              >
-                {isPro ? 'Pro Active' : 'Starter'}
-              </Text>
-            </Pressable>
           </View>
 
           {/* Headline & Subtitle */}
@@ -466,8 +405,7 @@ export function CRMDashboardScreen({
                   backgroundColor: isDark
                     ? 'rgba(255, 255, 255, 0.08)'
                     : 'rgba(255, 255, 255, 0.92)',
-                  borderWidth: isDark ? 0 : 1,
-                  borderColor: colors.cardBorder,
+                  borderWidth: 0,
                   opacity: pressed ? 0.8 : 1,
                 },
               ]}
@@ -829,12 +767,10 @@ export function CRMDashboardScreen({
                       backgroundColor: isSelected
                         ? colors.buttonPrimary
                         : colors.card,
-                      borderWidth: isDark ? 0 : 1,
-                      borderColor: isSelected
-                        ? colors.buttonPrimary
-                        : colors.cardBorder,
+                      borderWidth: 0,
                       opacity: pressed ? 0.85 : 1,
                     },
+                    !isSelected && getPlatformCardShadow(isDark, 'sm'),
                   ]}
                 >
                   <Text
@@ -854,27 +790,24 @@ export function CRMDashboardScreen({
             })}
           </ScrollView>
 
-          <View
-            style={[
-              styles.groupedListCard,
-              { backgroundColor: colors.card },
-              cardBorderStyle,
-              getPlatformCardShadow(isDark, 'sm'),
-            ]}
-          >
-            {filteredModules.map((tile, idx) => {
+          <View style={styles.rowStack}>
+            {filteredModules.map((tile) => {
               const isFeatureLocked =
                 !isPro &&
                 (tile.key === 'deals' ||
                   tile.key === 'payments' ||
                   tile.key === 'billing-profiles' ||
                   tile.key === 'invoices');
-              const tint = getModuleTint(tile.category);
 
               return (
-                <Pressable
+                <HomeRowCard
                   key={tile.key}
-                  cssInterop={false}
+                  title={tile.label}
+                  subtitle={tile.subtitle}
+                  rightPrimary={isFeatureLocked ? 'Pro' : 'Open'}
+                  rightSecondary={tile.category}
+                  icon={tile.icon}
+                  isLocked={isFeatureLocked}
                   onPress={() => {
                     if (isFeatureLocked) {
                       openLockModal(tile.label);
@@ -882,54 +815,7 @@ export function CRMDashboardScreen({
                     }
                     navigateTo(tile.route);
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={tile.label}
-                  style={({ pressed }) => [
-                    styles.listRow,
-                    idx < filteredModules.length - 1 && {
-                      borderBottomWidth: StyleSheet.hairlineWidth,
-                      borderBottomColor: colors.divider,
-                    },
-                    pressed && { backgroundColor: colors.surfaceSecondary },
-                  ]}
-                >
-                  <View style={[styles.listIconBox, { backgroundColor: tint.bg }]}>
-                    <Ionicons name={tile.icon} size={18} color={tint.color} />
-                  </View>
-
-                  <View style={styles.listRowBody}>
-                    <View style={styles.listTitleRow}>
-                      <Text
-                        style={[styles.listTitle, { color: colors.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {tile.label}
-                      </Text>
-                      {isFeatureLocked && (
-                        <Ionicons
-                          name="lock-closed-outline"
-                          size={12}
-                          color={colors.textTertiary}
-                        />
-                      )}
-                    </View>
-                    <Text
-                      style={[
-                        styles.listSubtitle,
-                        { color: colors.textSecondary },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {tile.subtitle}
-                    </Text>
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={15}
-                    color={colors.textTertiary}
-                  />
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -940,9 +826,8 @@ export function CRMDashboardScreen({
           style={[
             styles.planCard,
             {
-              backgroundColor: isDark ? colors.card : '#F0FDFA',
-              borderWidth: isDark ? 0 : 1,
-              borderColor: '#CCFBF1',
+              backgroundColor: colors.card,
+              borderWidth: 0,
             },
             getPlatformCardShadow(isDark, 'sm'),
           ]}
@@ -1327,6 +1212,9 @@ const styles = StyleSheet.create({
   filterPillText: {
     fontSize: 12.5,
     fontWeight: '600',
+  },
+  rowStack: {
+    gap: HOME_SPACING.sm,
   },
   groupedListCard: {
     borderRadius: 14,

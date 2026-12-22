@@ -22,6 +22,7 @@ import {
   HOME_SPACING,
   useTheme,
 } from '@/theme';
+import { HomeRowCard } from '@/components/home/HomeRowCard';
 import {
   TELEGRAM_FEATURES,
   TelegramCategory as FeatureCategory,
@@ -68,6 +69,7 @@ interface ChannelDisplayItem {
   title: string;
   subtitle: string;
   kind: 'Bot' | 'Channel';
+  connectedTo: string;
 }
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
@@ -102,7 +104,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     }
   };
 
@@ -117,9 +119,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
   const telegramAccent = isDark ? '#38BDF8' : '#0284C7';
   const telegramSoft = isDark ? 'rgba(56, 189, 248, 0.16)' : '#EFF6FF';
-  const cardBorderStyle = isDark
-    ? { borderWidth: 0 }
-    : { borderWidth: 1, borderColor: colors.cardBorder };
+  const cardBorderStyle = { borderWidth: 0 };
 
   const heroGradient = isDark
     ? (['#091B2E', '#0F1A33', '#11172A'] as const)
@@ -144,6 +144,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     const items: ChannelDisplayItem[] = [];
     const seen = new Set<string>();
 
+    const botNameById = new Map<string, string>();
     (botsList || []).forEach((bot: any, idx: number) => {
       const id = String(bot?.id ?? bot?.bot_id ?? `bot-${idx}`);
       if (seen.has(`bot:${id}`)) return;
@@ -153,10 +154,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         bot?.support_name ||
         bot?.name ||
         (bot?.bot_username ? `@${bot.bot_username}` : 'Telegram Bot');
+      botNameById.set(id, name);
       const handle = bot?.bot_username
         ? `@${String(bot.bot_username).replace(/^@/, '')}`
         : 'Connected bot';
-      items.push({ id: `bot-${id}`, title: name, subtitle: handle, kind: 'Bot' });
+      const isAiChatBot = Boolean(
+        bot?.business_info || bot?.support_name || bot?.api_key || botsTargetTab === 'chatbot'
+      );
+      items.push({
+        id: `bot-${id}`,
+        title: name,
+        subtitle: handle,
+        kind: 'Bot',
+        connectedTo: isAiChatBot ? 'AI ChatBot' : 'Join Tracking',
+      });
     });
 
     (chats || []).forEach((chat: any, idx: number) => {
@@ -173,16 +184,44 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         : chat?.channel_id
           ? `ID ${String(chat.channel_id).slice(-8)}`
           : 'Synced channel';
+
+      const linkedBotUsername = chat?.bot?.bot_username || chat?.bot_username;
+      const linkedBotId = chat?.bot_id ? String(chat.bot_id) : null;
+      const inForward = (forwardRules || []).some(
+        (r: any) =>
+          String(r?.sender_id) === String(chat?.channel_id) ||
+          String(r?.source_chat_title || '').toLowerCase() === String(title).toLowerCase()
+      );
+      const inSub = (subManagerPages || []).some(
+        (p: any) =>
+          String(p?.channel_id || '') === String(chat?.channel_id || '') &&
+          Boolean(chat?.channel_id)
+      );
+
+      let connectedTo = 'Telegram Hub';
+      if (linkedBotUsername) {
+        connectedTo = `@${String(linkedBotUsername).replace(/^@/, '')} · Join Tracking`;
+      } else if (linkedBotId && botNameById.has(linkedBotId)) {
+        connectedTo = `${botNameById.get(linkedBotId)} · Join Tracking`;
+      } else if (inForward) {
+        connectedTo = 'Auto Forward';
+      } else if (inSub) {
+        connectedTo = 'Subscriptions';
+      } else if (chat?.bot_id || chat?.channel_id) {
+        connectedTo = 'Join Tracking';
+      }
+
       items.push({
         id: `chat-${id}`,
         title,
         subtitle,
         kind: 'Channel',
+        connectedTo,
       });
     });
 
     return items;
-  }, [botsList, chats]);
+  }, [botsList, botsTargetTab, chats, forwardRules, subManagerPages]);
 
   const filteredTools = useMemo(
     () =>
@@ -229,7 +268,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         style={[
           styles.heroCard,
           cardBorderStyle,
-          !isDark && { borderColor: '#DBEAFE' },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
       >
@@ -275,71 +313,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           <Ionicons name="people-outline" size={24} color={telegramAccent} />
         </View>
 
-        {/* Top Eyebrow: Product Icon + Status Pill */}
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroBrandRow}>
-            <View style={[styles.heroIconWrap, { backgroundColor: telegramSoft }]}>
-              <Image
-                source={TELEGRAM_ICON}
-                style={styles.heroProductImage}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={[styles.heroEyebrow, { color: telegramAccent }]}>
-              TELEGRAM PILOT
-            </Text>
-          </View>
-
-          <Pressable
-            cssInterop={false}
-            onPress={handleConnectAction}
-            accessibilityRole="button"
-            accessibilityLabel={
-              resolvedConnected ? 'Telegram connected' : 'Setup Telegram connection'
-            }
-            style={({ pressed }) => [
-              styles.statusPill,
-              {
-                backgroundColor: resolvedConnected
-                  ? isDark
-                    ? 'rgba(34, 197, 94, 0.16)'
-                    : '#ECFDF5'
-                  : isDark
-                    ? 'rgba(245, 158, 11, 0.16)'
-                    : '#FEF3C7',
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: resolvedConnected ? '#22C55E' : '#F59E0B' },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusPillText,
-                {
-                  color: resolvedConnected
-                    ? isDark
-                      ? '#4ADE80'
-                      : '#15803D'
-                    : isDark
-                      ? '#FDE68A'
-                      : '#B45309',
-                },
-              ]}
-              numberOfLines={1}
-            >
-              {resolvedConnected
-                ? connectedLabel
-                  ? `@${String(connectedLabel).replace(/^@/, '')}`
-                  : 'Connected'
-                : 'Setup'}
-            </Text>
-          </Pressable>
-        </View>
 
         {/* Headline & Subtitle */}
         <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
@@ -410,8 +383,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 backgroundColor: isDark
                   ? 'rgba(255, 255, 255, 0.08)'
                   : 'rgba(255, 255, 255, 0.92)',
-                borderWidth: isDark ? 0 : 1,
-                borderColor: colors.cardBorder,
+                borderWidth: 0,
                 opacity: pressed ? 0.8 : 1,
               },
             ]}
@@ -464,6 +436,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                   title={item.title}
                   subtitle={item.subtitle}
                   kind={item.kind}
+                  connectedTo={item.connectedTo}
                   isDark={isDark}
                   colors={colors}
                   telegramAccent={telegramAccent}
@@ -497,6 +470,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                   title={item.title}
                   subtitle={item.subtitle}
                   kind={item.kind}
+                  connectedTo={item.connectedTo}
                   isDark={isDark}
                   colors={colors}
                   telegramAccent={telegramAccent}
@@ -846,12 +820,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     backgroundColor: isSelected
                       ? colors.buttonPrimary
                       : colors.card,
-                    borderWidth: isDark ? 0 : 1,
-                    borderColor: isSelected
-                      ? colors.buttonPrimary
-                      : colors.cardBorder,
+                    borderWidth: 0,
                     opacity: pressed ? 0.85 : 1,
                   },
+                  !isSelected && getPlatformCardShadow(isDark, 'sm'),
                 ]}
               >
                 <Text
@@ -871,75 +843,28 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           })}
         </ScrollView>
 
-        <View
-          style={[
-            styles.groupedListCard,
-            { backgroundColor: colors.card },
-            cardBorderStyle,
-            getPlatformCardShadow(isDark, 'sm'),
-          ]}
-        >
-          {filteredTools.map((feature, idx) => {
-            const tint = getCategoryTint(feature.category);
-            return (
-              <Pressable
-                key={feature.id}
-                cssInterop={false}
-                onPress={() =>
-                  gateAction(feature.title, () => onNavigate(feature.route))
-                }
-                accessibilityRole="button"
-                accessibilityLabel={feature.title}
-                style={({ pressed }) => [
-                  styles.listRow,
-                  idx < filteredTools.length - 1 && {
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: colors.divider,
-                  },
-                  pressed && { backgroundColor: colors.surfaceSecondary },
-                ]}
-              >
-                <View style={[styles.listIconBox, { backgroundColor: tint.bg }]}>
-                  <HugeiconsIcon
-                    icon={feature.icon}
-                    size={19}
-                    color={tint.color}
-                    strokeWidth={1.8}
-                  />
-                </View>
-
-                <View style={styles.listRowBody}>
-                  <View style={styles.listTitleRow}>
-                    <Text
-                      style={[styles.listTitle, { color: colors.textPrimary }]}
-                      numberOfLines={1}
-                    >
-                      {feature.title}
-                    </Text>
-                    {!hasTelegram && (
-                      <Ionicons
-                        name="lock-closed-outline"
-                        size={12}
-                        color={colors.textTertiary}
-                      />
-                    )}
-                  </View>
-                  <Text
-                    style={[styles.listSubtitle, { color: colors.textSecondary }]}
-                    numberOfLines={1}
-                  >
-                    {feature.description}
-                  </Text>
-                </View>
-
-                <Ionicons
-                  name="chevron-forward"
-                  size={15}
-                  color={colors.textTertiary}
+        <View style={styles.rowStack}>
+          {filteredTools.map((feature) => (
+            <HomeRowCard
+              key={feature.id}
+              title={feature.title}
+              subtitle={feature.description}
+              rightPrimary={hasTelegram ? 'Open' : 'Upgrade'}
+              rightSecondary={feature.category}
+              customIcon={
+                <HugeiconsIcon
+                  icon={feature.icon}
+                  size={18}
+                  color={colors.textPrimary}
+                  strokeWidth={1.8}
                 />
-              </Pressable>
-            );
-          })}
+              }
+              isLocked={!hasTelegram}
+              onPress={() =>
+                gateAction(feature.title, () => onNavigate(feature.route))
+              }
+            />
+          ))}
         </View>
       </View>
 
@@ -948,9 +873,8 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         style={[
           styles.planCard,
           {
-            backgroundColor: isDark ? colors.card : '#EFF6FF',
-            borderWidth: isDark ? 0 : 1,
-            borderColor: '#DBEAFE',
+            backgroundColor: colors.card,
+            borderWidth: 0,
           },
           getPlatformCardShadow(isDark, 'sm'),
         ]}
@@ -1013,6 +937,7 @@ const ChannelCard: React.FC<{
   title: string;
   subtitle: string;
   kind: 'Bot' | 'Channel';
+  connectedTo?: string;
   isDark: boolean;
   colors: ReturnType<typeof getColors>;
   telegramAccent: string;
@@ -1025,6 +950,7 @@ const ChannelCard: React.FC<{
   title,
   subtitle,
   kind,
+  connectedTo,
   isDark,
   colors,
   telegramAccent,
@@ -1034,67 +960,78 @@ const ChannelCard: React.FC<{
   flex,
   onPress,
 }) => {
-  const isBot = kind === 'Bot';
-  const badgeColor = isBot ? (isDark ? '#A78BFA' : '#7C3AED') : telegramAccent;
-  const badgeBg = isBot
-    ? isDark
-      ? 'rgba(139, 92, 246, 0.18)'
-      : '#F5F3FF'
-    : telegramSoft;
+    const isBot = kind === 'Bot';
+    const badgeColor = isBot ? (isDark ? '#A78BFA' : '#7C3AED') : telegramAccent;
+    const badgeBg = isBot
+      ? isDark
+        ? 'rgba(139, 92, 246, 0.18)'
+        : '#F5F3FF'
+      : telegramSoft;
 
-  return (
-    <Pressable
-      cssInterop={false}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${kind} ${title}`}
-      style={({ pressed }) => [
-        width ? { width } : { flex: flex ?? 1 },
-        { minWidth: 0 },
-        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-      ]}
-    >
-      <View
-        style={[
-          styles.channelCard,
-          { backgroundColor: colors.card },
-          cardBorderStyle,
-          getPlatformCardShadow(isDark, 'sm'),
+    return (
+      <Pressable
+        cssInterop={false}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${kind} ${title}`}
+        style={({ pressed }) => [
+          width ? { width } : { flex: flex ?? 1 },
+          { minWidth: 0 },
+          pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         ]}
       >
-        <View style={styles.channelCardTop}>
-          <View style={[styles.channelAvatar, { backgroundColor: badgeBg }]}>
-            <Ionicons
-              name={isBot ? 'hardware-chip-outline' : 'paper-plane-outline'}
-              size={15}
-              color={badgeColor}
-            />
+        <View
+          style={[
+            styles.channelCard,
+            { backgroundColor: colors.card },
+            cardBorderStyle,
+            getPlatformCardShadow(isDark, 'sm'),
+          ]}
+        >
+          <View style={styles.channelCardTop}>
+            <View style={[styles.channelAvatar, { backgroundColor: badgeBg }]}>
+              <Ionicons
+                name={isBot ? 'hardware-chip-outline' : 'paper-plane-outline'}
+                size={15}
+                color={badgeColor}
+              />
+            </View>
+            <View style={[styles.kindPill, { backgroundColor: badgeBg }]}>
+              <Text style={[styles.kindPillText, { color: badgeColor }]}>
+                {kind}
+              </Text>
+            </View>
           </View>
-          <View style={[styles.kindPill, { backgroundColor: badgeBg }]}>
-            <Text style={[styles.kindPillText, { color: badgeColor }]}>
-              {kind}
-            </Text>
-          </View>
-        </View>
 
-        <View style={{ marginTop: 10 }}>
-          <Text
-            style={[styles.channelTitle, { color: colors.textPrimary }]}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          <Text
-            style={[styles.channelSub, { color: colors.textSecondary }]}
-            numberOfLines={1}
-          >
-            {subtitle}
-          </Text>
+          <View style={{ marginTop: 10 }}>
+            <Text
+              style={[styles.channelTitle, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+            <Text
+              style={[styles.channelSub, { color: colors.textSecondary }]}
+              numberOfLines={1}
+            >
+              {subtitle}
+            </Text>
+            {connectedTo ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}>
+                <Ionicons name="link-outline" size={11} color={badgeColor} />
+                <Text
+                  style={{ fontSize: 11, fontWeight: '600', color: badgeColor, flex: 1 }}
+                  numberOfLines={1}
+                >
+                  {connectedTo}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
-      </View>
-    </Pressable>
-  );
-};
+      </Pressable>
+    );
+  };
 
 const AddChannelCard: React.FC<{
   colors: ReturnType<typeof getColors>;
@@ -1532,6 +1469,9 @@ const styles = StyleSheet.create({
   filterPillText: {
     fontSize: 12.5,
     fontWeight: '600',
+  },
+  rowStack: {
+    gap: HOME_SPACING.sm,
   },
   groupedListCard: {
     borderRadius: 14,

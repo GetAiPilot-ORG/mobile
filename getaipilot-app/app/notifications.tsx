@@ -174,6 +174,7 @@ function SwipeableNotificationCard({
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
+      onPanResponderTerminationRequest: () => true,
       onMoveShouldSetPanResponder: (_, gestureState) => {
         // Detect horizontal movement and ignore mostly-vertical scrolling
         return (

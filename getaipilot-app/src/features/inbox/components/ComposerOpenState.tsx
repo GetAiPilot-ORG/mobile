@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -18,6 +19,7 @@ interface ComposerOpenStateProps {
   isInternalNote: boolean;
   isSending?: boolean;
   showTemplateAction?: boolean;
+  showInternalNoteAction?: boolean;
   safeBottomInset?: number;
   onChangeText: (text: string) => void;
   onSend: () => void;
@@ -36,6 +38,7 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
   isInternalNote,
   isSending = false,
   showTemplateAction = false,
+  showInternalNoteAction = true,
   safeBottomInset = 0,
   onChangeText,
   onSend,
@@ -64,23 +67,24 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
           { height: Math.max(safeBottomInset, 14) + 48 },
         ]}
       >
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: Math.max(safeBottomInset, 14) + 16,
-            overflow: 'hidden',
-          }}
-        >
-          <BlurView
-            intensity={theme.mode === 'dark' ? 28 : 35}
-            tint={theme.mode === 'dark' ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView"
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
+        {Platform.OS !== 'android' ? (
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: Math.max(safeBottomInset, 14) + 16,
+              overflow: 'hidden',
+            }}
+          >
+            <BlurView
+              intensity={theme.mode === 'dark' ? 28 : 35}
+              tint={theme.mode === 'dark' ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
+        ) : null}
         <LinearGradient
           colors={
             theme.mode === 'dark'
@@ -190,26 +194,28 @@ export const ComposerOpenState: React.FC<ComposerOpenStateProps> = ({
             </Pressable>
           ) : null}
 
-          <Pressable
-            cssInterop={false}
-            onPress={onToggleInternalNote}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isInternalNote
-                ? 'Switch to customer reply'
-                : 'Switch to internal note'
-            }
-            style={({ pressed }) => [
-              styles.iconBtn,
-              { opacity: pressed ? 0.65 : 1 },
-            ]}
-          >
-            <Ionicons
-              name={isInternalNote ? 'lock-closed' : 'lock-closed-outline'}
-              size={18}
-              color={isInternalNote ? note.accentColor : c.iconColor}
-            />
-          </Pressable>
+          {showInternalNoteAction ? (
+            <Pressable
+              cssInterop={false}
+              onPress={onToggleInternalNote}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isInternalNote
+                  ? 'Switch to customer reply'
+                  : 'Switch to internal note'
+              }
+              style={({ pressed }) => [
+                styles.iconBtn,
+                { opacity: pressed ? 0.65 : 1 },
+              ]}
+            >
+              <Ionicons
+                name={isInternalNote ? 'lock-closed' : 'lock-closed-outline'}
+                size={18}
+                color={isInternalNote ? note.accentColor : c.iconColor}
+              />
+            </Pressable>
+          ) : null}
 
           {c.sendButtonStyle === 'text' ? (
             <Pressable
