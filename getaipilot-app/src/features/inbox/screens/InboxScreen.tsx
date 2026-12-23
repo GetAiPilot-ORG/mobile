@@ -103,6 +103,7 @@ export const InboxScreen: React.FC = () => {
     queryKey: ['conversations', user?.id || 'guest', searchQuery],
     queryFn: () => inboxApi.getConversations('all', 'all', searchQuery),
     staleTime: 45000,
+    refetchInterval: 10000,
   });
 
   const { data: contacts, isLoading: isLoadingContacts } = useQuery({

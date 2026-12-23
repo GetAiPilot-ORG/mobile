@@ -48,6 +48,26 @@ export class InboxRealtimeService {
   private static channels: any[] = [];
   private static seenEvents = new Map<string, number>();
   private static socialUserOrgCache = new Map<string, { orgIds: string[]; expiresAt: number }>();
+  private static pollTimer: ReturnType<typeof setInterval> | null = null;
+  private static isPolling = false;
+  private static waWatermark = new Date().toISOString();
+  private static socialMsgWatermark = new Date().toISOString();
+  private static socialConvWatermark = new Date().toISOString();
+  private static waStatus = 'stopped';
+  private static socialStatus = 'stopped';
+  private static lastPollAt: string | null = null;
+  private static lastErrors: Record<string, string> = {};
+
+  public static getStatus() {
+    return {
+      whatsappBridge: this.waStatus,
+      socialBridge: this.socialStatus,
+      socialSupabaseConfigured: Boolean(this.socialSupabase),
+      pollingActive: Boolean(this.pollTimer),
+      lastPollAt: this.lastPollAt,
+      lastErrors: this.lastErrors,
+    };
+  }
 
   private static isDuplicateEvent(key: string): boolean {
     const now = Date.now();
@@ -275,8 +295,120 @@ export class InboxRealtimeService {
     }
   }
 
+  private static async pollInboundMessages() {
+    if (this.isPolling) return;
+    this.isPolling = true;
+    this.lastPollAt = new Date().toISOString();
+
+    try {
+      // 1. Poll WhatsApp inbound w_messages (covers setups where Supabase Realtime publication is disabled)
+      try {
+        const { data: waRows, error: waErr } = await this.hubSupabase
+          .from('w_messages')
+          .select('id, organization_id, conversation_id, contact_id, direction, is_internal_note, text_body, content, created_at')
+          .eq('direction', 'inbound')
+          .gt('created_at', this.waWatermark)
+          .order('created_at', { ascending: true })
+          .limit(50);
+
+        if (waErr) {
+          this.lastErrors.whatsappPoll = waErr.message;
+        } else {
+          delete this.lastErrors.whatsappPoll;
+        }
+
+        if (!waErr && Array.isArray(waRows) && waRows.length > 0) {
+          for (const row of waRows) {
+            if (row.created_at && row.created_at > this.waWatermark) {
+              this.waWatermark = row.created_at;
+            }
+            await this.handleWhatsAppMessageInsert(row);
+          }
+        }
+      } catch (waPollErr: any) {
+        this.lastErrors.whatsappPoll = waPollErr?.message || String(waPollErr);
+        console.warn('[InboxRealtimeService] WA poll notice:', waPollErr?.message || waPollErr);
+      }
+
+      // 2. Poll SocialPilot Supabase (inbox_messages & inbox_conversations)
+      if (this.socialSupabase) {
+        try {
+          const { data: msgRows, error: msgErr } = await this.socialSupabase
+            .from('inbox_messages')
+            .select('*')
+            .gt('created_at', this.socialMsgWatermark)
+            .order('created_at', { ascending: true })
+            .limit(50);
+
+          if (msgErr) {
+            this.lastErrors.socialMessagesPoll = msgErr.message;
+          } else {
+            delete this.lastErrors.socialMessagesPoll;
+          }
+
+          if (!msgErr && Array.isArray(msgRows) && msgRows.length > 0) {
+            for (const row of msgRows) {
+              if (row.created_at && row.created_at > this.socialMsgWatermark) {
+                this.socialMsgWatermark = row.created_at;
+              }
+              await this.handleSocialInboxMessageInsert(row);
+            }
+          }
+        } catch (smErr: any) {
+          this.lastErrors.socialMessagesPoll = smErr?.message || String(smErr);
+          console.warn('[InboxRealtimeService] Social msg poll notice:', smErr?.message || smErr);
+        }
+
+        try {
+          let convRes = await this.socialSupabase
+            .from('inbox_conversations')
+            .select('*')
+            .gt('updated_at', this.socialConvWatermark)
+            .order('updated_at', { ascending: true })
+            .limit(50);
+
+          if (convRes.error && convRes.error.message?.includes('updated_at')) {
+            convRes = await this.socialSupabase
+              .from('inbox_conversations')
+              .select('*')
+              .gt('last_message_at', this.socialConvWatermark)
+              .order('last_message_at', { ascending: true })
+              .limit(50);
+          }
+
+          if (convRes.error) {
+            this.lastErrors.socialConversationsPoll = convRes.error.message;
+          } else {
+            delete this.lastErrors.socialConversationsPoll;
+          }
+
+          const convRows = convRes.data;
+          if (!convRes.error && Array.isArray(convRows) && convRows.length > 0) {
+            for (const row of convRows) {
+              const rowTs = row.updated_at || row.last_message_at;
+              if (rowTs && rowTs > this.socialConvWatermark) {
+                this.socialConvWatermark = rowTs;
+              }
+              await this.handleSocialConversationChange(row);
+            }
+          }
+        } catch (scErr: any) {
+          this.lastErrors.socialConversationsPoll = scErr?.message || String(scErr);
+          console.warn('[InboxRealtimeService] Social conv poll notice:', scErr?.message || scErr);
+        }
+      }
+    } finally {
+      this.isPolling = false;
+    }
+  }
+
   public static init() {
     this.teardown();
+
+    const nowIso = new Date().toISOString();
+    this.waWatermark = nowIso;
+    this.socialMsgWatermark = nowIso;
+    this.socialConvWatermark = nowIso;
 
     // 1. Unified Inbox (WhatsApp w_messages INSERT)
     try {
@@ -292,10 +424,12 @@ export class InboxRealtimeService {
           }
         )
         .subscribe((status) => {
+          this.waStatus = String(status);
           console.log(`[InboxRealtimeService] WhatsApp w_messages bridge: ${status}`);
         });
       this.channels.push(waChannel);
     } catch (err: any) {
+      this.waStatus = 'error';
       console.warn('[InboxRealtimeService] Failed to init WhatsApp bridge:', err?.message || err);
     }
 
@@ -332,20 +466,34 @@ export class InboxRealtimeService {
             }
           )
           .subscribe((status) => {
+            this.socialStatus = String(status);
             console.log(`[InboxRealtimeService] SocialPilot inbox bridge: ${status}`);
           });
         this.channels.push(socialChannel);
       } catch (err: any) {
+        this.socialStatus = 'error';
         console.warn('[InboxRealtimeService] Failed to init SocialPilot bridge:', err?.message || err);
       }
     } else {
+      this.socialStatus = 'not_configured';
       console.log(
         '[InboxRealtimeService] SOCIAL_SUPABASE_SERVICE_ROLE_KEY not set; Social Inbox realtime relies on webhook /internal/realtime/emit.'
       );
     }
+
+    // 3. Reliable 8-second polling fallback (guarantees events even if Supabase Realtime publication is disabled)
+    this.pollTimer = setInterval(() => {
+      this.pollInboundMessages().catch((err) => {
+        console.warn('[InboxRealtimeService] Poll loop notice:', err?.message || err);
+      });
+    }, 8_000);
   }
 
   public static teardown() {
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = null;
+    }
     for (const ch of this.channels) {
       try {
         this.hubSupabase.removeChannel(ch);
@@ -355,5 +503,7 @@ export class InboxRealtimeService {
       } catch {}
     }
     this.channels = [];
+    this.waStatus = 'stopped';
+    this.socialStatus = 'stopped';
   }
 }

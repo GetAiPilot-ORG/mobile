@@ -16,6 +16,8 @@ export interface RealtimeEvent {
     | 'whatsapp.broadcast.updated'
     | 'whatsapp.broadcast.completed'
     | 'whatsapp.credits.updated'
+    | 'social.inbox.message'
+    | 'social.inbox.updated'
     | string;
   data: any;
   organizationId: string;
@@ -53,6 +55,17 @@ export class WebSocketService {
 
     socket.on('close', cleanup);
     socket.on('error', cleanup);
+  }
+
+  public static getConnectionCount(organizationId?: string): number {
+    if (organizationId) {
+      return this.connections.get(organizationId)?.size || 0;
+    }
+    const unique = new Set<WebSocket>();
+    for (const set of this.connections.values()) {
+      for (const ws of set) unique.add(ws);
+    }
+    return unique.size;
   }
 
   public static broadcast(organizationId: string, eventOrPayload: any, data?: any) {

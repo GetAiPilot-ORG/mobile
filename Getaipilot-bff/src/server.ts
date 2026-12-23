@@ -102,27 +102,56 @@ async function main() {
       }
 
       try {
-        const decoded = fastify.jwt.verify<JWTPayload>(token);
-        if (decoded.token_type && decoded.token_type !== 'access') {
-          ws.close(1008, 'Invalid token type');
-          return;
-        }
-        if (SessionSecurityService.isSessionRevoked(decoded.session_id)) {
-          ws.close(1008, 'Session revoked');
-          return;
-        }
-        if (decoded.device_session) {
-          const active = await HubAdapter.isDeviceSessionActive(decoded.user_id, decoded.session_id);
-          if (!active) {
+        let userId: string | undefined;
+        let organizationId: string | undefined;
+
+        try {
+          const decoded = fastify.jwt.verify<JWTPayload>(token);
+          if (decoded.token_type && decoded.token_type !== 'access') {
+            ws.close(1008, 'Invalid token type');
+            return;
+          }
+          if (SessionSecurityService.isSessionRevoked(decoded.session_id)) {
             ws.close(1008, 'Session revoked');
             return;
           }
+          if (decoded.device_session) {
+            const active = await HubAdapter.isDeviceSessionActive(decoded.user_id, decoded.session_id);
+            if (!active) {
+              ws.close(1008, 'Session revoked');
+              return;
+            }
+          }
+          userId = decoded.user_id;
+          organizationId = decoded.organization_id || decoded.user_id;
+        } catch {
+          // Fallback for verified Hub Supabase access tokens (matching authenticateToken middleware)
+          const verifiedUser = await HubAdapter.verifySupabaseAccessToken(token);
+          if (!verifiedUser?.id) {
+            ws.close(1008, 'Invalid token');
+            return;
+          }
+          const profile = await HubAdapter.getUserProfile(
+            verifiedUser.id,
+            verifiedUser.email || undefined
+          );
+          userId = verifiedUser.id;
+          organizationId = profile.organizationId || verifiedUser.id;
         }
-        WebSocketService.registerConnection(decoded.organization_id, ws);
+
+        if (!organizationId) {
+          ws.close(1008, 'Invalid organization');
+          return;
+        }
+
+        WebSocketService.registerConnection(organizationId, ws);
+        if (userId && userId !== organizationId) {
+          WebSocketService.registerConnection(userId, ws);
+        }
         ws.send(
           JSON.stringify({
             event: 'connected',
-            organizationId: decoded.organization_id,
+            organizationId,
             timestamp: new Date().toISOString(),
           })
         );
