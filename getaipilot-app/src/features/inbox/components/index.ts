@@ -1,6 +1,4 @@
 export * from './ChannelBadge';
-export * from './ConversationCard';
-export * from './ConversationItem';
 export * from './ConversationRow';
 export * from './DeterministicAvatar';
 export * from './InboxHeader';

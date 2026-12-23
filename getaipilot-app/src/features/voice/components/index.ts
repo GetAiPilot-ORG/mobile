@@ -2,8 +2,6 @@ export * from './CallDetailsModal';
 export * from './TriggerCallModal';
 export * from './CreateCampaignModal';
 export * from './CreateAgentModal';
-export * from './BuyDedicatedNumberModal';
-export * from './KycRequestModal';
 export * from './CampaignDetailsModal';
 export * from './EditCampaignModal';
 export * from './CreateContactModal';
