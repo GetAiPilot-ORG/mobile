@@ -22,6 +22,7 @@ import { HubAdapter } from './adapters/hub.adapter.js';
 import { SessionSecurityService } from './services/session-security.service.js';
 import { WebSocketService } from './services/websocket.service.js';
 import { NotificationService } from './services/notification.service.js';
+import { InboxRealtimeService } from './services/inbox-realtime.service.js';
 import { JWTPayload } from './types/index.js';
 
 const app = Fastify({
@@ -167,6 +168,9 @@ async function main() {
 
     // Initialize Realtime DB notifications bridge (captures bot-dashboard Admin Broadcasts, Attendance, etc.)
     NotificationService.initRealtimeDbListener();
+
+    // Initialize Inbox & Social Inbox realtime bridges (WhatsApp w_messages + SocialPilot inbox)
+    InboxRealtimeService.init();
 
     // Initialize page clicks & views monitor for Landing and Bio pages (alerts page owner)
     NotificationService.initPageClickMonitor(30000);

@@ -38,6 +38,7 @@ import {
   InboxSkeleton,
   SectionHeader,
 } from '../../inbox/components';
+import { useInboxWebSocket } from '../../inbox/hooks/useInboxWebSocket';
 import { NormalizedConversation } from '../../inbox/types';
 import { SocialInboxConversationItem } from '../types';
 import { resolveInboxAuthorIdentity } from '../utils/inboxHelpers';
@@ -69,6 +70,9 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNREAD' | 'REPLIED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilterSheet, setShowFilterSheet] = useState(false);
+
+  // Live updates for incoming Instagram/Facebook DMs & comments
+  useInboxWebSocket();
 
   // 1. Fetch Conversations from Upstream API
   const {

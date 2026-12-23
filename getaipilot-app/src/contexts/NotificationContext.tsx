@@ -6,6 +6,7 @@ import type {
 } from 'expo-notifications';
 import * as Device from 'expo-device';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 import { NotificationService, PUSH_TOKEN_STORAGE_KEY, isExpoGo } from '../services/notificationService';
 import { useAuth } from './AuthContext';
@@ -33,6 +34,8 @@ export interface AppNotification {
   type?:
   | 'lead'
   | 'message'
+  | 'social_inbox'
+  | 'social'
   | 'billing'
   | 'system'
   | 'general'
@@ -107,6 +110,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const canUseNotifications = Boolean(Notifications);
 
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, onboardingComplete } = useAuth();
 
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
@@ -248,11 +252,20 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (type === 'lead') return '/crm/contacts';
     if (type === 'deal') return '/crm/deals';
     if (type === 'task') return '/crm/tasks';
+    if (type === 'social_inbox' || data.socialConversationId) {
+      const socialId = data.socialConversationId || data.conversationId || data.conversation_id;
+      return socialId ? `/products/social/inbox/${socialId}` : '/products/social';
+    }
     if (type === 'message' || type === 'chat' || type === 'handover' || data.conversationId) {
-      return data.conversationId ? `/inbox/${data.conversationId}` : '/inbox';
+      const convId = data.conversationId || data.conversation_id;
+      const ch = String(data.channel || data.platform || '').toLowerCase();
+      if (convId && (ch === 'instagram' || ch === 'facebook')) {
+        return `/inbox/${convId}?channel=${ch}`;
+      }
+      return convId ? `/inbox/${convId}` : '/inbox';
     }
     if (type === 'team' || type === 'team_member') return '/products/crm';
-    if (type === 'social' || type === 'social_connected') return '/tools';
+    if (type === 'social' || type === 'social_connected') return '/products/social';
     if (type === 'whatsapp' || type === 'whatsapp_connected') return '/(tabs)';
     if (type === 'template' || type === 'template_verified') return '/(tabs)';
     if (type === 'billing' || type === 'quota') return '/account/plans';
@@ -916,6 +929,23 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       };
 
       upsertNotification(newItem, user?.id);
+
+      // Keep Inbox & Social Inbox lists/threads immediately synced when a push arrives in foreground
+      const convId = data.socialConversationId || data.conversationId || data.conversation_id;
+      if (
+        type === 'message' ||
+        type === 'handover' ||
+        type === 'chat' ||
+        type === 'social_inbox' ||
+        type === 'social'
+      ) {
+        queryClient.invalidateQueries({ queryKey: ['conversations'] });
+        queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
+        if (convId) {
+          queryClient.invalidateQueries({ queryKey: ['conversation_details', String(convId)] });
+          queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'messages', String(convId)] });
+        }
+      }
     });
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {

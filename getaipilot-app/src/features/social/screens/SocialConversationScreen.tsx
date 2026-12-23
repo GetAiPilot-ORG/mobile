@@ -29,6 +29,7 @@ import {
   DateSeparator,
   MessageBubble,
 } from '../../inbox/components';
+import { useInboxWebSocket } from '../../inbox/hooks/useInboxWebSocket';
 import { ChatPlatform } from '../../inbox/theme/chatThemes';
 import { ChatThemeProvider, ChatWallpaper } from '../../inbox/theme/ChatThemeContext';
 import { NormalizedMessage } from '../../inbox/types';
@@ -194,6 +195,9 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
   ]);
 
   const activeDbId = conversation?.databaseId || conversationId;
+
+  // Live WebSocket refresh for incoming messages in this Social Inbox thread
+  useInboxWebSocket(activeDbId);
 
   const {
     data: messages = [],
