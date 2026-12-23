@@ -15,6 +15,11 @@ const INBOX_EVENTS = new Set([
   'conversation.bot_toggled',
 ]);
 
+const SOCIAL_INBOX_EVENTS = new Set([
+  'social.inbox.message',
+  'social.inbox.updated',
+]);
+
 export function useInboxWebSocket(activeConversationId?: string) {
   const queryClient = useQueryClient();
   const socketRef = useRef<WebSocket | null>(null);
@@ -93,17 +98,46 @@ export function useInboxWebSocket(activeConversationId?: string) {
           if (!isMounted) return;
           try {
             const payload = JSON.parse(event.data);
-            if (!INBOX_EVENTS.has(payload?.event)) return;
+            const eventName = payload?.event;
+            if (!eventName) return;
 
-            const eventConversationId = payload?.data?.conversation_id;
-            const targetId = activeConversationId || eventConversationId;
+            if (INBOX_EVENTS.has(eventName)) {
+              const eventConversationId = payload?.data?.conversation_id;
+              const targetId = activeConversationId || eventConversationId;
 
-            if (targetId) {
-              queryClient.invalidateQueries({
-                queryKey: ['conversation_details', targetId],
-              });
+              if (targetId) {
+                queryClient.invalidateQueries({
+                  queryKey: ['conversation_details', targetId],
+                });
+              }
+              queryClient.invalidateQueries({ queryKey: ['conversations'] });
+
+              const channel = String(payload?.data?.channel || '').toLowerCase();
+              if (channel === 'instagram' || channel === 'facebook') {
+                queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
+                if (targetId) {
+                  queryClient.invalidateQueries({
+                    queryKey: ['social', 'inbox', 'messages', targetId],
+                  });
+                }
+              }
+              return;
             }
-            queryClient.invalidateQueries({ queryKey: ['conversations'] });
+
+            if (SOCIAL_INBOX_EVENTS.has(eventName)) {
+              const socialConvId =
+                payload?.data?.conversationDatabaseId ||
+                payload?.data?.conversation_id ||
+                payload?.data?.id;
+              const targetId = activeConversationId || socialConvId;
+
+              queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
+              if (targetId) {
+                queryClient.invalidateQueries({
+                  queryKey: ['social', 'inbox', 'messages', String(targetId)],
+                });
+              }
+            }
           } catch (_) {}
         };
 
