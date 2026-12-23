@@ -7,6 +7,44 @@ import { JWTPayload } from '../types/index.js';
 
 const IG_AVATAR_CACHE_TTL_MS = 30 * 60 * 1000;
 const igAvatarCache = new Map<string, { url: string | null; fetchedAt: number }>();
+const igAvatarInFlight = new Set<string>();
+
+function getCachedInstagramAvatar(handle?: string | null): string | null | undefined {
+  if (!handle || typeof handle !== 'string') return null;
+  const clean = handle.trim().replace(/^@/, '').toLowerCase();
+  if (!clean) return null;
+  const cached = igAvatarCache.get(clean);
+  if (cached && Date.now() - cached.fetchedAt < IG_AVATAR_CACHE_TTL_MS) {
+    return cached.url;
+  }
+  return undefined;
+}
+
+function warmInstagramAvatars(handles: Array<string | null | undefined>) {
+  const unique = Array.from(
+    new Set(
+      handles
+        .map((h) => (typeof h === 'string' ? h.trim().replace(/^@/, '') : ''))
+        .filter(
+          (clean) =>
+            clean.length >= 2 &&
+            clean.length <= 40 &&
+            !/\s/.test(clean) &&
+            !clean.toLowerCase().startsWith('instagram_user') &&
+            !clean.toLowerCase().startsWith('facebook_user')
+        )
+    )
+  ).slice(0, 6);
+
+  for (const handle of unique) {
+    const key = handle.toLowerCase();
+    if (igAvatarInFlight.has(key) || getCachedInstagramAvatar(key) !== undefined) continue;
+    igAvatarInFlight.add(key);
+    void fetchInstagramAvatarByHandle(handle).finally(() => {
+      igAvatarInFlight.delete(key);
+    });
+  }
+}
 
 export async function fetchInstagramAvatarByHandle(handle?: string | null): Promise<string | null> {
   if (!handle || typeof handle !== 'string') return null;
@@ -116,6 +154,23 @@ export class SocialAdapter {
     : null;
   private static tokenCache = new Map<string, { token: string; refreshToken?: string; expiresAt: number }>();
   private static activeTokenResolutions = new Map<string, Promise<string | null>>();
+  private static socialListCache = new Map<string, { data: any[]; expiresAt: number }>();
+  private static socialListInFlight = new Map<string, Promise<any[]>>();
+  private static socialMsgCache = new Map<string, { data: any[]; expiresAt: number }>();
+  private static socialMsgInFlight = new Map<string, Promise<any[]>>();
+
+  public static invalidateInboxCaches(conversationId?: string) {
+    this.socialListCache.clear();
+    if (conversationId) {
+      for (const key of this.socialMsgCache.keys()) {
+        if (key.includes(`:${conversationId}:`)) {
+          this.socialMsgCache.delete(key);
+        }
+      }
+    } else {
+      this.socialMsgCache.clear();
+    }
+  }
 
   /**
    * Reads JWT exp claim and returns expiration in milliseconds
@@ -941,27 +996,58 @@ export class SocialAdapter {
       body: {},
       user: userObj,
     });
+    this.invalidateInboxCaches();
     return res;
   }
 
   public static async getInstapilotConversations(user: JWTPayload | { user_id?: string; organization_id?: string } | string) {
     const userObj = typeof user === 'string' ? { organization_id: user, user_id: user } : user;
-    const res: any = await this.requestUpstream('/api/instapilot/inbox/conversations', {
-      user: userObj,
-    });
-    return Array.isArray(res) ? res : (res.conversations || res.data || []);
+    const userKey = `instapilot:${(userObj as any).user_id || (userObj as any).organization_id || 'default'}`;
+
+    const cached = this.socialListCache.get(userKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
+    }
+    const inflight = this.socialListInFlight.get(userKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res: any = await this.requestUpstream('/api/instapilot/inbox/conversations', {
+          user: userObj,
+        });
+        const items = Array.isArray(res) ? res : (res.conversations || res.data || []);
+        this.socialListCache.set(userKey, { data: items, expiresAt: Date.now() + 12_000 });
+        return items;
+      } finally {
+        this.socialListInFlight.delete(userKey);
+      }
+    })();
+
+    this.socialListInFlight.set(userKey, promise);
+    return promise;
   }
 
   // --- 4. Inbox & Social Conversations ---
   public static async getSocialInboxConversations(user: JWTPayload, limit: number = 50): Promise<any[]> {
-    try {
-      const res: any = await this.requestUpstream('/api/inbox/conversations', {
-        user,
-        params: { limit },
-      });
-      const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
-      const enriched = await Promise.all(
-        list.map(async (c: any) => {
+    const userKey = `social_inbox:${user.user_id || user.organization_id || 'default'}:${limit}`;
+    const cached = this.socialListCache.get(userKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
+    }
+    const inflight = this.socialListInFlight.get(userKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res: any = await this.requestUpstream('/api/inbox/conversations', {
+          user,
+          params: { limit },
+        });
+        const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+        const missingHandles: string[] = [];
+
+        const enriched = list.map((c: any) => {
           if (!c || typeof c !== 'object') return c;
           let resolvedAvatar =
             c.authorAvatar ||
@@ -984,32 +1070,67 @@ export class SocialAdapter {
             null;
 
           if (!resolvedAvatar && String(c.platform || '').toLowerCase().includes('instagram')) {
-            resolvedAvatar = await fetchInstagramAvatarByHandle(c.authorHandle || c.authorName);
+            const handle = c.authorHandle || c.authorName;
+            const cachedAvatar = getCachedInstagramAvatar(handle);
+            if (cachedAvatar !== undefined) {
+              resolvedAvatar = cachedAvatar;
+            } else if (handle) {
+              missingHandles.push(handle);
+            }
           }
 
           return resolvedAvatar && !c.authorAvatar
             ? { ...c, authorAvatar: resolvedAvatar }
             : c;
-        })
-      );
-      return enriched;
-    } catch (err: any) {
-      console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
-      return [];
-    }
+        });
+
+        // Warm missing Instagram avatars asynchronously without blocking response
+        if (missingHandles.length > 0) {
+          warmInstagramAvatars(missingHandles);
+        }
+
+        this.socialListCache.set(userKey, { data: enriched, expiresAt: Date.now() + 12_000 });
+        return enriched;
+      } catch (err: any) {
+        console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
+        return [];
+      } finally {
+        this.socialListInFlight.delete(userKey);
+      }
+    })();
+
+    this.socialListInFlight.set(userKey, promise);
+    return promise;
   }
 
   public static async getSocialInboxMessages(user: JWTPayload, conversationId: string, limit: number = 50): Promise<any[]> {
-    try {
-      const res: any = await this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
-        user,
-        params: { limit },
-      });
-      return Array.isArray(res) ? res : (res?.messages || res?.data || []);
-    } catch (err: any) {
-      console.warn('[SOCIAL ADAPTER] Failed to fetch inbox messages for', conversationId, err.message);
-      return [];
+    const cacheKey = `${user.user_id || user.organization_id || 'default'}:${conversationId}:${limit}`;
+    const cached = this.socialMsgCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
     }
+    const inflight = this.socialMsgInFlight.get(cacheKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res: any = await this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
+          user,
+          params: { limit },
+        });
+        const items = Array.isArray(res) ? res : (res?.messages || res?.data || []);
+        this.socialMsgCache.set(cacheKey, { data: items, expiresAt: Date.now() + 4_000 });
+        return items;
+      } catch (err: any) {
+        console.warn('[SOCIAL ADAPTER] Failed to fetch inbox messages for', conversationId, err.message);
+        return [];
+      } finally {
+        this.socialMsgInFlight.delete(cacheKey);
+      }
+    })();
+
+    this.socialMsgInFlight.set(cacheKey, promise);
+    return promise;
   }
 
   public static async markSocialInboxConversationRead(user: JWTPayload, conversationId: string): Promise<any> {
@@ -1019,6 +1140,7 @@ export class SocialAdapter {
         user,
         body: {},
       });
+      this.invalidateInboxCaches(conversationId);
       return res || { success: true };
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to mark conversation as read:', conversationId, err.message);
@@ -1154,6 +1276,7 @@ export class SocialAdapter {
         user,
         body: replyBody,
       });
+      this.invalidateInboxCaches(convDbId || payload.conversationDatabaseId);
       return res;
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to send reply:', err.message);

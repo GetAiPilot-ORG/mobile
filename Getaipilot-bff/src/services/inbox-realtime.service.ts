@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { SocialAdapter } from '../adapters/social.adapter.js';
 import { env } from '../config/env.js';
 import { WebSocketService } from './websocket.service.js';
 
@@ -48,19 +49,25 @@ export class InboxRealtimeService {
   private static channels: any[] = [];
   private static seenEvents = new Map<string, number>();
   private static socialUserOrgCache = new Map<string, { orgIds: string[]; expiresAt: number }>();
+  private static tgBotOrgCache = new Map<string, { orgIds: string[]; expiresAt: number }>();
   private static pollTimer: ReturnType<typeof setInterval> | null = null;
   private static isPolling = false;
-  private static waWatermark = new Date().toISOString();
-  private static socialMsgWatermark = new Date().toISOString();
-  private static socialConvWatermark = new Date().toISOString();
+  private static waWatermark = new Date(Date.now() - 15_000).toISOString();
+  private static tgWatermark = new Date(Date.now() - 15_000).toISOString();
+  private static socialMsgWatermark = new Date(Date.now() - 15_000).toISOString();
+  private static socialConvWatermark = new Date(Date.now() - 15_000).toISOString();
+  private static igConvWatermark = new Date(Date.now() - 15_000).toISOString();
   private static waStatus = 'stopped';
+  private static tgStatus = 'stopped';
   private static socialStatus = 'stopped';
   private static lastPollAt: string | null = null;
+  private static lastIdlePollAtMs = 0;
   private static lastErrors: Record<string, string> = {};
 
   public static getStatus() {
     return {
       whatsappBridge: this.waStatus,
+      telegramBridge: this.tgStatus,
       socialBridge: this.socialStatus,
       socialSupabaseConfigured: Boolean(this.socialSupabase),
       pollingActive: Boolean(this.pollTimer),
@@ -129,14 +136,115 @@ export class InboxRealtimeService {
     }
   }
 
+  private static async resolveHubOrgsForHubUser(userId?: string | null): Promise<string[]> {
+    if (!userId) return [];
+    const orgIds = new Set<string>([String(userId)]);
+    try {
+      const { data: memberships } = await this.hubSupabase
+        .from('organization_members')
+        .select('organization_id')
+        .eq('user_id', userId)
+        .eq('is_active', true);
+
+      for (const m of memberships || []) {
+        if (m.organization_id) orgIds.add(String(m.organization_id));
+      }
+    } catch {}
+    return Array.from(orgIds);
+  }
+
+  private static async resolveHubOrgsForTelegramBot(botId?: string | null): Promise<string[]> {
+    if (!botId) return [];
+    const key = String(botId);
+    const cached = this.tgBotOrgCache.get(key);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.orgIds;
+    }
+
+    try {
+      const { data: cfg } = await this.hubSupabase
+        .from('tg_chatbot_configs')
+        .select('user_id')
+        .or(`bot_id.eq.${key},id.eq.${key}`)
+        .limit(1)
+        .maybeSingle();
+
+      const orgIds = cfg?.user_id
+        ? await this.resolveHubOrgsForHubUser(String(cfg.user_id))
+        : [];
+      this.tgBotOrgCache.set(key, {
+        orgIds,
+        expiresAt: Date.now() + ORG_CACHE_TTL_MS,
+      });
+      return orgIds;
+    } catch (err: any) {
+      console.warn('[InboxRealtimeService] Telegram bot owner lookup notice:', err?.message || err);
+      return [];
+    }
+  }
+
+  private static async resolveHubOrgsForSocialRow(row: any, conv?: any): Promise<string[]> {
+    const directOrgId =
+      conv?.organization_id || row?.organization_id || conv?.workspace_id || row?.workspace_id;
+    if (directOrgId) return [String(directOrgId)];
+
+    const directUserId =
+      conv?.user_id || row?.user_id || conv?.owner_id || row?.owner_id;
+    if (directUserId) {
+      return await this.resolveHubOrgsForSocialUser(String(directUserId));
+    }
+
+    const accountId =
+      conv?.account_id ||
+      row?.account_id ||
+      conv?.social_account_id ||
+      row?.social_account_id ||
+      conv?.instagram_account_id ||
+      row?.instagram_account_id;
+    if (!accountId || !this.socialSupabase) return [];
+
+    try {
+      const { data: igAcc } = await this.socialSupabase
+        .from('instagram_accounts')
+        .select('user_id')
+        .or(`id.eq.${accountId},instagram_business_account_id.eq.${accountId},instagram_user_id.eq.${accountId},page_id.eq.${accountId}`)
+        .limit(1)
+        .maybeSingle();
+      if (igAcc?.user_id) {
+        return await this.resolveHubOrgsForSocialUser(String(igAcc.user_id));
+      }
+
+      const { data: socAcc } = await this.socialSupabase
+        .from('social_accounts')
+        .select('user_id, owner_id')
+        .or(`id.eq.${accountId},account_id.eq.${accountId}`)
+        .limit(1)
+        .maybeSingle();
+      const socUserId = socAcc?.user_id || (socAcc as any)?.owner_id;
+      if (socUserId) {
+        return await this.resolveHubOrgsForSocialUser(String(socUserId));
+      }
+    } catch (err: any) {
+      console.warn('[InboxRealtimeService] Account owner lookup notice:', err?.message || err);
+    }
+
+    return [];
+  }
+
   private static async handleWhatsAppMessageInsert(row: any) {
-    if (!row || row.direction !== 'inbound' || row.is_internal_note === true) return;
+    if (!row || row.is_internal_note === true) return;
     const msgId = String(row.id || '');
     if (!msgId || this.isDuplicateEvent(`w_msg:${msgId}`)) return;
 
+    const isInbound = row.direction === 'inbound';
+    const isBot =
+      Boolean(row.is_bot_reply) ||
+      row.sender_type === 'bot' ||
+      row.sender_type === 'ai_agent';
+
     let orgId: string | undefined = row.organization_id;
     let contactId: string | undefined = row.contact_id;
-    let senderName = 'WhatsApp Contact';
+    let senderName = isInbound ? 'WhatsApp Contact' : isBot ? 'AI Bot' : 'Agent';
 
     if (row.conversation_id && (!orgId || !contactId)) {
       const { data: conv } = await this.hubSupabase
@@ -152,7 +260,7 @@ export class InboxRealtimeService {
 
     if (!orgId) return;
 
-    if (contactId) {
+    if (isInbound && contactId) {
       const { data: contact } = await this.hubSupabase
         .from('w_contacts')
         .select('name, custom_name, phone')
@@ -165,14 +273,33 @@ export class InboxRealtimeService {
 
     const preview = extractInboundMessageText(row) || 'Sent an attachment / media';
     const createdAt = row.created_at || new Date().toISOString();
+    const media = row.media_url
+      ? [
+          {
+            url: row.media_url,
+            type: row.type === 'audio' ? 'audio' : row.type === 'video' ? 'video' : 'image',
+          },
+        ]
+      : [];
+
+    console.log(
+      `[InboxRealtimeService] WA ${isInbound ? 'inbound' : 'outbound'} msg ${msgId} -> org ${orgId} (${senderName})`
+    );
 
     WebSocketService.broadcastToOrg(orgId, 'message.created', {
       id: msgId,
       conversation_id: row.conversation_id,
       channel: 'whatsapp',
-      direction: 'inbound',
+      direction: isInbound ? 'inbound' : 'outbound',
       content: preview,
+      media,
       sender_name: senderName,
+      sender: {
+        name: senderName,
+        type: isInbound ? 'contact' : isBot ? 'bot' : 'agent',
+      },
+      is_bot_reply: isBot,
+      status: row.status || (isInbound ? 'delivered' : 'sent'),
       created_at: createdAt,
     });
 
@@ -181,39 +308,112 @@ export class InboxRealtimeService {
       last_message: {
         content: preview,
         created_at: createdAt,
-        direction: 'inbound',
+        direction: isInbound ? 'inbound' : 'outbound',
       },
     });
   }
 
+  private static async handleWhatsAppMessageUpdate(row: any) {
+    if (!row || !row.id || !row.status || !row.conversation_id) return;
+    const dedupeKey = `w_status:${row.id}:${row.status}`;
+    if (this.isDuplicateEvent(dedupeKey)) return;
+
+    let orgId: string | undefined = row.organization_id;
+    if (!orgId) {
+      const { data: conv } = await this.hubSupabase
+        .from('w_conversations')
+        .select('organization_id')
+        .eq('id', row.conversation_id)
+        .maybeSingle();
+      orgId = conv?.organization_id;
+    }
+    if (!orgId) return;
+
+    WebSocketService.broadcastToOrg(orgId, 'message.status', {
+      id: String(row.id),
+      conversation_id: String(row.conversation_id),
+      status: String(row.status),
+    });
+  }
+
+  private static async handleTelegramMessageInsert(row: any) {
+    if (!row) return;
+    const msgId = String(row.id || '');
+    const tgUid = row.telegram_user_id;
+    const botId = row.bot_id ? String(row.bot_id) : '';
+    if (!msgId || !tgUid || this.isDuplicateEvent(`tg_msg:${msgId}`)) return;
+
+    const orgIds = await this.resolveHubOrgsForTelegramBot(botId);
+    if (orgIds.length === 0) return;
+
+    const role = String(row.role || row.sender_type || '').toLowerCase();
+    const isInbound = role === 'user';
+    const preview = extractInboundMessageText(row) || '/start';
+    const createdAt = row.created_at || new Date().toISOString();
+    const conversationId = botId ? `tg_conv_${tgUid}_bot_${botId}` : `tg_conv_${tgUid}`;
+    const senderName = isInbound
+      ? row.user_name || `Telegram User #${tgUid}`
+      : 'Telegram Bot';
+
+    console.log(
+      `[InboxRealtimeService] TG ${isInbound ? 'inbound' : 'outbound'} msg ${msgId} -> orgs ${orgIds.join(', ')}`
+    );
+
+    for (const orgId of orgIds) {
+      WebSocketService.broadcastToOrg(orgId, 'message.created', {
+        id: msgId,
+        conversation_id: conversationId,
+        channel: 'telegram',
+        direction: isInbound ? 'inbound' : 'outbound',
+        content: preview,
+        media: [],
+        sender_name: senderName,
+        sender: {
+          name: senderName,
+          type: isInbound ? 'contact' : 'bot',
+        },
+        is_bot_reply: !isInbound,
+        status: 'delivered',
+        created_at: createdAt,
+      });
+
+      WebSocketService.broadcastToOrg(orgId, 'conversation.updated', {
+        conversation_id: conversationId,
+        channel: 'telegram',
+        last_message: {
+          content: preview,
+          created_at: createdAt,
+          direction: isInbound ? 'inbound' : 'outbound',
+        },
+      });
+    }
+  }
+
   private static async handleSocialInboxMessageInsert(row: any) {
     if (!row || !this.socialSupabase) return;
-    if (
-      row.is_self === true ||
-      row.direction === 'outbound' ||
-      row.sender_type === 'agent' ||
-      row.sender_type === 'bot'
-    ) {
-      return;
-    }
 
     const msgId = String(row.id || '');
     const convId = String(row.conversation_id || '');
     if (!msgId || !convId || this.isDuplicateEvent(`soc_msg:${msgId}`)) return;
 
+    const isOutbound = Boolean(
+      row.is_self === true ||
+        row.direction === 'outbound' ||
+        row.sender_type === 'agent' ||
+        row.sender_type === 'bot'
+    );
+
     const { data: conv } = await this.socialSupabase
       .from('inbox_conversations')
-      .select(
-        'id, user_id, organization_id, platform, thread_type, author_name, author_handle, author_avatar, contact_name'
-      )
+      .select('*')
       .eq('id', convId)
       .maybeSingle();
 
-    const hubOrgIds = conv?.organization_id
-      ? [conv.organization_id]
-      : await this.resolveHubOrgsForSocialUser(conv?.user_id || row.user_id);
+    const hubOrgIds = await this.resolveHubOrgsForSocialRow(row, conv);
 
     if (hubOrgIds.length === 0) return;
+
+    SocialAdapter.invalidateInboxCaches(convId);
 
     const preview = extractInboundMessageText(row) || 'New message in Social Inbox';
     const createdAt = row.created_at || new Date().toISOString();
@@ -223,10 +423,15 @@ export class InboxRealtimeService {
 
     const authorName =
       conv?.author_name ||
+      conv?.authorName ||
       conv?.contact_name ||
       conv?.author_handle ||
       row.author_name ||
       'Social Contact';
+
+    console.log(
+      `[InboxRealtimeService] Social ${isOutbound ? 'outbound' : 'inbound'} msg ${msgId} -> orgs ${hubOrgIds.join(', ')}`
+    );
 
     for (const orgId of hubOrgIds) {
       WebSocketService.broadcastToOrg(orgId, 'social.inbox.message', {
@@ -236,9 +441,11 @@ export class InboxRealtimeService {
         conversation_id: convId,
         platform: conv?.platform || row.platform || 'instagram',
         threadType: conv?.thread_type || 'dm',
+        direction: isOutbound ? 'outbound' : 'inbound',
+        isSelf: isOutbound,
         authorName,
-        authorHandle: conv?.author_handle || '',
-        authorAvatar: conv?.author_avatar || '',
+        authorHandle: conv?.author_handle || conv?.authorHandle || '',
+        authorAvatar: conv?.author_avatar || conv?.authorAvatar || conv?.contact_avatar_url || '',
         text: preview,
         createdAt,
       });
@@ -246,7 +453,7 @@ export class InboxRealtimeService {
       WebSocketService.broadcastToOrg(orgId, 'social.inbox.updated', {
         conversationDatabaseId: convId,
         platform: conv?.platform || row.platform || 'instagram',
-        unread: true,
+        unread: !isOutbound,
         lastText: preview,
         createdAt,
       });
@@ -255,22 +462,28 @@ export class InboxRealtimeService {
 
   private static async handleSocialConversationChange(row: any) {
     if (!row || !this.socialSupabase) return;
-    if (row.unread !== true && row.is_unread !== true) return;
+    const hasUnread =
+      row.unread === true ||
+      row.is_unread === true ||
+      Number(row.unread_count || row.unreadCount || 0) > 0;
+    if (!hasUnread || row.last_message_direction === 'outbound') return;
 
     const convId = String(row.id || '');
     const ts = row.last_message_at || row.updated_at || row.created_at || '';
     const convBucket = ts ? Math.floor(new Date(ts).getTime() / 10_000) : 'na';
     if (!convId || this.isDuplicateEvent(`soc_conv:${convId}:${convBucket}`)) return;
 
-    const hubOrgIds = row.organization_id
-      ? [row.organization_id]
-      : await this.resolveHubOrgsForSocialUser(row.user_id);
-
+    const hubOrgIds = await this.resolveHubOrgsForSocialRow(row);
     if (hubOrgIds.length === 0) return;
 
-    const preview = extractInboundMessageText(row) || 'New message in Social Inbox';
+    const preview =
+      extractInboundMessageText(row) ||
+      (typeof row.last_message_text === 'string' && row.last_message_text.trim()) ||
+      'New message in Social Inbox';
     const authorName =
-      row.author_name || row.contact_name || row.author_handle || 'Social Contact';
+      row.author_name || row.authorName || row.contact_name || row.author_handle || 'Social Contact';
+
+    console.log(`[InboxRealtimeService] Social conv change ${convId} -> orgs ${hubOrgIds.join(', ')}`);
 
     for (const orgId of hubOrgIds) {
       WebSocketService.broadcastToOrg(orgId, 'social.inbox.message', {
@@ -280,8 +493,8 @@ export class InboxRealtimeService {
         platform: row.platform || 'instagram',
         threadType: row.thread_type || 'dm',
         authorName,
-        authorHandle: row.author_handle || '',
-        authorAvatar: row.author_avatar || '',
+        authorHandle: row.author_handle || row.authorHandle || '',
+        authorAvatar: row.author_avatar || row.authorAvatar || row.contact_avatar_url || '',
         text: preview,
         createdAt: ts || new Date().toISOString(),
       });
@@ -295,18 +508,66 @@ export class InboxRealtimeService {
     }
   }
 
+  private static async handleInstagramConversationChange(row: any) {
+    if (!row || !this.socialSupabase) return;
+    const msgs = Array.isArray(row.instagram_messages) ? row.instagram_messages : [];
+    const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+    if (lastMsg && lastMsg.direction && lastMsg.direction !== 'inbound') return;
+
+    const hasUnread = Number(row.unread_count || 0) > 0 || lastMsg?.direction === 'inbound';
+    if (!hasUnread) return;
+
+    const convId = String(row.id || '');
+    const ts = lastMsg?.created_at || row.last_message_at || row.updated_at || '';
+    const convBucket = ts ? Math.floor(new Date(ts).getTime() / 10_000) : 'na';
+    if (!convId || this.isDuplicateEvent(`ig_conv:${convId}:${convBucket}`)) return;
+
+    const hubOrgIds = await this.resolveHubOrgsForSocialRow(row);
+    if (hubOrgIds.length === 0) return;
+
+    const preview =
+      (typeof lastMsg?.message_text === 'string' && lastMsg.message_text.trim()) ||
+      extractInboundMessageText(row) ||
+      'New Instagram DM';
+    const authorName = row.instagram_name || row.instagram_username || 'Instagram Contact';
+    const authorHandle = row.instagram_username ? `@${String(row.instagram_username).replace(/^@/, '')}` : '';
+
+    console.log(`[InboxRealtimeService] Instagram DM ${convId} -> orgs ${hubOrgIds.join(', ')}`);
+
+    for (const orgId of hubOrgIds) {
+      WebSocketService.broadcastToOrg(orgId, 'social.inbox.message', {
+        id: `ig_${convId}_${convBucket}`,
+        conversationDatabaseId: convId,
+        conversation_id: convId,
+        platform: 'instagram',
+        threadType: 'dm',
+        authorName,
+        authorHandle,
+        authorAvatar: row.profile_pic_url || '',
+        text: preview,
+        createdAt: ts || new Date().toISOString(),
+      });
+
+      WebSocketService.broadcastToOrg(orgId, 'social.inbox.updated', {
+        conversationDatabaseId: convId,
+        platform: 'instagram',
+        unread: true,
+        lastText: preview,
+      });
+    }
+  }
+
   private static async pollInboundMessages() {
     if (this.isPolling) return;
     this.isPolling = true;
     this.lastPollAt = new Date().toISOString();
 
     try {
-      // 1. Poll WhatsApp inbound w_messages (covers setups where Supabase Realtime publication is disabled)
+      // 1. Poll WhatsApp w_messages (covers inbound + AI bot / web dashboard replies when Supabase Realtime is disabled)
       try {
         const { data: waRows, error: waErr } = await this.hubSupabase
           .from('w_messages')
-          .select('id, organization_id, conversation_id, contact_id, direction, is_internal_note, text_body, content, created_at')
-          .eq('direction', 'inbound')
+          .select('id, organization_id, conversation_id, contact_id, direction, is_internal_note, is_bot_reply, sender_type, status, type, media_url, text_body, content, created_at')
           .gt('created_at', this.waWatermark)
           .order('created_at', { ascending: true })
           .limit(50);
@@ -328,6 +589,34 @@ export class InboxRealtimeService {
       } catch (waPollErr: any) {
         this.lastErrors.whatsappPoll = waPollErr?.message || String(waPollErr);
         console.warn('[InboxRealtimeService] WA poll notice:', waPollErr?.message || waPollErr);
+      }
+
+      // 1.5. Poll Telegram tg_chat_messages
+      try {
+        const { data: tgRows, error: tgErr } = await this.hubSupabase
+          .from('tg_chat_messages')
+          .select('*')
+          .gt('created_at', this.tgWatermark)
+          .order('created_at', { ascending: true })
+          .limit(50);
+
+        if (tgErr) {
+          this.lastErrors.telegramPoll = tgErr.message;
+        } else {
+          delete this.lastErrors.telegramPoll;
+        }
+
+        if (!tgErr && Array.isArray(tgRows) && tgRows.length > 0) {
+          for (const row of tgRows) {
+            if (row.created_at && row.created_at > this.tgWatermark) {
+              this.tgWatermark = row.created_at;
+            }
+            await this.handleTelegramMessageInsert(row);
+          }
+        }
+      } catch (tgPollErr: any) {
+        this.lastErrors.telegramPoll = tgPollErr?.message || String(tgPollErr);
+        console.warn('[InboxRealtimeService] TG poll notice:', tgPollErr?.message || tgPollErr);
       }
 
       // 2. Poll SocialPilot Supabase (inbox_messages & inbox_conversations)
@@ -396,6 +685,33 @@ export class InboxRealtimeService {
           this.lastErrors.socialConversationsPoll = scErr?.message || String(scErr);
           console.warn('[InboxRealtimeService] Social conv poll notice:', scErr?.message || scErr);
         }
+
+        try {
+          const { data: igRows, error: igErr } = await this.socialSupabase
+            .from('instagram_conversations')
+            .select('*')
+            .gt('last_message_at', this.igConvWatermark)
+            .order('last_message_at', { ascending: true })
+            .limit(50);
+
+          if (igErr) {
+            this.lastErrors.instagramConversationsPoll = igErr.message;
+          } else {
+            delete this.lastErrors.instagramConversationsPoll;
+          }
+
+          if (!igErr && Array.isArray(igRows) && igRows.length > 0) {
+            for (const row of igRows) {
+              if (row.last_message_at && row.last_message_at > this.igConvWatermark) {
+                this.igConvWatermark = row.last_message_at;
+              }
+              await this.handleInstagramConversationChange(row);
+            }
+          }
+        } catch (igPollErr: any) {
+          this.lastErrors.instagramConversationsPoll = igPollErr?.message || String(igPollErr);
+          console.warn('[InboxRealtimeService] IG conv poll notice:', igPollErr?.message || igPollErr);
+        }
       }
     } finally {
       this.isPolling = false;
@@ -405,12 +721,14 @@ export class InboxRealtimeService {
   public static init() {
     this.teardown();
 
-    const nowIso = new Date().toISOString();
-    this.waWatermark = nowIso;
-    this.socialMsgWatermark = nowIso;
-    this.socialConvWatermark = nowIso;
+    const startWatermark = new Date(Date.now() - 15_000).toISOString();
+    this.waWatermark = startWatermark;
+    this.tgWatermark = startWatermark;
+    this.socialMsgWatermark = startWatermark;
+    this.socialConvWatermark = startWatermark;
+    this.igConvWatermark = startWatermark;
 
-    // 1. Unified Inbox (WhatsApp w_messages INSERT)
+    // 1. Unified Inbox (WhatsApp w_messages INSERT & status UPDATE)
     try {
       const waChannel = this.hubSupabase
         .channel('public:w_messages-realtime-bridge')
@@ -423,6 +741,15 @@ export class InboxRealtimeService {
             });
           }
         )
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'w_messages' },
+          (payload) => {
+            this.handleWhatsAppMessageUpdate(payload.new).catch((err) => {
+              console.warn('[InboxRealtimeService] WA status handler notice:', err?.message || err);
+            });
+          }
+        )
         .subscribe((status) => {
           this.waStatus = String(status);
           console.log(`[InboxRealtimeService] WhatsApp w_messages bridge: ${status}`);
@@ -431,6 +758,29 @@ export class InboxRealtimeService {
     } catch (err: any) {
       this.waStatus = 'error';
       console.warn('[InboxRealtimeService] Failed to init WhatsApp bridge:', err?.message || err);
+    }
+
+    // 1.5. Telegram Chatbot Inbox (tg_chat_messages INSERT)
+    try {
+      const tgChannel = this.hubSupabase
+        .channel('public:tg_chat_messages-realtime-bridge')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'tg_chat_messages' },
+          (payload) => {
+            this.handleTelegramMessageInsert(payload.new).catch((err) => {
+              console.warn('[InboxRealtimeService] TG message handler notice:', err?.message || err);
+            });
+          }
+        )
+        .subscribe((status) => {
+          this.tgStatus = String(status);
+          console.log(`[InboxRealtimeService] Telegram tg_chat_messages bridge: ${status}`);
+        });
+      this.channels.push(tgChannel);
+    } catch (err: any) {
+      this.tgStatus = 'error';
+      console.warn('[InboxRealtimeService] Failed to init Telegram bridge:', err?.message || err);
     }
 
     // 2. Social Pilot Inbox (socialSupabase inbox_messages & inbox_conversations)
@@ -465,6 +815,15 @@ export class InboxRealtimeService {
               });
             }
           )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'instagram_conversations' },
+            (payload) => {
+              this.handleInstagramConversationChange(payload.new).catch((err) => {
+                console.warn('[InboxRealtimeService] IG conv handler notice:', err?.message || err);
+              });
+            }
+          )
           .subscribe((status) => {
             this.socialStatus = String(status);
             console.log(`[InboxRealtimeService] SocialPilot inbox bridge: ${status}`);
@@ -481,12 +840,28 @@ export class InboxRealtimeService {
       );
     }
 
-    // 3. Reliable 8-second polling fallback (guarantees events even if Supabase Realtime publication is disabled)
+    // 3. Adaptive polling fallback: 1s while WebSocket clients are active, 20s when idle (push-only)
+    setTimeout(() => {
+      this.pollInboundMessages()
+        .then(() => {
+          console.log('[InboxRealtimeService] Initial poll diagnostic:', this.getStatus());
+        })
+        .catch(() => {});
+    }, 2_000);
+
     this.pollTimer = setInterval(() => {
+      const hasActiveWs = WebSocketService.getConnectionCount() > 0;
+      const now = Date.now();
+      if (!hasActiveWs && now - this.lastIdlePollAtMs < 20_000) {
+        return;
+      }
+      if (!hasActiveWs) {
+        this.lastIdlePollAtMs = now;
+      }
       this.pollInboundMessages().catch((err) => {
         console.warn('[InboxRealtimeService] Poll loop notice:', err?.message || err);
       });
-    }, 8_000);
+    }, 1_000);
   }
 
   public static teardown() {
@@ -504,6 +879,7 @@ export class InboxRealtimeService {
     }
     this.channels = [];
     this.waStatus = 'stopped';
+    this.tgStatus = 'stopped';
     this.socialStatus = 'stopped';
   }
 }

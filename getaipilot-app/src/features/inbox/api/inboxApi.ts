@@ -2,6 +2,8 @@ import { apiClient } from '../../../core/api/client';
 import { supabase } from '../../../lib/supabase';
 import { ContactItem, MetaTemplate, NormalizedConversation, NormalizedMessage, SendMessagePayload, TeamMember } from '../types';
 
+let cachedTgBots: { userId: string; bots: any[]; expiresAt: number } | null = null;
+
 function normalizeMetaTemplate(t: any): MetaTemplate {
   const comps = Array.isArray(t.components) ? t.components : [];
   const headerComp = comps.find((c: any) => c.type === 'HEADER');
@@ -64,123 +66,137 @@ export const inboxApi = {
       }
     } catch (_) { }
 
-    // ── 1. Fetch WhatsApp Conversations ──────────────────────────────────────
-    let waList: NormalizedConversation[] = [];
-    try {
-      const data = await apiClient.get<NormalizedConversation[]>('/mobile/v1/conversations', {
-        params: {
-          channel: 'whatsapp',
-          status: status || 'all',
-          search: search || undefined,
-        },
-      });
-      if (Array.isArray(data) && data.length > 0) {
-        waList = data.map((c) => ({ ...c, channel: 'whatsapp' as const }));
-      }
-    } catch (_) { }
-
-    if (waList.length === 0 && orgId) {
+    const fetchWhatsApp = async (): Promise<NormalizedConversation[]> => {
+      if (channel && channel !== 'all' && channel !== 'whatsapp') return [];
+      let list: NormalizedConversation[] = [];
       try {
-        const { data: convs } = await supabase
-          .from('w_conversations')
-          .select(`
-            id,
-            organization_id,
-            contact_id,
-            last_message_preview,
-            last_message_at,
-            unread_count,
-            assigned_agent_name,
-            assigned_agent_id,
-            assigned_to,
-            bot_enabled,
-            status,
-            created_at
-          `)
-          .eq('organization_id', orgId)
-          .order('last_message_at', { ascending: false, nullsFirst: false })
-          .limit(50);
-
-        if (convs && convs.length > 0) {
-          const contactIds = convs.map((c) => c.contact_id).filter(Boolean);
-          let contactsMap = new Map<string, any>();
-          if (contactIds.length > 0) {
-            const { data: contacts } = await supabase
-              .from('w_contacts')
-              .select('id, name, phone, wa_id, custom_name')
-              .in('id', contactIds);
-            (contacts || []).forEach((cnt) => contactsMap.set(cnt.id, cnt));
-          }
-
-          waList = convs.map((c) => {
-            const contact = contactsMap.get(c.contact_id);
-            const contactName = contact?.name || contact?.custom_name || contact?.phone || 'WhatsApp Contact';
-            const handle = contact?.phone || contact?.wa_id || '';
-            return {
-              id: c.id,
-              organization_id: c.organization_id,
-              contact: {
-                name: contactName,
-                handle_or_phone: handle,
-              },
-              channel: 'whatsapp' as const,
-              last_message: {
-                content: c.last_message_preview || 'Media Message',
-                created_at: c.last_message_at || c.created_at || new Date().toISOString(),
-                direction: 'inbound' as const,
-              },
-              unread_count: c.unread_count || 0,
-              assigned_to: c.assigned_agent_name || c.assigned_to || undefined,
-              assigned_agent_name: c.assigned_agent_name || undefined,
-              assigned_agent_id: c.assigned_agent_id || undefined,
-              bot_enabled: c.bot_enabled !== false,
-              bot_paused: c.bot_enabled === false,
-              latest_customer_message_at: c.last_message_at || undefined,
-              status: c.status === 'resolved' ? ('resolved' as const) : ('active' as const),
-            };
-          });
+        const data = await apiClient.get<NormalizedConversation[]>('/mobile/v1/conversations', {
+          params: {
+            channel: 'whatsapp',
+            status: status || 'all',
+            search: search || undefined,
+          },
+        });
+        if (Array.isArray(data) && data.length > 0) {
+          list = data.map((c) => ({ ...c, channel: 'whatsapp' as const }));
         }
-      } catch (_) { }
-    }
+      } catch (_) {}
 
-    // ── 2. Fetch Telegram Conversations ──────────────────────────────────────
-    let tgList: NormalizedConversation[] = [];
-    if (currentUserId) {
+      if (list.length === 0 && orgId) {
+        try {
+          const { data: convs } = await supabase
+            .from('w_conversations')
+            .select(`
+              id,
+              organization_id,
+              contact_id,
+              last_message_preview,
+              last_message_at,
+              unread_count,
+              assigned_agent_name,
+              assigned_agent_id,
+              assigned_to,
+              bot_enabled,
+              status,
+              created_at
+            `)
+            .eq('organization_id', orgId)
+            .order('last_message_at', { ascending: false, nullsFirst: false })
+            .limit(50);
+
+          if (convs && convs.length > 0) {
+            const contactIds = convs.map((c) => c.contact_id).filter(Boolean);
+            const contactsMap = new Map<string, any>();
+            if (contactIds.length > 0) {
+              const { data: contacts } = await supabase
+                .from('w_contacts')
+                .select('id, name, phone, wa_id, custom_name')
+                .in('id', contactIds);
+              (contacts || []).forEach((cnt) => contactsMap.set(cnt.id, cnt));
+            }
+
+            list = convs.map((c) => {
+              const contact = contactsMap.get(c.contact_id);
+              const contactName = contact?.name || contact?.custom_name || contact?.phone || 'WhatsApp Customer';
+              const handle = contact?.phone || contact?.wa_id || '';
+              return {
+                id: c.id,
+                organization_id: c.organization_id,
+                contact: {
+                  name: contactName,
+                  handle_or_phone: handle,
+                },
+                channel: 'whatsapp' as const,
+                last_message: {
+                  content: c.last_message_preview || 'Media Message',
+                  created_at: c.last_message_at || c.created_at || new Date().toISOString(),
+                  direction: 'inbound' as const,
+                },
+                unread_count: c.unread_count || 0,
+                assigned_to: c.assigned_agent_name || c.assigned_to || undefined,
+                assigned_agent_name: c.assigned_agent_name || undefined,
+                assigned_agent_id: c.assigned_agent_id || undefined,
+                bot_enabled: c.bot_enabled !== false,
+                bot_paused: c.bot_enabled === false,
+                latest_customer_message_at: c.last_message_at || undefined,
+                status: c.status === 'resolved' ? ('resolved' as const) : ('active' as const),
+              };
+            });
+          }
+        } catch (_) {}
+      }
+      return list;
+    };
+
+    const fetchTelegram = async (): Promise<NormalizedConversation[]> => {
+      if (!currentUserId || (channel && channel !== 'all' && channel !== 'telegram')) return [];
+      const list: NormalizedConversation[] = [];
       try {
         const userBotIds = new Set<string>();
         const botNameMap = new Map<string, string>();
 
-        // Find user's configured chatbots
-        const { data: userBots } = await supabase
-          .from('tg_chatbot_configs')
-          .select('id, bot_id, bot_name, bot_username, support_name, status')
-          .eq('user_id', currentUserId)
-          .eq('status', 'active');
+        const useCachedBffBots =
+          cachedTgBots &&
+          cachedTgBots.userId === currentUserId &&
+          Date.now() < cachedTgBots.expiresAt;
 
-        (userBots || []).forEach((b: any) => {
-          const bId = String(b.bot_id || b.id);
-          const displayName = (b.support_name || b.bot_name || 'AI Assistant').trim();
-          userBotIds.add(bId);
-          botNameMap.set(bId, displayName);
-        });
-
-        // Check BFF chatbot configs if available
-        try {
-          const bffBots = await apiClient.get<any[]>('/mobile/v1/telegram/chatbots');
-          if (Array.isArray(bffBots)) {
-            bffBots.forEach((b: any) => {
-              if (b.status === 'active' && b.bot_id) {
-                const bId = String(b.bot_id);
-                userBotIds.add(bId);
-                if (!botNameMap.has(bId)) {
-                  botNameMap.set(bId, (b.support_name || b.bot_name || 'AI Assistant').trim());
+        const [sbBotsRes, bffBotsRes] = await Promise.allSettled([
+          supabase
+            .from('tg_chatbot_configs')
+            .select('id, bot_id, bot_name, bot_username, support_name, status')
+            .eq('user_id', currentUserId)
+            .eq('status', 'active'),
+          useCachedBffBots
+            ? Promise.resolve(cachedTgBots!.bots)
+            : apiClient.get<any[]>('/mobile/v1/telegram/chatbots').then((res) => {
+                if (Array.isArray(res)) {
+                  cachedTgBots = { userId: currentUserId!, bots: res, expiresAt: Date.now() + 60_000 };
                 }
-              }
-            });
-          }
-        } catch (_) { }
+                return res;
+              }),
+        ]);
 
-        // Query messages for all active AI customer chatbots
+        if (sbBotsRes.status === 'fulfilled') {
+          (sbBotsRes.value.data || []).forEach((b: any) => {
+            const bId = String(b.bot_id || b.id);
+            const displayName = (b.support_name || b.bot_name || 'AI Assistant').trim();
+            userBotIds.add(bId);
+            botNameMap.set(bId, displayName);
+          });
+        }
+
+        if (bffBotsRes.status === 'fulfilled' && Array.isArray(bffBotsRes.value)) {
+          bffBotsRes.value.forEach((b: any) => {
+            if (b.status === 'active' && b.bot_id) {
+              const bId = String(b.bot_id);
+              userBotIds.add(bId);
+              if (!botNameMap.has(bId)) {
+                botNameMap.set(bId, (b.support_name || b.bot_name || 'AI Assistant').trim());
+              }
+            }
+          });
+        }
+
         if (userBotIds.size > 0) {
           const { data: tgMsgs } = await supabase
             .from('tg_chat_messages')
@@ -201,7 +217,7 @@ export const inboxApi = {
               userGroups.get(key)!.push(msg);
             });
 
-            userGroups.forEach((msgs, key) => {
+            userGroups.forEach((msgs) => {
               const latest = msgs[0];
               const uid = String(latest.telegram_user_id || 'unknown');
               const botId = String(latest.bot_id || Array.from(userBotIds)[0]);
@@ -211,7 +227,7 @@ export const inboxApi = {
               const isUser = (latest.role || latest.sender_type || '').toLowerCase() === 'user';
               const content = latest.content || latest.message_text || latest.text || '/start';
 
-              tgList.push({
+              list.push({
                 id: `tg_conv_${uid}_bot_${botId}`,
                 organization_id: orgId || '',
                 contact: {
@@ -236,103 +252,114 @@ export const inboxApi = {
       } catch (err) {
         console.warn('[inboxApi] tg_chat_messages fetch notice:', err);
       }
-    }
+      return list;
+    };
 
-    // ── 3. Fetch Social / Instagram Conversations ────────────────────────
-    let igList: NormalizedConversation[] = [];
-    try {
-      const [instapilotRes, socialInboxRes] = await Promise.allSettled([
-        apiClient.get<any>('/mobile/v1/social/instapilot/conversations'),
-        apiClient.get<any>('/mobile/v1/social/inbox/conversations', { params: { limit: 50 } }),
-      ]);
-
-      const seenHandles = new Set<string>();
-
-      // 1. Map Social Inbox Instagram & Multi-platform conversations FIRST (carries full reply metadata: accountId, replyRecipientId, databaseId)
-      if (socialInboxRes.status === 'fulfilled') {
-        const raw = socialInboxRes.value;
-        const items = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw) ? raw : (raw?.conversations || []));
-        items.forEach((c: any) => {
-          const uname = (c.authorHandle || c.contact_handle || c.authorName || 'user').replace(/^@/, '');
-          const handleKey = uname.toLowerCase();
-          if (seenHandles.has(handleKey)) return;
-          seenHandles.add(handleKey);
-
-          const dbId = c.databaseId || c.id;
-          const convId = dbId
-            ? (String(dbId).startsWith('ig_conv_') || String(dbId).startsWith('ig_inbox_') ? String(dbId) : `ig_conv_${dbId}`)
-            : `ig_conv_${uname}`;
-
-          igList.push({
-            id: convId,
-            database_id: dbId,
-            organization_id: orgId || '',
-            contact: {
-              name: c.authorName || c.contact_name || uname,
-              handle_or_phone: `@${uname}`,
-              avatar_url: c.authorAvatar || c.contact_avatar_url || c.profile_pic_url,
-            },
-            channel: c.platform === 'facebook' ? ('facebook' as const) : ('instagram' as const),
-            last_message: {
-              content: c.text || c.last_message_text || c.last_message?.content || 'Social message',
-              created_at: c.createdAt || c.last_message_at || c.created_at || new Date().toISOString(),
-              direction: c.replied ? ('outbound' as const) : ('inbound' as const),
-            },
-            unread_count: c.unreadCount || c.unread_count || (c.unread ? 1 : 0),
-            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
-            status: 'active' as const,
-            metadata: {
-              accountId: c.accountId,
-              commentId: c.commentId,
-              replyRecipientId: c.replyRecipientId,
-              postId: c.postId,
-              platform: c.platform || 'instagram',
-              databaseId: dbId,
-            },
-          });
-        });
+    const fetchSocial = async (): Promise<NormalizedConversation[]> => {
+      if (channel && channel !== 'all' && channel !== 'instagram' && channel !== 'facebook') {
+        return [];
       }
+      const list: NormalizedConversation[] = [];
+      try {
+        const [instapilotRes, socialInboxRes] = await Promise.allSettled([
+          apiClient.get<any>('/mobile/v1/social/instapilot/conversations'),
+          apiClient.get<any>('/mobile/v1/social/inbox/conversations', { params: { limit: 50 } }),
+        ]);
 
-      // 2. Map Instapilot automated lead/DM conversations (fallback for any not already in Social Inbox)
-      if (instapilotRes.status === 'fulfilled') {
-        const raw = instapilotRes.value;
-        const list = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
-        list.forEach((c: any) => {
-          const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
-            ? c.instagram_messages[c.instagram_messages.length - 1]
-            : null;
-          const uname = c.instagram_username || 'instagram_user';
-          const handleKey = uname.toLowerCase();
-          if (seenHandles.has(handleKey)) return;
-          seenHandles.add(handleKey);
-          igList.push({
-            id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
-            database_id: c.id,
-            organization_id: orgId || '',
-            contact: {
-              name: c.instagram_name || uname,
-              handle_or_phone: `@${uname}`,
-              avatar_url: c.profile_pic_url,
-            },
-            channel: 'instagram' as const,
-            last_message: {
-              content: lastMsg?.message_text || c.notes || 'Instagram DM active',
-              created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
-              direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
-            },
-            unread_count: c.unread_count || 0,
-            bot_enabled: c.status === 'bot_active' && !c.bot_paused,
-            status: 'active' as const,
-            metadata: {
-              accountId: c.instagram_account_id,
-              recipientId: c.instagram_user_id,
-              platform: 'instagram',
-              databaseId: c.id,
-            },
+        const seenHandles = new Set<string>();
+
+        if (socialInboxRes.status === 'fulfilled') {
+          const raw = socialInboxRes.value;
+          const items = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw) ? raw : (raw?.conversations || []));
+          items.forEach((c: any) => {
+            const uname = (c.authorHandle || c.contact_handle || c.authorName || 'user').replace(/^@/, '');
+            const handleKey = uname.toLowerCase();
+            if (seenHandles.has(handleKey)) return;
+            seenHandles.add(handleKey);
+
+            const dbId = c.databaseId || c.id;
+            const convId = dbId
+              ? (String(dbId).startsWith('ig_conv_') || String(dbId).startsWith('ig_inbox_') ? String(dbId) : `ig_inbox_${dbId}`)
+              : `ig_inbox_${uname}`;
+
+            list.push({
+              id: convId,
+              database_id: dbId,
+              organization_id: orgId || '',
+              contact: {
+                name: c.authorName || c.contact_name || uname,
+                handle_or_phone: `@${uname}`,
+                avatar_url: c.authorAvatar || c.contact_avatar_url || c.profile_pic_url,
+              },
+              channel: c.platform === 'facebook' ? ('facebook' as const) : ('instagram' as const),
+              last_message: {
+                content: c.text || c.last_message_text || c.last_message?.content || 'Social message',
+                created_at: c.createdAt || c.last_message_at || c.created_at || new Date().toISOString(),
+                direction: c.replied ? ('outbound' as const) : ('inbound' as const),
+              },
+              unread_count: c.unreadCount || c.unread_count || (c.unread ? 1 : 0),
+              bot_enabled: c.status === 'bot_active' && !c.bot_paused,
+              status: 'active' as const,
+              metadata: {
+                accountId: c.accountId,
+                commentId: c.commentId,
+                replyRecipientId: c.replyRecipientId,
+                postId: c.postId,
+                platform: c.platform || 'instagram',
+                databaseId: dbId,
+              },
+            });
           });
-        });
-      }
-    } catch (_) { }
+        }
+
+        if (instapilotRes.status === 'fulfilled') {
+          const raw = instapilotRes.value;
+          const ipList = Array.isArray(raw) ? raw : (raw?.conversations || raw?.data || []);
+          ipList.forEach((c: any) => {
+            const lastMsg = Array.isArray(c.instagram_messages) && c.instagram_messages.length > 0
+              ? c.instagram_messages[c.instagram_messages.length - 1]
+              : null;
+            const uname = c.instagram_username || 'instagram_user';
+            const handleKey = uname.toLowerCase();
+            if (seenHandles.has(handleKey)) return;
+            seenHandles.add(handleKey);
+            list.push({
+              id: c.id ? (String(c.id).startsWith('ig_') ? String(c.id) : `ig_conv_${c.id}`) : `ig_conv_${uname}`,
+              database_id: c.id,
+              organization_id: orgId || '',
+              contact: {
+                name: c.instagram_name || uname,
+                handle_or_phone: `@${uname}`,
+                avatar_url: c.profile_pic_url,
+              },
+              channel: 'instagram' as const,
+              last_message: {
+                content: lastMsg?.message_text || c.notes || 'Instagram DM active',
+                created_at: lastMsg?.created_at || c.last_message_at || c.created_at || new Date().toISOString(),
+                direction: (lastMsg?.direction === 'inbound') ? ('inbound' as const) : ('outbound' as const),
+              },
+              unread_count: c.unread_count || 0,
+              bot_enabled: c.status === 'bot_active' && !c.bot_paused,
+              status: 'active' as const,
+              metadata: {
+                accountId: c.instagram_account_id,
+                recipientId: c.instagram_user_id,
+                platform: 'instagram',
+                databaseId: c.id,
+              },
+            });
+          });
+        }
+      } catch (_) {}
+      return list;
+    };
+
+    // Fetch all 3 channels concurrently instead of sequentially!
+    const [waList, tgList, igList] = await Promise.all([
+      fetchWhatsApp(),
+      fetchTelegram(),
+      fetchSocial(),
+    ]);
 
     // ── 4. Combine & Sort Feed Chronologically ──────────────────────────────
     let allConversations: NormalizedConversation[] = [...waList, ...tgList, ...igList];
@@ -362,7 +389,8 @@ export const inboxApi = {
 
   getConversationDetails: async (
     id: string,
-    channel?: string
+    channel?: string,
+    existingConversation?: NormalizedConversation
   ): Promise<{ conversation: NormalizedConversation | null; messages: NormalizedMessage[] }> => {
     // ── 1. Telegram Conversation ───────────────────────────────────────────
     if (id.startsWith('tg_conv_')) {
@@ -482,7 +510,8 @@ export const inboxApi = {
     if (isSocial) {
       const cleanKey = id.replace(/^(ig_conv_|ig_inbox_|social_conv_)/, '');
 
-      // 1. Try Instapilot conversations first
+      // 1. Only check cached Instapilot array first when explicitly opening an ig_conv_ lead thread
+      if (id.startsWith('ig_conv_')) {
       try {
         const igData = await apiClient.get<any>('/mobile/v1/social/instapilot/conversations');
         const list = Array.isArray(igData) ? igData : (igData?.conversations || igData?.data || []);
@@ -549,9 +578,10 @@ export const inboxApi = {
       } catch (err) {
         console.warn('[inboxApi] Instapilot details error:', err);
       }
+      }
 
-      // 2. Fetch message thread from Social Inbox endpoint
-      let conv: NormalizedConversation | null = null;
+      // Skip fetching the full 50-row conversation list on every message refresh if caller already has metadata
+      let conv: NormalizedConversation | null = existingConversation || null;
       let msgs: NormalizedMessage[] = [];
 
       try {
@@ -584,8 +614,9 @@ export const inboxApi = {
         console.warn('[inboxApi] Failed to fetch social inbox messages for', cleanKey, err);
       }
 
-      // Resolve parent conversation details from Social Inbox if available
-      try {
+      // Only fetch parent conversation metadata when not already cached or when messages list is empty
+      if (!conv || msgs.length === 0) {
+        try {
         const socialRes = await apiClient.get<any>('/mobile/v1/social/inbox/conversations', {
           params: { limit: 50 },
         });
@@ -651,6 +682,7 @@ export const inboxApi = {
         }
       } catch (err) {
         console.warn('[inboxApi] Failed to resolve social conversation item:', err);
+      }
       }
 
       // If messages are still empty, but sample fallback is needed if no data at all
@@ -1266,8 +1298,12 @@ export const inboxApi = {
   },
 
   markAsRead: async (conversationId: string): Promise<{ success: boolean }> => {
-    if (conversationId.startsWith('ig_conv_') || conversationId.startsWith('social_conv_')) {
-      const dbId = conversationId.replace(/^(ig_conv_|social_conv_)/, '');
+    if (
+      conversationId.startsWith('ig_inbox_') ||
+      conversationId.startsWith('ig_conv_') ||
+      conversationId.startsWith('social_conv_')
+    ) {
+      const dbId = conversationId.replace(/^(ig_inbox_|ig_conv_|social_conv_)/, '');
       try {
         await apiClient.post(`/mobile/v1/social/inbox/conversations/${dbId}/read`, {});
         return { success: true };

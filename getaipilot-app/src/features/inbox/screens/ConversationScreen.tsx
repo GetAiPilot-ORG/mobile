@@ -204,7 +204,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   };
 
   // Realtime WebSocket Subscription
-  useInboxWebSocket(activeId);
+  const { isConnected: isWsConnected } = useInboxWebSocket(activeId);
 
   // Supabase Realtime subscription for instant WhatsApp delivery/read ticks & incoming messages
   useEffect(() => {
@@ -250,7 +250,64 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
           table: 'w_messages',
           filter: `conversation_id=eq.${activeId}`,
         },
-        () => {
+        (payload: any) => {
+          const row = payload?.new;
+          if (row?.id) {
+            const textContent =
+              row.text_body ||
+              (typeof row.content === 'object'
+                ? row.content?.text || row.content?.body
+                : row.content) ||
+              '';
+            const isInbound = row.direction === 'inbound';
+            const isBot =
+              Boolean(row.is_bot_reply) ||
+              row.sender_type === 'bot' ||
+              row.sender_type === 'ai_agent';
+            const nextMsg: NormalizedMessage = {
+              id: String(row.id),
+              conversation_id: activeId,
+              channel: 'whatsapp',
+              direction: isInbound ? 'inbound' : 'outbound',
+              content: textContent || (row.is_internal_note ? 'Internal Note' : 'Message'),
+              media: row.media_url
+                ? [
+                    {
+                      url: row.media_url,
+                      type: row.type === 'audio' ? 'audio' : row.type === 'video' ? 'video' : 'image',
+                    },
+                  ]
+                : [],
+              sender: {
+                name: isInbound ? 'Contact' : isBot ? 'AI Bot' : 'Agent',
+                type: isInbound ? 'contact' : isBot ? 'bot' : 'agent',
+              },
+              is_internal_note: Boolean(row.is_internal_note),
+              is_bot_reply: isBot,
+              status: row.status || (isInbound ? 'delivered' : 'sent'),
+              created_at: row.created_at || new Date().toISOString(),
+            };
+            queryClient.setQueryData(['conversation_details', activeId], (old: any) => {
+              if (!old) return old;
+              const list: NormalizedMessage[] = Array.isArray(old.messages) ? old.messages : [];
+              if (list.some((m) => m.id === nextMsg.id)) return old;
+              if (!isInbound) {
+                const optIdx = list.findIndex(
+                  (m) =>
+                    (String(m.id).startsWith('optimistic_') || m.status === 'pending') &&
+                    m.direction === 'outbound' &&
+                    m.content === nextMsg.content
+                );
+                if (optIdx !== -1) {
+                  const updated = [...list];
+                  updated[optIdx] = nextMsg;
+                  return { ...old, messages: updated };
+                }
+              }
+              return { ...old, messages: [...list, nextMsg] };
+            });
+            return;
+          }
           queryClient.invalidateQueries({ queryKey: ['conversation_details', activeId] });
         }
       )
@@ -260,22 +317,6 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       supabase.removeChannel(channel);
     };
   }, [activeId, queryClient]);
-
-  // Fetch conversation details & message history
-  const { data, isLoading } = useQuery({
-    queryKey: ['conversation_details', activeId],
-    queryFn: () => inboxApi.getConversationDetails(activeId, initialConversation?.channel),
-    staleTime: 3000,
-    refetchInterval: 4000,
-    enabled: !!activeId,
-  });
-
-  // Fetch team members for agent assignment
-  const { data: teamMembers } = useQuery({
-    queryKey: ['team_members'],
-    queryFn: () => inboxApi.getTeamMembers(),
-    staleTime: 60000,
-  });
 
   const cachedConversation = useMemo(() => {
     if (initialConversation || !activeId) return undefined;
@@ -290,6 +331,27 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     }
     return undefined;
   }, [initialConversation, activeId, queryClient]);
+
+  // Fetch conversation details & message history
+  const { data, isLoading } = useQuery({
+    queryKey: ['conversation_details', activeId],
+    queryFn: () =>
+      inboxApi.getConversationDetails(
+        activeId,
+        initialConversation?.channel || cachedConversation?.channel,
+        initialConversation || cachedConversation
+      ),
+    staleTime: 15000,
+    refetchInterval: isWsConnected ? 30000 : 4000,
+    enabled: !!activeId,
+  });
+
+  // Fetch team members for agent assignment
+  const { data: teamMembers } = useQuery({
+    queryKey: ['team_members'],
+    queryFn: () => inboxApi.getTeamMembers(),
+    staleTime: 60000,
+  });
 
   const conversation = initialConversation || data?.conversation || cachedConversation;
   const messages: NormalizedMessage[] = useMemo(() => {
@@ -328,16 +390,27 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
     }
   }, [conversation]);
 
-  // Mark conversation as read on open
+  // Mark conversation as read once on open if unread
+  const markedReadForIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (activeId) {
+    if (!activeId || markedReadForIdRef.current === activeId) return;
+    const currentUnread =
+      initialConversation?.unread_count ??
+      cachedConversation?.unread_count ??
+      data?.conversation?.unread_count ??
+      0;
+
+    if (currentUnread > 0) {
+      markedReadForIdRef.current = activeId;
       queryClient.setQueriesData<NormalizedConversation[]>({ queryKey: ['conversations'] }, (old) => {
         if (!old) return old;
         return old.map((c) => (c.id === activeId ? { ...c, unread_count: 0 } : c));
       });
       inboxApi.markAsRead(activeId);
+    } else if (initialConversation || cachedConversation || data?.conversation) {
+      markedReadForIdRef.current = activeId;
     }
-  }, [activeId, queryClient]);
+  }, [activeId, initialConversation, cachedConversation, data?.conversation, queryClient]);
 
   // -------------------------------------------------------------
   // 1. Meta 24-Hour Customer Service Window Calculation
@@ -413,7 +486,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
       const text = payload.text;
       setInputText('');
       const optimisticMsg: NormalizedMessage = {
-        id: `optimistic_${Date.now()}`,
+        id: `optimistic_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         conversation_id: conversation?.id || '',
         channel: conversation?.channel || 'whatsapp',
         direction: 'outbound',
@@ -494,7 +567,7 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
 
   const handleSend = () => {
     const trimmed = inputText.trim();
-    if (!trimmed || sendMutation.isPending) return;
+    if (!trimmed) return;
 
     if (isWhatsApp && isWindowExpired && !isInternalNote) {
       Alert.alert(

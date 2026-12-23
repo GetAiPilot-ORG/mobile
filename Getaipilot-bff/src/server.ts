@@ -148,6 +148,7 @@ async function main() {
         if (userId && userId !== organizationId) {
           WebSocketService.registerConnection(userId, ws);
         }
+        console.log(`[RealtimeWS] Client connected (user=${userId}, org=${organizationId})`);
         ws.send(
           JSON.stringify({
             event: 'connected',
@@ -155,7 +156,8 @@ async function main() {
             timestamp: new Date().toISOString(),
           })
         );
-      } catch {
+      } catch (wsErr: any) {
+        console.warn('[RealtimeWS] Rejected connection:', wsErr?.message || 'Invalid token');
         ws.close(1008, 'Invalid token');
       }
     });

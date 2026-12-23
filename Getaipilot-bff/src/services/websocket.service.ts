@@ -51,7 +51,7 @@ export class WebSocketService {
       } else {
         cleanup();
       }
-    }, 30_000);
+    }, 20_000);
 
     socket.on('close', cleanup);
     socket.on('error', cleanup);

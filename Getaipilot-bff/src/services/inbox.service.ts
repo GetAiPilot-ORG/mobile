@@ -77,29 +77,36 @@ export class InboxService {
       return WhatsAppAdapter.getMessages(conversationId);
     };
 
-    const [allConvs, messages] = await Promise.all([
-      this.getConversations(user),
-      fetchMessages(),
-    ]);
+    const isTelegramOrSocial =
+      conversationId.startsWith('tg_') ||
+      conversationId.startsWith('ig_') ||
+      conversationId.startsWith('fb_');
 
-    let conversation = allConvs.find((c) => c.id === conversationId) || null;
+    let conversation: NormalizedConversation | null = null;
+    let messages: NormalizedMessage[] = [];
 
-    if (!conversation && conversationId.startsWith('conv_')) {
-      const contactId = conversationId.replace('conv_', '');
-      const { data: conv } = await WhatsAppAdapter.supabase
-        .from('w_conversations')
-        .select('id')
-        .eq('contact_id', contactId)
-        .maybeSingle();
-      if (conv) {
-        conversation = allConvs.find((c) => c.id === conv.id) || null;
-      }
+    if (!isTelegramOrSocial) {
+      const [directConv, waMessages] = await Promise.all([
+        WhatsAppAdapter.getConversationById(conversationId, user.organization_id),
+        fetchMessages(),
+      ]);
+      conversation = directConv;
+      messages = waMessages;
+    } else {
+      const [allConvs, fetchedMsgs] = await Promise.all([
+        this.getConversations(user),
+        fetchMessages(),
+      ]);
+      conversation = allConvs.find((c) => c.id === conversationId) || null;
+      messages = fetchedMsgs;
     }
 
-    // Mark conversation as read in background without blocking response
-    this.markConversationAsRead(conversationId, user).catch(() => {});
-    if (conversation) {
-      conversation.unread_count = 0;
+    // Mark conversation as read in background only when unread_count > 0 so polling details doesn't re-broadcast conversation.updated
+    if (!conversation || (conversation.unread_count ?? 0) > 0) {
+      this.markConversationAsRead(conversationId, user).catch(() => {});
+      if (conversation) {
+        conversation.unread_count = 0;
+      }
     }
 
     return { conversation, messages };

@@ -84,6 +84,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
 
   const flatListRef = useRef<FlatList>(null);
   const isNearBottomRef = useRef<boolean>(true);
+  const lastAutoScrolledCountRef = useRef<number>(0);
   const [replyText, setReplyText] = useState('');
   const [sendErrorBanner, setSendErrorBanner] = useState<string | null>(null);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -197,7 +198,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
   const activeDbId = conversation?.databaseId || conversationId;
 
   // Live WebSocket refresh for incoming messages in this Social Inbox thread
-  useInboxWebSocket(activeDbId);
+  const { isConnected: isWsConnected } = useInboxWebSocket(activeDbId);
 
   const {
     data: messages = [],
@@ -214,7 +215,8 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
       );
       return Array.isArray(res?.messages) ? res.messages : [];
     },
-    refetchInterval: 4000,
+    staleTime: 15000,
+    refetchInterval: isWsConnected ? 30000 : 4000,
   });
 
   const sendReplyMutation = useMutation({
@@ -226,44 +228,75 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
         replyId?: string;
       }>('/mobile/v1/social/inbox/reply', payload);
     },
-    onSuccess: (res, variables) => {
+    onMutate: async (variables) => {
+      const tempId = `optimistic_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
+      setReplyText('');
+      setSendErrorBanner(null);
+
+      const optimisticMsg: SocialInboxMessageItem = {
+        id: tempId,
+        text: variables.text,
+        createdAt: nowIso,
+        isSelf: true,
+        status: 'sending',
+      };
+
+      const targetConvId = variables.conversationDatabaseId || activeDbId;
+      queryClient.setQueryData(
+        ['social', 'inbox', 'messages', targetConvId],
+        (prev: SocialInboxMessageItem[] = []) => [...prev, optimisticMsg]
+      );
+
+      queryClient.setQueryData(
+        ['social', 'inbox', 'conversations'],
+        (prev: SocialInboxConversationItem[] = []) =>
+          prev.map((c) =>
+            c.databaseId === targetConvId
+              ? {
+                  ...c,
+                  replied: true,
+                  unread: false,
+                  text: variables.text,
+                  createdAt: nowIso,
+                }
+              : c
+          )
+      );
+
+      isNearBottomRef.current = true;
+      setShowScrollToBottom(false);
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 40);
+
+      return { tempId, targetConvId };
+    },
+    onSuccess: (res, variables, context) => {
+      const targetConvId = context?.targetConvId || variables.conversationDatabaseId || activeDbId;
       if (res?.success) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setReplyText('');
         setSendErrorBanner(null);
 
-        const newMsg: SocialInboxMessageItem = {
-          id: res.replyId || `rep_${Date.now()}`,
-          text: variables.text,
-          createdAt: new Date().toISOString(),
-          isSelf: true,
-          status: 'sent',
-        };
-
+        const confirmedId = res.replyId || context?.tempId || `rep_${Date.now()}`;
         queryClient.setQueryData(
-          ['social', 'inbox', 'messages', variables.conversationDatabaseId],
-          (prev: SocialInboxMessageItem[] = []) => [...prev, newMsg]
+          ['social', 'inbox', 'messages', targetConvId],
+          (prev: SocialInboxMessageItem[] = []) => {
+            const withoutDupes = prev.filter(
+              (m) => m.id !== context?.tempId && m.id !== confirmedId
+            );
+            return [
+              ...withoutDupes,
+              {
+                id: confirmedId,
+                text: variables.text,
+                createdAt: new Date().toISOString(),
+                isSelf: true,
+                status: 'sent',
+              },
+            ];
+          }
         );
-
-        queryClient.setQueryData(
-          ['social', 'inbox', 'conversations'],
-          (prev: SocialInboxConversationItem[] = []) =>
-            prev.map((c) =>
-              c.databaseId === variables.conversationDatabaseId
-                ? {
-                    ...c,
-                    replied: true,
-                    unread: false,
-                    text: variables.text,
-                    createdAt: new Date().toISOString(),
-                  }
-                : c
-            )
-        );
-
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: true });
-        }, 150);
 
         queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
       } else {
@@ -273,20 +306,35 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
           res?.error ||
           'Message not sent: Outside 24-hour allowed window or messaging restrictions apply.';
         setSendErrorBanner(errMsg);
+
+        queryClient.setQueryData(
+          ['social', 'inbox', 'messages', targetConvId],
+          (prev: SocialInboxMessageItem[] = []) =>
+            prev.map((m) => (m.id === context?.tempId ? { ...m, status: 'failed' } : m))
+        );
         Alert.alert('Delivery Notice', errMsg);
       }
     },
-    onError: (err: any) => {
+    onError: (err: any, _variables, context) => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       const errMsg = err?.message || 'Failed to send message. Please check your network connection.';
       setSendErrorBanner(errMsg);
+
+      if (context?.targetConvId) {
+        queryClient.setQueryData(
+          ['social', 'inbox', 'messages', context.targetConvId],
+          (prev: SocialInboxMessageItem[] = []) =>
+            prev.map((m) => (m.id === context.tempId ? { ...m, status: 'failed' } : m))
+        );
+      }
       Alert.alert('Delivery Error', errMsg);
     },
   });
 
-  const handleSendReply = async () => {
-    if (!replyText.trim() || !conversation) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const handleSendReply = () => {
+    const trimmed = replyText.trim();
+    if (!trimmed || !conversation) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSendErrorBanner(null);
 
     const payload: SocialInboxReplyPayload = {
@@ -295,11 +343,28 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
       commentId: conversation.commentId || undefined,
       recipientId: conversation.replyRecipientId || undefined,
       postId: conversation.postId || null,
-      text: replyText.trim(),
+      text: trimmed,
       conversationDatabaseId: conversation.databaseId,
     };
 
-    await sendReplyMutation.mutateAsync(payload);
+    sendReplyMutation.mutate(payload);
+  };
+
+  const handleRetrySocialMessage = (msg: NormalizedMessage) => {
+    if (!conversation || !msg.content) return;
+    queryClient.setQueryData(
+      ['social', 'inbox', 'messages', activeDbId],
+      (prev: SocialInboxMessageItem[] = []) => prev.filter((m) => m.id !== msg.id)
+    );
+    sendReplyMutation.mutate({
+      platform: conversation.platform || 'instagram',
+      accountId: conversation.accountId,
+      commentId: conversation.commentId || undefined,
+      recipientId: conversation.replyRecipientId || undefined,
+      postId: conversation.postId || null,
+      text: msg.content,
+      conversationDatabaseId: conversation.databaseId,
+    });
   };
 
   const identity = useMemo(
@@ -471,9 +536,14 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
               }}
               scrollEventThrottle={32}
               onContentSizeChange={() => {
-                if (isNearBottomRef.current) {
+                if (
+                  isNearBottomRef.current &&
+                  threadRows.length > 0 &&
+                  threadRows.length !== lastAutoScrolledCountRef.current
+                ) {
+                  lastAutoScrolledCountRef.current = threadRows.length;
                   try {
-                    flatListRef.current?.scrollToEnd({ animated: false });
+                    flatListRef.current?.scrollToEnd({ animated: true });
                   } catch {}
                 }
               }}
@@ -541,6 +611,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
                     isLastInGroup={item.isLastInGroup}
                     scrollY={scrollY}
                     viewportHeight={viewportHeight}
+                    onRetry={handleRetrySocialMessage}
                   />
                 );
               }}
@@ -615,7 +686,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
               channelLabel={identity.isFacebook ? 'Facebook' : 'Instagram'}
               value={replyText}
               isInternalNote={false}
-              isSending={sendReplyMutation.isPending}
+              isSending={false}
               showTemplateAction={false}
               showInternalNoteAction={false}
               safeBottomInset={isKeyboardVisible ? 0 : insets.bottom}

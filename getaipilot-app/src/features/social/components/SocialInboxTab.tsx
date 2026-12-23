@@ -72,7 +72,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const [showFilterSheet, setShowFilterSheet] = useState(false);
 
   // Live updates for incoming Instagram/Facebook DMs & comments
-  useInboxWebSocket();
+  const { isConnected: isWsConnected } = useInboxWebSocket();
 
   // 1. Fetch Conversations from Upstream API
   const {
@@ -89,7 +89,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       );
       return Array.isArray(res?.items) ? res.items : [];
     },
-    refetchInterval: 10000,
+    refetchInterval: isWsConnected ? 30000 : 10000,
   });
 
   // 2. Mark Conversation as Read Mutation

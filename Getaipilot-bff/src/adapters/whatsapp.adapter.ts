@@ -1219,6 +1219,80 @@ export class WhatsAppAdapter {
     }
   }
 
+  public static async getConversationById(
+    conversationId: string,
+    orgId: string
+  ): Promise<NormalizedConversation | null> {
+    if (!conversationId || !orgId) return null;
+    try {
+      let query = this.supabase
+        .from('w_conversations')
+        .select(`
+          id,
+          organization_id,
+          contact_id,
+          last_message_at,
+          last_message_preview,
+          unread_count,
+          assigned_agent_name,
+          assigned_agent_id,
+          assigned_to,
+          bot_enabled,
+          status,
+          created_at
+        `)
+        .eq('organization_id', orgId);
+
+      if (conversationId.startsWith('conv_')) {
+        query = query.eq('contact_id', conversationId.replace('conv_', ''));
+      } else {
+        query = query.eq('id', conversationId);
+      }
+
+      const { data: c, error } = await query.maybeSingle();
+      if (error || !c) return null;
+
+      let contact: any = null;
+      if (c.contact_id) {
+        const { data: cnt } = await this.supabase
+          .from('w_contacts')
+          .select('id, name, phone, wa_id, custom_name')
+          .eq('id', c.contact_id)
+          .maybeSingle();
+        contact = cnt;
+      }
+
+      const contactName =
+        contact?.name || contact?.custom_name || contact?.phone || 'WhatsApp Customer';
+      const handleOrPhone = contact?.phone || contact?.wa_id || '';
+
+      return {
+        id: c.id,
+        organization_id: c.organization_id || orgId,
+        contact: {
+          name: contactName,
+          handle_or_phone: handleOrPhone,
+        },
+        channel: 'whatsapp',
+        last_message: {
+          content: c.last_message_preview || '',
+          created_at: c.last_message_at || c.created_at || new Date().toISOString(),
+          direction: 'inbound',
+        },
+        unread_count: c.unread_count || 0,
+        assigned_to: c.assigned_agent_name || c.assigned_to || undefined,
+        assigned_agent_name: c.assigned_agent_name || undefined,
+        assigned_agent_id: c.assigned_agent_id || undefined,
+        bot_enabled: c.bot_enabled !== false,
+        bot_paused: c.bot_enabled === false,
+        latest_customer_message_at: c.last_message_at || undefined,
+        status: c.status === 'resolved' ? 'resolved' : 'active',
+      };
+    } catch {
+      return null;
+    }
+  }
+
   public static async getMessages(conversationId: string): Promise<NormalizedMessage[]> {
     try {
       let realConvId = conversationId;
