@@ -106,6 +106,7 @@ export const Chatbot: React.FC = () => {
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => true,
         onPanResponderGrant: () => {
           dragStartRef.current = { ...posRef.current };
         },
