@@ -214,6 +214,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
       );
       return Array.isArray(res?.messages) ? res.messages : [];
     },
+    refetchInterval: 4000,
   });
 
   const sendReplyMutation = useMutation({

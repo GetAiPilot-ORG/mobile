@@ -4,11 +4,13 @@ import { FloatingTabBar } from "../../src/components/FloatingTabBar";
 import { useTheme, getColors } from "@/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useAuthStore } from "../../src/core/store/authStore";
+import { useInboxWebSocket } from "../../src/features/inbox/hooks/useInboxWebSocket";
 export const unstable_settings = {
   anchor: "index",
 };
 
 export default function TabLayout() {
+  useInboxWebSocket();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
   const reducedMotion = useReducedMotion();

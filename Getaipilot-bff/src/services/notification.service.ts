@@ -59,6 +59,7 @@ export class NotificationService {
 
     try {
       // 1. Multi-device: Upsert into user_push_tokens if installation_id is provided
+      let savedDeviceToken = false;
       if (payload.installation_id && payload.installation_id !== 'unknown') {
         const { error: tokenError } = await this.adminSupabase
           .from('user_push_tokens')
@@ -76,6 +77,8 @@ export class NotificationService {
           );
         if (tokenError) {
           console.warn('[NotificationService] user_push_tokens upsert notice:', tokenError.message);
+        } else {
+          savedDeviceToken = true;
         }
       }
 
@@ -97,10 +100,12 @@ export class NotificationService {
         .select('id')
         .maybeSingle();
 
-      if (profileError) {
+      if (profileError && !savedDeviceToken) {
         throw new Error(`Profile push token update failed: ${profileError.message}`);
       }
-      if (!savedProfile) throw new Error('No profile found for push token registration');
+      if (!savedProfile && !savedDeviceToken) {
+        throw new Error('No profile or device token record found for push token registration');
+      }
 
       console.log(`[NotificationService] Registered push token for user ${userId}`);
       return { success: true, token: payload.push_token };
@@ -290,6 +295,29 @@ export class NotificationService {
     };
 
     return await this.sendExpoPushNotification(payload);
+  }
+
+  static async getUserPushTokenCount(userId: string): Promise<number> {
+    if (!userId) return 0;
+    const [devicesRes, profileRes] = await Promise.all([
+      this.adminSupabase
+        .from('user_push_tokens')
+        .select('push_token')
+        .eq('user_id', userId),
+      this.adminSupabase
+        .from('profiles')
+        .select('push_token')
+        .eq('id', userId)
+        .maybeSingle(),
+    ]);
+    const tokens = new Set<string>();
+    for (const row of devicesRes.data || []) {
+      if (row?.push_token) tokens.add(row.push_token);
+    }
+    if (profileRes.data?.push_token) {
+      tokens.add(profileRes.data.push_token);
+    }
+    return tokens.size;
   }
 
   /**
@@ -1048,7 +1076,7 @@ export class NotificationService {
       }
     }
 
-    await this.sendToOrg(
+    return await this.sendToOrg(
       organizationId,
       {
         title,

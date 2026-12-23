@@ -89,6 +89,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       );
       return Array.isArray(res?.items) ? res.items : [];
     },
+    refetchInterval: 10000,
   });
 
   // 2. Mark Conversation as Read Mutation

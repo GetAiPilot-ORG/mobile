@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { BFF_BASE_URL } from '../../../core/api/client';
+import { apiClient } from '../../../core/api/client';
 import { authStorage } from '../../../core/storage/authStorage';
 import { useAuthStore } from '../../../core/store/authStore';
+import { supabase } from '../../../lib/supabase';
 
 const INITIAL_RETRY_MS = 1_000;
 const MAX_RETRY_MS = 30_000;
@@ -74,11 +75,18 @@ export function useInboxWebSocket(activeConversationId?: string) {
         return;
       }
 
-      const token = await authStorage.getAccessToken();
+      let token = await authStorage.getAccessToken();
+      if (!token) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          token = data?.session?.access_token || null;
+        } catch {}
+      }
       if (!token || !isMounted) return;
 
-      const wsProtocol = BFF_BASE_URL.startsWith('https') ? 'wss' : 'ws';
-      const host = BFF_BASE_URL.replace(/^https?:\/\//, '');
+      const baseUrl = apiClient.getBaseUrl().replace(/\/+$/, '');
+      const wsProtocol = baseUrl.startsWith('https') ? 'wss' : 'ws';
+      const host = baseUrl.replace(/^https?:\/\//, '');
       const wsUrl = `${wsProtocol}://${host}/mobile/v1/realtime?token=${encodeURIComponent(token)}`;
 
       try {

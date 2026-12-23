@@ -344,8 +344,8 @@ export class NotificationService {
         if (!result?.success) throw new Error('Backend did not confirm token registration');
         bffSuccess = true;
         console.log('✅ [NotificationService] Successfully synced push token to BFF for user:', userId);
-      } catch (bffErr) {
-        console.log('[NotificationService] BFF offline or unreachable for push token sync.');
+      } catch (bffErr: any) {
+        console.warn('[NotificationService] BFF push token sync notice:', bffErr?.message || bffErr);
       }
 
       // 2. Direct sync to Supabase (user_push_tokens table & backward-compatible profiles table)
