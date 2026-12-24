@@ -77,29 +77,36 @@ export class InboxService {
       return WhatsAppAdapter.getMessages(conversationId);
     };
 
-    const [allConvs, messages] = await Promise.all([
-      this.getConversations(user),
-      fetchMessages(),
-    ]);
+    const isTelegramOrSocial =
+      conversationId.startsWith('tg_') ||
+      conversationId.startsWith('ig_') ||
+      conversationId.startsWith('fb_');
 
-    let conversation = allConvs.find((c) => c.id === conversationId) || null;
+    let conversation: NormalizedConversation | null = null;
+    let messages: NormalizedMessage[] = [];
 
-    if (!conversation && conversationId.startsWith('conv_')) {
-      const contactId = conversationId.replace('conv_', '');
-      const { data: conv } = await WhatsAppAdapter.supabase
-        .from('w_conversations')
-        .select('id')
-        .eq('contact_id', contactId)
-        .maybeSingle();
-      if (conv) {
-        conversation = allConvs.find((c) => c.id === conv.id) || null;
-      }
+    if (!isTelegramOrSocial) {
+      const [directConv, waMessages] = await Promise.all([
+        WhatsAppAdapter.getConversationById(conversationId, user.organization_id),
+        fetchMessages(),
+      ]);
+      conversation = directConv;
+      messages = waMessages;
+    } else {
+      const [allConvs, fetchedMsgs] = await Promise.all([
+        this.getConversations(user),
+        fetchMessages(),
+      ]);
+      conversation = allConvs.find((c) => c.id === conversationId) || null;
+      messages = fetchedMsgs;
     }
 
-    // Mark conversation as read in background without blocking response
-    this.markConversationAsRead(conversationId, user).catch(() => {});
-    if (conversation) {
-      conversation.unread_count = 0;
+    // Mark conversation as read in background only when unread_count > 0 so polling details doesn't re-broadcast conversation.updated
+    if (!conversation || (conversation.unread_count ?? 0) > 0) {
+      this.markConversationAsRead(conversationId, user).catch(() => {});
+      if (conversation) {
+        conversation.unread_count = 0;
+      }
     }
 
     return { conversation, messages };
@@ -145,7 +152,30 @@ export class InboxService {
     if (conversationId.startsWith('tg_')) {
       sentMessage = await TelegramAdapter.sendMessage(conversationId, content, attachments, user.user_id);
     } else if (conversationId.startsWith('ig_') || conversationId.startsWith('fb_')) {
-      sentMessage = await SocialAdapter.sendMessage(conversationId, content, attachments);
+      const cleanId = conversationId
+        .replace('ig_conv_', '')
+        .replace('ig_inbox_', '')
+        .replace('social_conv_', '');
+      const platform = conversationId.startsWith('fb_') ? 'facebook' : 'instagram';
+      const replyRes = await SocialAdapter.sendSocialInboxReply(user, {
+        platform,
+        conversationDatabaseId: cleanId,
+        text: content,
+      });
+      if (replyRes?.success === false) {
+        throw new Error(replyRes.message || replyRes.error || 'Failed to send social reply');
+      }
+      sentMessage = {
+        id: replyRes?.replyId ? String(replyRes.replyId) : `soc_msg_${Date.now()}`,
+        conversation_id: conversationId,
+        channel: platform,
+        direction: 'outbound',
+        content,
+        media: [],
+        sender: { name: user.email?.split('@')[0] || 'You', type: 'agent' },
+        status: 'sent',
+        created_at: new Date().toISOString(),
+      };
     } else {
       sentMessage = await WhatsAppAdapter.sendMessage(conversationId, content, attachments, {
         is_internal_note: options?.is_internal_note,

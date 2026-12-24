@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { apiClient } from "../api/client";
 import { authStorage } from "../storage/authStorage";
 import { getPendingReferralCode, handlePendingReferral } from "../../services/referralService";
+import { resetSharedInboxWebSocket } from "../../features/inbox/hooks/useInboxWebSocket";
 
 const CACHED_USER_KEY = "@gap_cached_user";
 
@@ -126,6 +127,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => {
   // Wire 401 callback from ApiClient to reset auth store cleanly
   apiClient.setOnUnauthorized(() => {
+    resetSharedInboxWebSocket();
     authStorage.clear().catch(() => {});
     AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {});
     AsyncStorage.removeItem("@onboarding_completed_global").catch(() => {});
@@ -445,6 +447,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         }
         await apiClient.post("/mobile/v1/auth/logout", {}).catch(() => {});
       } finally {
+        resetSharedInboxWebSocket();
         await supabase.auth.signOut({ scope: "local" }).catch(() => {});
         await authStorage.clear();
         await AsyncStorage.multiRemove([
