@@ -299,11 +299,12 @@ export class HubAdapter {
 
       subscription = sub;
 
-      // Fetch Organization Membership
+      // Fetch Active Organization Membership
       const { data: m, error: mErr } = await client
         .from('organization_members')
         .select('organization_id, role')
         .eq('user_id', userId)
+        .neq('is_active', false)
         .maybeSingle();
 
       if (mErr) {

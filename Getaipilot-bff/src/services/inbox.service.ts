@@ -152,7 +152,30 @@ export class InboxService {
     if (conversationId.startsWith('tg_')) {
       sentMessage = await TelegramAdapter.sendMessage(conversationId, content, attachments, user.user_id);
     } else if (conversationId.startsWith('ig_') || conversationId.startsWith('fb_')) {
-      sentMessage = await SocialAdapter.sendMessage(conversationId, content, attachments);
+      const cleanId = conversationId
+        .replace('ig_conv_', '')
+        .replace('ig_inbox_', '')
+        .replace('social_conv_', '');
+      const platform = conversationId.startsWith('fb_') ? 'facebook' : 'instagram';
+      const replyRes = await SocialAdapter.sendSocialInboxReply(user, {
+        platform,
+        conversationDatabaseId: cleanId,
+        text: content,
+      });
+      if (replyRes?.success === false) {
+        throw new Error(replyRes.message || replyRes.error || 'Failed to send social reply');
+      }
+      sentMessage = {
+        id: replyRes?.replyId ? String(replyRes.replyId) : `soc_msg_${Date.now()}`,
+        conversation_id: conversationId,
+        channel: platform,
+        direction: 'outbound',
+        content,
+        media: [],
+        sender: { name: user.email?.split('@')[0] || 'You', type: 'agent' },
+        status: 'sent',
+        created_at: new Date().toISOString(),
+      };
     } else {
       sentMessage = await WhatsAppAdapter.sendMessage(conversationId, content, attachments, {
         is_internal_note: options?.is_internal_note,

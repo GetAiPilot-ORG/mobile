@@ -89,7 +89,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       );
       return Array.isArray(res?.items) ? res.items : [];
     },
-    refetchInterval: isWsConnected ? 30000 : 10000,
+    refetchInterval: isWsConnected ? 3000 : 10000,
   });
 
   // 2. Mark Conversation as Read Mutation

@@ -1103,6 +1103,90 @@ export class SocialAdapter {
     return promise;
   }
 
+  private static mergeSocialInboxMessages(
+    upstreamItems: any[],
+    dbRows: any[],
+    limit: number
+  ): any[] {
+    const getTimestampMs = (item: any): number =>
+      new Date(item?.createdAt || item?.created_at || item?.timestamp || item?.sent_at || 0).getTime() || 0;
+
+    const getNormalizedText = (item: any): string =>
+      String(item?.text ?? item?.body ?? item?.content ?? '').trim();
+
+    const getIsSelf = (item: any): boolean => {
+      if (typeof item?.isSelf === 'boolean') return item.isSelf;
+      if (typeof item?.is_self === 'boolean') return item.is_self;
+      const dir = String(item?.direction || '').toLowerCase();
+      return dir === 'outbound' || dir === 'out';
+    };
+
+    const merged: any[] = [];
+    const seenIds = new Set<string>();
+
+    const addItem = (item: any) => {
+      if (!item || typeof item !== 'object') return;
+      const primaryId = item.id != null ? String(item.id).trim() : '';
+      const externalId = item.external_message_id != null ? String(item.external_message_id).trim() : '';
+      const dbId = item.db_id != null ? String(item.db_id).trim() : '';
+
+      if ((primaryId && seenIds.has(primaryId)) || (externalId && seenIds.has(externalId)) || (dbId && seenIds.has(dbId))) {
+        return;
+      }
+
+      const itemTs = getTimestampMs(item);
+      const itemText = getNormalizedText(item);
+      const itemSelf = getIsSelf(item);
+
+      if (itemText) {
+        const hasFuzzyMatch = merged.some((existing) => {
+          if (getIsSelf(existing) !== itemSelf) return false;
+          if (getNormalizedText(existing) !== itemText) return false;
+          const existingTs = getTimestampMs(existing);
+          return itemTs > 0 && existingTs > 0 && Math.abs(itemTs - existingTs) <= 15_000;
+        });
+        if (hasFuzzyMatch) {
+          if (primaryId) seenIds.add(primaryId);
+          if (externalId) seenIds.add(externalId);
+          if (dbId) seenIds.add(dbId);
+          return;
+        }
+      }
+
+      if (primaryId) seenIds.add(primaryId);
+      if (externalId) seenIds.add(externalId);
+      if (dbId) seenIds.add(dbId);
+      merged.push(item);
+    };
+
+    for (const item of upstreamItems) {
+      addItem(item);
+    }
+
+    for (const row of dbRows) {
+      const isSelf = String(row?.direction || '').toLowerCase() === 'outbound';
+      addItem({
+        id: String(row.external_message_id || row.id),
+        db_id: row.id ? String(row.id) : undefined,
+        external_message_id: row.external_message_id ? String(row.external_message_id) : undefined,
+        direction: isSelf ? 'outbound' : 'inbound',
+        isSelf,
+        text: row.body ?? '',
+        body: row.body ?? '',
+        messageType: row.message_type || 'text',
+        mediaUrl: row.media_url || undefined,
+        deliveryStatus: row.delivery_status || undefined,
+        createdAt: row.sent_at || row.created_at || new Date().toISOString(),
+        sent_at: row.sent_at || undefined,
+        created_at: row.created_at || undefined,
+      });
+    }
+
+    return merged
+      .sort((a, b) => getTimestampMs(a) - getTimestampMs(b))
+      .slice(-Math.max(1, limit));
+  }
+
   public static async getSocialInboxMessages(user: JWTPayload, conversationId: string, limit: number = 50): Promise<any[]> {
     const cacheKey = `${user.user_id || user.organization_id || 'default'}:${conversationId}:${limit}`;
     const cached = this.socialMsgCache.get(cacheKey);
@@ -1114,12 +1198,44 @@ export class SocialAdapter {
 
     const promise = (async () => {
       try {
-        const res: any = await this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversationId);
+        const upstreamPromise = this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
           user,
           params: { limit },
         });
-        const items = Array.isArray(res) ? res : (res?.messages || res?.data || []);
-        this.socialMsgCache.set(cacheKey, { data: items, expiresAt: Date.now() + 4_000 });
+        const dbPromise =
+          isUuid && this.socialSupabase
+            ? this.socialSupabase
+                .from('inbox_messages')
+                .select('id, external_message_id, direction, body, message_type, media_url, delivery_status, sent_at, created_at')
+                .eq('conversation_id', conversationId)
+                .order('created_at', { ascending: false })
+                .limit(limit)
+            : Promise.resolve({ data: null, error: null });
+
+        const [upstreamResult, dbResult] = await Promise.allSettled([upstreamPromise, dbPromise]);
+
+        let rawUpstream: any[] = [];
+        if (upstreamResult.status === 'fulfilled') {
+          const res: any = upstreamResult.value;
+          rawUpstream = Array.isArray(res) ? res : (res?.messages || res?.data || []);
+        } else {
+          console.warn('[SOCIAL ADAPTER] Upstream inbox messages fetch failed for', conversationId, upstreamResult.reason?.message || upstreamResult.reason);
+        }
+
+        let dbRows: any[] = [];
+        if (dbResult.status === 'fulfilled' && !dbResult.value?.error && Array.isArray(dbResult.value?.data)) {
+          dbRows = dbResult.value.data;
+        } else if (dbResult.status === 'fulfilled' && dbResult.value?.error) {
+          console.warn('[SOCIAL ADAPTER] DB inbox_messages fallback query failed for', conversationId, dbResult.value.error.message);
+        }
+
+        if (upstreamResult.status === 'rejected' && dbRows.length === 0) {
+          return [];
+        }
+
+        const items = this.mergeSocialInboxMessages(rawUpstream, dbRows, limit);
+        this.socialMsgCache.set(cacheKey, { data: items, expiresAt: Date.now() + 1_000 });
         return items;
       } catch (err: any) {
         console.warn('[SOCIAL ADAPTER] Failed to fetch inbox messages for', conversationId, err.message);

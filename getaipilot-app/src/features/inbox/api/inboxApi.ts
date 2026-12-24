@@ -407,14 +407,15 @@ export const inboxApi = {
           .from('tg_chat_messages')
           .select('*')
           .eq('telegram_user_id', Number(tgUid) || tgUid)
-          .order('created_at', { ascending: true })
+          .order('created_at', { ascending: false })
           .limit(100);
 
         if (botId) {
           query = query.eq('bot_id', botId);
         }
 
-        const { data: tgMsgs } = await query;
+        const { data: rawTgMsgs } = await query;
+        const tgMsgs = rawTgMsgs ? [...rawTgMsgs].reverse() : [];
 
         if (tgMsgs && tgMsgs.length > 0) {
           const userName = tgMsgs[0]?.user_name || `Telegram User #${tgUid}`;
@@ -592,23 +593,29 @@ export const inboxApi = {
         const rawMsgs = Array.isArray(res) ? res : (res?.messages || []);
 
         if (Array.isArray(rawMsgs) && rawMsgs.length > 0) {
-          msgs = rawMsgs.map((m: any, idx: number) => {
-            const isOutbound = m.isSelf || m.status === 'sent' || m.direction === 'outbound';
-            return {
-              id: m.id || `ig_msg_${idx}_${Date.now()}`,
-              conversation_id: id,
-              channel: 'instagram' as const,
-              direction: isOutbound ? ('outbound' as const) : ('inbound' as const),
-              content: m.text || m.content || '',
-              media: [],
-              sender: {
-                name: isOutbound ? 'You' : 'Contact',
-                type: isOutbound ? ('agent' as const) : ('contact' as const),
-              },
-              status: (m.status as any) || 'delivered',
-              created_at: m.createdAt || m.created_at || new Date().toISOString(),
-            };
-          });
+          msgs = rawMsgs
+            .map((m: any, idx: number) => {
+              const isOutbound = m.isSelf || m.status === 'sent' || m.direction === 'outbound';
+              return {
+                id: m.id || `ig_msg_${idx}_${Date.now()}`,
+                conversation_id: id,
+                channel: 'instagram' as const,
+                direction: isOutbound ? ('outbound' as const) : ('inbound' as const),
+                content: m.text || m.content || '',
+                media: [],
+                sender: {
+                  name: isOutbound ? 'You' : 'Contact',
+                  type: isOutbound ? ('agent' as const) : ('contact' as const),
+                },
+                status: (m.status as any) || 'delivered',
+                created_at: m.createdAt || m.created_at || new Date().toISOString(),
+              };
+            })
+            .sort(
+              (a, b) =>
+                (new Date(a.created_at).getTime() || 0) -
+                (new Date(b.created_at).getTime() || 0)
+            );
         }
       } catch (err) {
         console.warn('[inboxApi] Failed to fetch social inbox messages for', cleanKey, err);
@@ -902,11 +909,26 @@ export const inboxApi = {
         if (botId) {
           insertPayload.bot_id = botId;
         }
-        const { error: insertErr } = await supabase
+        const { data: insertedTg, error: insertErr } = await supabase
           .from('tg_chat_messages')
-          .insert(insertPayload);
+          .insert(insertPayload)
+          .select('id, created_at')
+          .single();
         if (insertErr) {
           throw insertErr;
+        }
+        if (insertedTg?.id) {
+          return {
+            id: String(insertedTg.id),
+            conversation_id: payload.conversation_id,
+            channel: 'telegram' as const,
+            direction: 'outbound' as const,
+            content: payload.message,
+            media: [],
+            sender: { name: 'You', type: 'agent' as const },
+            created_at: insertedTg.created_at || nowIso,
+            status: 'sent',
+          };
         }
       }
 
@@ -937,7 +959,12 @@ export const inboxApi = {
         .replace('social_conv_', '');
       const nowIso = new Date().toISOString();
       const meta = payload.metadata || {};
-      await apiClient.post('/mobile/v1/social/inbox/reply', {
+      const res = await apiClient.post<{
+        success?: boolean;
+        error?: string;
+        message?: string;
+        replyId?: string;
+      }>('/mobile/v1/social/inbox/reply', {
         platform: meta.platform || payload.channel || 'instagram',
         accountId: meta.accountId,
         commentId: meta.commentId || undefined,
@@ -946,8 +973,11 @@ export const inboxApi = {
         conversationDatabaseId: meta.databaseId || realConvId,
         text: payload.message,
       });
+      if (res && res.success === false) {
+        throw new Error(res.message || res.error || 'Failed to send social reply');
+      }
       return {
-        id: `ig_out_${Date.now()}`,
+        id: res?.replyId ? String(res.replyId) : `ig_out_${Date.now()}`,
         conversation_id: payload.conversation_id,
         channel: (payload.channel || 'instagram') as any,
         direction: 'outbound' as const,

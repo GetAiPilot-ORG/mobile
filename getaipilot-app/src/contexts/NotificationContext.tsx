@@ -462,8 +462,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
     const uid = user.id;
 
+    const channelKey = `user-notifications-${uid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const channel = supabase
-      .channel(`user-notifications-${uid}`)
+      .channel(channelKey)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },

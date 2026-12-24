@@ -1,5 +1,6 @@
+import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import { apiClient } from '../../../core/api/client';
 import { authStorage } from '../../../core/storage/authStorage';
@@ -9,6 +10,12 @@ import { InboxChannel, NormalizedConversation, NormalizedMessage } from '../type
 
 const INITIAL_RETRY_MS = 1_000;
 const MAX_RETRY_MS = 15_000;
+const AUTH_RETRY_DELAY_MS = 30_000;
+const CONNECT_TIMEOUT_MS = 15_000;
+const CLIENT_PING_INTERVAL_MS = 25_000;
+const CLIENT_PONG_TIMEOUT_MS = 10_000;
+const EVENT_DEDUPE_TTL_MS = 5 * 60_000;
+const MAX_SEEN_EVENTS = 2_000;
 
 const INBOX_EVENTS = new Set([
   'message.created',
@@ -22,6 +29,24 @@ const SOCIAL_INBOX_EVENTS = new Set([
   'social.inbox.message',
   'social.inbox.updated',
 ]);
+
+const WHATSAPP_BROADCAST_EVENTS = new Set([
+  'whatsapp.broadcast.created',
+  'whatsapp.broadcast.updated',
+  'whatsapp.broadcast.completed',
+]);
+
+const CRM_EVENTS = new Set([
+  'lead.created',
+  'lead.updated',
+  'deal.created',
+  'deal.updated',
+  'task.created',
+  'task.updated',
+  'activity.created',
+]);
+
+const VOICE_EVENTS = new Set(['call.started', 'call.completed']);
 
 function isTokenUnexpired(token?: string | null): boolean {
   if (!token) return false;
@@ -40,19 +65,90 @@ function isTokenUnexpired(token?: string | null): boolean {
   }
 }
 
-// Single shared WebSocket manager across TabLayout, InboxScreen, ConversationScreen,
-// SocialInboxTab, and SocialConversationScreen so navigating into a thread never
-// tears down or opens duplicate sockets.
+// Single shared WebSocket manager across tabs and stacked screens.
 let sharedSocket: WebSocket | null = null;
+let sharedAuthenticated = false;
 let sharedRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let sharedConnectTimer: ReturnType<typeof setTimeout> | null = null;
+let sharedPingTimer: ReturnType<typeof setInterval> | null = null;
+let sharedPongTimer: ReturnType<typeof setTimeout> | null = null;
 let sharedRetryCount = 0;
+let consecutiveAuthRejections = 0;
+let lastServerActivityAt = 0;
+let connectionGeneration = 0;
+let activeConnectAttempt: object | null = null;
+let hasConnectedInSession = false;
 let activeQueryClient: QueryClient | null = null;
+let activeSessionKey = '';
+let activeOrganizationId = '';
 let subscriberCount = 0;
+let isNetworkOnline = true;
 let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
+let netInfoSubscription: (() => void) | null = null;
+let webOnlineHandler: (() => void) | null = null;
+let webOfflineHandler: (() => void) | null = null;
 const connectionListeners = new Set<(connected: boolean) => void>();
 const activeConversationCounts = new Map<string, number>();
+const recentMessageEvents = new Map<string, number>();
 
-function isConversationOpen(candidateIds: Array<string | undefined | null>): boolean {
+function rememberMessageEvent(key: string): boolean {
+  const now = Date.now();
+  const previous = recentMessageEvents.get(key);
+  if (previous !== undefined && now - previous < EVENT_DEDUPE_TTL_MS) return false;
+  recentMessageEvents.delete(key);
+  recentMessageEvents.set(key, now);
+  for (const [oldKey, time] of recentMessageEvents) {
+    if (now - time < EVENT_DEDUPE_TTL_MS && recentMessageEvents.size <= MAX_SEEN_EVENTS) break;
+    recentMessageEvents.delete(oldKey);
+  }
+  return true;
+}
+
+function canConnectInForeground(): boolean {
+  return (
+    Platform.OS === 'web' ||
+    (AppState.currentState !== 'background' && AppState.currentState !== 'inactive')
+  );
+}
+
+function canConnectNow(): boolean {
+  return isNetworkOnline && canConnectInForeground();
+}
+
+function unifiedConversationKeys(convId: string): string[] {
+  const rawId = convId.replace(/^conv_/, '');
+  return [...new Set([convId, rawId, `conv_${rawId}`])];
+}
+
+function invalidateConversationDetails(qc: QueryClient, ids: string[]) {
+  for (const id of new Set(ids.filter(Boolean))) {
+    void qc.invalidateQueries({
+      queryKey: ['conversation_details', id],
+      exact: true,
+      refetchType: 'active',
+    });
+  }
+}
+
+function resyncActiveInboxQueries() {
+  const qc = activeQueryClient;
+  if (!qc) return;
+  for (const queryKey of [
+    ['conversations'],
+    ['conversation_details'],
+    ['social', 'inbox', 'conversations'],
+    ['social', 'inbox', 'messages'],
+    ['whatsapp_broadcasts'],
+    ['whatsapp_templates'],
+    ['inbox_templates'],
+    ['whatsapp_overview'],
+    ['whatsapp_credits'],
+  ]) {
+    void qc.invalidateQueries({ queryKey, refetchType: 'active' });
+  }
+}
+
+function isConversationOpen(candidateIds: (string | undefined | null)[]): boolean {
   for (const id of candidateIds) {
     if (!id) continue;
     const clean = String(id).replace(/^(ig_inbox_|ig_conv_|social_conv_)/, '');
@@ -81,14 +177,15 @@ function appendMessageToDetailsCache(
     qc.setQueryData(['conversation_details', key], (old: any) => {
       if (!old) return old;
       const list: NormalizedMessage[] = Array.isArray(old.messages) ? old.messages : [];
-      if (list.some((m) => m.id === incoming.id)) {
+      if (list.some((m) => String(m.id) === String(incoming.id))) {
         return {
           ...old,
-          messages: list.map((m) => (m.id === incoming.id ? { ...m, ...incoming } : m)),
+          messages: list.map((m) =>
+            String(m.id) === String(incoming.id) ? { ...m, ...incoming } : m
+          ),
         };
       }
 
-      // Reconcile optimistic outbound bubble with confirmed server message
       if (incoming.direction === 'outbound') {
         const optIdx = list.findIndex((m) => {
           if (!String(m.id).startsWith('optimistic_') && m.status !== 'pending') return false;
@@ -103,9 +200,14 @@ function appendMessageToDetailsCache(
         }
       }
 
+      const nextList = [...list, { ...incoming, conversation_id: key }].sort(
+        (a, b) =>
+          (new Date(a.created_at).getTime() || 0) -
+          (new Date(b.created_at).getTime() || 0)
+      );
       return {
         ...old,
-        messages: [...list, { ...incoming, conversation_id: key }],
+        messages: nextList,
       };
     });
   }
@@ -213,7 +315,11 @@ function appendSocialInboxMessageCache(
       }
     }
 
-    return [...prev, msg];
+    return [...prev, msg].sort(
+      (a, b) =>
+        (new Date(a?.createdAt || 0).getTime() || 0) -
+        (new Date(b?.createdAt || 0).getTime() || 0)
+    );
   });
   return true;
 }
@@ -251,7 +357,8 @@ function updateSocialConversationsCache(
 }
 
 function notifyConnectionListeners() {
-  const connected = sharedSocket?.readyState === WebSocket.OPEN;
+  const connected =
+    sharedSocket?.readyState === WebSocket.OPEN && sharedAuthenticated === true;
   for (const cb of connectionListeners) {
     try {
       cb(Boolean(connected));
@@ -266,54 +373,153 @@ function clearSharedRetryTimer() {
   }
 }
 
-function teardownSharedWebSocket() {
-  clearSharedRetryTimer();
+function clearSharedConnectTimer() {
+  if (sharedConnectTimer) {
+    clearTimeout(sharedConnectTimer);
+    sharedConnectTimer = null;
+  }
+}
+
+function clearHeartbeatTimers() {
+  if (sharedPingTimer) {
+    clearInterval(sharedPingTimer);
+    sharedPingTimer = null;
+  }
+  if (sharedPongTimer) {
+    clearTimeout(sharedPongTimer);
+    sharedPongTimer = null;
+  }
+}
+
+function startClientHeartbeat(ws: WebSocket) {
+  clearHeartbeatTimers();
+  lastServerActivityAt = Date.now();
+  sharedPingTimer = setInterval(() => {
+    if (sharedSocket !== ws || !sharedAuthenticated || ws.readyState !== WebSocket.OPEN) {
+      clearHeartbeatTimers();
+      return;
+    }
+    if (Date.now() - lastServerActivityAt < CLIENT_PING_INTERVAL_MS) {
+      return;
+    }
+    try {
+      ws.send(JSON.stringify({ event: 'ping' }));
+    } catch {
+      retireSharedSocket(ws);
+      return;
+    }
+    if (sharedPongTimer) clearTimeout(sharedPongTimer);
+    sharedPongTimer = setTimeout(() => {
+      if (sharedSocket === ws && Date.now() - lastServerActivityAt >= CLIENT_PING_INTERVAL_MS) {
+        if (__DEV__) console.warn('[InboxWS] Heartbeat pong timed out');
+        retireSharedSocket(ws);
+      }
+    }, CLIENT_PONG_TIMEOUT_MS);
+  }, CLIENT_PING_INTERVAL_MS);
+}
+
+function detachSocket(ws: WebSocket) {
+  ws.onopen = null;
+  ws.onmessage = null;
+  ws.onerror = null;
+  ws.onclose = null;
+}
+
+function closeSocket(ws: WebSocket) {
+  if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+    try {
+      ws.close();
+    } catch {}
+  }
+}
+
+function removePlatformListeners() {
   appStateSubscription?.remove();
   appStateSubscription = null;
-  if (sharedSocket) {
-    try {
-      sharedSocket.close();
-    } catch {}
-    sharedSocket = null;
+  netInfoSubscription?.();
+  netInfoSubscription = null;
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    if (webOnlineHandler) window.removeEventListener('online', webOnlineHandler);
+    if (webOfflineHandler) window.removeEventListener('offline', webOfflineHandler);
+  }
+  webOnlineHandler = null;
+  webOfflineHandler = null;
+}
+
+function teardownSharedWebSocket(options: { keepListeners?: boolean } = {}) {
+  connectionGeneration += 1;
+  activeConnectAttempt = null;
+  sharedAuthenticated = false;
+  clearSharedRetryTimer();
+  clearSharedConnectTimer();
+  clearHeartbeatTimers();
+  sharedRetryCount = 0;
+  consecutiveAuthRejections = 0;
+  hasConnectedInSession = false;
+  recentMessageEvents.clear();
+  if (!options.keepListeners) {
+    removePlatformListeners();
+    activeQueryClient = null;
+  }
+  const ws = sharedSocket;
+  sharedSocket = null;
+  if (ws) {
+    detachSocket(ws);
+    closeSocket(ws);
   }
   notifyConnectionListeners();
 }
 
-function scheduleSharedReconnect() {
-  if (subscriberCount <= 0 || sharedRetryTimer) return;
-  const delay = Math.min(MAX_RETRY_MS, INITIAL_RETRY_MS * Math.pow(2, sharedRetryCount));
-  sharedRetryCount += 1;
+export function resetSharedInboxWebSocket() {
+  activeSessionKey = '';
+  activeOrganizationId = '';
+  activeConversationCounts.clear();
+  teardownSharedWebSocket();
+}
+
+function scheduleSharedReconnect(overrideDelayMs?: number) {
+  if (subscriberCount <= 0 || sharedRetryTimer || !canConnectNow()) return;
+  const baseDelay =
+    overrideDelayMs ??
+    Math.min(MAX_RETRY_MS, INITIAL_RETRY_MS * Math.pow(2, sharedRetryCount));
+  const delay = Math.min(
+    overrideDelayMs ? overrideDelayMs : MAX_RETRY_MS,
+    Math.round(baseDelay * (0.9 + Math.random() * 0.2))
+  );
+  if (overrideDelayMs === undefined) {
+    sharedRetryCount += 1;
+  }
   sharedRetryTimer = setTimeout(() => {
     sharedRetryTimer = null;
-    if (subscriberCount > 0) {
-      void initSharedWebSocket();
-    }
+    if (subscriberCount > 0 && canConnectNow()) void initSharedWebSocket();
   }, delay);
 }
 
-async function initSharedWebSocket() {
-  if (subscriberCount <= 0) return;
+function retireSharedSocket(ws: WebSocket, retryDelayMs?: number) {
+  if (sharedSocket !== ws) return;
+  sharedSocket = null;
+  sharedAuthenticated = false;
+  clearSharedConnectTimer();
+  clearHeartbeatTimers();
+  detachSocket(ws);
+  closeSocket(ws);
+  notifyConnectionListeners();
+  scheduleSharedReconnect(retryDelayMs);
+}
 
-  if (
-    sharedSocket &&
-    (sharedSocket.readyState === WebSocket.OPEN ||
-      sharedSocket.readyState === WebSocket.CONNECTING)
-  ) {
-    return;
-  }
-
-  let token = await authStorage.getAccessToken();
+async function resolveValidAuthToken(forceRefresh = false): Promise<string | null> {
+  let token = forceRefresh ? null : await authStorage.getAccessToken().catch(() => null);
   if (!isTokenUnexpired(token)) {
     try {
       await apiClient.get('/mobile/v1/user/push-status').catch(() => null);
-      token = await authStorage.getAccessToken();
+      token = await authStorage.getAccessToken().catch(() => null);
     } catch {}
   }
   if (!isTokenUnexpired(token)) {
     try {
       const { data } = await supabase.auth.getSession();
       const sbToken = data?.session?.access_token;
-      if (isTokenUnexpired(sbToken)) {
+      if (!forceRefresh && isTokenUnexpired(sbToken)) {
         token = sbToken || null;
       } else if (data?.session?.refresh_token) {
         const { data: refreshed } = await supabase.auth.refreshSession();
@@ -321,17 +527,51 @@ async function initSharedWebSocket() {
       }
     } catch {}
   }
-  if (!token || subscriberCount <= 0) return;
+  return token && isTokenUnexpired(token) ? token : null;
+}
 
-  const baseUrl = apiClient.getBaseUrl().replace(/\/+$/, '');
-  const wsProtocol = baseUrl.startsWith('https') ? 'wss' : 'ws';
-  const host = baseUrl.replace(/^https?:\/\//, '');
-  const wsUrl = `${wsProtocol}://${host}/mobile/v1/realtime?token=${encodeURIComponent(token)}`;
+async function initSharedWebSocket() {
+  if (subscriberCount <= 0 || !canConnectNow() || activeConnectAttempt) return;
+
+  if (sharedSocket) {
+    if (
+      sharedSocket.readyState === WebSocket.OPEN ||
+      sharedSocket.readyState === WebSocket.CONNECTING
+    ) {
+      return;
+    }
+    retireSharedSocket(sharedSocket);
+  }
+
+  const generation = connectionGeneration;
+  const attempt = {};
+  activeConnectAttempt = attempt;
+  clearSharedRetryTimer();
+  let retryDelayMs: number | undefined;
+  let shouldRetry = false;
+  const isCurrentAttempt = () =>
+    generation === connectionGeneration &&
+    activeConnectAttempt === attempt &&
+    subscriberCount > 0;
 
   try {
+    const token = await resolveValidAuthToken(consecutiveAuthRejections > 0);
+    if (!isCurrentAttempt() || !canConnectNow()) return;
+    if (!token) {
+      shouldRetry = true;
+      if (consecutiveAuthRejections > 0) retryDelayMs = AUTH_RETRY_DELAY_MS;
+      return;
+    }
+
+    const baseUrl = apiClient.getBaseUrl().replace(/\/+$/, '');
+    const wsProtocol = baseUrl.startsWith('https') ? 'wss' : 'ws';
+    const host = baseUrl.replace(/^https?:\/\//, '');
+    const wsUrl = `${wsProtocol}://${host}/mobile/v1/realtime?token=${encodeURIComponent(token)}`;
+
     if (__DEV__) {
       console.log(`[InboxWS] Connecting to ${wsProtocol}://${host}/mobile/v1/realtime`);
     }
+
     let ws: WebSocket;
     if (Platform.OS !== 'web') {
       try {
@@ -344,44 +584,102 @@ async function initSharedWebSocket() {
     } else {
       ws = new WebSocket(wsUrl);
     }
+
     sharedSocket = ws;
+    sharedAuthenticated = false;
+    sharedConnectTimer = setTimeout(() => {
+      if (sharedSocket === ws && !sharedAuthenticated) {
+        if (__DEV__) console.warn('[InboxWS] Authentication handshake timed out');
+        retireSharedSocket(ws);
+      }
+    }, CONNECT_TIMEOUT_MS);
 
     ws.onopen = () => {
-      if (subscriberCount <= 0) {
-        ws.close();
+      if (sharedSocket !== ws || generation !== connectionGeneration || subscriberCount <= 0) {
+        closeSocket(ws);
         return;
       }
-      if (__DEV__) console.log('[InboxWS] Connected');
-      sharedRetryCount = 0;
-      clearSharedRetryTimer();
+      if (__DEV__) console.log('[InboxWS] Transport open, awaiting server connected event');
       notifyConnectionListeners();
     };
 
     ws.onmessage = (event) => {
+      if (sharedSocket !== ws || generation !== connectionGeneration || subscriberCount <= 0) return;
+      lastServerActivityAt = Date.now();
+      if (sharedPongTimer) {
+        clearTimeout(sharedPongTimer);
+        sharedPongTimer = null;
+      }
+
       const qc = activeQueryClient;
-      if (!qc) return;
       try {
         const payload = JSON.parse(event.data);
         const eventName = payload?.event;
-        const data = payload?.data || {};
-        if (!eventName) return;
-        if (__DEV__ && eventName !== 'connected' && eventName !== 'pong') {
+        if (typeof eventName !== 'string' || !eventName) return;
+
+        const body = payload?.data;
+        const data =
+          body &&
+          typeof body === 'object' &&
+          (body.event === eventName || body.type === eventName) &&
+          Object.prototype.hasOwnProperty.call(body, 'data')
+            ? body.data ?? {}
+            : body ?? {};
+
+        if (eventName === 'connected') {
+          sharedAuthenticated = true;
+          consecutiveAuthRejections = 0;
+          sharedRetryCount = 0;
+          clearSharedConnectTimer();
+          clearSharedRetryTimer();
+          if (payload?.organizationId) {
+            activeOrganizationId = String(payload.organizationId);
+          }
+          startClientHeartbeat(ws);
+          const isReconnect = hasConnectedInSession;
+          hasConnectedInSession = true;
+          if (__DEV__) console.log('[InboxWS] Authenticated connected');
+          notifyConnectionListeners();
+          if (isReconnect) {
+            resyncActiveInboxQueries();
+          }
+          return;
+        }
+
+        if (eventName === 'pong') {
+          return;
+        }
+
+        if (!sharedAuthenticated) {
+          return;
+        }
+
+        if (
+          payload?.organizationId &&
+          activeOrganizationId &&
+          String(payload.organizationId) !== activeOrganizationId
+        ) {
+          return;
+        }
+
+        if (!qc) return;
+        if (__DEV__) {
           console.log(`[InboxWS] Event received: ${eventName}`);
         }
 
         if (eventName === 'message.status') {
-          const msgId = String(data?.id || '');
-          const convId = String(data?.conversation_id || '');
+          const msgId = String(data?.id || data?.message_id || data?.messageId || '');
+          const convId = String(data?.conversation_id || data?.conversationId || '');
           const nextStatus = data?.status;
           if (!msgId || !convId || !nextStatus) return;
 
-          for (const key of [convId, `conv_${convId}`]) {
+          for (const key of unifiedConversationKeys(convId)) {
             qc.setQueryData(['conversation_details', key], (old: any) => {
               if (!old?.messages) return old;
               return {
                 ...old,
                 messages: old.messages.map((m: NormalizedMessage) =>
-                  m.id === msgId ? { ...m, status: nextStatus } : m
+                  String(m.id) === msgId ? { ...m, status: nextStatus } : m
                 ),
               };
             });
@@ -391,7 +689,7 @@ async function initSharedWebSocket() {
 
         if (eventName === 'message.created') {
           const convId = String(data?.conversation_id || data?.conversationId || '');
-          const msgId = String(data?.id || `ws_${Date.now()}`);
+          const msgId = String(data?.id || data?.message_id || data?.messageId || '');
           const channel = String(data?.channel || 'whatsapp').toLowerCase() as InboxChannel;
           const direction = data?.direction === 'outbound' ? 'outbound' : 'inbound';
           const createdAt = data?.created_at || new Date().toISOString();
@@ -400,9 +698,24 @@ async function initSharedWebSocket() {
               ? data.content
               : typeof data?.text === 'string'
                 ? data.text
-                : '';
+                : typeof data?.text_body === 'string'
+                  ? data.text_body
+                  : typeof data?.content?.text === 'string'
+                    ? data.content.text
+                    : typeof data?.content?.body === 'string'
+                      ? data.content.body
+                      : '';
+          const media = Array.isArray(data?.media) ? data.media : [];
 
-          if (convId && content) {
+          if (convId && msgId && (content || media.length > 0)) {
+            const dedupeKey = JSON.stringify([
+              payload?.organizationId,
+              eventName,
+              channel,
+              convId.replace(/^conv_/, ''),
+              msgId,
+            ]);
+            if (!rememberMessageEvent(dedupeKey)) return;
             const isBot = Boolean(data?.is_bot_reply || data?.sender?.type === 'bot');
             const normalizedMsg: NormalizedMessage = {
               id: msgId,
@@ -410,7 +723,7 @@ async function initSharedWebSocket() {
               channel,
               direction,
               content,
-              media: Array.isArray(data?.media) ? data.media : [],
+              media,
               sender: {
                 name:
                   data?.sender?.name ||
@@ -426,7 +739,7 @@ async function initSharedWebSocket() {
               created_at: createdAt,
             };
 
-            const candidateKeys = [convId, `conv_${convId}`];
+            const candidateKeys = unifiedConversationKeys(convId);
             const patchedDetails = appendMessageToDetailsCache(qc, candidateKeys, normalizedMsg);
             const open = isConversationOpen(candidateKeys);
             const patchedList = updateUnifiedConversationsList(qc, candidateKeys, {
@@ -437,12 +750,13 @@ async function initSharedWebSocket() {
             if (!patchedList) {
               qc.invalidateQueries({ queryKey: ['conversations'] });
             }
-            if (!patchedDetails) {
-              qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
+            if (!patchedDetails || open) {
+              invalidateConversationDetails(qc, candidateKeys);
             }
           } else {
             qc.invalidateQueries({ queryKey: ['conversations'] });
-            qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
+            if (convId) invalidateConversationDetails(qc, unifiedConversationKeys(convId));
+            else qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
           }
 
           if (channel === 'instagram' || channel === 'facebook') {
@@ -463,7 +777,8 @@ async function initSharedWebSocket() {
             !data?.last_message;
 
           if (convId) {
-            const updatedList = updateUnifiedConversationsList(qc, [convId, `conv_${convId}`], {
+            const candidateKeys = unifiedConversationKeys(convId);
+            const updatedList = updateUnifiedConversationsList(qc, candidateKeys, {
               lastMessage: data?.last_message,
               unreadCount: typeof data?.unread_count === 'number' ? data.unread_count : undefined,
               assignedAgentId: data?.assigned_agent_id,
@@ -479,7 +794,8 @@ async function initSharedWebSocket() {
           }
 
           if (!isReadOnlyUpdate && eventName !== 'conversation.updated') {
-            qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
+            if (convId) invalidateConversationDetails(qc, unifiedConversationKeys(convId));
+            else qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
           }
           return;
         }
@@ -490,7 +806,26 @@ async function initSharedWebSocket() {
           const channel: InboxChannel = platform.includes('facebook') ? 'facebook' : 'instagram';
 
           if (eventName === 'social.inbox.message' && convId) {
-            const msgId = String(data?.messageId || data?.id || `soc_${Date.now()}`);
+            const msgId = String(data?.messageId || data?.id || data?.message_id || '');
+            if (!msgId) {
+              qc.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
+              qc.invalidateQueries({
+                queryKey: ['social', 'inbox', 'messages', convId],
+                exact: true,
+                refetchType: 'active',
+              });
+              qc.invalidateQueries({ queryKey: ['conversations'] });
+              invalidateConversationDetails(qc, [convId, `ig_inbox_${convId}`, `ig_conv_${convId}`]);
+              return;
+            }
+            if (
+              !rememberMessageEvent(
+                JSON.stringify([payload?.organizationId, eventName, platform, convId, msgId])
+              )
+            ) {
+              return;
+            }
+
             const text = String(data?.text || data?.content || '');
             const createdAt = data?.createdAt || data?.created_at || new Date().toISOString();
             const isSelf = Boolean(data?.isSelf || data?.direction === 'outbound');
@@ -541,17 +876,18 @@ async function initSharedWebSocket() {
             if (!patchedSocialList) {
               qc.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
             }
-            if (!patchedSocialMsgs) {
+            if (!patchedSocialMsgs || open) {
               qc.invalidateQueries({
-                queryKey: ['social', 'inbox', 'messages'],
+                queryKey: ['social', 'inbox', 'messages', convId],
+                exact: true,
                 refetchType: 'active',
               });
             }
             if (!patchedUnifiedList) {
               qc.invalidateQueries({ queryKey: ['conversations'] });
             }
-            if (!patchedUnifiedDetails) {
-              qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
+            if (!patchedUnifiedDetails || open) {
+              invalidateConversationDetails(qc, unifiedKeys);
             }
             return;
           }
@@ -594,47 +930,148 @@ async function initSharedWebSocket() {
           });
           qc.invalidateQueries({ queryKey: ['conversations'] });
           qc.invalidateQueries({ queryKey: ['conversation_details'], refetchType: 'active' });
+          return;
         }
-      } catch (_) {}
+
+        if (WHATSAPP_BROADCAST_EVENTS.has(eventName)) {
+          const bcId = data?.id;
+          if (bcId) {
+            const queries = qc.getQueriesData<any>({ queryKey: ['whatsapp_broadcasts'] });
+            for (const [qKey, val] of queries) {
+              if (!val || !Array.isArray(val.broadcasts)) continue;
+              const idx = val.broadcasts.findIndex((b: any) => b.id === bcId);
+              if (idx !== -1) {
+                const nextList = [...val.broadcasts];
+                nextList[idx] = { ...nextList[idx], ...data };
+                qc.setQueryData(qKey, { ...val, broadcasts: nextList });
+              } else if (eventName === 'whatsapp.broadcast.created') {
+                qc.setQueryData(qKey, {
+                  ...val,
+                  broadcasts: [data, ...val.broadcasts],
+                  total_count: (val.total_count || val.broadcasts.length) + 1,
+                });
+              }
+            }
+          }
+          qc.invalidateQueries({ queryKey: ['whatsapp_broadcasts'] });
+          return;
+        }
+
+        if (eventName === 'whatsapp.template.updated') {
+          qc.invalidateQueries({ queryKey: ['whatsapp_templates'] });
+          qc.invalidateQueries({ queryKey: ['inbox_templates'] });
+          return;
+        }
+
+        if (eventName === 'whatsapp.credits.updated') {
+          qc.invalidateQueries({ queryKey: ['whatsapp_overview'] });
+          qc.invalidateQueries({ queryKey: ['whatsapp_credits'] });
+          qc.invalidateQueries({ queryKey: ['whatsapp_usage'] });
+          return;
+        }
+
+        if (eventName === 'whatsapp.connection.updated') {
+          qc.invalidateQueries({ queryKey: ['whatsapp_status'] });
+          qc.invalidateQueries({ queryKey: ['whatsapp_accounts'] });
+          qc.invalidateQueries({ queryKey: ['whatsapp_overview'] });
+          return;
+        }
+
+        if (CRM_EVENTS.has(eventName)) {
+          qc.invalidateQueries({ queryKey: ['crm'] });
+          qc.invalidateQueries({ queryKey: ['crm-dashboard'] });
+          qc.invalidateQueries({ queryKey: ['team-activity'] });
+          return;
+        }
+
+        if (VOICE_EVENTS.has(eventName)) {
+          qc.invalidateQueries({ queryKey: ['voice'] });
+          return;
+        }
+
+        if (eventName === 'team.member.created') {
+          qc.invalidateQueries({ queryKey: ['inbox_team_members'] });
+          qc.invalidateQueries({ queryKey: ['team_members'] });
+          qc.invalidateQueries({ queryKey: ['crm'] });
+          return;
+        }
+
+        if (eventName === 'notification.created') {
+          qc.invalidateQueries({ queryKey: ['notifications'] });
+        }
+      } catch {
+        if (__DEV__) console.warn('[InboxWS] Could not process realtime event');
+      }
     };
 
-    ws.onerror = (err: any) => {
-      if (__DEV__) {
-        console.warn('[InboxWS] Socket error:', err?.message || 'connection error');
-      }
-      if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
-        try {
-          ws.close();
-        } catch (_) {}
-      }
+    ws.onerror = () => {
+      if (sharedSocket !== ws) return;
+      if (__DEV__) console.warn('[InboxWS] Socket error');
+      retireSharedSocket(ws);
     };
 
     ws.onclose = (ev: any) => {
-      if (__DEV__) {
-        console.log(`[InboxWS] Closed (code=${ev?.code}, reason=${ev?.reason || 'none'})`);
+      if (sharedSocket !== ws) return;
+      const code = Number(ev?.code || 0);
+      const reason = String(ev?.reason || '');
+      if (__DEV__) console.log(`[InboxWS] Closed (code=${code})`);
+
+      const wasAuthenticated = sharedAuthenticated;
+      let delayOverride: number | undefined;
+
+      if (code === 1008 || code === 4401 || code === 4403) {
+        consecutiveAuthRejections += 1;
+        if (reason.toLowerCase().includes('revoked')) {
+          delayOverride = AUTH_RETRY_DELAY_MS;
+        } else if (consecutiveAuthRejections >= 3) {
+          delayOverride = AUTH_RETRY_DELAY_MS;
+        }
+      } else if (wasAuthenticated) {
+        consecutiveAuthRejections = 0;
       }
-      if (sharedSocket === ws) {
-        sharedSocket = null;
-      }
-      notifyConnectionListeners();
-      if (subscriberCount > 0) {
-        scheduleSharedReconnect();
-      }
+
+      retireSharedSocket(ws, delayOverride);
     };
-  } catch (_) {
-    scheduleSharedReconnect();
+  } catch {
+    if (__DEV__) console.warn('[InboxWS] Connection initialization failed');
+    shouldRetry = true;
+  } finally {
+    if (activeConnectAttempt === attempt) {
+      activeConnectAttempt = null;
+      if (shouldRetry && generation === connectionGeneration) {
+        scheduleSharedReconnect(retryDelayMs);
+      }
+    }
   }
+}
+
+function subscribeConnectionState(listener: () => void): () => void {
+  const wrapped = () => listener();
+  connectionListeners.add(wrapped);
+  return () => {
+    connectionListeners.delete(wrapped);
+  };
+}
+
+function getConnectionSnapshot(): boolean {
+  return sharedSocket?.readyState === WebSocket.OPEN && sharedAuthenticated === true;
 }
 
 export function useInboxWebSocket(activeConversationId?: string) {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [isConnected, setIsConnected] = useState(
-    () => sharedSocket?.readyState === WebSocket.OPEN
+  const userId = useAuthStore((s) => s.user?.id || '');
+  const organizationId = useAuthStore((s) => s.user?.organizationId || '');
+  const sessionKey = isAuthenticated && userId ? `${userId}:${organizationId}` : '';
+
+  const socketConnected = useSyncExternalStore(
+    subscribeConnectionState,
+    getConnectionSnapshot,
+    () => false
   );
 
   useEffect(() => {
-    if (!activeConversationId) return;
+    if (!sessionKey || !activeConversationId) return;
     const key = String(activeConversationId);
     activeConversationCounts.set(key, (activeConversationCounts.get(key) || 0) + 1);
     return () => {
@@ -645,22 +1082,23 @@ export function useInboxWebSocket(activeConversationId?: string) {
         activeConversationCounts.set(key, next);
       }
     };
-  }, [activeConversationId]);
+  }, [activeConversationId, sessionKey]);
 
   useEffect(() => {
-    connectionListeners.add(setIsConnected);
-    setIsConnected(sharedSocket?.readyState === WebSocket.OPEN);
-
-    activeQueryClient = queryClient;
-
-    if (!isAuthenticated) {
-      if (subscriberCount === 0) {
-        teardownSharedWebSocket();
+    if (!sessionKey) {
+      if (activeSessionKey || subscriberCount === 0) {
+        resetSharedInboxWebSocket();
       }
-      return () => {
-        connectionListeners.delete(setIsConnected);
-      };
+      return;
     }
+
+    if (activeSessionKey && activeSessionKey !== sessionKey) {
+      // User or active organization changed: tear down the previous socket cleanly.
+      teardownSharedWebSocket({ keepListeners: true });
+    }
+    activeSessionKey = sessionKey;
+    activeOrganizationId = organizationId;
+    activeQueryClient = queryClient;
 
     subscriberCount += 1;
 
@@ -668,12 +1106,15 @@ export function useInboxWebSocket(activeConversationId?: string) {
       appStateSubscription = AppState.addEventListener(
         'change',
         (nextState: AppStateStatus) => {
-          if (nextState === 'active' && subscriberCount > 0) {
+          if (subscriberCount <= 0) return;
+          if (nextState === 'background') {
+            return;
+          }
+          if (nextState === 'active' && canConnectNow()) {
             const readyState = sharedSocket?.readyState;
-            if (
-              readyState !== WebSocket.OPEN &&
-              readyState !== WebSocket.CONNECTING
-            ) {
+            if (readyState === WebSocket.OPEN && sharedAuthenticated) {
+              resyncActiveInboxQueries();
+            } else if (readyState !== WebSocket.CONNECTING) {
               sharedRetryCount = 0;
               clearSharedRetryTimer();
               void initSharedWebSocket();
@@ -683,16 +1124,58 @@ export function useInboxWebSocket(activeConversationId?: string) {
       );
     }
 
+    if (!netInfoSubscription && Platform.OS !== 'web') {
+      netInfoSubscription = NetInfo.addEventListener((state: NetInfoState) => {
+        const nextOnline = state.isConnected === true && state.isInternetReachable !== false;
+        const wasOnline = isNetworkOnline;
+        isNetworkOnline = nextOnline;
+        if (!nextOnline) {
+          clearSharedRetryTimer();
+          return;
+        }
+        if (!wasOnline && nextOnline && subscriberCount > 0 && canConnectNow()) {
+          if (sharedSocket?.readyState === WebSocket.OPEN && sharedAuthenticated) {
+            resyncActiveInboxQueries();
+          } else {
+            sharedRetryCount = 0;
+            clearSharedRetryTimer();
+            void initSharedWebSocket();
+          }
+        }
+      });
+    }
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && !webOnlineHandler) {
+      isNetworkOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+      webOnlineHandler = () => {
+        isNetworkOnline = true;
+        if (subscriberCount > 0 && canConnectInForeground()) {
+          if (sharedSocket?.readyState === WebSocket.OPEN && sharedAuthenticated) {
+            resyncActiveInboxQueries();
+          } else {
+            sharedRetryCount = 0;
+            clearSharedRetryTimer();
+            void initSharedWebSocket();
+          }
+        }
+      };
+      webOfflineHandler = () => {
+        isNetworkOnline = false;
+        clearSharedRetryTimer();
+      };
+      window.addEventListener('online', webOnlineHandler);
+      window.addEventListener('offline', webOfflineHandler);
+    }
+
     void initSharedWebSocket();
 
     return () => {
-      connectionListeners.delete(setIsConnected);
       subscriberCount = Math.max(0, subscriberCount - 1);
       if (subscriberCount === 0) {
         teardownSharedWebSocket();
       }
     };
-  }, [isAuthenticated, queryClient]);
+  }, [sessionKey, organizationId, queryClient]);
 
-  return { isConnected };
+  return { isConnected: Boolean(sessionKey) && socketConnected };
 }

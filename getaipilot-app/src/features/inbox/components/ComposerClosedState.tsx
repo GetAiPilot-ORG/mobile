@@ -28,120 +28,122 @@ export const ComposerClosedState: React.FC<ComposerClosedStateProps> = ({
   const sys = theme.systemBanner;
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: sys.bg,
-          borderTopColor: sys.borderColor,
-          paddingBottom: Math.max(safeBottomInset, 10),
-        },
-      ]}
-    >
-      <View style={styles.topLine}>
-        <Pressable
-          cssInterop={false}
-          onPress={onPressChannel}
-          accessibilityRole="button"
-          accessibilityLabel={`Active channel ${channelLabel || theme.platformLabel}. Tap to switch`}
-          style={({ pressed }) => [
-            styles.channelChip,
-            {
-              backgroundColor: theme.composer.inputBg,
-              borderColor: sys.borderColor,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}
-        >
-          <Text
-            style={[styles.channelChipText, { color: sys.textColor }]}
-            maxFontSizeMultiplier={1.2}
-          >
-            {channelLabel || theme.platformLabel}
-          </Text>
-          <Ionicons name="chevron-down" size={12} color={sys.mutedTextColor} />
-        </Pressable>
-
-        <View style={styles.noticeRow}>
-          <Ionicons
-            name="lock-closed-outline"
-            size={14}
-            color={sys.warningColor}
-          />
-          <Text
-            style={[styles.noticeTitle, { color: sys.textColor }]}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.3}
-          >
-            24h window closed
-          </Text>
+    <>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: sys.bg,
+            borderTopColor: sys.borderColor,
+            paddingBottom: Math.max(safeBottomInset, 10),
+          },
+        ]}
+      >
+        <View style={styles.topLine}>
           <Pressable
             cssInterop={false}
-            onPress={onPressWhy}
-            hitSlop={8}
+            onPress={onPressChannel}
             accessibilityRole="button"
-            accessibilityLabel="Why is the 24 hour window closed?"
-            style={styles.whyBtn}
+            accessibilityLabel={`Active channel ${channelLabel || theme.platformLabel}. Tap to switch`}
+            style={({ pressed }) => [
+              styles.channelChip,
+              {
+                backgroundColor: theme.composer.inputBg,
+                borderColor: sys.borderColor,
+                opacity: pressed ? 0.75 : 1,
+              },
+            ]}
           >
             <Text
-              style={[styles.whyText, { color: sys.accentColor }]}
+              style={[styles.channelChipText, { color: sys.textColor }]}
+              maxFontSizeMultiplier={1.2}
+            >
+              {channelLabel || theme.platformLabel}
+            </Text>
+            <Ionicons name="chevron-down" size={12} color={sys.mutedTextColor} />
+          </Pressable>
+
+          <View style={styles.noticeRow}>
+            <Ionicons
+              name="lock-closed-outline"
+              size={14}
+              color={sys.warningColor}
+            />
+            <Text
+              style={[styles.noticeTitle, { color: sys.textColor }]}
+              numberOfLines={1}
               maxFontSizeMultiplier={1.3}
             >
-              Why?
+              24h window closed
+            </Text>
+            <Pressable
+              cssInterop={false}
+              onPress={onPressWhy}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Why is the 24 hour window closed?"
+              style={styles.whyBtn}
+            >
+              <Text
+                style={[styles.whyText, { color: sys.accentColor }]}
+                maxFontSizeMultiplier={1.3}
+              >
+                Why?
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <Text
+          style={[styles.subCopy, { color: sys.mutedTextColor }]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+        >
+          Free-form replies are paused. Send a template instead.
+        </Text>
+
+        <View style={styles.actionsRow}>
+          <Pressable
+            cssInterop={false}
+            onPress={onSendTemplate}
+            accessibilityRole="button"
+            accessibilityLabel="Send template"
+            style={({ pressed }) => [
+              styles.primaryBtn,
+              {
+                backgroundColor: sys.accentColor,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <Text style={styles.primaryBtnText} maxFontSizeMultiplier={1.3}>
+              Send template
+            </Text>
+          </Pressable>
+
+          <Pressable
+            cssInterop={false}
+            onPress={onAddInternalNote}
+            accessibilityRole="button"
+            accessibilityLabel="Add internal note"
+            style={({ pressed }) => [
+              styles.secondaryBtn,
+              {
+                borderColor: sys.borderColor,
+                opacity: pressed ? 0.75 : 1,
+              },
+            ]}
+          >
+            <Text
+              style={[styles.secondaryBtnText, { color: sys.textColor }]}
+              maxFontSizeMultiplier={1.3}
+            >
+              Add internal note
             </Text>
           </Pressable>
         </View>
       </View>
-
-      <Text
-        style={[styles.subCopy, { color: sys.mutedTextColor }]}
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.3}
-      >
-        Free-form replies are paused. Send a template instead.
-      </Text>
-
-      <View style={styles.actionsRow}>
-        <Pressable
-          cssInterop={false}
-          onPress={onSendTemplate}
-          accessibilityRole="button"
-          accessibilityLabel="Send template"
-          style={({ pressed }) => [
-            styles.primaryBtn,
-            {
-              backgroundColor: sys.accentColor,
-              opacity: pressed ? 0.85 : 1,
-            },
-          ]}
-        >
-          <Text style={styles.primaryBtnText} maxFontSizeMultiplier={1.3}>
-            Send template
-          </Text>
-        </Pressable>
-
-        <Pressable
-          cssInterop={false}
-          onPress={onAddInternalNote}
-          accessibilityRole="button"
-          accessibilityLabel="Add internal note"
-          style={({ pressed }) => [
-            styles.secondaryBtn,
-            {
-              borderColor: sys.borderColor,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}
-        >
-          <Text
-            style={[styles.secondaryBtnText, { color: sys.textColor }]}
-            maxFontSizeMultiplier={1.3}
-          >
-            Add internal note
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+    </>
   );
 };
 
@@ -176,7 +178,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 5
   },
   noticeTitle: {
     fontSize: 12.5,

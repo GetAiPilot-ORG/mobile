@@ -8,6 +8,7 @@ import { PermissionService } from '../services/permission.service.js';
 import { SessionSecurityService } from '../services/session-security.service.js';
 import { TenantService } from '../services/tenant.service.js';
 import { UpstreamSessionService } from '../services/upstream-session.service.js';
+import { WebSocketService } from '../services/websocket.service.js';
 import { WebviewAuthCodeService } from '../services/webview-auth-code.service.js';
 import { createRateLimiter } from '../utils/security.js';
 import { JWTPayload, UserRole } from '../types/index.js';
@@ -228,6 +229,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 
       const nextRefreshJti = SessionSecurityService.rotateRefreshJti(sessionId, decoded.jti);
       if (!nextRefreshJti) {
+        WebSocketService.disconnectSession(sessionId, 'Session revoked');
         return reply.status(401).send({
           statusCode: 401,
           error: 'SessionRevoked',
@@ -378,6 +380,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     }
 
     SessionSecurityService.revokeSession(params.data.sessionId);
+    WebSocketService.disconnectSession(params.data.sessionId, 'Session revoked');
     UpstreamSessionService.clearSession(params.data.sessionId);
     return reply.send({ success: true });
   });
@@ -580,6 +583,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     const user = request.user as JWTPayload | undefined;
     if (user) {
       SessionSecurityService.revokeSession(user.session_id);
+      WebSocketService.disconnectSession(user.session_id, 'Session terminated');
       try {
         await HubAdapter.signOutDeviceSession(user.user_id, user.session_id);
       } finally {
