@@ -38,6 +38,7 @@ import {
   InboxSkeleton,
   SectionHeader,
 } from '../../inbox/components';
+import { useInboxWebSocket } from '../../inbox/hooks/useInboxWebSocket';
 import { NormalizedConversation } from '../../inbox/types';
 import { SocialInboxConversationItem } from '../types';
 import { resolveInboxAuthorIdentity } from '../utils/inboxHelpers';
@@ -70,6 +71,9 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilterSheet, setShowFilterSheet] = useState(false);
 
+  // Live updates for incoming Instagram/Facebook DMs & comments
+  const { isConnected: isWsConnected } = useInboxWebSocket();
+
   // 1. Fetch Conversations from Upstream API
   const {
     data: conversations = [],
@@ -85,6 +89,7 @@ export const SocialInboxTab: React.FC<SocialInboxTabProps> = ({
       );
       return Array.isArray(res?.items) ? res.items : [];
     },
+    refetchInterval: isWsConnected ? 3000 : 10000,
   });
 
   // 2. Mark Conversation as Read Mutation

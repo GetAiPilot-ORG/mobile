@@ -2036,19 +2036,27 @@ export class TelegramAdapter {
     }
 
     const nowIso = new Date().toISOString();
+    let insertedId: string | null = null;
     if (adminSb) {
-      await adminSb.from('tg_chat_messages').insert({
-        telegram_user_id: Number(tgUid) || tgUid,
-        role: 'assistant',
-        content,
-        user_name: 'You',
-        ...(resolvedBotId ? { bot_id: resolvedBotId } : {}),
-        created_at: nowIso,
-      });
+      const { data: insertedRow } = await adminSb
+        .from('tg_chat_messages')
+        .insert({
+          telegram_user_id: Number(tgUid) || tgUid,
+          role: 'assistant',
+          content,
+          user_name: 'You',
+          ...(resolvedBotId ? { bot_id: resolvedBotId } : {}),
+          created_at: nowIso,
+        })
+        .select('id')
+        .maybeSingle();
+      if (insertedRow?.id) {
+        insertedId = String(insertedRow.id);
+      }
     }
 
     return {
-      id: String(tgJson?.result?.message_id || `tg_msg_${Date.now()}`),
+      id: insertedId || String(tgJson?.result?.message_id || `tg_msg_${Date.now()}`),
       conversation_id: conversationId,
       channel: 'telegram',
       direction: 'outbound',

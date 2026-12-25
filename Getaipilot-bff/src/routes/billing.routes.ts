@@ -1,6 +1,8 @@
 import { FastifyInstance } from 'fastify';
 import { HubAdapter } from '../adapters/hub.adapter.js';
+import { InboxRealtimeService } from '../services/inbox-realtime.service.js';
 import { NotificationService } from '../services/notification.service.js';
+import { WebSocketService } from '../services/websocket.service.js';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 import { JWTPayload } from '../types/index.js';
 
@@ -70,6 +72,25 @@ export async function billingRoutes(fastify: FastifyInstance) {
     return reply.send(result);
   });
 
+  // GET /mobile/v1/user/push-status - Diagnostics for push tokens, WebSocket connections & realtime bridges
+  fastify.get('/user/push-status', { preHandler: [authenticateToken] }, async (request: any, reply: any) => {
+    const user = request.user as JWTPayload;
+    const orgId = user.organization_id || user.user_id;
+    const tokenCount = await NotificationService.getUserPushTokenCount(user.user_id);
+    return reply.send({
+      userId: user.user_id,
+      organizationId: orgId,
+      registeredPushTokens: tokenCount,
+      wsConnections:
+        WebSocketService.getConnectionCount(orgId) +
+        (user.user_id && user.user_id !== orgId
+          ? WebSocketService.getConnectionCount(user.user_id)
+          : 0),
+      totalWsConnections: WebSocketService.getConnectionCount(),
+      bridges: InboxRealtimeService.getStatus(),
+    });
+  });
+
   // POST /mobile/v1/user/test-event - Trigger an event-driven push notification across the organization
   fastify.post('/user/test-event', { preHandler: [authenticateToken] }, async (request: any, reply: any) => {
     const user = request.user as JWTPayload;
@@ -83,8 +104,13 @@ export async function billingRoutes(fastify: FastifyInstance) {
     };
 
     const orgId = user.organization_id || user.user_id;
-    await NotificationService.dispatchOrgEventNotification(orgId, event, eventData);
-    return reply.send({ success: true, event, organization_id: orgId });
+    const result = await NotificationService.dispatchOrgEventNotification(orgId, event, eventData);
+    return reply.send({
+      success: Boolean(result?.success),
+      event,
+      organization_id: orgId,
+      result,
+    });
   });
 
   // POST /mobile/v1/admin/broadcast-to-users - Admin broadcasts an announcement/update to all mobile users

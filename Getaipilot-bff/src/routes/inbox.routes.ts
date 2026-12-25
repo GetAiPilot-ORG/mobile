@@ -183,6 +183,8 @@ export async function inboxRoutes(fastify: FastifyInstance) {
         'conversation.updated',
         'conversation.assigned',
         'conversation.bot_toggled',
+        'social.inbox.message',
+        'social.inbox.updated',
         'notification.created',
       ]),
       data: z.unknown(),
@@ -216,6 +218,21 @@ export async function inboxRoutes(fastify: FastifyInstance) {
           created_at: msg.created_at ?? new Date().toISOString(),
           direction: msg.direction ?? 'inbound',
         },
+      });
+    }
+
+    if (
+      event === 'social.inbox.message' &&
+      also_update_conversation !== false &&
+      data &&
+      typeof data === 'object'
+    ) {
+      const msg = data as Record<string, any>;
+      WebSocketService.broadcastToOrg(organization_id, 'social.inbox.updated', {
+        conversationDatabaseId: msg.conversationDatabaseId || msg.conversation_id || msg.id,
+        platform: msg.platform || 'instagram',
+        unread: true,
+        lastText: msg.text ?? msg.content ?? '',
       });
     }
 

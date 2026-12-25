@@ -59,6 +59,7 @@ export class NotificationService {
 
     try {
       // 1. Multi-device: Upsert into user_push_tokens if installation_id is provided
+      let savedDeviceToken = false;
       if (payload.installation_id && payload.installation_id !== 'unknown') {
         const { error: tokenError } = await this.adminSupabase
           .from('user_push_tokens')
@@ -76,6 +77,8 @@ export class NotificationService {
           );
         if (tokenError) {
           console.warn('[NotificationService] user_push_tokens upsert notice:', tokenError.message);
+        } else {
+          savedDeviceToken = true;
         }
       }
 
@@ -97,10 +100,12 @@ export class NotificationService {
         .select('id')
         .maybeSingle();
 
-      if (profileError) {
+      if (profileError && !savedDeviceToken) {
         throw new Error(`Profile push token update failed: ${profileError.message}`);
       }
-      if (!savedProfile) throw new Error('No profile found for push token registration');
+      if (!savedProfile && !savedDeviceToken) {
+        throw new Error('No profile or device token record found for push token registration');
+      }
 
       console.log(`[NotificationService] Registered push token for user ${userId}`);
       return { success: true, token: payload.push_token };
@@ -292,6 +297,29 @@ export class NotificationService {
     return await this.sendExpoPushNotification(payload);
   }
 
+  static async getUserPushTokenCount(userId: string): Promise<number> {
+    if (!userId) return 0;
+    const [devicesRes, profileRes] = await Promise.all([
+      this.adminSupabase
+        .from('user_push_tokens')
+        .select('push_token')
+        .eq('user_id', userId),
+      this.adminSupabase
+        .from('profiles')
+        .select('push_token')
+        .eq('id', userId)
+        .maybeSingle(),
+    ]);
+    const tokens = new Set<string>();
+    for (const row of devicesRes.data || []) {
+      if (row?.push_token) tokens.add(row.push_token);
+    }
+    if (profileRes.data?.push_token) {
+      tokens.add(profileRes.data.push_token);
+    }
+    return tokens.size;
+  }
+
   /**
    * Send push notification directly to a specific user by their Supabase ID
    */
@@ -412,27 +440,44 @@ export class NotificationService {
     }
 
     try {
-      const { data: profiles, error: profErr } = await this.adminSupabase
-        .from('profiles')
-        .select('id, push_token')
-        .in('id', Array.from(targetUserIds));
+      const userIdList = Array.from(targetUserIds);
+      const [devicesRes, profilesRes] = await Promise.all([
+        this.adminSupabase
+          .from('user_push_tokens')
+          .select('push_token')
+          .in('user_id', userIdList),
+        this.adminSupabase
+          .from('profiles')
+          .select('id, push_token')
+          .in('id', userIdList),
+      ]);
 
-      if (profErr || !profiles) {
-        console.warn('[NotificationService] Profile push token query notice:', profErr?.message);
-        return { success: false, error: profErr?.message };
+      if (profilesRes.error && devicesRes.error) {
+        console.warn('[NotificationService] Org push token query notice:', profilesRes.error?.message);
+        return { success: false, error: profilesRes.error?.message };
       }
 
-      const validTokens = profiles
-        .map((p) => p.push_token)
-        .filter(
-          (t): t is string =>
-            Boolean(t && (t.startsWith('ExponentPushToken[') || t.startsWith('ExpoPushToken[')))
-        );
+      const validTokens = [
+        ...(devicesRes.data || []).map((d: any) => d.push_token),
+        ...(profilesRes.data || []).map((p: any) => p.push_token),
+      ].filter(
+        (t): t is string =>
+          Boolean(t && (t.startsWith('ExponentPushToken[') || t.startsWith('ExpoPushToken[')))
+      );
 
       const uniqueTokens = Array.from(new Set(validTokens));
       if (uniqueTokens.length === 0) {
         return { success: false, reason: 'No registered push tokens found for organization users' };
       }
+
+      const rawImageUrl =
+        notification.data?.imageUrl ||
+        notification.data?.avatarUrl ||
+        DEFAULT_NOTIFICATION_LARGE_ICON;
+      const imageUrl =
+        typeof rawImageUrl === 'string' && rawImageUrl.trim().startsWith('https://')
+          ? rawImageUrl.trim()
+          : DEFAULT_NOTIFICATION_LARGE_ICON;
 
       const rowId = notification.data?.id;
       const notifTag = `getai_org_${organizationId}_${rowId || Date.now()}`;
@@ -443,12 +488,14 @@ export class NotificationService {
         data: {
           ...(notification.data || {}),
           tag: notifTag,
+          imageUrl,
         },
         sound: 'default',
         channelId: notification.channelId || 'default',
         priority: 'high',
+        badge: 1,
         collapseId: notifTag,
-        richContent: { image: DEFAULT_NOTIFICATION_LARGE_ICON },
+        richContent: { image: imageUrl },
       }));
 
       return await this.sendExpoPushNotification(messages);
@@ -779,18 +826,70 @@ export class NotificationService {
         break;
       }
       case 'message.created': {
-        if (data?.direction === 'outbound') return;
-        const sender = data?.sender_name || data?.contact_name || 'Customer';
-        title = `💬 Message from ${sender}`;
+        if (data?.direction === 'outbound' || data?.is_internal_note === true) return;
+        const sender = data?.sender_name || data?.contact_name || data?.sender?.name || 'Customer';
+        const channel = String(data?.channel || 'whatsapp').toLowerCase();
+        const channelLabel =
+          channel === 'telegram'
+            ? 'Telegram'
+            : channel === 'instagram'
+              ? 'Instagram'
+              : channel === 'facebook'
+                ? 'Messenger'
+                : 'WhatsApp';
+        const convId = data?.conversation_id || data?.conversationId;
+        const isSocialChannel = channel === 'instagram' || channel === 'facebook';
+
+        title = `💬 ${sender} (${channelLabel})`;
         body =
           typeof data?.content === 'string' && data.content.trim()
-            ? data.content.trim().slice(0, 100)
+            ? data.content.trim().slice(0, 120)
             : 'Sent an attachment / media';
         channelId = 'messages';
-        targetRoute = '/inbox';
+        targetRoute = convId
+          ? isSocialChannel
+            ? `/products/social/inbox/${convId}`
+            : `/inbox/${convId}`
+          : isSocialChannel
+            ? '/products/social'
+            : '/inbox';
         extraData = {
-          type: 'message',
-          conversationId: data?.conversation_id || data?.conversationId,
+          id: data?.id || convId,
+          type: isSocialChannel ? 'social_inbox' : 'message',
+          conversationId: convId,
+          ...(isSocialChannel ? { socialConversationId: convId } : {}),
+          channel,
+          ...(data?.avatarUrl ? { imageUrl: data.avatarUrl } : {}),
+        };
+        break;
+      }
+      case 'social.inbox.message': {
+        if (data?.direction === 'outbound' || data?.isSelf === true) return;
+        const convId = data?.conversationDatabaseId || data?.conversation_id || data?.id;
+        const platform = String(data?.platform || 'instagram').toLowerCase();
+        const platformLabel = platform.includes('facebook') ? 'Facebook' : 'Instagram';
+        const kind = data?.threadType === 'comment' ? 'Comment' : 'DM';
+        const sender =
+          data?.authorName || data?.sender_name || data?.authorHandle || 'Customer';
+        const preview =
+          (typeof data?.text === 'string' && data.text.trim()) ||
+          (typeof data?.content === 'string' && data.content.trim()) ||
+          'New message in Social Inbox';
+        const avatarUrl = data?.authorAvatar || data?.avatarUrl || '';
+
+        title = `💬 ${sender} · ${platformLabel} ${kind}`;
+        body = preview.slice(0, 120);
+        channelId = 'messages';
+        targetRoute = convId ? `/products/social/inbox/${convId}` : '/products/social';
+        extraData = {
+          id: data?.messageId || data?.id || convId,
+          type: 'social_inbox',
+          conversationId: convId,
+          socialConversationId: convId,
+          platform,
+          authorName: sender,
+          authorHandle: data?.authorHandle || '',
+          ...(avatarUrl ? { avatarUrl, imageUrl: avatarUrl } : {}),
         };
         break;
       }
@@ -845,7 +944,7 @@ export class NotificationService {
         body = `${platform} account ${name ? `(${name}) ` : ''
           }has been successfully connected to Social Pilot.`;
         channelId = 'campaigns';
-        targetRoute = '/tools';
+        targetRoute = '/products/social';
         extraData = { type: 'social_connected', provider: platform };
         break;
       }
@@ -977,7 +1076,7 @@ export class NotificationService {
       }
     }
 
-    await this.sendToOrg(
+    return await this.sendToOrg(
       organizationId,
       {
         title,
@@ -1037,9 +1136,19 @@ export class NotificationService {
     let route = row.link || '/(tabs)/activity';
 
     const rawType = (row.type || 'info').toLowerCase();
-    if (rawType.includes('whatsapp') || rawType === 'messages') {
+    if (rawType === 'social_inbox' || row.metadata?.socialConversationId) {
+      const socialConvId = row.metadata?.socialConversationId || row.metadata?.conversationId;
       channelId = 'messages';
-      route = row.link || '/(tabs)';
+      route =
+        row.link ||
+        (socialConvId ? `/products/social/inbox/${socialConvId}` : '/products/social');
+    } else if (rawType.includes('message') || rawType === 'chat') {
+      const convId = row.metadata?.conversationId || row.metadata?.conversation_id;
+      channelId = 'messages';
+      route = row.link || (convId ? `/inbox/${convId}` : '/inbox');
+    } else if (rawType.includes('whatsapp') || rawType === 'messages') {
+      channelId = 'messages';
+      route = row.link || '/inbox';
     } else if (
       rawType.includes('handover') ||
       rawType.includes('takeover') ||
@@ -1053,7 +1162,7 @@ export class NotificationService {
       rawType.includes('campaign')
     ) {
       channelId = 'campaigns';
-      route = row.link || '/tools';
+      route = row.link || (rawType.includes('social') ? '/products/social' : '/tools');
     } else if (
       rawType.includes('team') ||
       rawType.includes('member') ||

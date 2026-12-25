@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -29,6 +29,7 @@ import {
   DateSeparator,
   MessageBubble,
 } from '../../inbox/components';
+import { useInboxWebSocket } from '../../inbox/hooks/useInboxWebSocket';
 import { ChatPlatform } from '../../inbox/theme/chatThemes';
 import { ChatThemeProvider, ChatWallpaper } from '../../inbox/theme/ChatThemeContext';
 import { NormalizedMessage } from '../../inbox/types';
@@ -83,13 +84,60 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
 
   const flatListRef = useRef<FlatList>(null);
   const isNearBottomRef = useRef<boolean>(true);
+  const isAutoScrollingRef = useRef<boolean>(false);
+  const bottomScrollFrameRef = useRef<number | null>(null);
+  const scrollMetricsRef = useRef<{ contentHeight: number; viewportHeight: number; offsetY: number }>({
+    contentHeight: 0,
+    viewportHeight: 0,
+    offsetY: 0,
+  });
+  const prevMsgCountRef = useRef<number>(0);
   const [replyText, setReplyText] = useState('');
   const [sendErrorBanner, setSendErrorBanner] = useState<string | null>(null);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(700);
+  const [scrollUiState, setScrollUiState] = useState<{
+    convId: string;
+    showScrollToBottom: boolean;
+    unreadWhileScrolled: number;
+    scrollY: number;
+  }>({
+    convId: conversationId,
+    showScrollToBottom: false,
+    unreadWhileScrolled: 0,
+    scrollY: 0,
+  });
+
+  const cancelScheduledBottomScroll = () => {
+    if (bottomScrollFrameRef.current !== null) {
+      cancelAnimationFrame(bottomScrollFrameRef.current);
+      bottomScrollFrameRef.current = null;
+    }
+    isAutoScrollingRef.current = false;
+  };
+
+  const scheduleBottomScroll = (animated = false) => {
+    if (!isNearBottomRef.current) return;
+    if (bottomScrollFrameRef.current !== null) {
+      cancelAnimationFrame(bottomScrollFrameRef.current);
+    }
+    isAutoScrollingRef.current = true;
+    bottomScrollFrameRef.current = requestAnimationFrame(() => {
+      bottomScrollFrameRef.current = null;
+      const { contentHeight, viewportHeight: vh, offsetY } = scrollMetricsRef.current;
+      if (!isNearBottomRef.current || !flatListRef.current || vh <= 0) {
+        isAutoScrollingRef.current = false;
+        return;
+      }
+      const offset = Math.max(0, contentHeight - vh);
+      if (Math.abs(offset - offsetY) <= 1) {
+        isAutoScrollingRef.current = false;
+        return;
+      }
+      flatListRef.current.scrollToOffset({ offset, animated });
+    });
+  };
 
   const handleBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -114,7 +162,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
         setTimeout(() => {
           try {
             flatListRef.current?.scrollToEnd({ animated: true });
-          } catch {}
+          } catch { }
         }, 120);
       }
     });
@@ -194,6 +242,22 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
   ]);
 
   const activeDbId = conversation?.databaseId || conversationId;
+  const showScrollToBottom =
+    scrollUiState.convId === activeDbId ? scrollUiState.showScrollToBottom : false;
+  const unreadWhileScrolled =
+    scrollUiState.convId === activeDbId ? scrollUiState.unreadWhileScrolled : 0;
+  const scrollY = scrollUiState.convId === activeDbId ? scrollUiState.scrollY : 0;
+
+  useLayoutEffect(() => {
+    cancelScheduledBottomScroll();
+    scrollMetricsRef.current = { contentHeight: 0, viewportHeight: 0, offsetY: 0 };
+    isNearBottomRef.current = true;
+    prevMsgCountRef.current = 0;
+    return cancelScheduledBottomScroll;
+  }, [activeDbId]);
+
+  // Live WebSocket refresh for incoming messages in this Social Inbox thread
+  const { isConnected: isWsConnected } = useInboxWebSocket(activeDbId);
 
   const {
     data: messages = [],
@@ -210,6 +274,8 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
       );
       return Array.isArray(res?.messages) ? res.messages : [];
     },
+    staleTime: 2000,
+    refetchInterval: isWsConnected ? 30000 : 1500,
   });
 
   const sendReplyMutation = useMutation({
@@ -221,44 +287,78 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
         replyId?: string;
       }>('/mobile/v1/social/inbox/reply', payload);
     },
-    onSuccess: (res, variables) => {
+    onMutate: async (variables) => {
+      const tempId = `optimistic_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
+      setReplyText('');
+      setSendErrorBanner(null);
+
+      const optimisticMsg: SocialInboxMessageItem = {
+        id: tempId,
+        text: variables.text,
+        createdAt: nowIso,
+        isSelf: true,
+        status: 'sending',
+      };
+
+      const targetConvId = variables.conversationDatabaseId || activeDbId;
+      queryClient.setQueryData(
+        ['social', 'inbox', 'messages', targetConvId],
+        (prev: SocialInboxMessageItem[] = []) => [...prev, optimisticMsg]
+      );
+
+      queryClient.setQueryData(
+        ['social', 'inbox', 'conversations'],
+        (prev: SocialInboxConversationItem[] = []) =>
+          prev.map((c) =>
+            c.databaseId === targetConvId
+              ? {
+                ...c,
+                replied: true,
+                unread: false,
+                text: variables.text,
+                createdAt: nowIso,
+              }
+              : c
+          )
+      );
+
+      isNearBottomRef.current = true;
+      setScrollUiState((prev) => ({
+        ...prev,
+        convId: activeDbId,
+        showScrollToBottom: false,
+        unreadWhileScrolled: 0,
+      }));
+      scheduleBottomScroll(true);
+
+      return { tempId, targetConvId };
+    },
+    onSuccess: (res, variables, context) => {
+      const targetConvId = context?.targetConvId || variables.conversationDatabaseId || activeDbId;
       if (res?.success) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setReplyText('');
         setSendErrorBanner(null);
 
-        const newMsg: SocialInboxMessageItem = {
-          id: res.replyId || `rep_${Date.now()}`,
-          text: variables.text,
-          createdAt: new Date().toISOString(),
-          isSelf: true,
-          status: 'sent',
-        };
-
+        const confirmedId = res.replyId || context?.tempId || `rep_${Date.now()}`;
         queryClient.setQueryData(
-          ['social', 'inbox', 'messages', variables.conversationDatabaseId],
-          (prev: SocialInboxMessageItem[] = []) => [...prev, newMsg]
+          ['social', 'inbox', 'messages', targetConvId],
+          (prev: SocialInboxMessageItem[] = []) => {
+            const withoutDupes = prev.filter(
+              (m) => m.id !== context?.tempId && m.id !== confirmedId
+            );
+            return [
+              ...withoutDupes,
+              {
+                id: confirmedId,
+                text: variables.text,
+                createdAt: new Date().toISOString(),
+                isSelf: true,
+                status: 'sent',
+              },
+            ];
+          }
         );
-
-        queryClient.setQueryData(
-          ['social', 'inbox', 'conversations'],
-          (prev: SocialInboxConversationItem[] = []) =>
-            prev.map((c) =>
-              c.databaseId === variables.conversationDatabaseId
-                ? {
-                    ...c,
-                    replied: true,
-                    unread: false,
-                    text: variables.text,
-                    createdAt: new Date().toISOString(),
-                  }
-                : c
-            )
-        );
-
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: true });
-        }, 150);
 
         queryClient.invalidateQueries({ queryKey: ['social', 'inbox', 'conversations'] });
       } else {
@@ -268,20 +368,35 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
           res?.error ||
           'Message not sent: Outside 24-hour allowed window or messaging restrictions apply.';
         setSendErrorBanner(errMsg);
+
+        queryClient.setQueryData(
+          ['social', 'inbox', 'messages', targetConvId],
+          (prev: SocialInboxMessageItem[] = []) =>
+            prev.map((m) => (m.id === context?.tempId ? { ...m, status: 'failed' } : m))
+        );
         Alert.alert('Delivery Notice', errMsg);
       }
     },
-    onError: (err: any) => {
+    onError: (err: any, _variables, context) => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       const errMsg = err?.message || 'Failed to send message. Please check your network connection.';
       setSendErrorBanner(errMsg);
+
+      if (context?.targetConvId) {
+        queryClient.setQueryData(
+          ['social', 'inbox', 'messages', context.targetConvId],
+          (prev: SocialInboxMessageItem[] = []) =>
+            prev.map((m) => (m.id === context.tempId ? { ...m, status: 'failed' } : m))
+        );
+      }
       Alert.alert('Delivery Error', errMsg);
     },
   });
 
-  const handleSendReply = async () => {
-    if (!replyText.trim() || !conversation) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const handleSendReply = () => {
+    const trimmed = replyText.trim();
+    if (!trimmed || !conversation) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSendErrorBanner(null);
 
     const payload: SocialInboxReplyPayload = {
@@ -290,11 +405,28 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
       commentId: conversation.commentId || undefined,
       recipientId: conversation.replyRecipientId || undefined,
       postId: conversation.postId || null,
-      text: replyText.trim(),
+      text: trimmed,
       conversationDatabaseId: conversation.databaseId,
     };
 
-    await sendReplyMutation.mutateAsync(payload);
+    sendReplyMutation.mutate(payload);
+  };
+
+  const handleRetrySocialMessage = (msg: NormalizedMessage) => {
+    if (!conversation || !msg.content) return;
+    queryClient.setQueryData(
+      ['social', 'inbox', 'messages', activeDbId],
+      (prev: SocialInboxMessageItem[] = []) => prev.filter((m) => m.id !== msg.id)
+    );
+    sendReplyMutation.mutate({
+      platform: conversation.platform || 'instagram',
+      accountId: conversation.accountId,
+      commentId: conversation.commentId || undefined,
+      recipientId: conversation.replyRecipientId || undefined,
+      postId: conversation.postId || null,
+      text: msg.content,
+      conversationDatabaseId: conversation.databaseId,
+    });
   };
 
   const identity = useMemo(
@@ -311,60 +443,68 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
   );
 
   const chatPlatform: ChatPlatform = identity.isFacebook ? 'facebook' : 'instagram';
-  const channelKey = identity.isFacebook ? 'facebook' : 'instagram';
+  const channelKey: 'facebook' | 'instagram' = identity.isFacebook ? 'facebook' : 'instagram';
+
+  const convText = conversation?.text;
+  const convCreatedAt = conversation?.createdAt;
 
   const threadRows = useMemo(() => {
     const rawThread: SocialInboxMessageItem[] =
       messages.length > 0
         ? messages
-        : conversation?.text
+        : convText
           ? [
-              {
-                id: `initial_${activeDbId}`,
-                text: conversation.text,
-                createdAt: conversation.createdAt || new Date().toISOString(),
-                isSelf: false,
-                status: 'delivered',
-              },
-            ]
+            {
+              id: `initial_${activeDbId}`,
+              text: convText,
+              createdAt: convCreatedAt || new Date().toISOString(),
+              isSelf: false,
+              status: 'delivered',
+            },
+          ]
           : [];
 
-    const normalizedMsgs: NormalizedMessage[] = rawThread.map((msg, idx) => {
-      const isOutbound = Boolean(msg.isSelf || msg.status === 'sent');
-      return {
-        id: String(msg.id || `msg_${idx}`),
-        conversation_id: String(activeDbId),
-        channel: channelKey,
-        direction: isOutbound ? 'outbound' : 'inbound',
-        content: msg.text || '',
-        message_type: 'text',
-        media: [],
-        sender: {
-          name: isOutbound ? 'You' : identity.authorName,
-          type: isOutbound ? 'agent' : 'contact',
-        },
-        is_internal_note: false,
-        status:
-          msg.status === 'failed'
+    const normalizedMsgs: NormalizedMessage[] = rawThread
+      .map((msg, idx) => {
+        const isOutbound = Boolean(msg.isSelf || msg.status === 'sent');
+        return {
+          id: String(msg.id || `msg_${idx}`),
+          conversation_id: String(activeDbId),
+          channel: channelKey,
+          direction: isOutbound ? ('outbound' as const) : ('inbound' as const),
+          content: msg.text || '',
+          message_type: 'text' as const,
+          media: [],
+          sender: {
+            name: isOutbound ? 'You' : identity.authorName,
+            type: isOutbound ? ('agent' as const) : ('contact' as const),
+          },
+          is_internal_note: false,
+          status: (msg.status === 'failed'
             ? 'failed'
             : msg.status === 'sending'
               ? 'pending'
               : isOutbound
                 ? 'sent'
-                : 'delivered',
-        created_at: msg.createdAt || new Date().toISOString(),
-      };
-    });
+                : 'delivered') as NormalizedMessage['status'],
+          created_at: msg.createdAt || new Date().toISOString(),
+        };
+      })
+      .sort(
+        (a, b) =>
+          (new Date(a.created_at).getTime() || 0) -
+          (new Date(b.created_at).getTime() || 0)
+      );
 
     type ThreadRow =
       | { type: 'date'; id: string; dateStr: string }
       | {
-          type: 'message';
-          id: string;
-          message: NormalizedMessage;
-          isFirstInGroup: boolean;
-          isLastInGroup: boolean;
-        };
+        type: 'message';
+        id: string;
+        message: NormalizedMessage;
+        isFirstInGroup: boolean;
+        isLastInGroup: boolean;
+      };
 
     const rows: ThreadRow[] = [];
     let lastDayKey = '';
@@ -400,7 +540,22 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
     });
 
     return rows;
-  }, [messages, conversation?.text, conversation?.createdAt, activeDbId]);
+  }, [messages, convText, convCreatedAt, activeDbId, channelKey, identity.authorName]);
+
+  useEffect(() => {
+    const prevCount = prevMsgCountRef.current;
+    if (prevCount > 0 && messages.length > prevCount && !isNearBottomRef.current) {
+      const delta = messages.length - prevCount;
+      setScrollUiState((prev) => ({
+        convId: activeDbId,
+        showScrollToBottom: prev.convId === activeDbId ? prev.showScrollToBottom : true,
+        scrollY: prev.convId === activeDbId ? prev.scrollY : 0,
+        unreadWhileScrolled:
+          (prev.convId === activeDbId ? prev.unreadWhileScrolled : 0) + delta,
+      }));
+    }
+    prevMsgCountRef.current = messages.length;
+  }, [messages.length, activeDbId]);
 
   const handleOpenOverflow = () => {
     Alert.alert('Conversation options', undefined, [
@@ -451,26 +606,83 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
                 paddingBottom: isKeyboardVisible ? 116 : Math.max(insets.bottom, 14) + 128,
               }}
               showsVerticalScrollIndicator={false}
+              inverted={false}
               keyboardShouldPersistTaps="handled"
-              onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
+              keyboardDismissMode="on-drag"
+              removeClippedSubviews={false}
+              initialNumToRender={16}
+              maxToRenderPerBatch={12}
+              windowSize={11}
+              onLayout={(e) => {
+                const h = e.nativeEvent.layout.height;
+                scrollMetricsRef.current.viewportHeight = h;
+                if (h > 0) setViewportHeight(h);
+                scheduleBottomScroll(false);
+              }}
+              onScrollBeginDrag={() => {
+                cancelScheduledBottomScroll();
+                isNearBottomRef.current = false;
+              }}
               onScroll={(e) => {
                 const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-                if (!identity.isFacebook) {
-                  setScrollY(contentOffset.y);
-                }
-                const distanceFromBottom =
-                  contentSize.height - (contentOffset.y + layoutMeasurement.height);
+                scrollMetricsRef.current = {
+                  contentHeight: contentSize.height,
+                  viewportHeight: layoutMeasurement.height,
+                  offsetY: contentOffset.y,
+                };
+                const distanceFromBottom = Math.max(
+                  0,
+                  contentSize.height - contentOffset.y - layoutMeasurement.height
+                );
                 const nearBottom = distanceFromBottom <= 100;
+                if (isAutoScrollingRef.current && !nearBottom) {
+                  if (!identity.isFacebook) {
+                    setScrollUiState((prev) => ({
+                      convId: activeDbId,
+                      showScrollToBottom: prev.convId === activeDbId ? prev.showScrollToBottom : false,
+                      unreadWhileScrolled: prev.convId === activeDbId ? prev.unreadWhileScrolled : 0,
+                      scrollY: contentOffset.y,
+                    }));
+                  }
+                  return;
+                }
+                isAutoScrollingRef.current = false;
                 isNearBottomRef.current = nearBottom;
-                setShowScrollToBottom(!nearBottom && threadRows.length > 0);
+                setScrollUiState((prev) => ({
+                  convId: activeDbId,
+                  showScrollToBottom: !nearBottom && threadRows.length > 0,
+                  unreadWhileScrolled: nearBottom
+                    ? 0
+                    : prev.convId === activeDbId
+                      ? prev.unreadWhileScrolled
+                      : 0,
+                  scrollY: !identity.isFacebook
+                    ? contentOffset.y
+                    : prev.convId === activeDbId
+                      ? prev.scrollY
+                      : 0,
+                }));
+              }}
+              onScrollEndDrag={(e) => {
+                const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+                const nearBottom =
+                  contentSize.height - contentOffset.y - layoutMeasurement.height <= 100;
+                isNearBottomRef.current = nearBottom;
+                setScrollUiState((prev) => ({
+                  convId: activeDbId,
+                  showScrollToBottom: !nearBottom && threadRows.length > 0,
+                  unreadWhileScrolled: nearBottom
+                    ? 0
+                    : prev.convId === activeDbId
+                      ? prev.unreadWhileScrolled
+                      : 0,
+                  scrollY: prev.convId === activeDbId ? prev.scrollY : 0,
+                }));
               }}
               scrollEventThrottle={32}
-              onContentSizeChange={() => {
-                if (isNearBottomRef.current) {
-                  try {
-                    flatListRef.current?.scrollToEnd({ animated: false });
-                  } catch {}
-                }
+              onContentSizeChange={(_width, height) => {
+                scrollMetricsRef.current.contentHeight = height;
+                scheduleBottomScroll(false);
               }}
               ListHeaderComponent={
                 !identity.isFacebook ? (
@@ -536,6 +748,7 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
                     isLastInGroup={item.isLastInGroup}
                     scrollY={scrollY}
                     viewportHeight={viewportHeight}
+                    onRetry={handleRetrySocialMessage}
                   />
                 );
               }}
@@ -546,11 +759,20 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
                 cssInterop={false}
                 onPress={() => {
                   isNearBottomRef.current = true;
-                  setShowScrollToBottom(false);
-                  flatListRef.current?.scrollToEnd({ animated: true });
+                  setScrollUiState((prev) => ({
+                    ...prev,
+                    convId: activeDbId,
+                    showScrollToBottom: false,
+                    unreadWhileScrolled: 0,
+                  }));
+                  scheduleBottomScroll(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Scroll to latest messages"
+                accessibilityLabel={
+                  unreadWhileScrolled > 0
+                    ? `Scroll to latest messages, ${unreadWhileScrolled} new`
+                    : 'Scroll to latest messages'
+                }
                 style={({ pressed }) => [
                   styles.scrollBottomBtn,
                   {
@@ -563,6 +785,13 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
                   getPlatformCardShadow(isDark, 'sm'),
                 ]}
               >
+                {unreadWhileScrolled > 0 && (
+                  <View style={styles.scrollUnreadBadge}>
+                    <Text style={styles.scrollUnreadText}>
+                      {unreadWhileScrolled > 99 ? '99+' : unreadWhileScrolled}
+                    </Text>
+                  </View>
+                )}
                 <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
               </Pressable>
             )}
@@ -610,14 +839,14 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
               channelLabel={identity.isFacebook ? 'Facebook' : 'Instagram'}
               value={replyText}
               isInternalNote={false}
-              isSending={sendReplyMutation.isPending}
+              isSending={false}
               showTemplateAction={false}
               showInternalNoteAction={false}
               safeBottomInset={isKeyboardVisible ? 0 : insets.bottom}
               onChangeText={setReplyText}
               onSend={handleSendReply}
-              onPressChannel={() => {}}
-              onToggleInternalNote={() => {}}
+              onPressChannel={() => { }}
+              onToggleInternalNote={() => { }}
             />
           </View>
         </KeyboardAvoidingView>
@@ -748,6 +977,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 8,
+  },
+  scrollUnreadBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: '#7C5CFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollUnreadText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
   },
   floatingComposerOverlay: {
     position: 'absolute',

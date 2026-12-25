@@ -90,7 +90,7 @@ export const InboxScreen: React.FC = () => {
   const sectionListRef = useRef<SectionList>(null);
 
   // Realtime Global Inbox WebSocket Subscription
-  useInboxWebSocket();
+  const { isConnected: isWsConnected } = useInboxWebSocket();
 
   // ── Queries ────────────────────────────────────────────────────────────────
   const {
@@ -103,6 +103,7 @@ export const InboxScreen: React.FC = () => {
     queryKey: ['conversations', user?.id || 'guest', searchQuery],
     queryFn: () => inboxApi.getConversations('all', 'all', searchQuery),
     staleTime: 45000,
+    refetchInterval: isWsConnected ? 30000 : 10000,
   });
 
   const { data: contacts, isLoading: isLoadingContacts } = useQuery({

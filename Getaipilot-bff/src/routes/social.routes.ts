@@ -2,15 +2,17 @@ import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { SocialAdapter, fetchInstagramAvatarByHandle } from '../adapters/social.adapter.js';
 import { authenticateToken, requirePermission } from '../middleware/auth.middleware.js';
+import { WebSocketService } from '../services/websocket.service.js';
 import { JWTPayload } from '../types/index.js';
 
 export async function socialRoutes(fastify: FastifyInstance) {
-  // Log BFF Auth diagnostics after authentication middleware (never trust caller-supplied token headers)
-  fastify.addHook('preHandler', async (request) => {
+  // Log BFF Auth diagnostics after route preHandlers (authenticateToken) populate request.user
+  fastify.addHook('onSend', async (request) => {
     const user = request.user as any;
+    if (!user) return;
     console.log('[SOCIAL BFF AUTH]', {
       route: request.url,
-      bffAuthenticated: Boolean(request.user),
+      bffAuthenticated: true,
       userIdPresent: Boolean(user?.id || user?.userId || user?.user_id),
       orgIdPresent: Boolean(
         user?.organizationId ||
@@ -117,6 +119,12 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const user = request.user as JWTPayload;
     const { id } = request.params as { id: string };
     const result = await SocialAdapter.markSocialInboxConversationRead(user, id);
+    if (result?.success !== false && user.organization_id) {
+      WebSocketService.broadcastToOrg(user.organization_id, 'social.inbox.updated', {
+        conversationDatabaseId: id,
+        unread: false,
+      });
+    }
     return reply.send(result);
   });
 
@@ -134,6 +142,28 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const result = await SocialAdapter.sendSocialInboxReply(user, body);
     if (result?.success === false) {
       return reply.status(502).send(result);
+    }
+    if (user.organization_id) {
+      const nowIso = new Date().toISOString();
+      WebSocketService.broadcastToOrg(user.organization_id, 'social.inbox.message', {
+        id: result?.replyId || `soc_reply_${Date.now()}`,
+        messageId: result?.replyId,
+        conversationDatabaseId: body.conversationDatabaseId,
+        conversation_id: body.conversationDatabaseId,
+        platform: body.platform || 'instagram',
+        direction: 'outbound',
+        isSelf: true,
+        text: body.text,
+        createdAt: nowIso,
+      });
+      WebSocketService.broadcastToOrg(user.organization_id, 'social.inbox.updated', {
+        conversationDatabaseId: body.conversationDatabaseId,
+        platform: body.platform,
+        replied: true,
+        unread: false,
+        lastText: body.text,
+        createdAt: nowIso,
+      });
     }
     return reply.send(result);
   });

@@ -7,6 +7,44 @@ import { JWTPayload } from '../types/index.js';
 
 const IG_AVATAR_CACHE_TTL_MS = 30 * 60 * 1000;
 const igAvatarCache = new Map<string, { url: string | null; fetchedAt: number }>();
+const igAvatarInFlight = new Set<string>();
+
+function getCachedInstagramAvatar(handle?: string | null): string | null | undefined {
+  if (!handle || typeof handle !== 'string') return null;
+  const clean = handle.trim().replace(/^@/, '').toLowerCase();
+  if (!clean) return null;
+  const cached = igAvatarCache.get(clean);
+  if (cached && Date.now() - cached.fetchedAt < IG_AVATAR_CACHE_TTL_MS) {
+    return cached.url;
+  }
+  return undefined;
+}
+
+function warmInstagramAvatars(handles: Array<string | null | undefined>) {
+  const unique = Array.from(
+    new Set(
+      handles
+        .map((h) => (typeof h === 'string' ? h.trim().replace(/^@/, '') : ''))
+        .filter(
+          (clean) =>
+            clean.length >= 2 &&
+            clean.length <= 40 &&
+            !/\s/.test(clean) &&
+            !clean.toLowerCase().startsWith('instagram_user') &&
+            !clean.toLowerCase().startsWith('facebook_user')
+        )
+    )
+  ).slice(0, 6);
+
+  for (const handle of unique) {
+    const key = handle.toLowerCase();
+    if (igAvatarInFlight.has(key) || getCachedInstagramAvatar(key) !== undefined) continue;
+    igAvatarInFlight.add(key);
+    void fetchInstagramAvatarByHandle(handle).finally(() => {
+      igAvatarInFlight.delete(key);
+    });
+  }
+}
 
 export async function fetchInstagramAvatarByHandle(handle?: string | null): Promise<string | null> {
   if (!handle || typeof handle !== 'string') return null;
@@ -116,6 +154,23 @@ export class SocialAdapter {
     : null;
   private static tokenCache = new Map<string, { token: string; refreshToken?: string; expiresAt: number }>();
   private static activeTokenResolutions = new Map<string, Promise<string | null>>();
+  private static socialListCache = new Map<string, { data: any[]; expiresAt: number }>();
+  private static socialListInFlight = new Map<string, Promise<any[]>>();
+  private static socialMsgCache = new Map<string, { data: any[]; expiresAt: number }>();
+  private static socialMsgInFlight = new Map<string, Promise<any[]>>();
+
+  public static invalidateInboxCaches(conversationId?: string) {
+    this.socialListCache.clear();
+    if (conversationId) {
+      for (const key of this.socialMsgCache.keys()) {
+        if (key.includes(`:${conversationId}:`)) {
+          this.socialMsgCache.delete(key);
+        }
+      }
+    } else {
+      this.socialMsgCache.clear();
+    }
+  }
 
   /**
    * Reads JWT exp claim and returns expiration in milliseconds
@@ -941,27 +996,58 @@ export class SocialAdapter {
       body: {},
       user: userObj,
     });
+    this.invalidateInboxCaches();
     return res;
   }
 
   public static async getInstapilotConversations(user: JWTPayload | { user_id?: string; organization_id?: string } | string) {
     const userObj = typeof user === 'string' ? { organization_id: user, user_id: user } : user;
-    const res: any = await this.requestUpstream('/api/instapilot/inbox/conversations', {
-      user: userObj,
-    });
-    return Array.isArray(res) ? res : (res.conversations || res.data || []);
+    const userKey = `instapilot:${(userObj as any).user_id || (userObj as any).organization_id || 'default'}`;
+
+    const cached = this.socialListCache.get(userKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
+    }
+    const inflight = this.socialListInFlight.get(userKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res: any = await this.requestUpstream('/api/instapilot/inbox/conversations', {
+          user: userObj,
+        });
+        const items = Array.isArray(res) ? res : (res.conversations || res.data || []);
+        this.socialListCache.set(userKey, { data: items, expiresAt: Date.now() + 12_000 });
+        return items;
+      } finally {
+        this.socialListInFlight.delete(userKey);
+      }
+    })();
+
+    this.socialListInFlight.set(userKey, promise);
+    return promise;
   }
 
   // --- 4. Inbox & Social Conversations ---
   public static async getSocialInboxConversations(user: JWTPayload, limit: number = 50): Promise<any[]> {
-    try {
-      const res: any = await this.requestUpstream('/api/inbox/conversations', {
-        user,
-        params: { limit },
-      });
-      const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
-      const enriched = await Promise.all(
-        list.map(async (c: any) => {
+    const userKey = `social_inbox:${user.user_id || user.organization_id || 'default'}:${limit}`;
+    const cached = this.socialListCache.get(userKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
+    }
+    const inflight = this.socialListInFlight.get(userKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res: any = await this.requestUpstream('/api/inbox/conversations', {
+          user,
+          params: { limit },
+        });
+        const list = Array.isArray(res) ? res : (res?.items || res?.conversations || res?.data || []);
+        const missingHandles: string[] = [];
+
+        const enriched = list.map((c: any) => {
           if (!c || typeof c !== 'object') return c;
           let resolvedAvatar =
             c.authorAvatar ||
@@ -984,32 +1070,183 @@ export class SocialAdapter {
             null;
 
           if (!resolvedAvatar && String(c.platform || '').toLowerCase().includes('instagram')) {
-            resolvedAvatar = await fetchInstagramAvatarByHandle(c.authorHandle || c.authorName);
+            const handle = c.authorHandle || c.authorName;
+            const cachedAvatar = getCachedInstagramAvatar(handle);
+            if (cachedAvatar !== undefined) {
+              resolvedAvatar = cachedAvatar;
+            } else if (handle) {
+              missingHandles.push(handle);
+            }
           }
 
           return resolvedAvatar && !c.authorAvatar
             ? { ...c, authorAvatar: resolvedAvatar }
             : c;
-        })
-      );
-      return enriched;
-    } catch (err: any) {
-      console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
-      return [];
+        });
+
+        // Warm missing Instagram avatars asynchronously without blocking response
+        if (missingHandles.length > 0) {
+          warmInstagramAvatars(missingHandles);
+        }
+
+        this.socialListCache.set(userKey, { data: enriched, expiresAt: Date.now() + 12_000 });
+        return enriched;
+      } catch (err: any) {
+        console.warn('[SOCIAL ADAPTER] Failed to fetch inbox conversations:', err.message);
+        return [];
+      } finally {
+        this.socialListInFlight.delete(userKey);
+      }
+    })();
+
+    this.socialListInFlight.set(userKey, promise);
+    return promise;
+  }
+
+  private static mergeSocialInboxMessages(
+    upstreamItems: any[],
+    dbRows: any[],
+    limit: number
+  ): any[] {
+    const getTimestampMs = (item: any): number =>
+      new Date(item?.createdAt || item?.created_at || item?.timestamp || item?.sent_at || 0).getTime() || 0;
+
+    const getNormalizedText = (item: any): string =>
+      String(item?.text ?? item?.body ?? item?.content ?? '').trim();
+
+    const getIsSelf = (item: any): boolean => {
+      if (typeof item?.isSelf === 'boolean') return item.isSelf;
+      if (typeof item?.is_self === 'boolean') return item.is_self;
+      const dir = String(item?.direction || '').toLowerCase();
+      return dir === 'outbound' || dir === 'out';
+    };
+
+    const merged: any[] = [];
+    const seenIds = new Set<string>();
+
+    const addItem = (item: any) => {
+      if (!item || typeof item !== 'object') return;
+      const primaryId = item.id != null ? String(item.id).trim() : '';
+      const externalId = item.external_message_id != null ? String(item.external_message_id).trim() : '';
+      const dbId = item.db_id != null ? String(item.db_id).trim() : '';
+
+      if ((primaryId && seenIds.has(primaryId)) || (externalId && seenIds.has(externalId)) || (dbId && seenIds.has(dbId))) {
+        return;
+      }
+
+      const itemTs = getTimestampMs(item);
+      const itemText = getNormalizedText(item);
+      const itemSelf = getIsSelf(item);
+
+      if (itemText) {
+        const hasFuzzyMatch = merged.some((existing) => {
+          if (getIsSelf(existing) !== itemSelf) return false;
+          if (getNormalizedText(existing) !== itemText) return false;
+          const existingTs = getTimestampMs(existing);
+          return itemTs > 0 && existingTs > 0 && Math.abs(itemTs - existingTs) <= 15_000;
+        });
+        if (hasFuzzyMatch) {
+          if (primaryId) seenIds.add(primaryId);
+          if (externalId) seenIds.add(externalId);
+          if (dbId) seenIds.add(dbId);
+          return;
+        }
+      }
+
+      if (primaryId) seenIds.add(primaryId);
+      if (externalId) seenIds.add(externalId);
+      if (dbId) seenIds.add(dbId);
+      merged.push(item);
+    };
+
+    for (const item of upstreamItems) {
+      addItem(item);
     }
+
+    for (const row of dbRows) {
+      const isSelf = String(row?.direction || '').toLowerCase() === 'outbound';
+      addItem({
+        id: String(row.external_message_id || row.id),
+        db_id: row.id ? String(row.id) : undefined,
+        external_message_id: row.external_message_id ? String(row.external_message_id) : undefined,
+        direction: isSelf ? 'outbound' : 'inbound',
+        isSelf,
+        text: row.body ?? '',
+        body: row.body ?? '',
+        messageType: row.message_type || 'text',
+        mediaUrl: row.media_url || undefined,
+        deliveryStatus: row.delivery_status || undefined,
+        createdAt: row.sent_at || row.created_at || new Date().toISOString(),
+        sent_at: row.sent_at || undefined,
+        created_at: row.created_at || undefined,
+      });
+    }
+
+    return merged
+      .sort((a, b) => getTimestampMs(a) - getTimestampMs(b))
+      .slice(-Math.max(1, limit));
   }
 
   public static async getSocialInboxMessages(user: JWTPayload, conversationId: string, limit: number = 50): Promise<any[]> {
-    try {
-      const res: any = await this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
-        user,
-        params: { limit },
-      });
-      return Array.isArray(res) ? res : (res?.messages || res?.data || []);
-    } catch (err: any) {
-      console.warn('[SOCIAL ADAPTER] Failed to fetch inbox messages for', conversationId, err.message);
-      return [];
+    const cacheKey = `${user.user_id || user.organization_id || 'default'}:${conversationId}:${limit}`;
+    const cached = this.socialMsgCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
     }
+    const inflight = this.socialMsgInFlight.get(cacheKey);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversationId);
+        const upstreamPromise = this.requestUpstream(`/api/inbox/conversations/${conversationId}/messages`, {
+          user,
+          params: { limit },
+        });
+        const dbPromise =
+          isUuid && this.socialSupabase
+            ? this.socialSupabase
+                .from('inbox_messages')
+                .select('id, external_message_id, direction, body, message_type, media_url, delivery_status, sent_at, created_at')
+                .eq('conversation_id', conversationId)
+                .order('created_at', { ascending: false })
+                .limit(limit)
+            : Promise.resolve({ data: null, error: null });
+
+        const [upstreamResult, dbResult] = await Promise.allSettled([upstreamPromise, dbPromise]);
+
+        let rawUpstream: any[] = [];
+        if (upstreamResult.status === 'fulfilled') {
+          const res: any = upstreamResult.value;
+          rawUpstream = Array.isArray(res) ? res : (res?.messages || res?.data || []);
+        } else {
+          console.warn('[SOCIAL ADAPTER] Upstream inbox messages fetch failed for', conversationId, upstreamResult.reason?.message || upstreamResult.reason);
+        }
+
+        let dbRows: any[] = [];
+        if (dbResult.status === 'fulfilled' && !dbResult.value?.error && Array.isArray(dbResult.value?.data)) {
+          dbRows = dbResult.value.data;
+        } else if (dbResult.status === 'fulfilled' && dbResult.value?.error) {
+          console.warn('[SOCIAL ADAPTER] DB inbox_messages fallback query failed for', conversationId, dbResult.value.error.message);
+        }
+
+        if (upstreamResult.status === 'rejected' && dbRows.length === 0) {
+          return [];
+        }
+
+        const items = this.mergeSocialInboxMessages(rawUpstream, dbRows, limit);
+        this.socialMsgCache.set(cacheKey, { data: items, expiresAt: Date.now() + 1_000 });
+        return items;
+      } catch (err: any) {
+        console.warn('[SOCIAL ADAPTER] Failed to fetch inbox messages for', conversationId, err.message);
+        return [];
+      } finally {
+        this.socialMsgInFlight.delete(cacheKey);
+      }
+    })();
+
+    this.socialMsgInFlight.set(cacheKey, promise);
+    return promise;
   }
 
   public static async markSocialInboxConversationRead(user: JWTPayload, conversationId: string): Promise<any> {
@@ -1019,6 +1256,7 @@ export class SocialAdapter {
         user,
         body: {},
       });
+      this.invalidateInboxCaches(conversationId);
       return res || { success: true };
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to mark conversation as read:', conversationId, err.message);
@@ -1154,6 +1392,7 @@ export class SocialAdapter {
         user,
         body: replyBody,
       });
+      this.invalidateInboxCaches(convDbId || payload.conversationDatabaseId);
       return res;
     } catch (err: any) {
       console.warn('[SOCIAL ADAPTER] Failed to send reply:', err.message);

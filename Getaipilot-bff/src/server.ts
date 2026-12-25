@@ -19,14 +19,32 @@ import { toolsRoutes } from './routes/tools.routes.js';
 import { webviewRoutes } from './routes/webview.routes.js';
 import { whatsappRoutes } from './routes/whatsapp.routes.js';
 import { HubAdapter } from './adapters/hub.adapter.js';
+import {
+  authenticateRealtimeToken,
+  extractRealtimeToken,
+  redactUrlToken,
+} from './services/realtime-auth.service.js';
 import { SessionSecurityService } from './services/session-security.service.js';
 import { WebSocketService } from './services/websocket.service.js';
 import { NotificationService } from './services/notification.service.js';
+import { InboxRealtimeService } from './services/inbox-realtime.service.js';
 import { JWTPayload } from './types/index.js';
 
 const app = Fastify({
   logger: {
     level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+    redact: ['req.headers.authorization', 'req.headers["sec-websocket-protocol"]'],
+    serializers: {
+      req(request) {
+        return {
+          method: request.method,
+          url: redactUrlToken(request.url),
+          hostname: request.hostname,
+          remoteAddress: request.ip,
+          remotePort: request.socket?.remotePort,
+        };
+      },
+    },
   },
   bodyLimit: 50 * 1024 * 1024, // 50MB for media upload payloads
 });
@@ -94,40 +112,69 @@ async function main() {
   await app.register(async function (fastify) {
     fastify.get('/mobile/v1/realtime', { websocket: true }, async (socket: any, req) => {
       const ws = socket?.socket || socket;
-      const token = (req.query as { token?: string }).token;
-      if (!token) {
-        ws.close(1008, 'Token required');
+      const token = extractRealtimeToken({
+        query: req.query as Record<string, any>,
+        headers: req.headers as Record<string, any>,
+      });
+
+      const auth = await authenticateRealtimeToken(token, {
+        verifyJwt: (t) => fastify.jwt.verify<JWTPayload & { exp?: number; type?: string; token_type?: string }>(t),
+        isSessionRevoked: (sid) => SessionSecurityService.isSessionRevoked(sid),
+        isDeviceSessionActive: (uid, sid) => HubAdapter.isDeviceSessionActive(uid, sid),
+        verifySupabaseAccessToken: (t) => HubAdapter.verifySupabaseAccessToken(t),
+        getUserProfile: (uid, email) => HubAdapter.getUserProfile(uid, email),
+      });
+
+      if (!auth.ok) {
+        console.warn(`[RealtimeWS] Rejected connection: ${auth.reason}`);
+        ws.close(auth.code, auth.reason);
         return;
       }
 
-      try {
-        const decoded = fastify.jwt.verify<JWTPayload>(token);
-        if (decoded.token_type && decoded.token_type !== 'access') {
-          ws.close(1008, 'Invalid token type');
-          return;
-        }
-        if (SessionSecurityService.isSessionRevoked(decoded.session_id)) {
-          ws.close(1008, 'Session revoked');
-          return;
-        }
-        if (decoded.device_session) {
-          const active = await HubAdapter.isDeviceSessionActive(decoded.user_id, decoded.session_id);
-          if (!active) {
-            ws.close(1008, 'Session revoked');
-            return;
+      WebSocketService.registerConnection(auth.organizationId, ws, {
+        userId: auth.userId,
+        sessionId: auth.sessionId,
+        tokenExpiresAtMs: auth.tokenExpiresAtMs,
+        deviceSession: auth.deviceSession,
+        validateSession: auth.deviceSession
+          ? () => HubAdapter.isDeviceSessionActive(auth.userId, auth.sessionId)
+          : undefined,
+      });
+
+      ws.on('message', (raw: any) => {
+        try {
+          const text = typeof raw === 'string' ? raw : raw?.toString?.('utf8');
+          if (!text || text.length > 4096) return;
+          const parsed = JSON.parse(text);
+          if (parsed?.event === 'ping') {
+            WebSocketService.markSocketAlive(ws);
+            const nowIso = new Date().toISOString();
+            ws.send(
+              JSON.stringify({
+                event: 'pong',
+                data: { timestamp: nowIso },
+                organizationId: auth.organizationId,
+                timestamp: nowIso,
+              })
+            );
           }
+        } catch {
+          // Ignore malformed client frames
         }
-        WebSocketService.registerConnection(decoded.organization_id, ws);
-        ws.send(
-          JSON.stringify({
-            event: 'connected',
-            organizationId: decoded.organization_id,
-            timestamp: new Date().toISOString(),
-          })
-        );
-      } catch {
-        ws.close(1008, 'Invalid token');
-      }
+      });
+
+      console.log(`[RealtimeWS] Client connected (user=${auth.userId}, org=${auth.organizationId})`);
+      ws.send(
+        JSON.stringify({
+          event: 'connected',
+          data: {
+            userId: auth.userId,
+            organizationId: auth.organizationId,
+          },
+          organizationId: auth.organizationId,
+          timestamp: new Date().toISOString(),
+        })
+      );
     });
   });
 
@@ -167,6 +214,9 @@ async function main() {
 
     // Initialize Realtime DB notifications bridge (captures bot-dashboard Admin Broadcasts, Attendance, etc.)
     NotificationService.initRealtimeDbListener();
+
+    // Initialize Inbox & Social Inbox realtime bridges (WhatsApp w_messages + SocialPilot inbox)
+    InboxRealtimeService.init();
 
     // Initialize page clicks & views monitor for Landing and Bio pages (alerts page owner)
     NotificationService.initPageClickMonitor(30000);

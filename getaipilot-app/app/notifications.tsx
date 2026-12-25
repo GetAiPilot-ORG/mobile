@@ -66,6 +66,14 @@ function SwipeableNotificationCard({
           bg: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF',
           label: 'Message',
         };
+      case 'social_inbox':
+      case 'social':
+        return {
+          icon: 'logo-instagram' as const,
+          color: '#EC4899',
+          bg: isDark ? 'rgba(236, 72, 153, 0.2)' : '#FDF2F8',
+          label: 'Social Inbox',
+        };
       case 'billing':
         return {
           icon: 'card' as const,

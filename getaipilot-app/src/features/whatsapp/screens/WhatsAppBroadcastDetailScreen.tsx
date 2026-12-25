@@ -50,9 +50,10 @@ export const WhatsAppBroadcastDetailScreen: React.FC<
   };
 
   const { data: broadcastsData, isLoading } = useWhatsAppBroadcasts();
+  const targetId = broadcastId || initialBroadcast?.id;
   const broadcast =
-    initialBroadcast ||
-    broadcastsData?.broadcasts.find((b) => b.id === broadcastId);
+    broadcastsData?.broadcasts.find((b) => b.id === targetId) ||
+    initialBroadcast;
 
   const emeraldAccent = isDark ? '#25D366' : '#059669';
   const cardBorderStyle = isDark

@@ -17,6 +17,5 @@ export { useTheme } from './hooks/useTheme';
 export { useColorScheme } from './hooks/useColorScheme';
 
 // Components
-export { ThemeToggle } from './components/ThemeToggle';
 export { ThemeSelector } from './components/ThemeSelector';
 export { ThemeModeCard } from './components/ThemeModeCard';
