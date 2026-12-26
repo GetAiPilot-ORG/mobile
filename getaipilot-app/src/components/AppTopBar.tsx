@@ -567,31 +567,31 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 <View
                   style={{
                     position: 'absolute',
-                    top: 6,
-                    right: 6,
-                    minWidth: unreadCount > 9 ? 16 : 9,
-                    height: unreadCount > 9 ? 16 : 9,
+                    top: 2,
+                    right: 2,
+                    minWidth: 17,
+                    height: 17,
                     borderRadius: HOME_RADIUS.pill,
                     backgroundColor: '#EF4444',
                     borderWidth: 1.5,
                     borderColor: colors.card,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    paddingHorizontal: unreadCount > 9 ? 3 : 0,
+                    paddingHorizontal: 4,
                   }}
                 >
-                  {unreadCount > 9 && (
-                    <Text
-                      style={{
-                        color: '#FFFFFF',
-                        fontSize: 9,
-                        fontWeight: '800',
-                        lineHeight: 11,
-                      }}
-                    >
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </Text>
-                  )}
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      color: '#FFFFFF',
+                      fontSize: 9.5,
+                      fontWeight: '800',
+                      lineHeight: 11,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </Text>
                 </View>
               )}
             </View>

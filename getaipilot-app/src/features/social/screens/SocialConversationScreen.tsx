@@ -39,6 +39,10 @@ import {
   SocialInboxReplyPayload,
 } from '../types';
 import { resolveInboxAuthorIdentity } from '../utils/inboxHelpers';
+import {
+  clearActiveConversationId,
+  setActiveConversationId,
+} from '../../../services/activeConversationTracker';
 
 const QUICK_REPLIES = [
   'Thanks for reaching out! We are glad to help.',
@@ -81,6 +85,14 @@ export const SocialConversationScreen: React.FC<SocialConversationScreenProps> =
   const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    setActiveConversationId(conversationId);
+    return () => {
+      clearActiveConversationId(conversationId);
+    };
+  }, [conversationId]);
 
   const flatListRef = useRef<FlatList>(null);
   const isNearBottomRef = useRef<boolean>(true);

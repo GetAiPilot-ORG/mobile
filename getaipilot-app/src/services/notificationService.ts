@@ -337,10 +337,10 @@ export class NotificationService {
         updated_at: new Date().toISOString(),
       };
 
-      // 1. Try BFF endpoint
+      // 1. Try BFF endpoint (uses verified JWT)
       let bffSuccess = false;
       try {
-        const result = await apiClient.post<{ success: boolean }>('/mobile/v1/user/push-token', payload, { skipAuth: true });
+        const result = await apiClient.post<{ success: boolean }>('/mobile/v1/user/push-token', payload);
         if (!result?.success) throw new Error('Backend did not confirm token registration');
         bffSuccess = true;
         console.log('✅ [NotificationService] Successfully synced push token to BFF for user:', userId);
