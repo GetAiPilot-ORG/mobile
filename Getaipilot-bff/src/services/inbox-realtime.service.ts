@@ -638,9 +638,15 @@ export class InboxRealtimeService {
     const lastDirectMsgAt = convId ? this.recentSocialMsgByConv.get(convId) : undefined;
     if (lastDirectMsgAt && Date.now() - lastDirectMsgAt < 30_000) return;
 
-    const ts = row.last_message_at || row.updated_at || row.created_at || '';
-    const convBucket = ts ? Math.floor(new Date(ts).getTime() / 10_000) : 'na';
+    // Never push for background syncs (e.g. legacy_aggregator) or old conversations whose `updated_at` got bumped
+    if (row.metadata?.source === 'legacy_aggregator') return;
+    const msgTsRaw = row.last_message_at || row.last_inbound_at || '';
+    const msgTsMs = msgTsRaw ? new Date(msgTsRaw).getTime() : 0;
+    if (!msgTsMs || !Number.isFinite(msgTsMs) || Date.now() - msgTsMs > 2 * 60_000) return;
+
+    const convBucket = Math.floor(msgTsMs / 10_000);
     if (!convId || this.isDuplicateEvent(`soc_conv:${convId}:${convBucket}`)) return;
+    const ts = msgTsRaw;
 
     const hubOrgIds = await this.resolveHubOrgsForSocialRow(row);
     if (hubOrgIds.length === 0) return;
