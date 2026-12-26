@@ -939,8 +939,14 @@ export class NotificationService {
         if (data?.direction === 'outbound' || data?.isSelf === true) return;
         const convId = data?.conversationDatabaseId || data?.conversation_id || data?.id;
         const platform = String(data?.platform || 'instagram').toLowerCase();
-        const platformLabel = platform.includes('facebook') ? 'Facebook' : 'Instagram';
-        const kind = data?.threadType === 'comment' ? 'Comment' : 'DM';
+        const platformLabel = platform.includes('facebook')
+          ? 'Facebook'
+          : platform.includes('youtube')
+            ? 'YouTube'
+            : 'Instagram';
+        const kind = String(data?.threadType || '').toLowerCase().includes('comment')
+          ? 'Comment'
+          : 'DM';
         const sender =
           data?.authorName || data?.sender_name || data?.authorHandle || 'Customer';
         const preview =
