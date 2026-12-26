@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { isConversationCurrentlyActive } from './activeConversationTracker';
 
 // Safely load expo-notifications without crashing if native module is absent (e.g. Expo Go / unlinked build)
 let Notifications: typeof import('expo-notifications') | undefined;
@@ -18,7 +19,19 @@ try {
 if (Platform.OS !== 'web' && Notifications?.setNotificationHandler) {
   try {
     Notifications.setNotificationHandler({
-      handleNotification: async () => {
+      handleNotification: async (incoming) => {
+        const data = incoming?.request?.content?.data as Record<string, any> | undefined;
+        // Suppress foreground banner/sound if the user is already reading this exact chat.
+        if (isConversationCurrentlyActive(data)) {
+          return {
+            shouldShowAlert: false,
+            shouldPlaySound: false,
+            shouldSetBadge: true,
+            shouldShowBanner: false,
+            shouldShowList: false,
+          };
+        }
+
         // Present foreground banner, sound & badge on both iOS and Android.
         // Duplicate local notifications were removed from NotificationContext, so
         // remote foreground pushes rely on this handler to remain visible on Android.

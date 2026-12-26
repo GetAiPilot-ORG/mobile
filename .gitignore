@@ -21,10 +21,6 @@ build/
 .gemini/
 
 # Environment variables & secrets
-.env
-.env.production
-.env.*
-.env.local
 .env.*.local
 !.env.example
 
@@ -75,7 +71,6 @@ Thumbs.db
 *.iml
 *.iws
 *.ipr
-.vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
@@ -85,3 +80,4 @@ Thumbs.db
 *.tmp
 *.temp
 .cache/
+config.bat

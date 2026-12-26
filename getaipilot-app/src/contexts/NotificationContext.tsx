@@ -712,6 +712,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       }).length;
   }, [notificationsList]);
 
+  useEffect(() => {
+    if (!canUseNotifications || !Notifications || Platform.OS === 'web') return;
+    if (isExpoGo && Platform.OS === 'android') return;
+    Notifications.setBadgeCountAsync(unreadCount).catch(() => {});
+  }, [canUseNotifications, unreadCount]);
+
   // ------------------------------------------------------------------
   // Foreground receive + tap response
   // ------------------------------------------------------------------

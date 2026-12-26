@@ -30,6 +30,10 @@ import { supabase } from '../../../lib/supabase';
 import { crmApi } from '../../crm/api/crm.api';
 import { inboxApi } from '../api/inboxApi';
 import {
+  clearActiveConversationId,
+  setActiveConversationId,
+} from '../../../services/activeConversationTracker';
+import {
   ChatHeader,
   ComposerClosedState,
   ComposerOpenState,
@@ -73,6 +77,15 @@ export const ConversationScreen: React.FC<ConversationScreenProps> = ({
   const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const colors = getColors(isDark);
+
+  const trackedConvId = initialConversation?.id || conversationId;
+  useEffect(() => {
+    if (!trackedConvId) return;
+    setActiveConversationId(trackedConvId);
+    return () => {
+      clearActiveConversationId(trackedConvId);
+    };
+  }, [trackedConvId]);
 
   const handleBack = () => {
     if (Platform.OS !== 'web') {
