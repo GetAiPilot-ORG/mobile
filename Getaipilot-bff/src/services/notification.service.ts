@@ -480,7 +480,13 @@ export class NotificationService {
           : DEFAULT_NOTIFICATION_LARGE_ICON;
 
       const rowId = notification.data?.id;
-      const notifTag = `getai_org_${organizationId}_${rowId || Date.now()}`;
+      const convGroupId =
+        notification.data?.socialConversationId ||
+        notification.data?.conversationId ||
+        notification.data?.conversation_id;
+      const notifTag = convGroupId
+        ? `getai_org_${organizationId}_conv_${convGroupId}`
+        : `getai_org_${organizationId}_${rowId || Date.now()}`;
       const messages: ExpoPushMessage[] = uniqueTokens.map((token) => ({
         to: token,
         title: notification.title,

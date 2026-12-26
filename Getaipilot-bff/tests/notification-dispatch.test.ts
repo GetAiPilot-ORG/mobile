@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 // Supply inert configuration before importing the service. No network is used.
-process.env.JWT_SECRET = 'test';
+process.env.JWT_SECRET = 'test-secret-key-123456';
 process.env.SUPABASE_ANON_KEY = 'test';
 for (const key of ['SUPABASE_URL', 'SOCIAL_SERVICE_URL', 'VOICE_SERVICE_URL',
   'WHATSAPP_SERVICE_URL', 'TELEGRAM_SERVICE_URL', 'CRM_BASE_URL']) {
@@ -64,7 +64,7 @@ test('registration rejects a profile update that matches no user', async () => {
   };
   (NotificationService as any).adminSupabase = { from: () => builder };
   const payload = { push_token: 'ExponentPushToken[test]' };
-  await assert.rejects(NotificationService.registerUserPushToken('user-1', payload), /No profile found/);
+  await assert.rejects(NotificationService.registerUserPushToken('user-1', payload), /No profile or device token record found/);
   savedProfile = { id: 'user-1' };
   assert.equal((await NotificationService.registerUserPushToken('user-1', payload)).success, true);
 });

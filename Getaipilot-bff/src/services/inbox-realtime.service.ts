@@ -52,6 +52,7 @@ export class InboxRealtimeService {
 
   private static channels: any[] = [];
   private static seenEvents = new Map<string, number>();
+  private static recentSocialMsgByConv = new Map<string, number>();
   private static socialUserOrgCache = new Map<string, { orgIds: string[]; expiresAt: number }>();
   private static tgBotOrgCache = new Map<string, { orgIds: string[]; expiresAt: number }>();
   private static pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -564,9 +565,19 @@ export class InboxRealtimeService {
     const preview = extractInboundMessageText(row) || 'New message in Social Inbox';
     const stableId = String(row.external_message_id || msgId);
     const createdAt = row.sent_at || row.created_at || new Date().toISOString();
-    // Suppress duplicate event from inbox_conversations UPDATE for the same conversation within 10s
+    // Suppress duplicate event from inbox_conversations UPDATE across adjacent 10s buckets
+    const nowMs = Date.now();
+    this.recentSocialMsgByConv.set(convId, nowMs);
+    if (this.recentSocialMsgByConv.size > 1000) {
+      for (const [k, t] of this.recentSocialMsgByConv) {
+        if (nowMs - t > 60_000) this.recentSocialMsgByConv.delete(k);
+      }
+    }
     const convBucket = Math.floor(new Date(createdAt).getTime() / 10_000);
+    const nowBucket = Math.floor(nowMs / 10_000);
     this.isDuplicateEvent(`soc_conv:${convId}:${convBucket}`);
+    this.isDuplicateEvent(`soc_conv:${convId}:${convBucket + 1}`);
+    this.isDuplicateEvent(`soc_conv:${convId}:${nowBucket}`);
 
     const authorName =
       conv?.contact_name ||
@@ -624,6 +635,9 @@ export class InboxRealtimeService {
     if (!hasUnread && !isOutbound) return;
 
     const convId = String(row.id || '');
+    const lastDirectMsgAt = convId ? this.recentSocialMsgByConv.get(convId) : undefined;
+    if (lastDirectMsgAt && Date.now() - lastDirectMsgAt < 30_000) return;
+
     const ts = row.last_message_at || row.updated_at || row.created_at || '';
     const convBucket = ts ? Math.floor(new Date(ts).getTime() / 10_000) : 'na';
     if (!convId || this.isDuplicateEvent(`soc_conv:${convId}:${convBucket}`)) return;
