@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { env } from '../config/env.js';
 
@@ -393,6 +394,71 @@ export class NotificationService {
     } catch (err: any) {
       console.error(`[NotificationService] Error sending notification to user ${userId}:`, err);
       return { success: false, error: err.message };
+    }
+  }
+
+  /**
+   * Persist an in-app `notifications` row for each active org member so the bell
+   * icon badge and `/notifications` screen stay populated even when offline or in Expo Go.
+   * Pre-claims IDs in `notification_push_claims` first so `initRealtimeDbListener`
+   * never sends a duplicate push for rows dispatched directly via `sendToOrg`.
+   */
+  private static async persistOrgNotifications(
+    organizationId: string,
+    title: string,
+    description: string,
+    type: string,
+    excludeUserId?: string
+  ): Promise<void> {
+    if (!organizationId || !title) return;
+    try {
+      const targetUserIds = new Set<string>();
+      const { data: members } = await this.adminSupabase
+        .from('organization_members')
+        .select('user_id')
+        .eq('organization_id', organizationId)
+        .eq('is_active', true);
+
+      if (Array.isArray(members)) {
+        for (const m of members) {
+          if (m?.user_id && m.user_id !== excludeUserId) {
+            targetUserIds.add(String(m.user_id));
+          }
+        }
+      }
+      if (organizationId !== excludeUserId) {
+        targetUserIds.add(organizationId);
+      }
+      if (targetUserIds.size === 0) return;
+
+      const rows = Array.from(targetUserIds).map((userId) => ({
+        id: randomUUID(),
+        user_id: userId,
+        title,
+        description,
+        type,
+        is_read: false,
+      }));
+
+      // Claim BEFORE inserting into `notifications` so the Realtime DB bridge sees 23505 and skips duplicate push
+      const { error: claimErr } = await this.adminSupabase
+        .from('notification_push_claims')
+        .insert(rows.map((r) => ({ notification_id: r.id })));
+
+      if (claimErr) {
+        console.warn('[NotificationService] Could not pre-claim org notification rows:', claimErr.message);
+        return;
+      }
+
+      const { error: insertErr } = await this.adminSupabase
+        .from('notifications')
+        .insert(rows);
+
+      if (insertErr) {
+        console.warn('[NotificationService] Failed to persist org notification rows:', insertErr.message);
+      }
+    } catch (err: any) {
+      console.warn('[NotificationService] persistOrgNotifications notice:', err?.message || err);
     }
   }
 
@@ -1080,6 +1146,16 @@ export class NotificationService {
           return;
         }
       }
+    }
+
+    if (event === 'message.created' || event === 'social.inbox.message') {
+      await this.persistOrgNotifications(
+        organizationId,
+        title,
+        body,
+        String(extraData.type || (event === 'social.inbox.message' ? 'social_inbox' : 'message')),
+        triggeredByUserId
+      );
     }
 
     return await this.sendToOrg(
